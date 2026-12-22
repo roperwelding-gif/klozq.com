@@ -39,12 +39,12 @@ services:
       # Web3Forms access key for the early-access form. It is a public,
       # client-side key: Astro bakes it into the page at build time through
       # import.meta.env.PUBLIC_WEB3FORMS_KEY and it is visible in the HTML.
-      # This key sends requests to the owner's existing Web3Forms inbox.
+      # This key sends requests to hello@klozq.com.
       # Replace it with a key for another inbox at any time (web3forms.com) and
       # push. Set the value to "" to keep the form closed: it then shows a note
       # that requests open soon. DEPLOY.md, step 1, says what to settle first.
       - key: PUBLIC_WEB3FORMS_KEY
-        value: "1a009fbe-a45e-4573-a28b-960e0dd7173e"
+        value: "731bda88-f6a9-4c6c-9ff0-e505e375c35d"
 
       # The site's own domain. Canonical links, the sitemap, robots.txt,
       # llms.txt and the share cards all point here, also while the site still

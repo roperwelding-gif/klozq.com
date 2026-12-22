@@ -31,7 +31,7 @@ You need:
 Then know where these three things stand:
 
 1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you before a form collects anything. When you have them, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set. Have a lawyer read both pages.
-2. **The form is open from day one.** `render.yaml` holds a working form key, and requests go to the inbox behind it (step 7). To launch with the form closed instead, set `PUBLIC_WEB3FORMS_KEY` in `render.yaml` to `""`. The page then says that requests open soon.
+2. **The form is open from day one.** `render.yaml` holds a working form key, and requests go to `hello@klozq.com` (step 7). To launch with the form closed instead, set `PUBLIC_WEB3FORMS_KEY` in `render.yaml` to `""`. The page then says that requests open soon.
 3. **The date.** The blog posts say 21 December 2026, updated on 22 December, and the legal pages say 22 December 2026. If you publish on another day, replace every `2026-12-21` and every `2026-12-22` in the folder `src/data` with that day.
 
 ## 2. Put the site on GitHub
@@ -134,7 +134,7 @@ curl -sI $SITE/self-hosting/ | grep -i '^location'
 
 ## 7. Where early access requests go
 
-The form sends each request to [Web3Forms](https://web3forms.com), which emails it to the inbox that belongs to the key in `render.yaml` (`PUBLIC_WEB3FORMS_KEY`). The key is not a secret: it is visible in the page and can only send mail to that inbox.
+The form sends each request to [Web3Forms](https://web3forms.com), which emails it to `hello@klozq.com`, the inbox that belongs to the key in `render.yaml` (`PUBLIC_WEB3FORMS_KEY`). The key is not a secret: it is visible in the page and can only send mail to that inbox.
 
 - **To use another inbox:** create a key for that email address at web3forms.com, replace the value in `render.yaml`, and push. Do not change it in the Render dashboard, because the value in the file comes back at the next sync.
 - **To close the form:** set the value to `""` and push.
@@ -184,7 +184,7 @@ The site shows the address in the footer, on the privacy, terms, security and bo
 
 **To move the mail to another company later**, replace the mail records with the ones that company gives you. The address stays the same, and the site needs no change.
 
-To send early access requests to this mailbox too, see step 7.
+Early access requests arrive in this mailbox too (step 7).
 
 ## 11. What the Render plan allows
 
