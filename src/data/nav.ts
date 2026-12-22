@@ -60,11 +60,11 @@ export const NAV: readonly NavItem[] = [
     icon: 'loop',
   },
   {
-    path: '/self-hosting/',
-    label: 'Self-hosting',
+    path: '/get-started/',
+    label: 'Get started',
     group: 'Product',
-    blurb: 'Deploy it in your own AWS account with the CDK',
-    icon: 'cloud',
+    blurb: 'From your API key to the first scored lead',
+    icon: 'bolt',
   },
   {
     path: '/security/',
@@ -361,7 +361,7 @@ export const MENUS: readonly Menu[] = [
           '/features/agent-crm/',
         ],
       },
-      { title: 'Platform', paths: ['/how-it-works/', '/self-hosting/', '/security/'] },
+      { title: 'Platform', paths: ['/get-started/', '/how-it-works/', '/security/'] },
     ],
     hub: '/features/',
   },
@@ -414,10 +414,10 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn]
     links: [
       { path: '/features/', label: 'Features' },
       { path: '/how-it-works/' },
+      { path: '/get-started/' },
       { path: '/integrations/', label: 'Integrations' },
       { path: '/tools/' },
       { path: '/use-cases/', label: 'Use cases' },
-      { path: '/self-hosting/' },
     ],
   },
   {

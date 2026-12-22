@@ -82,7 +82,7 @@ export function softwareApplication(opts: { route?: string; description?: string
     '@type': 'SoftwareApplication',
     name: SITE.name,
     applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Self-hosted on AWS',
+    operatingSystem: 'Any',
     description: opts.description ?? SITE.description,
     url: canonicalFor(opts.route ?? '/'),
     publisher: orgRef(),
@@ -168,7 +168,7 @@ export function itemList(items: ReadonlyArray<{ name: string; path?: string; url
 
 /**
  * TechArticle for guides and reference pages (integration guides, /tools/,
- * /self-hosting/). `headline` is the page's h1, word for word. The image is the
+ * /get-started/). `headline` is the page's h1, word for word. The image is the
  * page's share card unless another one is given.
  */
 export function techArticle(p: {

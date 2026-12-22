@@ -106,5 +106,13 @@ services:
         name: Cache-Control
         value: "public, max-age=31536000, immutable"
 
-    # No redirects or rewrites yet. Unknown paths get dist/404.html, which
-    # carries noindex. Add a redirect here whenever a published URL moves.
+    # Unknown paths get dist/404.html, which carries noindex. Add a redirect here
+    # whenever a published URL moves.
+    routes:
+      # The self-hosting page described a model klozq does not offer.
+      - type: redirect
+        source: /self-hosting/
+        destination: /get-started/
+      - type: redirect
+        source: /self-hosting
+        destination: /get-started/
