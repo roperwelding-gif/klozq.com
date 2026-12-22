@@ -175,9 +175,8 @@ const upFront: FeatureItem[] = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Multi-client prospecting"
     title="Lead generation for agencies, with every client kept apart"
-    lead={`Lead generation for agencies means many clients and no mixing. In ${N} every client is a tenant: a closed part of its own, with its own ICP and keys. The leads go straight into that client's CRM.`}
+    lead={`Lead generation for agencies means many clients and no mixing. In ${N} every client is a tenant: a closed workspace, with its own ICP and keys. The leads go straight into that client's CRM.`}
   >
     <WaitlistButton />
     <Button href="/security/" variant="secondary">Read how tenants are isolated</Button>
@@ -191,7 +190,6 @@ const upFront: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="Separation"
     title="Ask the same question for two clients"
     lead="Each session leaves out the companies in that client's CRM and scores against that client's ICP. Neither can tell that the other one asked."
   >
@@ -205,7 +203,6 @@ const upFront: FeatureItem[] = [
 
   <Section
     tone="muted"
-    eyebrow="Onboarding"
     title="Add a client in four steps"
     lead="A new client takes a tenant, a key, a CRM login and a folder. There is nothing to install."
   >
@@ -226,7 +223,6 @@ const upFront: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="Access"
     title="Decide who holds which key"
     lead="A key carries its client, its scopes and its expiry date. Hand them out per agent and per person, and you can take back one without touching the rest."
   >
@@ -246,7 +242,6 @@ const upFront: FeatureItem[] = [
   <Section
     tone="dark"
     glow
-    eyebrow="Reporting"
     title="Send a report that shows its work"
     lead="When a client asks why a company is on the list, the answer is already in their own CRM."
   >
@@ -272,7 +267,6 @@ const upFront: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="Offboarding"
     title="When a client leaves"
     lead="The results were never locked in here, so leaving is short."
   >
@@ -288,7 +282,7 @@ const upFront: FeatureItem[] = [
     </Callout>
   </Section>
 
-  <Section tone="muted" eyebrow="Up front" title="Four things to tell clients before you start">
+  <Section tone="muted" title="Four things to tell clients before you start">
     <FeatureList items={upFront} cols={2} />
   </Section>
 
@@ -297,10 +291,7 @@ const upFront: FeatureItem[] = [
   </Section>
 
   {/* STATUS */}
-  <CTABand
-    title="Once you are in, start with one client"
-    secondary={{ href: '/get-started/', label: 'See how to get started' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

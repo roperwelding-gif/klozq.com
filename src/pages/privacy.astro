@@ -78,7 +78,6 @@ const contents = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Legal"
     title={`${N} privacy policy, in plain words`}
     lead="This policy covers the website. You can read every page here without telling us who you are. The site collects the email address you send us in the waitlist form and, only if you accept cookies, which pages you read."
   >
@@ -217,10 +216,10 @@ const contents = [
               <strong>What it keeps.</strong> Your ICP profiles, your monitors, signals for 90 days, copies of the pages it read for 30 days, and your API keys as hashes. If a page names people, its copy does too, until it is deleted. So can a signal about a change on that page, and the last version of a page you monitor. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. You get a separate tenant there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
+              <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. You get a separate workspace there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
             </li>
             <li>
-              <strong>What the request logs hold.</strong> The method, the route, the status and the ids of the key and the tenant, for 30 days. Not the content of requests and answers, API keys, email addresses or page text.
+              <strong>What the request logs hold.</strong> The method, the route, the status and the ids of the key and the workspace, for 30 days. Not the content of requests and answers, API keys, email addresses or page text.
             </li>
             <li>
               <strong>Who decides.</strong> You do. If your agents collect details about people, you need a lawful reason for it, and you are responsible for following the law that applies to you.
@@ -250,13 +249,10 @@ const contents = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Related pages" paths={['/terms/', '/security/', '/faq/', '/beta/']} />
+    <RelatedLinks paths={['/terms/', '/security/', '/faq/', '/about/']} />
   </Section>
 
-  <CTABand
-    title="That is all of it"
-    secondary={{ href: '/terms/', label: 'Read the terms of use' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

@@ -76,7 +76,7 @@ const titleParts = p.title.split(/(\S+-\S+)/);
     </div>
   </article>
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Related reading" paths={[...p.related.map(postPath), '/blog/']} />
+    <RelatedLinks paths={[...p.related.map(postPath), '/blog/']} />
   </Section>
   <CTABand />
 </BaseLayout>

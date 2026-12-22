@@ -1,43 +1,87 @@
 ---
-// "Related" cards for 2 to 4 other pages, built from src/data/nav.ts (label,
-// blurb, icon), so link text is always the page's own name. Every page links
-// to its hub and 2 to 4 related pages; this is the usual way to do it.
+// A row of links to 2 to 4 other pages. The names come from src/data/nav.ts,
+// so link text is always the page's own name. Links only, without
+// descriptions: the page it stands on has said enough by then.
 import Icon from './Icon.astro';
-import { navItem } from '~/data/nav';
+import { menuLabel } from '~/data/nav';
 
 interface Props {
   paths: string[];
-  title?: string;
-  headingLevel?: 2 | 3;
   class?: string;
 }
 
-const { paths, title = 'Related', headingLevel = 2, class: className } = Astro.props;
-const Heading = `h${headingLevel}` as 'h2' | 'h3';
-const items = paths.map(navItem);
-const ItemHeading = headingLevel === 2 ? 'h3' : 'h4';
+const { paths, class: className } = Astro.props;
 ---
 
-<div class:list={['grid gap-5', className]}>
-  <Heading class="h3">{title}</Heading>
-  <ul
-    class:list={['m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2', items.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4']}
-    role="list"
-  >
+<div class:list={['related', className]}>
+  <h2 class="h3">Related</h2>
+  <ul role="list">
     {
-      items.map((item) => (
-        <li class="card is-link gap-2 p-5">
-          {item.icon && (
-            <span class="text-accent">
-              <Icon name={item.icon} size={20} />
-            </span>
-          )}
-          <ItemHeading class="card-title text-[1rem] leading-snug">
-            <a href={item.path}>{item.menuLabel ?? item.label}</a>
-          </ItemHeading>
-          {item.blurb && <p class="text-[0.875rem] leading-relaxed text-muted">{item.blurb}</p>}
+      paths.map((path) => (
+        <li>
+          <a href={path}>
+            <span>{menuLabel(path)}</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
         </li>
       ))
     }
   </ul>
 </div>
+
+<style>
+  .related {
+    display: grid;
+    gap: 0.75rem;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    border-top: 1px solid var(--border);
+  }
+  li:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding-block: 0.625rem;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  a :global(svg) {
+    flex: none;
+    color: var(--accent-text);
+  }
+  @media (min-width: 48rem) {
+    .related {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: 3rem;
+    }
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 2.25rem;
+    }
+    li,
+    li:last-child {
+      border: 0;
+    }
+    a {
+      gap: 0.5rem;
+      min-height: 2.75rem;
+    }
+  }
+</style>

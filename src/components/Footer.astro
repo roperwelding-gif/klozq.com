@@ -1,10 +1,10 @@
 ---
-// Site footer, laid out like DealArena's: one white card with the brand, two
-// link columns, the waitlist button and the legal links, closed by a thin
-// base bar. Below 768px the link columns fold into <details> rows, so they
-// work without JavaScript. Columns come from FOOTER_COLUMNS in
-// src/data/nav.ts; the header lists every page, the footer the main ones.
-// #footer-nav is also the no-JavaScript target of the header's "Menu" link.
+// Site footer: one white card with the brand, two link columns and the legal
+// links, closed by a thin base bar. Below 768px the link columns fold into
+// <details> rows, so they work without JavaScript. Columns come from
+// FOOTER_COLUMNS in src/data/nav.ts; the header lists every page, the footer
+// the main ones. #footer-nav is also the no-JavaScript target of the header's
+// "Menu" link.
 import { FOOTER_COLUMNS, menuLabel, type FooterColumn } from '~/data/nav';
 import { BETA, GTM_ID, LEGAL, SITE } from '~/data/site';
 import Badge from './Badge.astro';
@@ -18,8 +18,9 @@ interface Props {
 }
 
 const { route } = Astro.props;
-// Someone who has just joined is not asked again.
-const askToJoin = route !== '/thanks/';
+// The waitlist button. Pages with a closing band ask there already, and someone
+// who has just joined is not asked again.
+const askToJoin = ['/beta/', '/bot/', '/404'].includes(route);
 const year = new Date().getFullYear();
 const [product, company, legal] = FOOTER_COLUMNS;
 const label = (link: FooterColumn['links'][number]) => link.label ?? menuLabel(link.path);
@@ -29,7 +30,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
 <footer class="site-footer tone-light">
   <div class="wrap">
     <div class="foot-card">
-      <nav id="footer-nav" aria-label="Footer" class:list={['foot-grid', !askToJoin && 'foot-grid-joined']}>
+      <nav id="footer-nav" aria-label="Footer" class:list={['foot-grid', askToJoin && 'foot-grid-ask']}>
         <div class="foot-brand">
           <a href="/" class="foot-logo" aria-label={`${SITE.name} home`}>
             <Mark size={28} />
@@ -283,12 +284,14 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
   @media (min-width: 48rem) {
     .foot-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.6fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 2rem;
       padding: 2.25rem 2.25rem 1.875rem;
     }
-    .foot-grid-joined {
-      grid-template-columns: repeat(3, 1fr);
+    /* The button's column is as wide as the button, so its label never breaks. */
+    .foot-grid-ask {
+      grid-template-columns: 1fr 1fr auto 1fr;
+      column-gap: 1.5rem;
     }
     .foot-brand {
       grid-column: 1 / -1;
@@ -333,11 +336,11 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
   }
   @media (min-width: 64rem) {
     .foot-grid {
-      grid-template-columns: 1.6fr 1fr 1fr 1.4fr 1fr;
+      grid-template-columns: 1.6fr repeat(3, 1fr);
       gap: 2.25rem;
     }
-    .foot-grid-joined {
-      grid-template-columns: 1.6fr repeat(3, 1fr);
+    .foot-grid-ask {
+      grid-template-columns: 1.6fr 1fr 1fr auto 1fr;
     }
     .foot-brand {
       grid-column: auto;

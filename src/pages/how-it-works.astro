@@ -284,7 +284,6 @@ const sections = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="How it works"
     title={h1}
     lead={`You connect ${N} and your CRM to the same agent, such as Claude. The agent checks who you already have, ${N} finds, reads and scores the ones you do not, and the agent puts the good ones in your CRM.`}
   >
@@ -297,7 +296,6 @@ const sections = [
   <Section
     id="loop"
     tone="light"
-    eyebrow="The agent loop"
     title="Eight steps, from a market to your CRM"
     lead={`${N} and your CRM never talk to each other. Your agent sits between them, and you approve what it writes.`}
   >
@@ -318,7 +316,6 @@ const sections = [
   <Section
     id="architecture"
     tone="muted"
-    eyebrow="One request"
     title="One path for every request"
     lead={`An MCP call and a REST call go through the same gateway, the same function and the same rules. The service runs on AWS. Your side is an address and an API key.`}
   >
@@ -329,13 +326,12 @@ const sections = [
   <Section
     id="kept"
     tone="light"
-    eyebrow="What is kept"
     title="Your leads go to your agent, and that is it"
     lead={`${N} keeps what it needs to work for you between sessions. It does not keep what it finds.`}
   >
     <SplitList
       left={{ title: 'Not kept', icon: 'close', items: notKept }}
-      right={{ title: 'Kept, in your own tenant', icon: 'check', tone: 'quiet', items: kept }}
+      right={{ title: 'Kept, in your own workspace', icon: 'check', tone: 'quiet', items: kept }}
     />
     <p class="mt-8 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
       Backups go back 14 days. Request logs stay for 30 days, without page text, emails or keys. The people who run {N} can technically reach what is kept, as with any hosted service. <a href="/security/">Security at {N}</a> has the details.
@@ -345,7 +341,6 @@ const sections = [
   <Section
     id="reading"
     tone="muted"
-    eyebrow="Reading the web"
     title="A quick read, a real browser or a whole site"
     lead="Your agent picks the lightest way that does the job. The rules are the same for all three."
   >
@@ -367,7 +362,6 @@ const sections = [
     id="monitoring"
     tone="dark"
     glow
-    eyebrow="Monitoring"
     title="The watching carries on without an agent"
     lead="Monitors run on a schedule, hourly, daily or weekly. The schedule is ours, so nobody has to be in a chat for them to work."
   >
@@ -388,7 +382,6 @@ const sections = [
   <Section
     id="web-content"
     tone="light"
-    eyebrow="Web content"
     title="Page text arrives as data, not as orders"
     lead={`Web pages are written by strangers, and some of them write for AI agents. ${N} cleans the text and labels it before your agent reads a word.`}
   >
@@ -403,7 +396,7 @@ const sections = [
     </div>
   </Section>
 
-  <Section id="limits" tone="muted" eyebrow="Limits" title={`What ${N} leaves out`} lead="Better to know now than halfway through a project.">
+  <Section id="limits" tone="muted" title={`What ${N} leaves out`} lead="Better to know now than halfway through a project.">
     <FeatureList items={limits} cols={3} />
   </Section>
 
@@ -411,5 +404,5 @@ const sections = [
     <RelatedLinks paths={['/get-started/', '/integrations/crm/', '/features/web-scraping/', '/security/']} />
   </Section>
 
-  <CTABand title="Put your agent to work on a real market" secondary={{ href: '/get-started/', label: 'Read the get-started guide' }} />
+  <CTABand />
 </BaseLayout>

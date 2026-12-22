@@ -176,7 +176,6 @@ const session: TerminalLine[] = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Lead enrichment"
     title="A lead enrichment API that shows its sources"
     lead={`Give this lead enrichment API a website and get a company profile. Give it a person and their company, and get a work email. Every result comes with its source and the date, and every score with its reasons.`}
   >
@@ -193,7 +192,6 @@ const session: TerminalLine[] = [
 
   <Section
     tone="light"
-    eyebrow="Three tools"
     title="What do they do, who do I call, and do they fit?"
     lead="Three questions about every lead, and a tool for each one."
   >
@@ -220,7 +218,6 @@ const session: TerminalLine[] = [
   <Section
     tone="dark"
     glow
-    eyebrow="Website analysis"
     title={`What ${N} reads from a website`}
     lead="It takes the homepage and a few key pages, then the company's public job board. Nothing behind a login, and robots.txt is always honored."
   >
@@ -239,7 +236,6 @@ const session: TerminalLine[] = [
   <Section tone="light">
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">Your CRM</p>
         <h2 class="h2">Fill the gaps in the CRM you already have</h2>
         <p>
           Enrichment is not only for new leads. Your agent looks for empty fields in your CRM, {N} reads the websites, and the agent fills in what it
@@ -260,7 +256,6 @@ const session: TerminalLine[] = [
   <Section tone="muted">
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">ICP scoring</p>
         <h2 class="h2">A score you can argue with</h2>
         <p>
           Your ICP profile sets the criteria and their weights: industry, headcount, revenue, location, funding, hiring, technologies and keywords, plus
@@ -280,7 +275,6 @@ const session: TerminalLine[] = [
 
   <Section
     tone="light"
-    eyebrow="The API"
     title="Plain JSON in, plain JSON out"
     lead="Your agent uses these as tools. Your own code can call the same thing over REST."
   >
@@ -299,7 +293,7 @@ const session: TerminalLine[] = [
     </p>
   </Section>
 
-  <Section tone="muted" eyebrow="Limits" title="What it is not">
+  <Section tone="muted" title="What it is not">
     <div class="grid gap-x-12 gap-y-6 md:grid-cols-3">
       <p>
         <strong class="block text-fg">Not a contact database</strong>
@@ -318,10 +312,8 @@ const session: TerminalLine[] = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks
-      paths={['/integrations/crm/', '/features/lead-sourcing/', '/features/web-scraping/', '/features/signal-monitoring/']}
-    />
+    <RelatedLinks paths={['/integrations/crm/', '/features/lead-sourcing/', '/features/web-scraping/', '/features/signal-monitoring/']} />
   </Section>
 
-  <CTABand title="Know where every fact came from" />
+  <CTABand />
 </BaseLayout>

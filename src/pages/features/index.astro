@@ -118,7 +118,6 @@ const promptPage: Record<string, string> = {
   })}
 >
   <PageHero
-    eyebrow="Features"
     title="One lead intelligence platform, five jobs for your agent"
     lead={`${N} is a lead intelligence platform with your agent at the controls. It finds companies, scrapes and crawls websites, fills in the details, watches for changes and sizes up the competition. The results go into the CRM you already have.`}
   >
@@ -144,7 +143,6 @@ const promptPage: Record<string, string> = {
   <Section tone="muted" spacing="tight">
     <div class="grid gap-3.5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-16">
       <div class="section-head mb-0 content-start">
-        <p class="eyebrow">The foundation</p>
         <h2 class="h2">All five jobs run on live web intelligence and context</h2>
       </div>
       <div class="grid content-end gap-3.5">
@@ -161,7 +159,6 @@ const promptPage: Record<string, string> = {
 
   <Section
     tone="light"
-    eyebrow="The jobs"
     title="Five jobs, side by side"
     lead="Each job is a small set of tools with a page of its own. Start with the one that costs you the most time."
   >
@@ -170,7 +167,6 @@ const promptPage: Record<string, string> = {
 
   <Section
     tone="muted"
-    eyebrow="Together"
     title="From a search to your CRM"
     lead={`Your agent carries the results from one job to the next, and the good ones into your CRM. ${N} never touches the CRM and does not keep your leads.`}
   >
@@ -183,7 +179,6 @@ const promptPage: Record<string, string> = {
   <Section
     tone="dark"
     glow
-    eyebrow="Prompts"
     title="Not sure where to start? Start with a prompt"
     lead="Five prompts walk an agent through a whole job, step by step. In Claude Code they show up as slash commands."
   >
@@ -234,10 +229,10 @@ const promptPage: Record<string, string> = {
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/integrations/crm/', '/how-it-works/', '/tools/', '/use-cases/']} title="Where to go next" />
+    <RelatedLinks paths={['/integrations/crm/', '/how-it-works/', '/tools/', '/use-cases/']} />
   </Section>
 
-  <CTABand title="Pick a job and hand it over" />
+  <CTABand />
 </BaseLayout>
 
 <style>

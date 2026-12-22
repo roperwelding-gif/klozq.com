@@ -97,7 +97,7 @@ const types = [
 
 const limits = [
   { value: '10 min', text: 'The scheduler looks for due monitors every 10 minutes. This is steady watching, not real time.' },
-  { value: '500', text: 'Monitors per tenant today, and up to 20 of them can be searches. Paused ones count too.' },
+  { value: '500', text: 'Monitors per workspace today, and up to 20 of them can be searches. Paused ones count too.' },
   { value: '5 misses', text: 'Five failed runs in a row stop a monitor and raise a `monitor_error` signal, so it never dies quietly.' },
   { value: '90 days', text: 'How long a signal is kept. What matters belongs in your CRM by then, and your agent puts it there.' },
 ];
@@ -105,7 +105,6 @@ const limits = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Signal monitoring"
     title="Sales signal monitoring on a schedule, not a prompt"
     lead={`An agent only knows what it looked at last. Sales signal monitoring covers the time in between: ${N} keeps checking while your agent is offline, and leaves a signal when something changes.`}
   >
@@ -126,7 +125,6 @@ const limits = [
 
   <Section
     tone="light"
-    eyebrow="Monitors"
     title="Five kinds of monitor"
     lead="Each watches one thing well. A schedule picks up whatever is due, whether or not an agent is connected."
   >
@@ -177,7 +175,7 @@ const limits = [
       status && (
         <Callout title="Which kinds run today" class="mt-6 max-w-3xl">
           <p>
-            {SITE.stage}. {status}
+            {status}
             {bundlePending && (
               <Fragment>
                 {' '}
@@ -193,7 +191,6 @@ const limits = [
   <Section tone="muted">
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">Setup</p>
         <h2 class="h2">Watch ten companies with one call</h2>
         <p>
           Your agent takes the websites from your CRM, and <code class="text-[0.9em] text-fg">watch_companies</code> sets up a bundle of monitors for up
@@ -219,7 +216,6 @@ const limits = [
 
   <Section
     tone="light"
-    eyebrow="Noise"
     title="Quiet by design"
     lead="Websites change all the time, and most of it does not matter to you. These rules keep the inbox short."
   >
@@ -232,7 +228,6 @@ const limits = [
   <Section
     tone="dark"
     glow
-    eyebrow="Triage"
     title="Every signal has a type and a strength"
     lead="Strength runs from 1 to 5. An event it recognizes in a feed starts at 4, a page change at 3, anything it does not recognize at 2."
   >
@@ -265,7 +260,6 @@ const limits = [
 
   <Section
     tone="light"
-    eyebrow="Limits"
     title="What to expect from it"
     lead="Four numbers to plan with."
   >
@@ -282,12 +276,10 @@ const limits = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      paths={['/integrations/crm/', '/blog/buying-signals-to-monitor/', '/features/competitive-intelligence/', '/features/web-scraping/']}
-    />
+    <RelatedLinks paths={['/integrations/crm/', '/blog/buying-signals-to-monitor/', '/features/competitive-intelligence/', '/features/web-scraping/']} />
   </Section>
 
-  <CTABand title="Stop refreshing their pricing page" />
+  <CTABand />
 </BaseLayout>
 
 <style>

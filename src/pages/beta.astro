@@ -7,8 +7,8 @@
 //
 // "Full" is about the first group. Nobody uses the product yet, so say nothing
 // about customers, users or numbers, and promise nothing about a spot, a date,
-// support, uptime, price or contract terms. When more spots open, change the
-// headline, the text under it and BETA in src/data/site.ts.
+// support, uptime, price or contract terms. What to change when more spots
+// open: README.md, "Forms".
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
@@ -121,14 +121,13 @@ const haveReady: FeatureItem[] = [
 
   <Section
     tone="muted"
-    eyebrow="Once you are in"
     title="What an invite gets you"
-    lead={`You get in while ${N} is still being built. The rough edges are included, and so are the people who build it.`}
+    lead={`Use ${N} while it is still invite only.`}
   >
     <FeatureList items={included} cols={2} />
   </Section>
 
-  <Section tone="light" eyebrow="Who it suits" title="Is this beta for you?" lead={`${N} is not for everyone yet. Better to find out here than after an invite.`}>
+  <Section tone="light" title="Is this beta for you?" lead={`${N} is not for everyone yet. Better to find out here than after an invite.`}>
     <PairList
       columns={[
         { title: 'A good fit if', icon: 'check', items: goodFit },
@@ -142,7 +141,7 @@ const haveReady: FeatureItem[] = [
       <div class="grid content-start gap-8">
         <div class="grid gap-3">
           <h2 class="h2">After you join</h2>
-          <p class="text-body">Four steps. The first is one field.</p>
+          <p class="text-body">Four steps to your first companies.</p>
         </div>
         <Steps steps={next} />
       </div>
@@ -157,7 +156,7 @@ const haveReady: FeatureItem[] = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="Before you decide" paths={['/how-it-works/', '/integrations/crm/', '/features/web-scraping/', '/security/']} />
+    <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/features/web-scraping/', '/security/']} />
   </Section>
 </BaseLayout>
 
@@ -206,6 +205,23 @@ const haveReady: FeatureItem[] = [
       margin-top: 2.25rem;
     }
   }
+  /* On a laptop, or a tablet on its side, the question about cookies stands next
+     to the form (34rem wide, in the middle) and not over its button. */
+  @media (min-width: 64rem) {
+    :global(body:has(.beta-hero) .consent) {
+      max-width: min(27rem, 50% - 19.25rem);
+    }
+  }
+  /* Where that makes it narrow it can be 29rem high, and CookieConsent.astro
+     keeps 17rem free for it. So links and the footer get the rest. */
+  @media (min-width: 64rem) and (max-width: 76.99rem) {
+    :global(html:has(.beta-hero):has(.consent:not([hidden])) a) {
+      scroll-margin-bottom: 12rem;
+    }
+    :global(html:has(.beta-hero):has(.consent:not([hidden])) .site-footer) {
+      padding-bottom: 29rem;
+    }
+  }
   @media (max-width: 39.99rem) {
     /* The first screen is the form and nothing else. A tall phone has room to
        spare, and part of it goes above the headline. */
@@ -213,7 +229,7 @@ const haveReady: FeatureItem[] = [
       min-height: calc(100svh - var(--header-h));
     }
     :global(.beta-hero .wrap) {
-      padding-top: clamp(2rem, 50svh - 18.75rem, 6rem);
+      padding-top: clamp(1rem, 50svh - 18.75rem, 6rem);
     }
     /* The breadcrumb is there for screen readers and search engines. It shows
        itself when the keyboard gets to its link. */

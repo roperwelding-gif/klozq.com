@@ -139,6 +139,8 @@ The form sends each email address to [Web3Forms](https://web3forms.com), which e
 - **To use another inbox:** create a key for that email address at web3forms.com, replace the value in `render.yaml`, and push. Do not change it in the Render dashboard, because the value in the file comes back at the next sync.
 - **To switch the form off:** set the value to `""` and push. It then says how to join by email.
 - **When someone wants to get off the list:** delete the email, and ask Web3Forms to delete its copy. The privacy policy promises this, so find out how it works in your Web3Forms account before the first sign-up arrives.
+- **When you invite someone:** the site promises an admin API key, the two addresses (MCP and REST) and a plain list of which tools are ready.
+- **When the beta is over and you no longer need the list:** delete the sign-up emails. The privacy policy promises this too.
 - **Before a big announcement:** the no-cost plan of Web3Forms is said to stop at 250 sign-ups a month. Check [web3forms.com/pricing](https://web3forms.com/pricing) first.
 - **When more spots open:** [README.md](README.md), "Forms", says which lines to change on the site.
 
@@ -182,7 +184,7 @@ When a part of klozq is finished, update what the site says about it: [README.md
 - under **Mail Settings**, set to **Custom MX**: the two MX records, `mx01.mail.icloud.com.` and `mx02.mail.icloud.com.`, both with Host `@` and priority 10. Leave the setting on Custom MX: another choice there replaces them, and mail stops arriving.
 - under **Host Records**: the TXT and CNAME records Apple lists. They prove that the domain is yours and help keep your mail out of spam folders.
 
-The site shows the address in the footer, on the privacy, terms, security and bot pages, in the REST guide, in `llms.txt` and in the data search engines read. It is in one place: `email` under `LEGAL` in `src/data/site.ts`. Change it there and push.
+The site shows the address in the footer, on several pages, in the waitlist form when it cannot send, in `llms.txt` and in the data search engines read. It is in one place: `email` under `LEGAL` in `src/data/site.ts`. Change it there and push.
 
 **To move the mail to another company later**, replace the mail records with the ones that company gives you. The address stays the same, and the site needs no change.
 

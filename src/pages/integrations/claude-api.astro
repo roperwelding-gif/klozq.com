@@ -256,7 +256,6 @@ const limits: FeatureItem[] = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="Claude API guide"
     title={h1}
     lead={`Run prospecting from your own code: a nightly job, a queue worker, an internal tool. With the MCP connector you send one request to the Claude API. Anthropic connects to ${N}, lets Claude use its tools and returns the finished answer.`}
   >
@@ -267,7 +266,6 @@ const limits: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="How it works"
     title="One request, no tool loop to write"
     lead="With ordinary tool use, your code runs every tool and sends the result back. Here Anthropic does that part."
   >
@@ -293,7 +291,6 @@ const limits: FeatureItem[] = [
     id="example"
     tone="dark"
     glow
-    eyebrow="Full example"
     title="Ten new companies in, the best five out"
     lead="Your code says who is already in the CRM. Claude finds ten companies that are not, scores them and returns the best five with their sources."
   >
@@ -335,7 +332,6 @@ const limits: FeatureItem[] = [
   <Section tone="muted">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <div class="section-head mb-0">
-        <p class="eyebrow">Your CRM</p>
         <h2 class="h2">Two ways to get the results in</h2>
         <p class="lead">{N} returns the companies and keeps no copy. Where they go next is up to you.</p>
         <div class="grid gap-5 pt-2">
@@ -360,7 +356,7 @@ const limits: FeatureItem[] = [
     </div>
   </Section>
 
-  <Section tone="light" eyebrow="Stop reasons" title="Two endings your code should expect">
+  <Section tone="light" title="Two endings your code should expect">
     <div class="endings grid gap-10 lg:grid-cols-2 lg:gap-12">
       <div class="ending">
         <h3 class="h3"><code>pause_turn</code>: not done yet</h3>
@@ -385,7 +381,6 @@ const limits: FeatureItem[] = [
   <Section tone="muted">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <div class="section-head mb-0">
-        <p class="eyebrow">Guardrails</p>
         <h2 class="h2">Give an unattended job a short list of tools</h2>
         <p class="lead">Nobody is watching at 3 am. Decide beforehand what Claude may touch, in two places.</p>
         <div class="grid gap-5 pt-2">
@@ -416,7 +411,7 @@ const limits: FeatureItem[] = [
     </div>
   </Section>
 
-  <Section tone="light" eyebrow="Limits" title="Good to know before you build on it">
+  <Section tone="light" title="Good to know before you build on it">
     <FeatureList items={limits} cols={2} />
     <p class="mt-10 text-body">
       The details live in
@@ -425,16 +420,10 @@ const limits: FeatureItem[] = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      title="Read next"
-      paths={['/integrations/', '/integrations/crm/', '/integrations/rest-api/', '/use-cases/gtm-engineering/']}
-    />
+    <RelatedLinks paths={['/integrations/', '/integrations/crm/', '/integrations/rest-api/', '/use-cases/gtm-engineering/']} />
   </Section>
 
-  <CTABand
-    title="Put prospecting on a schedule"
-    secondary={{ href: '/get-started/', label: 'See how to get started' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

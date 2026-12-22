@@ -3,8 +3,9 @@
 // Every claim here is backed by the product docs and code; keep it that way.
 // The product is a hosted service: its makers run it on AWS, and readers
 // connect with an API key. Nothing here may ask them to install or host it.
+// Short on purpose: each section says one thing and links to the page that
+// says the rest. How the site is written: COMPONENTS.md, "Copy rules".
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
 import CTABand from '~/components/CTABand.astro';
@@ -13,21 +14,19 @@ import FeatureList from '~/components/FeatureList.astro';
 import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
-import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
-import ToolChip from '~/components/ToolChip.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
-import SpecGrid from '~/components/features/SpecGrid.astro';
-import SplitList from '~/components/usecases/SplitList.astro';
 import { SITE } from '~/data/site';
-import { PROMPTS, TOOLS, toolsByScopeSet } from '~/data/tools';
+import { stillBeingFinished } from '~/data/status';
+import { PROMPTS, TOOLS } from '~/data/tools';
 import { softwareApplication } from '~/lib/schema';
 import type { IconName } from '~/lib/icons';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const toolNote = stillBeingFinished();
 
 // The counts add up: 16 + 4 new companies, 20 scored, 5 + 7 added.
 const session: TerminalLine[] = [
@@ -35,119 +34,73 @@ const session: TerminalLine[] = [
     kind: 'prompt',
     text: 'Find logistics software companies in Germany that fit our ICP. Leave out everyone who is already in HubSpot.',
   },
-  { kind: 'call', tool: 'your CRM: search', detail: '41 logistics companies in there · domains noted' },
-  { kind: 'call', tool: 'find_companies', detail: '16 new · 9 left out, already in your CRM' },
-  { kind: 'call', tool: 'scrape_page', detail: 'tradefair.example/exhibitors · 38 rows · 4 more new ones' },
-  { kind: 'call', tool: 'analyze_company ×20', detail: 'websites read · technologies, hiring, contact points' },
-  { kind: 'call', tool: 'evaluate_icp', detail: '20 scored · tier A 5 · B 7 · C 5 · D 3' },
-  { kind: 'reply', text: '12 of the 20 are a good fit. Shall I add them to HubSpot, each with its score, the reason and the source?' },
+  { kind: 'call', tool: 'your CRM: search', detail: '41 logistics companies found' },
+  { kind: 'call', tool: 'find_companies', detail: '16 new, 9 already in your CRM' },
+  { kind: 'call', tool: 'scrape_page', detail: 'exhibitor list, 38 rows, 4 more new ones' },
+  { kind: 'call', tool: 'analyze_company ×20', detail: 'technologies, open roles, contacts' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '20 scored, 5 in tier A, 7 in tier B' },
+  { kind: 'reply', text: '12 of the 20 are a good fit. Shall I add them to HubSpot with their score and source?' },
   { kind: 'prompt', text: 'Yes, go ahead.' },
-  { kind: 'call', tool: 'your CRM: create', detail: '12 companies added · score, reason and source on each' },
+  { kind: 'call', tool: 'your CRM: create', detail: '12 companies added' },
 ];
 
-const crmSteps: FeatureItem[] = [
+const features: Array<{ href: string; title: string; icon: IconName; body: string }> = [
   {
-    icon: 'search',
-    title: 'Your agent checks who is in it',
-    body: 'Before it searches, it looks in your CRM. You decide who counts: everyone, or only customers and open deals.',
+    href: '/features/live-web-intelligence/',
+    title: 'Live web intelligence',
+    icon: 'pulse',
+    body: 'Company websites, prices, open roles and news, read when your agent asks. Every page comes with its link and date.',
   },
   {
+    href: '/features/lead-sourcing/',
+    title: 'Lead sourcing',
     icon: 'target',
-    title: `${N} finds who is not`,
-    body: 'The companies you already have are left out of the search. New ones are read, enriched and scored.',
+    body: 'Describe the companies you want and get new ones back, without the ones already in your CRM.',
   },
   {
-    icon: 'database',
-    title: 'The good ones go in, with their source',
-    body: 'Your agent adds the company and the person: score, reason, source link and work email. Claude asks before it writes, unless you allowed it.',
+    href: '/features/web-scraping/',
+    title: 'Web scraping and crawling',
+    icon: 'globe',
+    body: 'Scrape one page or crawl a whole website, including pages that need JavaScript.',
+  },
+  {
+    href: '/features/lead-enrichment/',
+    title: 'Lead enrichment',
+    icon: 'layers',
+    body: 'Turn a website into a company profile with technologies and open roles. Add work emails and a fit score.',
+  },
+  {
+    href: '/features/signal-monitoring/',
+    title: 'Signal monitoring',
+    icon: 'radar',
+    body: 'Watch pricing pages, job boards and news on a schedule for funding, hiring and product launches.',
+  },
+  {
+    href: '/features/competitive-intelligence/',
+    title: 'Competitive intelligence',
+    icon: 'compass',
+    body: 'See which competitor a prospect already uses, and follow what your rivals change.',
   },
 ];
+
 const crms = ['HubSpot', 'Salesforce', 'Pipedrive', 'Zoho CRM', 'Attio', 'Close', 'monday.com'];
 
-// What an agent can know, and how far each source goes. The first two are not
-// ours, so their cards are plain, like "Into your CRM" further down.
-const sources: Array<{ title: string; icon: IconName; reach: string; body: string; class?: string }> = [
+const steps: Step[] = [
   {
-    title: 'The AI model',
-    icon: 'agent',
-    reach: 'Ends with its training',
-    body: 'What it learned about the world. Nothing from this week.',
-    class: 'card-plain',
-  },
-  {
-    title: 'Your CRM',
-    icon: 'database',
-    reach: 'Ends with the last note',
-    body: 'What your team wrote down: deals, notes, who said what.',
-    class: 'card-plain',
-  },
-  {
-    title: N,
-    icon: 'pulse',
-    reach: 'Read when your agent asks',
-    body: 'What the web says now: websites, prices, open roles and news. And what changed on the pages it watches for you.',
-    // Alone on the second row of a tablet.
-    class: 'sm:col-span-2 lg:col-span-1',
-  },
-];
-const contextPoints = [
-  { term: 'With its source', text: 'Every page brings its address and the time it was read, so you can check it.' },
-  { term: 'Ready to use', text: 'Clean text without menus or scripts, in parts your agent can handle. Or a company profile.' },
-  {
-    term: 'About your market',
-    text: `Save your ideal customer and your competitors once. ${N} uses them to find, profile and score companies.`,
-  },
-];
-
-// Where a page comes from and when it was read is in the section above ("With its
-// source"), so nothing here says it again.
-const pillars: FeatureItem[] = [
-  {
-    icon: 'globe',
-    title: 'It reads pages the way a visitor sees them',
-    body: 'Pages open in a real browser, so JavaScript runs. It can click "load more", scroll and wait first. PDF and Office files become clean text too.',
-    tools: ['scrape_page', 'crawl_site'],
-  },
-  {
-    icon: 'check-circle',
-    title: 'Every score explains itself',
-    body: 'Companies are scored against your ICP profile, with a reason per criterion. When too little is known, it says so instead of guessing.',
-    tools: ['evaluate_icp'],
-  },
-  {
-    icon: 'radar',
-    title: 'It keeps watching when your agent is off',
-    body: "Monitors check pages, feeds, job boards, searches and websites on a schedule. Changes become signals, waiting for your agent's next session.",
-    tools: ['save_monitor', 'list_signals'],
-  },
-  {
-    icon: 'shield',
-    title: 'It knows where to stop',
-    body: 'Public pages only. robots.txt is always honored, and a bot check counts as a no. LinkedIn is blocked, and nothing behind a login is read.',
-    tools: ['fetch_page'],
-  },
-];
-
-const loop: Step[] = [
-  {
-    title: 'Check your CRM',
-    body: 'Your agent looks up who is already in there, so nobody goes in twice.',
+    title: 'Describe who you want',
+    body: "Tell your agent what kind of companies you're after, or save your ideal customer once as a profile.",
   },
   {
     title: 'Find new companies',
-    body: 'From your own description or your ICP profile, with `find_companies`. The ones you have are left out.',
+    body: `${N} searches the web and scrapes lists and directories. Companies already in your CRM are left out.`,
   },
   {
-    title: 'Scrape and crawl',
-    body: 'An exhibitor list, a directory, a whole website: `scrape_page` and `crawl_site` turn it into text and rows.',
+    title: 'Research and score them',
+    body: `${N} reads each website, looks up work emails and gives every company a fit score with the reasons.`,
   },
   {
-    title: 'Enrich and score',
-    body: '`analyze_company` builds the profile, `find_emails` finds the work email and `evaluate_icp` scores the fit.',
-  },
-  {
-    title: 'Into your CRM',
-    body: 'You say yes, and your agent adds the good ones with their score, reason and source.',
+    title: 'Add them to your CRM',
+    body: `You pick the good ones and your agent adds them. ${N} can keep watching them for changes.`,
   },
 ];
 
@@ -156,129 +109,79 @@ const integrations: Array<{ href: string; title: string; icon: IconName; body: s
     href: '/integrations/claude-code/',
     title: 'Claude Code',
     icon: 'terminal',
-    body: 'One <code>claude mcp add</code> command with your key in a header. The prompts show up as slash commands.',
+    body: `Add ${N} with one command. Its prompts show up as slash commands.`,
   },
   {
     href: '/integrations/claude-desktop/',
     title: 'claude.ai and Claude Desktop',
     icon: 'window',
-    body: 'Add a custom connector with the MCP address and your key in an <code>Authorization</code> request header.',
+    body: `Add ${N} as a custom connector with your API key.`,
   },
   {
     href: '/integrations/claude-api/',
     title: 'Claude API',
     icon: 'code',
-    body: 'Let Claude use the tools from your own code through the MCP connector in the Messages API, which is a beta at Anthropic.',
+    body: "Use the tools in your own code through Anthropic's MCP connector, which is in beta.",
   },
   {
     href: '/integrations/rest-api/',
     title: 'REST and OpenAPI',
     icon: 'braces',
-    body: 'List tools with <code>GET /v1/tools</code>, call them with <code>POST /v1/tools/{name}</code>, or load the OpenAPI documents.',
+    body: "Call the same tools from agents that don't use MCP.",
   },
 ];
 
 const security: FeatureItem[] = [
   {
     icon: 'database',
-    title: 'Your leads are not kept',
-    body: `The companies, people and emails ${N} finds go to your agent and are not stored. Neither are the scores, or the lists of who to leave out.`,
+    title: "Your leads aren't stored",
+    body: `The companies, people and emails ${N} finds go to your agent.`,
+  },
+  {
+    icon: 'globe',
+    title: 'Public pages only',
+    body: `${N} follows robots.txt and never opens LinkedIn or anything behind a login.`,
   },
   {
     icon: 'lock',
-    title: 'Your CRM stays out of reach',
-    body: `${N} never connects to your CRM and never sees its login. What your agent may do in there is set in the CRM and in Claude.`,
+    title: 'Your own workspace',
+    body: "Your profiles and monitors are kept apart from everyone else's, and API keys are stored only as hashes.",
   },
-  {
-    icon: 'shield',
-    title: 'Only the public web',
-    body: 'The address and robots.txt are checked before a page is opened. No private addresses, no logins, no LinkedIn.',
-  },
-  {
-    icon: 'eye-off',
-    title: 'Page text stays data',
-    body: 'Web text arrives wrapped as untrusted, so your agent can tell what a page says from what you asked.',
-  },
-  {
-    icon: 'fingerprint',
-    title: 'Your workspace, kept apart',
-    body: 'It is a separate tenant, and the tenant comes only from the verified API key. Nothing in a request can point it at another one.',
-  },
-  {
-    icon: 'key',
-    title: 'Keys stored only as hashes',
-    body: 'Random 256-bit keys, kept as SHA‑256 hashes and compared in constant time. Each has its own scopes, and expires after 180 days by default.',
-  },
-];
-
-// The band about the hosted service. Backups: 14 days, of the table with the
-// profiles, monitors and signals; page copies are not in them.
-const weRun = [
-  'The API and the MCP server your agent connects to',
-  'The web work: searching, scraping, crawling, and the checks before each page',
-  'The schedule that runs your monitors while your laptop is closed',
-  'Storage for your ICP profiles, monitors and signals, with 14 days of backups',
-  'The updates: a finished tool shows up for every key that has its scopes',
-];
-const youBring = [
-  'An agent that does the thinking: Claude, or any other that speaks MCP or REST',
-  'Your CRM, connected to that same agent',
-  'An API key, which comes with your invite',
-  'A few lines about the customers you want',
-  'The say over what goes into your CRM, and a lawful reason to keep data about people',
 ];
 
 const faqs = [
   {
     q: 'What do I need to start?',
-    a: '<p>An invite to the beta, and an agent such as Claude. The invite gets you an API key and the addresses to connect to. There is nothing to install or host.</p><p>The <a href="/get-started/">get-started guide</a> walks through the first hour.</p>',
-  },
-  {
-    q: 'Does it work with my CRM?',
-    a: `<p>Yes, if your agent can reach it. Claude has connectors for HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com. Zapier and Make reach most others, and your own code can write to any CRM with an API.</p><p>None of those? Your agent hands you a CSV file, which every CRM imports. More on <a href="/integrations/crm/">using ${N} with your CRM</a>.</p>`,
-  },
-  {
-    q: `Does ${N} keep my leads?`,
-    a: `<p>No. The companies, people and emails it finds go to your agent and are not stored.</p><p>It does keep what it needs to work for you: your ICP profiles, your monitors, their signals for 90 days, and copies of the pages it read for 30 days. That sits in ${N}'s own AWS account, in a tenant of your own. The people who run ${N} can technically reach it, as with any hosted service.</p>`,
-  },
-  {
-    q: 'Can it scrape any website?',
-    a: '<p>Any public page that allows it: one page, a section or a whole site, also when the page needs JavaScript. robots.txt is always honored. LinkedIn, pages behind a login and pages that answer with a bot check are off limits.</p>',
+    a: '<p>A beta invite and an AI agent such as Claude. The invite comes with an API key and the addresses to connect to. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
   },
   {
     q: 'Do I have to use Claude?',
-    a: '<p>No. Claude connects over MCP, and so can any other MCP client. Agents that do not speak MCP call the same tools over REST, described by OpenAPI documents.</p>',
+    a: "<p>No. Any agent that supports MCP can connect. Agents that don't can use the REST API.</p>",
+  },
+  {
+    q: `Does ${N} keep my leads?`,
+    a: `<p>No. They go to your agent. ${N} keeps your profiles and monitors, their signals for 90 days, and copies of the pages it read for 30 days.</p>`,
   },
   {
     q: 'What does it cost?',
-    a: '<p>There is no published price yet. The AI model your agent uses is billed by its own provider.</p>',
+    a: "<p>We haven't published prices yet. The AI model your agent uses is billed by its own provider.</p>",
   },
 ];
-
-// Tool chips grouped by the exact scopes a key needs.
-const scopeBlurb: Record<string, string> = {
-  web: 'Go out to the web: find companies, scrape, crawl, analyze and look up work emails.',
-  read: 'Score companies, follow crawls, and read signals, monitors and page copies.',
-  write: 'Change your ICP profile, and mark signals as handled.',
-  'web+write': 'Set up monitors and run them.',
-};
-const byKey = Object.fromEntries(toolsByScopeSet().map((b) => [b.key, b]));
-const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
 ---
 
 <BaseLayout jsonLd={softwareApplication()}>
   <PageHero
     size="lg"
-    eyebrow={`${SITE.status} · MCP and REST`}
-    lead={`${N} is GTM sales software for AI agents: an API and an MCP server. Connect Claude or any other agent and say who you are looking for. ${N} searches, scrapes and crawls the web, finds the companies and people that fit, enriches and scores them, and watches them for buying signals.`}
+    eyebrow={SITE.status}
+    lead={`${N} is GTM sales software with an API and an MCP server. Connect Claude or any other AI agent and tell it who you're looking for. ${N} searches, scrapes and crawls the web to find companies and people that fit, enriches and scores them, and watches them for buying signals.`}
   >
     <Fragment slot="title">Lead intelligence <span class="text-violet-300">for AI agents</span></Fragment>
     <WaitlistButton class="w-full sm:w-auto" />
     <Button href="/how-it-works/" variant="secondary" class="w-full sm:w-auto">See how it works</Button>
     <ul slot="meta" class="m-0 grid list-none gap-2 p-0 pt-1 text-[0.875rem] text-muted sm:flex sm:flex-wrap sm:gap-x-6" role="list">
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Works with any CRM</li>
-      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Nothing to install or host</li>
-      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} MCP tools and {PROMPTS.length} prompts</li>
+      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Nothing to install</li>
+      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} tools and {PROMPTS.length} prompts</li>
     </ul>
     <div slot="aside" class="hero-aside">
       <svg class="hero-rings" viewBox="0 0 900 900" fill="none" aria-hidden="true" focusable="false">
@@ -291,16 +194,35 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
   </PageHero>
 
   <Section
-    id="crm"
+    id="features"
     tone="light"
-    eyebrow="Your CRM"
-    title="Works with the CRM you already have"
-    lead={`Connect ${N} and your CRM to the same agent. The agent carries the leads across, so there is nothing to sync and nothing to move.`}
+    title={`What ${N} does`}
+    lead="It feeds your agent live web intelligence and context, so your agent can find and research leads for you."
   >
-    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
-      <FeatureList items={crmSteps} cols={1} />
+    <Grid cols={3} as="ul">
+      {
+        features.map((f) => (
+          <Card as="li" href={f.href} icon={f.icon} title={f.title}>
+            <p>{f.body}</p>
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  <Section id="crm" tone="muted" title="Works with the CRM you already have">
+    <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+      <div class="grid gap-5">
+        <p class="lead">
+          Connect {N} and your CRM to the same agent. It checks who's already in your CRM, asks {N} for companies that aren't, and adds the
+          ones you want with a score and a source.
+        </p>
+        <p class="text-body">{N} never connects to your CRM itself, and it doesn't store your leads.</p>
+        <p>
+          <a href="/integrations/crm/" class="link-arrow">How it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
       <div class="card gap-5 p-6 sm:p-7">
-        <h3 class="h3">Any CRM your agent can reach</h3>
         <ul class="m-0 flex list-none flex-wrap gap-2 p-0" role="list">
           {
             crms.map((name) => (
@@ -309,193 +231,63 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
           }
         </ul>
         <p class="text-[0.9375rem] leading-relaxed text-body">
-          Claude has a connector for each of these. Zapier and Make reach most other CRMs, your own code can use any CRM with an API, and a CSV file works everywhere.
+          Claude has a connector for each of these. Zapier and Make reach most other CRMs, and a CSV file works everywhere.
         </p>
-        <p class="flex gap-3 border-t border-line pt-5 font-semibold leading-relaxed text-fg">
-          <Icon name="lock" size={20} class="mt-1 flex-none text-accent" />
-          <span>{N} never touches your CRM and does not keep your leads.</span>
-        </p>
-        <p>
-          <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
-        </p>
+        <p class="fine-print">CRM names are trademarks of their owners. {N} isn't affiliated with them.</p>
       </div>
     </div>
   </Section>
 
-  <Section
-    id="live"
-    tone="muted"
-    eyebrow="What it does"
-    title="Feed your agent live web intelligence and context"
-    lead={`Your agent answers from what it knows and from what is in front of it: its context. ${N} adds the web to that, so you can open a call with last week's news, not with an old note.`}
-  >
-    <Grid cols={3} as="ul">
-      {
-        sources.map((s) => (
-          <Card as="li" icon={s.icon} eyebrow={s.reach} title={s.title} class={s.class}>
-            <p>{s.body}</p>
-          </Card>
-        ))
-      }
-    </Grid>
-    <div class="mt-10">
-      <SpecGrid items={contextPoints} />
-    </div>
-    <p class="mt-8">
-      <a href="/features/live-web-intelligence/" class="link-arrow">How live web intelligence works&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
-  </Section>
-
-  <Section
-    tone="light"
-    eyebrow="The jobs"
-    title="Five jobs your agent can hand off"
-    lead="Ask in your own words. Your agent picks the tools, and what comes back can go straight into your CRM."
-  >
-    <Grid cols={3} as="ul">
-      <Card as="li" href="/features/lead-sourcing/" icon="target" title="Lead sourcing" cta="Read more">
-        <p>Describe the companies you want and get new ones back, without the ones already in your CRM.</p>
-      </Card>
-      <Card as="li" href="/features/web-scraping/" icon="globe" title="Web scraping and crawling" cta="Read more">
-        <p>Scrape one page or crawl a whole website, JavaScript included. Get clean text, links, contact details, or a list as rows of data.</p>
-      </Card>
-      <Card as="li" href="/features/lead-enrichment/" icon="layers" title="Lead enrichment" cta="Read more">
-        <p>Turn a website into a company profile: technologies, open roles, key pages. Then add a work email, marked as verified or not, and a score with reasons.</p>
-      </Card>
-      <Card as="li" href="/features/signal-monitoring/" icon="radar" title="Signal monitoring" cta="Read more">
-        <p>Watch pricing pages, job boards and news on a schedule. Hear about funding, hiring, launches and new leadership.</p>
-      </Card>
-      <Card as="li" href="/features/competitive-intelligence/" icon="compass" title="Competitive intelligence" cta="Read more">
-        <p>See which competitor a prospect already uses, follow what your rivals change, and get a battlecard with a source for every point.</p>
-      </Card>
-      <Card as="li" href="/integrations/crm/" icon="database" title="Into your CRM" cta="See how" class="card-plain">
-        <p>Where the results go. Your agent adds the good ones to the CRM you use today, each with its score and its source.</p>
-      </Card>
-    </Grid>
-    <p class="mt-8">
-      <a href="/features/" class="link-arrow">All features side by side&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
-  </Section>
-
-  <Section
-    tone="muted"
-    eyebrow="The principle"
-    title="The part your agent is missing"
-    lead={`${SITE.motto} Here is what that part does well.`}
-  >
-    <FeatureList items={pillars} cols={2} />
-  </Section>
-
-  <Section tone="light" eyebrow="How it works" title="One loop, from a search to your CRM" lead="You say what you want and approve what goes in. The steps in between are handled.">
-    <Steps steps={loop} variant="horizontal" />
-    <p class="mt-10 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      Then it goes round again. Monitors watch the companies you picked, and when something changes, your agent can put it on the company in your CRM as a note or a task.
-    </p>
-    <p class="mt-4">
-      <a href="/how-it-works/" class="link-arrow">How it works, step by step&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
-  </Section>
-
-  <Section tone="dark" glow eyebrow="Integrations" title="Works with Claude, and with any agent" lead={`Add ${N} to the agent you use today, next to the connector of your CRM. Claude connects over MCP. Other agents use MCP too, or call the same tools over REST.`}>
-    <Grid cols={4} as="ul">
-      {
-        integrations.map((item) => (
-          <Card as="li" href={item.href} icon={item.icon} title={item.title} cta="Read the guide">
-            <p set:html={item.body} />
-          </Card>
-        ))
-      }
-    </Grid>
-    <p class="mt-8 text-[0.875rem] text-muted">{SITE.trademark} The CRM and automation tools named on this page are trademarks of their owners. {N} is not affiliated with them.</p>
-  </Section>
-
-  <Section
-    tone="light"
-    eyebrow="Tool reference"
-    title={`${TOOLS.length} tools, scoped to what each key may do`}
-    lead="Give each agent its own key with only the scopes it needs. It never even sees the tools outside them."
-  >
-    <div class="grid gap-4 md:grid-cols-2">
-      {
-        buckets.map((b) => (
-          <div class="card gap-4">
-            <div class="flex flex-wrap items-center gap-2">
-              {b.scopes.map((s) => (
-                <Badge tone="accent" mono>
-                  {s}
-                </Badge>
-              ))}
-              <span class="text-[0.8125rem] text-muted">
-                {b.tools.length} {b.tools.length === 1 ? 'tool' : 'tools'}
-              </span>
-            </div>
-            <p class="text-[0.9375rem] text-body">{scopeBlurb[b.key]}</p>
-            <p class="flex flex-wrap gap-1.5">
-              {b.tools.map((t) => (
-                <ToolChip name={t.name} />
-              ))}
-            </p>
-          </div>
-        ))
-      }
-    </div>
-    <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <p class="max-w-3xl text-[0.9375rem] text-body">
-        A fourth scope, <code class="text-fg">admin</code>, makes and revokes API keys. {PROMPTS.length} prompts walk an agent through a whole job, such as <code class="text-fg">prospect_for_icp</code> and <code class="text-fg">triage_signals</code>.
-      </p>
-      <a href="/tools/" class="link-arrow shrink-0">Browse the tool reference&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </div>
-    {/* STATUS: drop this paragraph once every tool and monitor kind is in. */}
-    <p class="mt-5 max-w-3xl text-[0.875rem] text-muted">
-      {SITE.stage}, and some tools and monitors are still being finished. With your invite, we tell you which ones are ready.
-    </p>
-  </Section>
-
-  <Section tone="muted" eyebrow="Security" title="The best way to protect your leads is not to keep them" lead={`${N} finds leads and hands them over. The rules for everything else live in the server, not in a prompt.`}>
-    <FeatureList items={security} cols={3} />
+  <Section tone="light" title="How it works">
+    <Steps steps={steps} variant="horizontal" />
     <p class="mt-10">
-      <a href="/security/" class="link-arrow">Read how security works&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/how-it-works/" class="link-arrow">See every step&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
   <Section
     tone="dark"
-    eyebrow="Hosted service"
-    title="Nothing to install, nothing to run"
-    lead={`We build ${N} and run it on AWS. The servers, the schedules and the updates are our job. Your agent needs an address and an API key.`}
+    glow
+    title="Connect your agent"
+    lead="There's nothing to install. You connect with an API key, which comes with your beta invite."
   >
-    <SplitList
-      left={{ title: `What ${N} takes care of`, icon: 'check', items: weRun }}
-      right={{ title: 'What you bring', icon: 'arrow-right', tone: 'quiet', items: youBring }}
-    />
-    <div class="mt-8 flex flex-wrap gap-3">
-      <Button href="/get-started/" icon="arrow-right">Read the get-started guide</Button>
-      <Button href="/security/" variant="secondary">Security details</Button>
+    <Grid cols={4} as="ul">
+      {
+        integrations.map((item) => (
+          <Card as="li" href={item.href} icon={item.icon} title={item.title}>
+            <p>{item.body}</p>
+          </Card>
+        ))
+      }
+    </Grid>
+    <div class="mt-8 grid gap-3">
+      <p>
+        <a href="/tools/" class="link-arrow">See all {TOOLS.length} tools&nbsp;<Icon name="arrow-right" size={16} /></a>
+      </p>
+      {toolNote && <p class="fine-print">{toolNote}</p>}
     </div>
   </Section>
 
+  <Section tone="muted" title="Security and privacy">
+    <FeatureList items={security} cols={3} />
+    <p class="mt-10">
+      <a href="/security/" class="link-arrow">Read about security&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
   <Section tone="light">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-16">
       <div class="section-head mb-0 content-start">
-        <p class="eyebrow">FAQ</p>
-        <h2 id="faq-title" class="h2">Questions people ask first</h2>
-        <p class="lead">Your CRM, your data, scraping and price, in short. The FAQ page has the rest.</p>
-        <p class="pt-2">
-          <a href="/faq/" class="link-arrow">Read all questions&nbsp;<Icon name="arrow-right" size={16} /></a>
+        <h2 id="faq-title" class="h2">Questions</h2>
+        <p>
+          <a href="/faq/" class="link-arrow">Read the full FAQ&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
       <FAQ items={faqs} open={0} />
     </div>
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      title="Who it is for, and what to read next"
-      paths={['/use-cases/founder-led-sales/', '/use-cases/gtm-engineering/', '/use-cases/agencies/', '/blog/']}
-    />
-  </Section>
-
-  <CTABand title="Fill your CRM with leads worth calling" />
+  <CTABand />
 </BaseLayout>
 
 <style>
@@ -515,10 +307,5 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
     stroke: var(--violet-500);
     stroke-width: 1.25;
     pointer-events: none;
-  }
-  :global(.card-plain) {
-    background: transparent;
-    box-shadow: none;
-    border-style: dashed;
   }
 </style>

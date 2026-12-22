@@ -2,10 +2,10 @@
 // src/modules/*/tools.ts and src/modules/monitors/kinds.ts). The site describes
 // the whole design, so every page that leans on an unfinished part says so.
 //
-// When a tool or a monitor kind is finished, take it off its list here: the
-// marks in the tool reference and the monitor sentence follow by themselves.
-// Other pages describe the state in their own words. Each of those places has a
-// comment that starts with "STATUS", so this finds them all:
+// When a tool or a monitor kind is finished, take it off its list here. The
+// marks in the tool reference and the sentences on the pages (stillBeingFinished
+// and monitorStatus) follow by themselves. A few texts name the state in their
+// own words. Each has a comment that starts with "STATUS", so this finds them:
 //   grep -rn "STATUS" src
 // Change them in the same commit.
 import { SITE } from './site';
@@ -38,6 +38,19 @@ const MONITOR_KINDS: Record<MonitorKind, string> = {
 };
 
 export const isPending = (name: string) => PENDING_TOOLS.includes(name);
+
+/**
+ * One short sentence for a page that leans on unfinished tools, and '' once
+ * they are ready:
+ *   stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site'])
+ *   gives "Scraping and crawling are still being finished."
+ * Without arguments it is about the product as a whole.
+ */
+export function stillBeingFinished(subject = 'Some tools are', tools?: readonly string[]): string {
+  // tool() throws on a name that does not exist, so a typo fails the build.
+  const pending = tools ? tools.filter((name) => isPending(tool(name).name)).length : PENDING_TOOLS.length + PENDING_MONITORS.length;
+  return pending > 0 ? `${subject} still being finished.` : '';
+}
 
 /**
  * Which monitors run today, in a few sentences: "Page monitors run today. Feed,

@@ -277,7 +277,6 @@ curl -s "$API_URL/v1/me" \\
   })}
 >
   <PageHero
-    eyebrow="Web data for your workflows"
     title={h1}
     lead={`GTM engineering keeps running into the same chore: getting data off the web and into the CRM. ${N} does the first half. It searches, scrapes, crawls and enriches, and returns clean JSON with a source. Your code or your agent does the second half, in any CRM with an API.`}
   >
@@ -294,7 +293,6 @@ curl -s "$API_URL/v1/me" \\
 
   <Section
     tone="light"
-    eyebrow="Building blocks"
     title="Six calls that cover most of the work"
     lead="One request each, over REST or through your agent. Every result carries its source."
   >
@@ -314,7 +312,6 @@ curl -s "$API_URL/v1/me" \\
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
-          <p class="eyebrow">Into the CRM</p>
           <h2 id="pipeline-title" class="h2">From a search to your CRM, in one script</h2>
           <p class="copy">
             Your CRM decides who is new, {N} finds and scores, and your own code writes. {N} never connects to the CRM and does not
@@ -337,7 +334,6 @@ curl -s "$API_URL/v1/me" \\
 
   <Section
     tone="light"
-    eyebrow="Interfaces"
     title="One set of tools, three ways in"
     lead="There is nothing to install: an address and a key are enough. All three run the same operations, so a script and an agent get the same results."
   >
@@ -347,7 +343,6 @@ curl -s "$API_URL/v1/me" \\
   <Section
     tone="dark"
     glow
-    eyebrow="Crawls"
     title="Read a whole website while your job does something else"
     lead="Start a crawl, keep the id and come back for the pages. Here, only the changelog and the documentation of a competitor."
   >
@@ -362,7 +357,6 @@ curl -s "$API_URL/v1/me" \\
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
-          <p class="eyebrow">Signals</p>
           <h2 id="signals-title" class="h2">Pick up what changed, on your own schedule</h2>
           <p class="copy">
             Monitors leave what they notice as signals. <code>list_signals</code> returns the ones nobody has handled yet. Act on
@@ -379,7 +373,6 @@ curl -s "$API_URL/v1/me" \\
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
-          <p class="eyebrow">Monitors</p>
           <h2 id="monitors-title" class="h2">Monitors you keep in version control</h2>
           <p class="copy">
             Run the script once and it prints <code>created</code>. Run it again: <code>unchanged</code>. Edit a frequency: <code
@@ -401,7 +394,6 @@ curl -s "$API_URL/v1/me" \\
 
   <Section
     tone="light"
-    eyebrow="Access"
     title="One key per job, with only the scopes it needs"
     lead="An agent does not even see the tools outside its key's scopes. A shorter list also gives the model fewer ways to be creative."
   >
@@ -422,7 +414,6 @@ curl -s "$API_URL/v1/me" \\
     <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
-          <p class="eyebrow">Testing</p>
           <h2 id="testing-title" class="h2">Test runs that stay out of your real setup</h2>
           <p class="copy">
             A tenant is your own closed part of {N}: the ICP profiles, monitors, signals and keys. A key opens exactly one, and <code
@@ -457,10 +448,7 @@ curl -s "$API_URL/v1/me" \\
     <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/features/web-scraping/', '/integrations/crm/']} />
   </Section>
 
-  <CTABand
-    title="Leave the web to us, keep the workflow yours"
-    secondary={{ href: '/get-started/', label: 'See how to get started' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

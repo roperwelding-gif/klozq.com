@@ -307,7 +307,6 @@ const details: FeatureItem[] = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="REST and OpenAPI guide"
     title={h1}
     lead={`If your framework can send an HTTP request, it can use ${N}. Find companies, scrape a page, crawl a website: one call each, clean JSON back. Your code puts the result in any CRM with an API.`}
   >
@@ -321,7 +320,6 @@ const details: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="Endpoints"
     title="Four calls for any agent"
     lead="Two for working with tools, two that describe them. All four start with the API address you get with your key, written as `$API_URL` in the examples."
   >
@@ -348,7 +346,7 @@ const details: FeatureItem[] = [
     </div>
   </Section>
 
-  <Section tone="muted" eyebrow="By hand" title="List, call, read the answer">
+  <Section tone="muted" title="List, call, read the answer">
     <Guide>
       <GuideStep n={1} title="List the tools once">
         <p>
@@ -389,7 +387,7 @@ const details: FeatureItem[] = [
     </Guide>
   </Section>
 
-  <Section id="direct" tone="light" eyebrow="Direct calls" title="The web, one address per job">
+  <Section id="direct" tone="light" title="The web, one address per job">
     <p slot="head" class="lead">
       Writing a script instead of an agent? These calls do the same work and return the outcome directly, without
       <code>result</code> around it.
@@ -419,11 +417,11 @@ const details: FeatureItem[] = [
     </p>
   </Section>
 
-  <Section tone="muted" eyebrow="Errors" title="What each status asks of you">
+  <Section tone="muted" title="What each status asks of you">
     <CompareTable caption="Status codes and what to do" columns={['Status', 'Code', 'What to do']} rows={statuses} headWidth="12%" />
   </Section>
 
-  <Section id="loop" tone="dark" glow eyebrow="The loop" title="A complete agent loop, with nothing but fetch">
+  <Section id="loop" tone="dark" glow title="A complete agent loop, with nothing but fetch">
     <p slot="head" class="lead">
       TypeScript, no SDK. <code>callModel</code> stands for the model client you already use. Any language with an HTTP client works the
       same way.
@@ -451,7 +449,6 @@ const details: FeatureItem[] = [
   <Section tone="light">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div class="section-head mb-0">
-        <p class="eyebrow">System prompt</p>
         <h2 class="h2">Give the agent the house rules</h2>
         <p class="lead">
           MCP clients receive these rules from the server when they connect. Over REST nobody sends them, so put them in your system
@@ -466,18 +463,15 @@ const details: FeatureItem[] = [
     </div>
   </Section>
 
-  <Section tone="muted" eyebrow="Fine print" title="Retries, limits and sizes">
+  <Section tone="muted" title="Retries, limits and sizes">
     <FeatureList items={details} cols={2} />
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="Read next" paths={['/integrations/', '/integrations/crm/', '/features/web-scraping/', '/use-cases/gtm-engineering/']} />
+    <RelatedLinks paths={['/integrations/', '/integrations/crm/', '/features/web-scraping/', '/use-cases/gtm-engineering/']} />
   </Section>
 
-  <CTABand
-    title="Bring your own agent"
-    secondary={{ href: '/how-it-works/', label: 'See how it works' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

@@ -230,7 +230,6 @@ const today: FeatureItem[] = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="Get started"
     title={h1}
     lead="There is nothing to install. You get an API key and two addresses, connect the agent that has your CRM, and describe your ideal customer. The first hour ends with the first good companies in your CRM."
   >
@@ -240,7 +239,7 @@ const today: FeatureItem[] = [
     <AccessKit slot="aside" />
   </PageHero>
 
-  <Section id="before" tone="muted" eyebrow="Before you start" title="Four things to have ready">
+  <Section id="before" tone="muted" title="Four things to have ready">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
       <ul class="ready" role="list">
         <li>
@@ -290,7 +289,6 @@ const today: FeatureItem[] = [
   <Section
     id="guide"
     tone="light"
-    eyebrow="The guide"
     title={`Your first hour with ${N}, step by step`}
     lead="The first steps are a few commands. After that you mostly talk to your agent, and the steps show what happens behind the answers."
   >
@@ -464,7 +462,6 @@ const today: FeatureItem[] = [
   <Section
     id="keys"
     tone="muted"
-    eyebrow="Keys"
     title="One key for each agent"
     lead="Repeat step 3 for every agent, script and teammate. You can then stop one without stopping the others."
   >
@@ -481,7 +478,6 @@ const today: FeatureItem[] = [
   <Section
     id="prompts"
     tone="light"
-    eyebrow="Shortcuts"
     title="Whole steps, one line each"
     lead={`${N} comes with prompts that walk an agent through a whole job. In Claude Code they are slash commands, and three of them match the steps above.`}
   >
@@ -502,7 +498,6 @@ const today: FeatureItem[] = [
     id="today"
     tone="dark"
     glow
-    eyebrow="Good to know"
     title="What to expect from the beta"
     lead={`${N} is in active development, and no price is published yet. These are the edges you are most likely to notice.`}
   >
@@ -513,13 +508,10 @@ const today: FeatureItem[] = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Read next" paths={['/integrations/crm/', '/features/web-scraping/', '/how-it-works/', '/blog/ai-leads-to-crm/']} />
+    <RelatedLinks paths={['/integrations/crm/', '/features/web-scraping/', '/how-it-works/', '/blog/ai-leads-to-crm/']} />
   </Section>
 
-  <CTABand
-    title="Step one starts here"
-    secondary={{ href: '/integrations/', label: 'See how agents connect' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

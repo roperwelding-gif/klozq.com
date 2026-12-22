@@ -1,6 +1,6 @@
 // Every route on the site, with its menu label, group and parent hub. One
 // list feeds the header menus, the footer columns, breadcrumbs, hub pages
-// (spokesOf), RelatedLinks cards and the section headings of /llms.txt.
+// (spokesOf), RelatedLinks and the section headings of /llms.txt.
 //
 // Adding a page: add its entry here (path with the trailing slash), its SEO
 // entry in src/data/seo/<group>.ts and the .astro file. validateSEO() fails
@@ -32,10 +32,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 export interface NavItem {
   /** Route with the trailing slash ('/' and '/404' are the exceptions). */
   path: string;
-  /** Short name: menus, footer, breadcrumbs, RelatedLinks card titles. */
+  /** Short name: menus, footer, breadcrumbs, RelatedLinks. */
   label: string;
   group: NavGroup;
-  /** One accurate line under the label in menus and RelatedLinks cards. */
+  /** One accurate line under the label in the header menus. */
   blurb?: string;
   icon?: IconName;
   /** Parent hub for breadcrumbs and spokesOf(); omit for top-level pages. */
@@ -56,21 +56,21 @@ export const NAV: readonly NavItem[] = [
     path: '/how-it-works/',
     label: 'How it works',
     group: 'Product',
-    blurb: 'Your agent, the web and your CRM, step by step',
+    blurb: 'From your question to a lead in your CRM',
     icon: 'loop',
   },
   {
     path: '/get-started/',
     label: 'Get started',
     group: 'Product',
-    blurb: 'From your API key to the first scored lead',
+    blurb: 'Connect your agent and find your first leads',
     icon: 'bolt',
   },
   {
     path: '/security/',
     label: 'Security',
     group: 'Product',
-    blurb: 'Tenant isolation, scoped keys and safe web fetching',
+    blurb: 'What we store and who can reach it',
     icon: 'shield',
   },
 
@@ -80,16 +80,15 @@ export const NAV: readonly NavItem[] = [
     label: 'Features',
     menuLabel: 'All features',
     group: 'Features',
-    blurb: `Every job ${SITE.name} does for your agent`,
+    blurb: `Everything ${SITE.name} does`,
     icon: 'grid',
   },
-  // Not a job: what the five jobs below are built on. The hub presents it that way.
   {
     path: '/features/live-web-intelligence/',
     label: 'Live web intelligence',
     group: 'Features',
     parent: '/features/',
-    blurb: 'What the web says now, with the link and the date',
+    blurb: 'Websites and news, read when your agent asks',
     icon: 'pulse',
   },
   {
@@ -97,7 +96,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Lead sourcing',
     group: 'Features',
     parent: '/features/',
-    blurb: 'New companies only, without the ones in your CRM',
+    blurb: "Find companies that aren't in your CRM yet",
     icon: 'target',
   },
   {
@@ -105,7 +104,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Web scraping and crawling',
     group: 'Features',
     parent: '/features/',
-    blurb: 'One page or a whole website, JavaScript included',
+    blurb: 'Scrape one page or crawl a whole website',
     icon: 'globe',
   },
   {
@@ -113,7 +112,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Lead enrichment',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Company profiles, work emails and a score with reasons',
+    blurb: 'Company profiles, work emails and a fit score',
     icon: 'layers',
   },
   {
@@ -121,7 +120,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Signal monitoring',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Monitors that run on a schedule and raise signals',
+    blurb: 'Watch websites, job boards and news for changes',
     icon: 'radar',
   },
   {
@@ -129,7 +128,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Competitive intelligence',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Who your prospects use, and what your rivals change',
+    blurb: 'Research your competitors and follow their changes',
     icon: 'compass',
   },
 
@@ -139,7 +138,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Integrations',
     menuLabel: 'All integrations',
     group: 'Integrations',
-    blurb: 'Connect any agent over MCP or REST, and any CRM',
+    blurb: 'Connect your agent and your CRM',
     icon: 'plug',
   },
   {
@@ -147,7 +146,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Your CRM',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'Any CRM your agent can reach, with nothing to sync',
+    blurb: 'Works with any CRM your agent can reach',
     icon: 'database',
   },
   {
@@ -155,7 +154,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Claude Code',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'One command, then the prompts appear as slash commands',
+    blurb: `Add ${SITE.name} with one command`,
     icon: 'terminal',
   },
   {
@@ -163,7 +162,7 @@ export const NAV: readonly NavItem[] = [
     label: 'claude.ai and Claude Desktop',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'A custom connector with your API key in a header',
+    blurb: `Add ${SITE.name} as a custom connector`,
     icon: 'window',
   },
   {
@@ -171,7 +170,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Claude API',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'The Messages API MCP connector, from your own code',
+    blurb: 'Use the tools from your own code',
     icon: 'code',
   },
   {
@@ -179,7 +178,7 @@ export const NAV: readonly NavItem[] = [
     label: 'REST and OpenAPI',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'REST tools and OpenAPI documents for any framework',
+    blurb: "For agents that don't use MCP",
     icon: 'braces',
   },
   {
@@ -187,7 +186,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Tool reference',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: '19 MCP tools and 5 prompts, grouped by job',
+    blurb: 'All 19 tools and 5 prompts',
     icon: 'wrench',
   },
 
@@ -197,7 +196,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Use cases',
     menuLabel: 'All use cases',
     group: 'Use cases',
-    blurb: 'Three setups, from one founder to many clients',
+    blurb: `Who ${SITE.name} is for`,
     icon: 'users',
   },
   {
@@ -205,7 +204,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Founder-led sales',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'Prospect between product work without losing context',
+    blurb: 'Find customers while you build the product',
     icon: 'user',
   },
   {
@@ -213,7 +212,7 @@ export const NAV: readonly NavItem[] = [
     label: 'GTM engineering',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'Web data as clean JSON, for agents and your own code',
+    blurb: 'Web data as JSON for your own workflows',
     icon: 'workflow',
   },
   {
@@ -221,7 +220,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Agencies',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'One tenant per client, one key per agent',
+    blurb: 'A separate workspace for each client',
     icon: 'briefcase',
   },
 
@@ -230,7 +229,7 @@ export const NAV: readonly NavItem[] = [
     path: '/blog/',
     label: 'Blog',
     group: 'Resources',
-    blurb: 'Guides and patterns for agent-led prospecting',
+    blurb: 'Guides to finding leads with AI agents',
     icon: 'book',
   },
   {
@@ -238,7 +237,7 @@ export const NAV: readonly NavItem[] = [
     label: 'How to push AI-sourced leads into your CRM cleanly',
     group: 'Resources',
     parent: '/blog/',
-    blurb: 'No duplicates, no overwritten fields, a source on every lead',
+    blurb: 'Avoid duplicates and overwritten fields',
     icon: 'file',
   },
   {
@@ -246,7 +245,7 @@ export const NAV: readonly NavItem[] = [
     label: 'How to source B2B leads with Claude and MCP',
     group: 'Resources',
     parent: '/blog/',
-    blurb: 'A step-by-step sourcing loop that keeps its evidence',
+    blurb: 'A step-by-step guide',
     icon: 'file',
   },
   {
@@ -254,7 +253,7 @@ export const NAV: readonly NavItem[] = [
     label: "Buying signals worth monitoring on a prospect's website",
     group: 'Resources',
     parent: '/blog/',
-    blurb: 'Eight pages to watch, and what a change on each can mean',
+    blurb: 'Eight pages to watch, and what a change can mean',
     icon: 'file',
   },
   {
@@ -269,7 +268,7 @@ export const NAV: readonly NavItem[] = [
     path: '/faq/',
     label: 'FAQ',
     group: 'Resources',
-    blurb: 'Hosting, agents, data and status, answered',
+    blurb: 'Answers to common questions',
     icon: 'help',
   },
 
@@ -278,7 +277,7 @@ export const NAV: readonly NavItem[] = [
     path: '/about/',
     label: 'About',
     group: 'Company',
-    blurb: `Why ${SITE.name} exists and how it is built`,
+    blurb: `Why we are building ${SITE.name}`,
     icon: 'info',
   },
   {
@@ -290,9 +289,9 @@ export const NAV: readonly NavItem[] = [
   },
 
   // Legal
-  { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What this website collects, and who can reach your data', icon: 'lock' },
+  { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What we collect, and how to have it deleted', icon: 'lock' },
   { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and the beta', icon: 'file' },
-  { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'Who klozqBot is, and how to keep it off a site', icon: 'globe' },
+  { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'How to keep klozqBot off your website', icon: 'globe' },
 
   // Utility (noindex, never linked from menus)
   { path: '/thanks/', label: 'Thanks', group: 'Utility' },

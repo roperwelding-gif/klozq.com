@@ -181,7 +181,7 @@ const kinds = [
     rows={kinds}
   />
   {/* STATUS: once search monitors run, say here that they need the service's own search to be switched on. */}
-  <p>{SITE.stage}. {monitorStatus()}</p>
+  {monitorStatus() && <p>{monitorStatus()}</p>}
 
   <h3>Ignore what always changes</h3>
   <p>

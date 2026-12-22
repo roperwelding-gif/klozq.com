@@ -226,7 +226,6 @@ const aws: FeatureItem[] = [
   })}
 >
   <PageHero
-    eyebrow="Security and privacy"
     title={h1}
     lead={`The companies, people and emails ${N} finds go to your agent, and from there to your CRM. ${N} never connects to that CRM. What it does keep is on this page, with how long, who can reach it and what protects it.`}
   >
@@ -239,7 +238,6 @@ const aws: FeatureItem[] = [
   <Section
     id="data"
     tone="light"
-    eyebrow="What is stored"
     title="The safest copy of your leads is the one we do not have"
     lead="Your agent carries the results to your CRM. They pass through here, and that is it."
   >
@@ -279,7 +277,6 @@ const aws: FeatureItem[] = [
   <Section id="tenants" tone="muted">
     <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="section-head mb-0 content-start">
-        <p class="eyebrow">Tenant isolation</p>
         <h2 id="tenants-title" class="h2">One key, one tenant, one set of data</h2>
         <p class="copy">
           You get a tenant of your own. The tenant id comes from the verified API key and from nowhere else. No header,
@@ -313,7 +310,6 @@ const aws: FeatureItem[] = [
   <Section
     id="access"
     tone="light"
-    eyebrow="Who can reach it"
     title="Two ways in: your keys, and the people who run it"
     lead={`${N} is a hosted service. What it keeps sits in ${N}'s own AWS account. Part of protecting it is up to you, and part is up to ${N}.`}
   >
@@ -351,7 +347,6 @@ const aws: FeatureItem[] = [
   <Section
     id="keys"
     tone="muted"
-    eyebrow="API keys"
     title="The database never holds a usable key"
     lead="API keys are the only credential. Each one is a random 256-bit secret with a checksum, shown once, when it is created. We create your first key, so we see that one too. Make a new admin key with it, then revoke the first."
   >
@@ -367,7 +362,6 @@ const aws: FeatureItem[] = [
     id="fetching"
     tone="dark"
     glow
-    eyebrow="Reading the web"
     title="Reading that stays on the public web"
     lead={`Agents hand over URLs from anywhere, including pages that would like them to fetch something else. This is what ${N} checks when it reads a page.`}
   >
@@ -402,7 +396,6 @@ const aws: FeatureItem[] = [
   <Section id="untrusted" tone="light">
     <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="section-head mb-0 content-start">
-        <p class="eyebrow">Prompt injection</p>
         <h2 id="untrusted-title" class="h2">Page text arrives marked as untrusted</h2>
         <p class="copy">
           Web pages can carry instructions meant for your agent. Elements marked as hidden and invisible characters are removed
@@ -447,7 +440,6 @@ const aws: FeatureItem[] = [
   <Section
     id="privacy"
     tone="muted"
-    eyebrow="Personal data"
     title="Prospecting data is about people"
     lead={`They did not ask to be on a list. ${N} is built so that you hold their details in one place, and only the ones you have a reason to hold.`}
   >
@@ -457,7 +449,6 @@ const aws: FeatureItem[] = [
   <Section
     id="companies"
     tone="light"
-    eyebrow="Other companies"
     title="Who else handles data"
     lead={`Four companies do part of the work. This is what each one gets from ${N}, and when.`}
   >
@@ -473,8 +464,8 @@ const aws: FeatureItem[] = [
     {/* STATUS: drop the callout once scrape_page, map_site, crawl_site, get_crawl and find_emails have left src/data/status.ts. */}
     <Callout title="Not finished yet" class="mt-6">
       <p>
-        {SITE.stage}. Opening pages in a browser, crawling and the email lookup are still being finished. This page
-        describes how they work when they are done.
+        Opening pages in a browser, crawling and the email lookup are still being finished. This page describes how they
+        work when they are done.
       </p>
     </Callout>
   </Section>
@@ -482,7 +473,6 @@ const aws: FeatureItem[] = [
   <Section
     id="logging"
     tone="muted"
-    eyebrow="Logging"
     title="Logs that leave the sensitive parts out"
     lead={`${N} logs enough to trace a request, and not enough to read one.`}
   >
@@ -514,7 +504,6 @@ const aws: FeatureItem[] = [
   <Section
     id="aws"
     tone="dark"
-    eyebrow="AWS setup"
     title="What sits behind your API key"
     lead={`${N} is built and run on AWS: API Gateway, Lambda, DynamoDB, S3 and SQS. None of it is yours to set up. This is how ${N} secures its side.`}
   >
@@ -524,7 +513,6 @@ const aws: FeatureItem[] = [
   <Section id="limits" tone="light">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="section-head mb-0 content-start">
-        <p class="eyebrow">Limits</p>
         <h2 id="limits-title" class="h2">What this page does not claim</h2>
         <p class="copy">
           There is no certificate and no audit report to show you. What we can do is tell you how {N} works, and where it stops.
@@ -565,10 +553,7 @@ const aws: FeatureItem[] = [
     <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/tools/', '/use-cases/agencies/']} />
   </Section>
 
-  <CTABand
-    title="One agent, one narrow key"
-    secondary={{ href: '/get-started/', label: 'See how to get started' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

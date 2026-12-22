@@ -175,7 +175,7 @@ const fixes = [
   {
     see: 'Tools or prompts are missing',
     body: `<p>Claude sees only what the key's scopes cover. <code>scrape_page</code> needs <code>web</code>, and <code>save_monitor</code> needs <code>web</code> and <code>write</code>. The <code>prospect_for_icp</code> prompt needs <code>read</code> and <code>web</code>. A key's scopes are fixed when it is made, so create a new key to change them.</p>
-<p>If the scopes are right, it may be us: ${SITE.stage}, and some of its tools are still being finished.</p>`,
+<p>If the scopes are right, it may be us: some of the tools are still being finished.</p>`,
   },
   {
     see: 'There is no find_companies or web_search',
@@ -186,7 +186,6 @@ const fixes = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="Claude Code guide"
     title={h1}
     lead={`Lead generation in Claude Code starts with one command, which adds ${N} as an MCP server. From then on you can find, scrape, enrich and score companies from your terminal, and put the good ones in the CRM you already have.`}
   >
@@ -204,7 +203,6 @@ const fixes = [
   <Section
     id="setup"
     tone="light"
-    eyebrow="Setup"
     title="Connect Claude Code in five steps"
     lead="You need Claude Code and what comes with your invite: an admin key and two addresses, one for the API and one for MCP. The rest is a handful of commands."
   >
@@ -274,7 +272,6 @@ const fixes = [
 
   <Section
     tone="muted"
-    eyebrow="Where it is saved"
     title="Just you, or the whole team"
     lead={`Claude Code calls these scopes as well. They decide who gets the server. What the key may do is a separate question, answered by ${N}.`}
   >
@@ -309,7 +306,6 @@ const fixes = [
   <Section tone="dark" glow>
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="section-head mb-0">
-        <p class="eyebrow">For teams</p>
         <h2 class="h2">Share the setup, not the key</h2>
         <p class="lead">
           Commit a <code>.mcp.json</code> that names a variable instead of a key. Claude Code fills in <code>{`\${${KEY}}`}</code>
@@ -337,7 +333,6 @@ const fixes = [
 
   <Section
     tone="light"
-    eyebrow="A first session"
     title="What prospecting from the terminal looks like"
     lead={`One slash command, then a plain follow-up. Claude does the thinking and talks to your CRM. ${N} does the searching, reading and watching.`}
   >
@@ -352,7 +347,7 @@ const fixes = [
     </div>
   </Section>
 
-  <Section tone="muted" eyebrow="Prompts" title="Five workflows, five slash commands">
+  <Section tone="muted" title="Five workflows, five slash commands">
     <p slot="head" class="lead">
       Each prompt walks Claude through a whole job. Put arguments after the command, in order, separated by spaces:
       <code>{`/mcp__${S}__triage_signals`} <span class="whitespace-nowrap">2026-12-15</span></code> works through the new signals since that day.
@@ -365,21 +360,15 @@ const fixes = [
     />
   </Section>
 
-  <Section tone="light" eyebrow="Troubleshooting" title="When something looks wrong">
+  <Section tone="light" title="When something looks wrong">
     <Fixes items={fixes} />
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      title="Read next"
-      paths={['/integrations/', '/integrations/crm/', '/blog/source-b2b-leads-with-claude/', '/tools/']}
-    />
+    <RelatedLinks paths={['/integrations/', '/integrations/crm/', '/blog/source-b2b-leads-with-claude/', '/tools/']} />
   </Section>
 
-  <CTABand
-    title="Give your terminal a pipeline"
-    secondary={{ href: '/get-started/', label: 'See how to get started' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

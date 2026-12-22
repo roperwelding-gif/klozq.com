@@ -1,12 +1,12 @@
 ---
-// A full-width band with an optional heading block (eyebrow, h2, lead).
+// A full-width band with an optional heading block (h2 and lead). There is no
+// small label above the heading: the heading says what the section is about.
 // Tones: light (paper), muted (mist), dark (navy). Alternate them down a page.
 import { rich, slugify } from '~/lib/text';
 
 interface Props {
   tone?: 'light' | 'muted' | 'dark';
   id?: string;
-  eyebrow?: string;
   /** Section heading (h2 by default). */
   title?: string;
   /** Plain text; `backticks` become code. */
@@ -22,7 +22,6 @@ interface Props {
 const {
   tone = 'light',
   id,
-  eyebrow,
   title,
   lead,
   headingLevel = 2,
@@ -36,7 +35,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 // Literal class names, so Tailwind's content scan keeps them in the CSS.
 const TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark' } as const;
 const headingId = title ? `${id ?? slugify(title)}-title` : undefined;
-const hasHead = Boolean(title || eyebrow || lead || Astro.slots.has('head'));
+const hasHead = Boolean(title || lead || Astro.slots.has('head'));
 ---
 
 <section
@@ -48,7 +47,6 @@ const hasHead = Boolean(title || eyebrow || lead || Astro.slots.has('head'));
     {
       hasHead && (
         <div class:list={['section-head', align === 'center' && 'is-center']}>
-          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
           {title && (
             <Heading id={headingId} class="h2">
               {title}

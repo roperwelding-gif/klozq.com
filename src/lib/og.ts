@@ -99,6 +99,9 @@ const HEADLINE_STEPS: Array<[size: number, maxLines: number]> = [
 export function layoutHeadline(text: string): { size: number; lines: string[] } {
   for (const [size, maxLines] of HEADLINE_STEPS) {
     const maxChars = Math.floor(TEXT_WIDTH / (size * SANS_EM));
+    // Two short sentences: one on each line.
+    const sentences = text.split(/(?<=\.) /);
+    if (sentences.length === 2 && sentences.every((s) => s.length <= maxChars)) return { size, lines: sentences };
     const lines = wrapWords(text, maxChars);
     if (lines.length <= maxLines && lines.every((l) => l.length <= maxChars)) return { size, lines: balance(text, lines) };
   }

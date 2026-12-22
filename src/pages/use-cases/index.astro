@@ -46,7 +46,7 @@ const detail: Record<string, { you: string; problem: string; answer: string; cta
     you: 'You prospect for several clients',
     problem: 'Every client has its own ICP, its own customers to leave alone and its own idea of a good lead.',
     answer:
-      'One tenant and one agent per client, connected to their CRM. Every lead goes in with a reason and a source you can show.',
+      'One workspace and one agent per client, connected to their CRM. Every lead goes in with a reason and a source you can show.',
     cta: 'See the client setup',
     leansOn: ['/integrations/crm/', '/features/competitive-intelligence/', '/security/'],
   },
@@ -86,7 +86,6 @@ const setups = [
   })}
 >
   <PageHero
-    eyebrow="Use cases"
     title="AI prospecting use cases, from one founder to many clients"
     lead={`These AI prospecting use cases share one idea: your agent finds new companies with ${N} and puts the good ones in the CRM you already have. What changes is who holds the keys, what starts the work and how many CRMs are waiting for the results.`}
   >
@@ -115,7 +114,7 @@ const setups = [
     </nav>
   </PageHero>
 
-  <Section tone="light" eyebrow="Who it is for" title="Three situations, and what each one leans on">
+  <Section tone="light" title="Three situations, and what each one leans on">
     <ul class="cases" role="list">
       {
         cases.map((c) => (
@@ -153,9 +152,8 @@ const setups = [
 
   <Section
     tone="muted"
-    eyebrow="Side by side"
     title="Same tools, three setups"
-    lead={`In all three, the agent leaves out who is already in the CRM, every result comes with its source, and ${N} does not keep the leads. A tenant is a closed part of ${N}, with its own ICP, monitors and keys.`}
+    lead={`In all three, the agent leaves out who is already in the CRM, every result comes with its source, and ${N} does not keep the leads. A tenant is a closed workspace in ${N}, with its own ICP, monitors and keys.`}
   >
     <SpecTable
       caption="How the setup differs between the three use cases"
@@ -167,7 +165,6 @@ const setups = [
 
   <Section
     tone="light"
-    eyebrow="Fit"
     title="When it fits, and when to look elsewhere"
     lead={`${N} is not an AI SDR in a box. It gives the agent you already use the tools to prospect, and leaves the talking to you.`}
   >
@@ -209,13 +206,10 @@ const setups = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Before you pick" paths={['/features/', '/how-it-works/', '/integrations/', '/get-started/']} />
+    <RelatedLinks paths={['/features/', '/how-it-works/', '/integrations/', '/get-started/']} />
   </Section>
 
-  <CTABand
-    title="Whichever one is you, hand over the web work"
-    secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

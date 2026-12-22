@@ -152,7 +152,6 @@ const limits: FeatureItem[] = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Lead sourcing"
     title="AI lead sourcing, without the ones already in your CRM"
     lead={`Say who you are looking for. Your agent checks who you have, and ${N} finds the companies you do not. It reads and scores each one, and the best go into your CRM with the source.`}
   >
@@ -164,7 +163,6 @@ const limits: FeatureItem[] = [
   <Section tone="light">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">New companies only</p>
         <h2 class="h2">Your CRM already knows who to skip</h2>
         <p class="lead">
           A list of leads is worth little when half of them are customers already. So every search starts with a look in your CRM.
@@ -192,7 +190,6 @@ const limits: FeatureItem[] = [
 
   <Section
     tone="muted"
-    eyebrow="Step by step"
     title="From one sentence to your CRM"
     lead="You type the first line and approve the last step. Your agent does the rest."
   >
@@ -204,7 +201,6 @@ const limits: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="Where they come from"
     title="Any public list is a source"
     lead="The best prospects are often on a page somebody else keeps up to date. Give your agent the link, and `scrape_page` turns it into rows."
   >
@@ -217,7 +213,6 @@ const limits: FeatureItem[] = [
   <Section tone="dark" glow>
     <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">The shortlist</p>
         <h2 class="h2">Every company arrives with a reason</h2>
         <p>
           In a month, nobody will recall why a company was picked. Your CRM will. The reason, the score and the links that back it up go in with the
@@ -258,7 +253,6 @@ const limits: FeatureItem[] = [
 
   <Section
     tone="light"
-    eyebrow="Prompts"
     title="Or hand over the whole loop"
     lead="Two built-in prompts run the steps in order, so you can ask for the outcome instead."
   >
@@ -286,7 +280,6 @@ const limits: FeatureItem[] = [
   {/* STATUS: the lead says that some sourcing tools are unfinished; drop that sentence once find_companies, scrape_page and find_emails work. */}
   <Section
     tone="muted"
-    eyebrow="Limits"
     title="What it will not do"
     lead={`${SITE.stage}, and some of the sourcing tools are still being finished. These four limits are there by design.`}
   >
@@ -294,12 +287,10 @@ const limits: FeatureItem[] = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks
-      paths={['/integrations/crm/', '/features/web-scraping/', '/features/lead-enrichment/', '/use-cases/founder-led-sales/']}
-    />
+    <RelatedLinks paths={['/integrations/crm/', '/features/web-scraping/', '/features/lead-enrichment/', '/use-cases/founder-led-sales/']} />
   </Section>
 
-  <CTABand title="Fill your CRM with companies you do not know yet" />
+  <CTABand />
 </BaseLayout>
 
 <style>

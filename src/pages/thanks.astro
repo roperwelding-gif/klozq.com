@@ -40,9 +40,8 @@ const prepare: FeatureItem[] = [
 
 <BaseLayout route="/thanks/">
   <PageHero
-    eyebrow={SITE.status}
-    title="You're on the list"
-    lead="When more spots open, we'll invite you by email. We cannot promise a date. There is no newsletter, and no confirmation email either: this page is it."
+    title="You're on the waitlist"
+    lead="This page is your confirmation. When more spots open, we'll invite you by email. We cannot promise a spot or a date, and there is no newsletter."
   />
   <Section
     tone="light"
@@ -52,13 +51,13 @@ const prepare: FeatureItem[] = [
   >
     <div class="grid justify-items-start gap-4">
       <Button href={tellUs} iconStart="mail">Tell us by email</Button>
-      <p class="text-[0.875rem] text-muted">Only if you like: you are on the list either way.</p>
+      <p class="text-[0.875rem] text-muted">Only if you like. You are on the waitlist either way.</p>
     </div>
   </Section>
   <Section tone="muted" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make your first hour easier.">
     <FeatureList items={prepare} cols={3} />
   </Section>
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="While you wait" paths={['/how-it-works/', '/get-started/', '/integrations/crm/', '/security/']} />
+    <RelatedLinks paths={['/how-it-works/', '/get-started/', '/integrations/crm/', '/security/']} />
   </Section>
 </BaseLayout>

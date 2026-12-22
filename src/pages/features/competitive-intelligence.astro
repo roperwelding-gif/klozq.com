@@ -89,7 +89,6 @@ const session: TerminalLine[] = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Competitive intelligence"
     title="AI competitive intelligence that cites its sources"
     lead={`${N} spots the competitors your prospects already use, reads what those competitors publish, and watches their pages for changes. Your agent turns it into a battlecard, with a source for every point.`}
   >
@@ -116,7 +115,6 @@ const session: TerminalLine[] = [
   <Section tone="light">
     <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">On your prospect's website</p>
         <h2 class="h2">Know who they use before the first call</h2>
         <p>
           Name your competitors once, in your ICP profile. From then on, every company analysis says which of them the prospect already uses, when its
@@ -147,7 +145,6 @@ const session: TerminalLine[] = [
 
   <Section
     tone="muted"
-    eyebrow="On their own website"
     title="They publish more than you think"
     lead="Prices, releases, customers, gaps in the documentation. Your agent reads it, and a monitor looks again tomorrow."
   >
@@ -160,7 +157,6 @@ const session: TerminalLine[] = [
   <Section
     tone="dark"
     glow
-    eyebrow="The prompt"
     title="One prompt builds the battlecard"
     lead="The built-in `competitor_battlecard` prompt walks your agent through the whole job. Give it the competitor's website, and run it again when something changes."
   >
@@ -188,10 +184,8 @@ const session: TerminalLine[] = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      paths={['/features/web-scraping/', '/features/signal-monitoring/', '/features/lead-enrichment/', '/integrations/crm/']}
-    />
+    <RelatedLinks paths={['/features/web-scraping/', '/features/signal-monitoring/', '/features/lead-enrichment/', '/integrations/crm/']} />
   </Section>
 
-  <CTABand title="Walk in knowing who they use" />
+  <CTABand />
 </BaseLayout>

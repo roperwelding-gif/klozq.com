@@ -23,10 +23,26 @@ import { SITE } from '~/data/site';
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
 - **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
 - **A beta whose first group is full.** Nobody uses klozq yet. Take the state from `SITE.status` and `SITE.stage`, and what the site says about the full list from `BETA`, all in `src/data/site.ts`. The one call to action is "Join the waitlist": `WaitlistButton`, or the form in `CTABand`. What people get is an invite by email when more spots open. Promise no spot, date or order, and say nothing about customers, users or how many people wait.
-- **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support. Those docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
+- **Claims:** nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
+- **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
 - **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`.
+
+## Copy rules
+
+The owner wants short, plain text that does not read as if a machine wrote it.
+
+- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Keys and scopes: `/integrations/` and `/tools/`. The beta: `/beta/` and the closing band.
+- **Normal sentences,** mostly 8 to 18 words and never above 25. No fragments for effect. Contractions are fine.
+- **Headings name the subject** in one to seven words that a customer would search for. No slogans, no wordplay. Questions only in the FAQ. No small label above a heading, except "Exclusive beta" on the home page and `/beta/`.
+- **No em dash or en dash, and nothing that stands in for one.** No colon, semicolon or middle dot in the middle of a sentence. A colon goes before a list, code or an example.
+- **Say what it does.** No "not X but Y", "instead of guessing" or "No X. No Y." Say what it does not do only where people would expect that it does.
+- **No sentence that only sums up, announces or jokes.** Cut "That is why", "Here is what" and "In short". Software does not know, decide or have manners.
+- **No stock words** such as seamless, unlock, leverage, robust, effortless, powerful, ensure, tailored or at scale. No lists of three for the rhythm.
+- **A caveat once,** where it matters. For unfinished tools use `stillBeingFinished()` from `src/data/status.ts`, once per page.
+- **Say "workspace".** "Tenant" is for `/security/` and the developer pages, explained once.
+- **Length:** a page has two to five sections, and most pages stay between 300 and 800 words.
 
 ## How to add or change a page
 
@@ -60,7 +76,6 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
    <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
      <PageHero
-       eyebrow="Get started"
        title={h1}
        lead="There is nothing to install. An API key and two addresses come with your invite."
      >
@@ -82,7 +97,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    - `BaseLayout` finds the route and breadcrumbs from the URL (Home > hub > page, from `nav.ts`). Pass `breadcrumbs={[...]}` only to override (the last crumb must be the page), and `crumbsTone` when the first section is not dark.
    - Add structured data with the helpers in `src/lib/schema.ts` (below). Only what is true. A `headline` is the page's h1, word for word.
    - Tool names in copy: `<ToolChip name="scrape_page" />`, or backticks inside `FeatureList`/`Steps` bodies.
-   - If the page leans on something the product cannot do yet, say so, and put a comment that starts with `STATUS` next to the sentence (README.md, "Keeping the status notes true").
+   - If the page leans on a tool that is not finished, add `<p class="fine-print">{stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site'])}</p>`. If you have to say it in other words, put a comment that starts with `STATUS` next to the sentence (README.md, "Keeping the status notes true").
 4. **Check.**
 
    ```bash
@@ -141,7 +156,7 @@ The top section and the page's only `<h1>`. Dark by default.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` | none | The h1 text; must contain the primary keyword. Or use the `title` slot for rich content |
-| `eyebrow` | `string` | none | Small label above |
+| `eyebrow` | `string` | none | Small label above. Home and `/beta/` only |
 | `lead` | `string` | none | Paragraph under the h1 |
 | `tone` | `'dark' \| 'light' \| 'muted'` | `'dark'` | Set `crumbsTone` on BaseLayout to match |
 | `size` | `'lg' \| 'md'` | `'md'` | `lg` = display size (home and `/beta/` only) |
@@ -152,7 +167,7 @@ The top section and the page's only `<h1>`. Dark by default.
 Slots: default = actions (Buttons), `aside` = right column (Terminal, CodeBlock, diagram), `meta` = a line under the actions, `title` = rich h1 content.
 
 ```astro
-<PageHero eyebrow="Integrations" title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
+<PageHero title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
   <WaitlistButton />
   <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
   <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
@@ -167,9 +182,8 @@ A full-width band with an optional heading block.
 |---|---|---|---|
 | `tone` | `'light' \| 'muted' \| 'dark'` | `'light'` | |
 | `id` | `string` | none | Anchor id for the section. The heading's id is `<id>-title`, or `<slug of title>-title` without an id |
-| `eyebrow` | `string` | none | |
 | `title` | `string` | none | The section heading |
-| `lead` | `string` | none | Plain text; `` `backticks` `` become code |
+| `lead` | `string` | none | Most sections need none. Plain text; `` `backticks` `` become code |
 | `headingLevel` | `2 \| 3` | `2` | |
 | `align` | `'left' \| 'center'` | `'left'` | Heading block alignment |
 | `width` | `'default' \| 'narrow'` | `'default'` | `narrow` = 46rem column for reading |
@@ -180,7 +194,7 @@ A full-width band with an optional heading block.
 Slots: default = content, `head` = extra content inside the heading block (a link under the lead, for example).
 
 ```astro
-<Section tone="muted" eyebrow="Security" title="Keys, scopes and tenants" lead="What a key can see is decided by the server.">
+<Section tone="muted" title="API keys">
   <FeatureList items={items} cols={3} />
 </Section>
 ```
@@ -223,28 +237,19 @@ Slot: default = body.
 
 ### CTABand
 
-The closing dark band: a heading, a line about the waitlist and the waitlist form, so that people can join from any page. Use once, as the last section; not on `/beta/`, which has the form at the top. The line is the same everywhere (`BETA` in `src/data/site.ts`). The form takes an email address and nothing else, so a heading never asks people to tell something.
-
-| Prop | Type | Default |
-|---|---|---|
-| `title` | `string` | "Give your agent the web, and your CRM the leads" |
-| `secondary` | `{ href, label } \| null` | See how it works, `/how-it-works/`: a quiet link under the form |
-| `headingLevel` | `2 \| 3` | `2` |
+The closing dark band with the waitlist form, so that people can join from any page. It takes no props and is the same everywhere: the words are `BETA` in `src/data/site.ts`. Use it once, as the last section. Not on `/beta/`, which has the form at the top, and not on the legal pages, `/bot/`, `/thanks/` and the 404 page.
 
 ```astro
 <CTABand />
-<CTABand title="Put your agent to work on a real market" secondary={{ href: '/get-started/', label: 'Read the get-started guide' }} />
 ```
 
 ### RelatedLinks
 
-Cards for 2 to 4 other pages, built from `nav.ts` (label, blurb, icon), so the link text is always the page's own name. Renders a heading and a list, three or four across on wide screens; place it inside a `Section`.
+A row of links to 2 to 4 other pages, a list on phones. The names come from `nav.ts`, so the link text is always the page's own name. Place it inside a `Section`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `paths` | `string[]` | required | Routes in `nav.ts` (unknown paths fail the build) |
-| `title` | `string` | `'Related'` | |
-| `headingLevel` | `2 \| 3` | `2` | Cards use the next level |
 | `class` | `string` | none | |
 
 ```astro
@@ -529,7 +534,7 @@ The waitlist form: one field, the email address, and a honeypot. Client-side val
 ## Site chrome (used by the layouts)
 
 - **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Blog, FAQ), the waitlist button (not on `/beta/` and `/thanks/`), active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the panel lists the menus as collapsed groups, one open at a time, with the waitlist button fixed at the bottom. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer** (`route`): one white card on the light background, laid out like DealArena's: brand and one-liner, the Product and Company columns, the waitlist button with two lines from `BETA` (not on `/thanks/`), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Footer** (`route`): one white card on the light background: brand and one-liner, the Product and Company columns, the waitlist button with two lines from `BETA` (only on pages without a closing band: `/beta/`, `/bot/` and the 404 page), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -611,8 +616,8 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, motto, description, logo, `sameAs: []`, `twitter: null`, `waitlistPath`, status, stage, lang, locale, themeColor, trademark), `BETA` (what the site says while the list is full), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
-| `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, `waitlistPath`, status, stage, lang, locale, themeColor, trademark), `BETA` (what the site says while the list is full), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
+| `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
 | `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor`, `toolsByScopeSet` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
@@ -653,11 +658,12 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 |---|---|
 | `.wrap` / `.wrap-narrow` | Page container, 75rem / 46rem, with side padding |
 | `.section` / `.section-tight` | Vertical band padding (Section sets it) |
-| `.section-head` (`.is-center`) | Eyebrow + heading + lead block |
-| `.eyebrow` | Small monospace upper-case label in the accent color |
+| `.section-head` (`.is-center`) | Heading + lead block |
+| `.eyebrow` | Small monospace upper-case label in the accent color (home, `/beta/` and contents lists) |
 | `.display`, `.h1`, `.h2`, `.h3` | Type scale: home h1, page h1, section h2, card/item h3 |
 | `.lead` | Larger intro paragraph |
 | `.muted`, `.mono` | Muted text color, monospace |
+| `.fine-print` | Small muted text: what is not finished yet, trademarks |
 | `.link-arrow` | Standalone link with an arrow icon. Keep the `&nbsp;` before the icon, so the arrow stays with the last word when the text wraps: `<a class="link-arrow" href="/faq/">Read all questions&nbsp;<Icon name="arrow-right" size={16} /></a>` |
 | `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-sm` | Buttons (use the Button component) |
 | `.card`, `.card.is-link`, `.card-title`, `.card-cta`, `.icon-tile` | Card surfaces (use Card) |

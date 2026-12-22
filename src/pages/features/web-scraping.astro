@@ -272,7 +272,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
 
 <BaseLayout>
   <PageHero
-    eyebrow="Web scraping and crawling"
     title="Web scraping and crawling, built for AI agents"
     lead={`Point your agent at one page or a whole website. ${N} opens it in a real browser, JavaScript included, and hands back clean text, rows of data or a screenshot, with a link to cite.`}
   >
@@ -283,7 +282,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
 
   <Section
     tone="light"
-    eyebrow="One page"
     title="Scrape one page, whatever it takes to load"
     lead="Many pages are empty until JavaScript runs, and the good part often sits behind a button. `scrape_page` deals with both."
   >
@@ -292,7 +290,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
 
   <Section
     tone="muted"
-    eyebrow="What comes back"
     title="Ask for the format you need, or several at once"
     lead="One call can return the text, the links and a screenshot together."
   >
@@ -307,7 +304,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
   <Section
     tone="dark"
     glow
-    eyebrow="A whole website"
     title="Crawl a whole website, or just the part that matters"
     lead="Every page of a crawl can use everything above: JavaScript, clicks, fields and files."
   >
@@ -323,7 +319,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
 
   <Section
     tone="light"
-    eyebrow="Good for"
     title="Where sales data hides"
     lead="Most of it is public. It is just not in a format anyone can use."
   >
@@ -333,7 +328,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
   <Section
     id="calls"
     tone="muted"
-    eyebrow="The calls"
     title="Seven calls, over MCP or REST"
     lead="Your agent picks the right tool by itself. From your own code, call the same thing as an endpoint."
   >
@@ -395,7 +389,6 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
 
   <Section
     tone="light"
-    eyebrow="Limits"
     title="Where it stops, on purpose"
     lead="These four limits are fixed. They are fair to the sites you read, and they keep your agent out of trouble."
   >
@@ -406,12 +399,10 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      paths={['/features/lead-sourcing/', '/features/competitive-intelligence/', '/integrations/crm/', '/blog/safe-web-access-for-ai-agents/']}
-    />
+    <RelatedLinks paths={['/features/lead-sourcing/', '/features/competitive-intelligence/', '/integrations/crm/', '/blog/safe-web-access-for-ai-agents/']} />
   </Section>
 
-  <CTABand title="Give your agent the whole web page" />
+  <CTABand />
 </BaseLayout>
 
 <style>

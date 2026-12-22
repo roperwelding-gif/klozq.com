@@ -18,7 +18,7 @@ import FaqTopic from '~/components/company/FaqTopic.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import { BETA, SITE } from '~/data/site';
+import { BETA, LEGAL, SITE } from '~/data/site';
 import { faqPage } from '~/lib/schema';
 import type { FAQItem } from '~/lib/types';
 
@@ -106,7 +106,7 @@ const topics: Topic[] = [
     items: [
       {
         q: `Is ${N} hosted, or can I run it myself?`,
-        a: `<p>It is hosted. We build ${N} and run it on AWS. There is nothing to install or update, and you do not need an AWS account.</p> <p>We do not offer a version for your own AWS account. It is one shared service, and you get a tenant of your own in it.</p>`,
+        a: `<p>It is hosted. We build ${N} and run it on AWS. There is nothing to install or update, and you do not need an AWS account.</p> <p>We do not offer a version for your own AWS account. It is one shared service, and you get a workspace of your own in it.</p>`,
       },
       {
         q: 'What do I need to start?',
@@ -146,15 +146,15 @@ const topics: Topic[] = [
     items: [
       {
         q: 'Where is my data, and who can see it?',
-        a: `<p>Your leads are in your CRM. What ${N} keeps, such as ICP profiles, monitors, signals and page copies, sits in our own AWS account. You get a separate tenant, and an API key sees only its own.</p> <p>We run the service, so the people who run it can technically reach what is stored, as with any hosted service. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p> <p>We have not published which AWS region it runs in. If that matters to you, ask before you start.</p>`,
+        a: `<p>Your leads are in your CRM. What ${N} keeps, such as ICP profiles, monitors, signals and page copies, sits in our own AWS account. You get a separate workspace, and an API key sees only its own.</p> <p>We run the service, so the people who run it can technically reach what is stored, as with any hosted service. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p> <p>We have not published which AWS region it runs in. If that matters to you, write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a> before you start.</p>`,
       },
       {
         q: 'Can I keep several clients or teams apart?',
-        a: `<p>Yes, with a tenant for each. The tenant always comes from the verified API key, never from the request, so a key for one client cannot read another client's profiles, monitors or signals. Then connect each client's agent to that client's CRM only.</p> <p>There are no user roles inside a tenant: what a key may do depends on its scopes. The <a href="/use-cases/agencies/">agencies page</a> shows the setup.</p>`,
+        a: `<p>Yes, with a workspace for each. The API key decides which one a request can reach, so a key for one client cannot read another client's profiles, monitors or signals. Then connect each client's agent to that client's CRM only.</p> <p>There are no user roles inside a workspace: what a key may do depends on its scopes. The <a href="/use-cases/agencies/">agencies page</a> shows the setup.</p>`,
       },
       {
         q: `Can I delete what ${N} keeps?`,
-        a: `<p>Most of it goes by itself: signals after 90 days, page copies after 30. You can remove a monitor at any time. What is deleted is gone from our backups within 14 days.</p> <p>There is no single call that empties a whole tenant yet. Your leads are in your CRM, so that is where you delete them.</p>`,
+        a: `<p>Most of it goes by itself: signals after 90 days, page copies after 30. You can remove a monitor at any time. What is deleted is gone from our backups within 14 days.</p> <p>There is no single call that empties a whole workspace yet. Your leads are in your CRM, so that is where you delete them.</p>`,
       },
       {
         q: 'Does it respect robots.txt?',
@@ -170,7 +170,7 @@ const topics: Topic[] = [
     items: [
       {
         q: 'How do I get in?',
-        a: `<p>By invitation. ${BETA.now} <a href="/beta/">Join the waitlist</a> with your email, and we invite you when more spots open. We cannot promise a spot or a date, and there is no newsletter.</p> <p>With your invite, we set up a tenant for you, and you get an API key and the addresses to connect to. There is no self-serve sign-up yet.</p>`,
+        a: `<p>By invitation. ${BETA.now} <a href="/beta/">Join the waitlist</a> with your email, and we invite you when more spots open. We cannot promise a spot or a date, and there is no newsletter.</p> <p>With your invite, we set up your workspace, and you get an API key and the addresses to connect to. There is no self-serve sign-up yet.</p>`,
       },
       // STATUS: the one place on this page that names what is unfinished (src/data/status.ts).
       {
@@ -202,7 +202,6 @@ const shortVersion = [
 
 <BaseLayout jsonLd={faqPage(allQuestions, route)}>
   <PageHero
-    eyebrow="FAQ"
     title={`${N} FAQ: short answers, limits included`}
     lead="Is it a CRM? Which CRMs does it work with? Do you store my leads? Pick a topic, or start at the top."
   >
@@ -221,8 +220,8 @@ const shortVersion = [
   {topics.map((topic, i) => <FaqTopic {...topic} tone={i % 2 === 0 ? 'light' : 'muted'} open={i < 2 ? 0 : undefined} />)}
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/integrations/crm/', '/use-cases/', '/about/']} />
+    <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/use-cases/', '/about/']} />
   </Section>
 
-  <CTABand title="You have the answers. Now for the leads" />
+  <CTABand />
 </BaseLayout>

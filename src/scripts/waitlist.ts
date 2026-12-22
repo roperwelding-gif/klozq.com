@@ -4,8 +4,9 @@
 // here is inline in the HTML. Runs for every form[data-waitlist] on the page.
 
 // There is no confirmation email, so a slip has to show here: a missing ending,
-// or a comma or a full stop that came along with a pasted address.
-const EMAIL = /^[^\s@,;<>]+@(?:[^\s@.,;<>]+\.)+[^\s@.,;<>]{2,}$/;
+// or what came along with a pasted address, such as "mailto:", a bracket or a
+// full stop. After the @ only letters (of any alphabet), digits and hyphens.
+const EMAIL = /^[^\s@,;:<>()[\]"\\]+@(?:[\p{L}\p{M}\p{N}-]+\.)+[\p{L}\p{M}\p{N}-]{2,}$/u;
 
 /** Give up on a request that hangs, so the visitor can try again. */
 const SEND_TIMEOUT_MS = 30_000;
@@ -100,6 +101,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-waitlis
       link.textContent = contact;
       setSending(false);
       setStatus('error', 'That did not work. Try again in a minute, or write to ', link, ' to join.');
+      status.scrollIntoView({ block: 'nearest' }); // clear of the question about cookies
     } finally {
       window.clearTimeout(timer);
     }

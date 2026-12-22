@@ -27,8 +27,8 @@ const clauses = [
   {
     id: 'website',
     title: 'What this website is',
-    body: `<p>This website describes ${N}, a hosted service for AI agents. It explains what ${N} does and lets you join the waitlist for the beta. You cannot open an account or buy anything here.</p>${LEGAL.name ? `
-      <p>"We" are ${[LEGAL.name, LEGAL.address].filter(Boolean).join(', ')}.</p>` : ''}
+    body: `<p>This website describes ${N}, a hosted service for AI agents. It explains what ${N} does and lets you join the waitlist for the beta. You cannot open an account or buy anything here.</p>
+      <p>"We" are ${LEGAL.name ? [LEGAL.name, LEGAL.address].filter(Boolean).join(', ') : `the people who run ${N} and this website`}.</p>
       <p>By using the website you accept these terms. If you do not agree with them, please do not use it.</p>`,
   },
   {
@@ -36,7 +36,7 @@ const clauses = [
     title: 'What the beta means',
     body: `<p>${SITE.stage}, and it is still in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
       <ul>
-        <li>${BETA.now} You can join the waitlist, and we invite people by email when more spots open. Being on the list gives you no right to a place, and we do not promise dates.</li>
+        <li>${BETA.now} You can join the waitlist, and we invite people by email when more spots open. Being on the list gives you no right to a spot, and we do not promise dates.</li>
         <li>The service is provided as is. We do not promise that it will be available, complete or without errors.</li>
         <li>Keep a copy elsewhere of anything you cannot afford to lose.</li>
       </ul>`,
@@ -99,7 +99,6 @@ const clauses = [
 
 <BaseLayout>
   <PageHero
-    eyebrow="Legal"
     title={`${N} terms of use, kept short`}
     lead="The terms for using this website and for taking part in the beta. They are written to be read, so please do."
   >
@@ -111,11 +110,8 @@ const clauses = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Related pages" paths={['/privacy/', '/about/', '/faq/', '/beta/']} />
+    <RelatedLinks paths={['/privacy/', '/about/', '/faq/', '/security/']} />
   </Section>
 
-  <CTABand
-    title="Still want in?"
-    secondary={{ href: '/privacy/', label: 'Read the privacy policy' }}
-  />
+  <CTABand />
 </BaseLayout>

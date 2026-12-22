@@ -92,7 +92,6 @@ const notes: FeatureItem[] = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="Tool reference"
     title={h1}
     lead={`Every ${N} MCP tool on one page: search, scrape, crawl, enrich, score and watch. See what each one is for and which scopes a key needs. The names are the same over MCP and REST.`}
   >
@@ -104,7 +103,6 @@ const notes: FeatureItem[] = [
   <Section
     id="scopes"
     tone="muted"
-    eyebrow="Scopes and presets"
     title="A key sees only what its scopes allow"
     lead="You choose the scopes when you make a key. Tools outside them are not listed to that client, and they fail if it calls them anyway. These three presets cover most needs."
   >
@@ -122,7 +120,7 @@ const notes: FeatureItem[] = [
     </p>
   </Section>
 
-  <Section id="tools" tone="light" eyebrow="Tools" title={`All ${TOOLS.length} tools, grouped by job`}>
+  <Section id="tools" tone="light" title={`All ${TOOLS.length} tools, grouped by job`}>
     <Fragment slot="head">
       <p class="lead">
         A tool with two scopes needs both. The hints are the standard MCP annotations, so a client can warn you before a call that
@@ -178,7 +176,6 @@ const notes: FeatureItem[] = [
   <Section
     id="prompts"
     tone="muted"
-    eyebrow="Prompts"
     title="Five prompts for whole workflows"
     lead="A prompt is a written procedure: the right tools, in the right order, with the checks in between. Like a tool, it is offered only to keys with the scopes it asks for."
   >
@@ -232,23 +229,16 @@ const notes: FeatureItem[] = [
     </ul>
   </Section>
 
-  <Section tone="light" eyebrow="Good to know" title="Before you build on a tool name">
+  <Section tone="light" title="Before you build on a tool name">
     <FeatureList items={notes} cols={2} />
     <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
       <a href="/integrations/crm/" class="link-arrow">How it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
       <a href="/integrations/rest-api/" class="link-arrow">The same calls over REST&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
-    <RelatedLinks
-      class="mt-16"
-      title="Read next"
-      paths={['/integrations/', '/integrations/claude-code/', '/features/web-scraping/', '/how-it-works/']}
-    />
+    <RelatedLinks paths={['/integrations/', '/integrations/claude-code/', '/features/web-scraping/', '/how-it-works/']} />
   </Section>
 
-  <CTABand
-    title={`${TOOLS.length} tools, waiting for an agent`}
-    secondary={{ href: '/integrations/', label: 'Choose your client' }}
-  />
+  <CTABand />
 </BaseLayout>
 
 <style>

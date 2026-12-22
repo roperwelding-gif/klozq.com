@@ -113,7 +113,7 @@ The mark (a white lightning bolt) is defined once in `src/lib/mark.mjs`. It stan
 
 The site describes the whole design of klozq and says which parts are not finished. When a tool or a kind of monitor ships in the product:
 
-1. Take it off `PENDING_TOOLS` or `PENDING_MONITORS` in `src/data/status.ts`. The "Still being finished" marks in the tool reference, the count above them, the monitor sentence and the status line in `/llms.txt` follow by themselves.
+1. Take it off `PENDING_TOOLS` or `PENDING_MONITORS` in `src/data/status.ts`. The "Still being finished" marks in the tool reference, the sentences on the pages that come from `stillBeingFinished()` and `monitorStatus()`, and the status line in `/llms.txt` follow by themselves.
 2. Run `grep -rn "STATUS" src`. Every sentence that describes the state in its own words has a comment starting with `STATUS`. Change the ones that are out of date.
 3. Give the changed pages a new `updated` date in `src/data/seo/`.
 
@@ -152,11 +152,11 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 
 The waitlist form (`src/components/WaitlistForm.astro`) has one field, the email address. It is at the top of `/beta/` and in the closing band (`CTABand.astro`) of nearly every other page. It posts JSON from `src/scripts/waitlist.ts` to `https://api.web3forms.com/submit`, then sends the visitor to `/thanks/`. Errors show inline in a live region. The access key reaches the page only through `import.meta.env.PUBLIC_WEB3FORMS_KEY` at build time; no source file contains it. Without a key the form renders disabled, so local builds never send anything. Without JavaScript the submit button stays disabled. In both cases a note says how to join by email. A hidden honeypot field catches simple bots.
 
-**When more spots open**, change `BETA` in `src/data/site.ts`, and in `src/pages/beta.astro` the headline and the line under it. Everything else that says the list is full follows: the closing band, the footer, the menu, the FAQ, the terms, `/llms.txt` and the share card.
+**When more spots open**, change `BETA` in `src/data/site.ts`, and in `src/pages/beta.astro` the headline and the line under it. The closing band, the footer and the share card follow. Then search `src` for "more spots" and "next spots", in upper and lower case: `/beta/` (its search title and description too), `/thanks/`, `/get-started/`, the FAQ, the terms and `/llms.txt` also say that the invite comes later. Change what is no longer right. The build stops if the headline of `/beta/` loses the words "klozq beta", if `BETA.headline` is longer than 40 characters, or if that search title is not 50 to 60 characters or its description not 140 to 155.
 
 The key in `render.yaml` sends sign-ups to `hello@klozq.com`. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To switch the form off, set the value to `""`.
 
-**Before the form opens**, fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set, and shows in the footer, on `/privacy/`, `/terms/`, `/security/`, `/bot/` and the REST guide, in `llms.txt` and in the search data): the legal name and address of whoever runs the site, the legal basis for keeping the waitlist, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
+**Still to do:** fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set: the footer, several pages, the waitlist form, `llms.txt` and the search data show it): the legal name and address of whoever runs the site, the legal basis for keeping the waitlist, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
 
 `/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
 

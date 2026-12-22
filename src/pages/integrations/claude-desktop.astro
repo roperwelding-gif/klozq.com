@@ -114,7 +114,7 @@ const faqs = [
   // STATUS
   {
     q: 'A tool is missing. Why?',
-    a: `<p>Claude sees only what the key's scopes cover. If the scopes are right, it may be us: ${SITE.stage}, and some of its tools are still being finished.</p>`,
+    a: `<p>Claude sees only what the key's scopes cover. If the scopes are right, it may be us: some of the tools are still being finished.</p>`,
   },
   {
     q: 'Can everyone sign in with their own account?',
@@ -133,7 +133,6 @@ const faqs = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="claude.ai and Claude Desktop"
     title={h1}
     lead={`Find leads from the chat you already have open. One custom connector gives claude.ai and Claude Desktop the ${N} tools. Switch on the connector of your CRM next to it, and the good leads go straight in.`}
   >
@@ -142,7 +141,7 @@ const faqs = [
     <Terminal slot="aside" lines={chat} title="Claude, with your CRM connected" />
   </PageHero>
 
-  <Section tone="light" eyebrow="Before you start" title="Have three things ready">
+  <Section tone="light" title="Have three things ready">
     <FeatureList items={needs} cols={3} />
     <p class="mt-10 max-w-3xl text-body">
       There is no dashboard for keys yet. Making a key is a single request, and you can copy it from
@@ -153,7 +152,6 @@ const faqs = [
   <Section tone="muted" id="steps">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
       <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
-        <p class="eyebrow">Set it up</p>
         <h2 class="h2">Five steps, most of them clicks</h2>
         <p class="lead">
           The names in the dialog differ a little between accounts. The header that has to come out at the end is always the same.
@@ -215,7 +213,6 @@ const faqs = [
   <Section
     tone="dark"
     glow
-    eyebrow="Teams"
     title="One connector, one key, everyone on it"
     lead={`On Team and Enterprise plans, everyone who uses the connector shares its key. So decide first what the least careful person in the room should be able to do.`}
   >
@@ -255,7 +252,6 @@ const faqs = [
 
   <Section
     tone="light"
-    eyebrow="Rotation"
     title="Changing the key later"
     lead="The URL and the key are final once a connector is added, so a new key means a new connector. With the default expiry that is about twice a year."
   >
@@ -265,7 +261,6 @@ const faqs = [
   <Section tone="muted">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div class="section-head mb-0 content-start">
-        <p class="eyebrow">Good to know</p>
         <h2 class="h2">Questions about the connector</h2>
       </div>
       <FAQ items={faqs} open={0} />
@@ -273,14 +268,8 @@ const faqs = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks
-      title="Read next"
-      paths={['/integrations/', '/integrations/claude-code/', '/integrations/crm/', '/security/']}
-    />
+    <RelatedLinks paths={['/integrations/', '/integrations/claude-code/', '/integrations/crm/', '/security/']} />
   </Section>
 
-  <CTABand
-    title="Ask for leads where you already chat"
-    secondary={{ href: '/tools/', label: 'Browse the tool reference' }}
-  />
+  <CTABand />
 </BaseLayout>

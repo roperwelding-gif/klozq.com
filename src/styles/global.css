@@ -283,6 +283,13 @@
   .muted {
     color: var(--text-muted);
   }
+  /* Notes in small type: what is not finished yet, whose trademarks. */
+  .fine-print {
+    max-width: 44rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
   .mono {
     font-family: var(--font-mono);
   }
@@ -455,6 +462,7 @@
   .waitlist-btn-arrow {
     display: grid;
     align-items: center;
+    min-height: var(--size); /* Safari may not stretch what is in a <button> */
     padding-bottom: 2px; /* centered above the dark line */
   }
   .waitlist-btn-label {

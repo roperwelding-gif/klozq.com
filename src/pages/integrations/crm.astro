@@ -173,7 +173,6 @@ const who = [
 
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
-    eyebrow="Your CRM"
     title={h1}
     lead={`${N} works with every CRM, through the agent you already use. Claude checks who is in your CRM, ${N} finds who is not, and Claude adds the good ones. ${N} never touches your CRM and does not keep your leads.`}
   >
@@ -185,7 +184,6 @@ const who = [
 
   <Section
     tone="light"
-    eyebrow="How it fits together"
     title="Two connectors, one agent, nothing to sync"
     lead="There is no integration to set up between the two, and no copy of your CRM to keep up to date."
   >
@@ -198,7 +196,6 @@ const who = [
 
   <Section
     tone="muted"
-    eyebrow="No duplicates"
     title="Leave out who is already there"
     lead="Your CRM decides who is new. Companies you already talk to do not come back as leads."
   >
@@ -224,7 +221,6 @@ const who = [
   <Section
     id="which-crms"
     tone="light"
-    eyebrow="Which CRMs"
     title="If your agent can reach it, it works"
     lead={`${N} has no list of supported CRMs, because it never connects to one. What counts is what your agent can open.`}
   >
@@ -239,7 +235,6 @@ const who = [
 
   <Section
     tone="muted"
-    eyebrow="What goes in"
     title="More than a name in a list"
     lead="Every lead arrives with the reason it is there and the page that proves it. You choose the fields. This is where things usually go."
   >
@@ -258,7 +253,6 @@ const who = [
     id="prompts"
     tone="dark"
     glow
-    eyebrow="Prompts to paste"
     title="Three jobs to try first"
     lead={`Paste one into Claude with ${N} and your CRM both switched on. Change the numbers to suit you.`}
   >
@@ -276,7 +270,6 @@ const who = [
 
   <Section
     tone="light"
-    eyebrow="Who sees what"
     title={`What ${N} never sees`}
     lead={`Your CRM stays between you and your agent. What the agent may do in it is set in the CRM and in Claude, not by ${N}.`}
   >
@@ -288,14 +281,8 @@ const who = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks
-      title="Read next"
-      paths={['/integrations/', '/features/lead-sourcing/', '/blog/ai-leads-to-crm/', '/integrations/claude-desktop/']}
-    />
+    <RelatedLinks paths={['/integrations/', '/features/lead-sourcing/', '/blog/ai-leads-to-crm/', '/integrations/claude-desktop/']} />
   </Section>
 
-  <CTABand
-    title="Keep your CRM. Fill it better."
-    secondary={{ href: '/integrations/', label: 'Choose your client' }}
-  />
+  <CTABand />
 </BaseLayout>

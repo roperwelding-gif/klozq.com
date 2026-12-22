@@ -142,7 +142,6 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
 
 <BaseLayout>
   <PageHero
-    eyebrow="Selling while you build"
     title="Founder-led sales with an AI agent and your own CRM"
     lead={`Founder-led sales tends to lose to shipping. Let Claude find new companies with ${N}, score them and put the best in the CRM you already use. You keep the two things that close deals: your judgment and your conversations.`}
   >
@@ -159,7 +158,6 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
-          <p class="eyebrow">Before week one</p>
           <h2 id="icp-title" class="h2">Say who you sell to, once</h2>
           <p class="lead">
             Describe your best customers in plain words. Claude turns them into an ICP profile with
@@ -180,7 +178,6 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
 
   <Section id="routine" tone="muted">
     <div class="section-head">
-      <p class="eyebrow">The routine</p>
       <h2 id="routine-title" class="h2">
         One week of <span class="whitespace-nowrap">founder-led sales,</span> prompt by prompt
       </h2>
@@ -192,7 +189,7 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     <Routine items={routine} />
   </Section>
 
-  <Section tone="dark" glow eyebrow="Example session" title="Tuesday, before the first coffee is gone">
+  <Section tone="dark" glow title="Tuesday, before the first coffee is gone">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
       <Terminal lines={session} title="claude code" />
       <FeatureList items={notes} cols={1} />
@@ -201,7 +198,6 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
 
   <Section
     tone="light"
-    eyebrow="Who does what"
     title="What you hand over, and what stays yours"
     lead={`Claude does the thinking, ${N} works the web and your CRM keeps the leads. None of them talks to your buyers.`}
   >
@@ -243,7 +239,7 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     </Callout>
   </Section>
 
-  <Section tone="muted" eyebrow="Setup" title="What it takes to start">
+  <Section tone="muted" title="What it takes to start">
     <Steps steps={setup} variant="horizontal" />
     <div class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
       <div class="grid gap-4">
@@ -267,8 +263,5 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     <RelatedLinks paths={['/use-cases/', '/integrations/crm/', '/features/lead-sourcing/', '/features/signal-monitoring/']} />
   </Section>
 
-  <CTABand
-    title="Keep selling while you build"
-    secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
-  />
+  <CTABand />
 </BaseLayout>
