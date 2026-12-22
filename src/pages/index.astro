@@ -35,7 +35,7 @@ const session: TerminalLine[] = [
   },
   { kind: 'call', tool: 'your CRM: search', detail: '41 logistics companies in there · domains noted' },
   { kind: 'call', tool: 'find_companies', detail: '16 new · 9 left out, already in your CRM' },
-  { kind: 'call', tool: 'scrape_page', detail: 'tradefair.example/exhibitors · 30 rows · 4 more new ones' },
+  { kind: 'call', tool: 'scrape_page', detail: 'tradefair.example/exhibitors · 38 rows · 4 more new ones' },
   { kind: 'call', tool: 'analyze_company ×20', detail: 'websites read · technologies, hiring, contact points' },
   { kind: 'call', tool: 'evaluate_icp', detail: '20 scored · tier A 5 · B 7 · C 5 · D 3' },
   { kind: 'reply', text: '12 of the 20 are a good fit. Shall I add them to HubSpot, each with its score, the reason and the source?' },
@@ -277,7 +277,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
           <span>{N} never touches your CRM and does not keep your leads.</span>
         </p>
         <p>
-          <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM <Icon name="arrow-right" size={16} /></a>
+          <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
     </div>
@@ -297,7 +297,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
         <p>Scrape one page or crawl a whole website, JavaScript included. Get clean text, links, contact details, or a list as rows of data.</p>
       </Card>
       <Card as="li" href="/features/lead-enrichment/" icon="layers" title="Lead enrichment" cta="Read more">
-        <p>Turn a website into a company profile: technologies, open roles, key pages. Then add a verified work email and a score with reasons.</p>
+        <p>Turn a website into a company profile: technologies, open roles, key pages. Then add a work email, marked as verified or not, and a score with reasons.</p>
       </Card>
       <Card as="li" href="/features/signal-monitoring/" icon="radar" title="Signal monitoring" cta="Read more">
         <p>Watch pricing pages, job boards and news on a schedule. Hear about funding, hiring, launches and new leadership.</p>
@@ -310,7 +310,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
       </Card>
     </Grid>
     <p class="mt-8">
-      <a href="/features/" class="link-arrow">All features side by side <Icon name="arrow-right" size={16} /></a>
+      <a href="/features/" class="link-arrow">All features side by side&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
@@ -329,7 +329,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
       Then it goes round again. Monitors watch the companies you picked, and when something changes, your agent can put it on the company in your CRM as a note or a task.
     </p>
     <p class="mt-4">
-      <a href="/how-it-works/" class="link-arrow">How it works, step by step <Icon name="arrow-right" size={16} /></a>
+      <a href="/how-it-works/" class="link-arrow">How it works, step by step&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
@@ -380,7 +380,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
       <p class="max-w-3xl text-[0.9375rem] text-body">
         A fourth scope, <code class="text-fg">admin</code>, makes and revokes API keys. {PROMPTS.length} prompts walk an agent through a whole job, such as <code class="text-fg">prospect_for_icp</code> and <code class="text-fg">triage_signals</code>.
       </p>
-      <a href="/tools/" class="link-arrow shrink-0">Browse the tool reference <Icon name="arrow-right" size={16} /></a>
+      <a href="/tools/" class="link-arrow shrink-0">Browse the tool reference&nbsp;<Icon name="arrow-right" size={16} /></a>
     </div>
     {/* STATUS: drop this paragraph once every tool and monitor kind is in. */}
     <p class="mt-5 max-w-3xl text-[0.875rem] text-muted">
@@ -391,7 +391,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
   <Section tone="muted" eyebrow="Security" title="The best way to protect your leads is not to keep them" lead={`${N} finds leads and hands them over. The rules for everything else live in the server, not in a prompt.`}>
     <FeatureList items={security} cols={3} />
     <p class="mt-10">
-      <a href="/security/" class="link-arrow">Read how security works <Icon name="arrow-right" size={16} /></a>
+      <a href="/security/" class="link-arrow">Read how security works&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
@@ -418,7 +418,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
         <h2 id="faq-title" class="h2">Questions people ask first</h2>
         <p class="lead">Your CRM, your data, scraping and price, in short. The FAQ page has the rest.</p>
         <p class="pt-2">
-          <a href="/faq/" class="link-arrow">Read all questions <Icon name="arrow-right" size={16} /></a>
+          <a href="/faq/" class="link-arrow">Read all questions&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
       <FAQ items={faqs} open={0} />

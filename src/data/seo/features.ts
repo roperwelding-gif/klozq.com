@@ -36,7 +36,7 @@ export const featuresSEO: SEOMap = {
     keywords: ['web scraping API for AI agents', 'website crawler API', 'scrape JavaScript pages', 'scrape_page', 'crawl_site'],
     section: 'Web scraping and crawling',
     linkText: 'Web scraping and crawling',
-    llms: 'scrape_page (one page in a real browser: JavaScript, clicks, typing, scrolling and waiting; markdown, HTML, links, images, contact details, a screenshot or fields defined with CSS selectors; PDF and Office files), map_site (list the pages of a site), crawl_site (a whole site, a section or a list of pages, with a page limit, depth and path filters), get_crawl (progress, pages, failures), and fetch_page for plain pages; the REST calls behind them; every page kept as a snapshot; robots.txt always honored, LinkedIn and logins out of reach, and no AI model in the scraping',
+    llms: 'scrape_page (one page in a real browser: JavaScript, clicks, typing, scrolling and waiting; markdown, HTML, links, images, contact details, a screenshot or fields defined with CSS selectors; PDF and Office files), map_site (list the pages of a site), crawl_site (a whole site, a section or a list of pages, with a page limit, depth and path filters), get_crawl (progress, pages, failures), and fetch_page for plain pages; the REST calls behind them; a copy of each page kept for 30 days, so long pages can be read in parts; robots.txt always honored, LinkedIn and logins out of reach, and no AI model in the scraping',
     og: 'Read one page, or the whole website.',
     updated: '2026-12-22',
   },

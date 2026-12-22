@@ -247,7 +247,11 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
   .nav-columns.is-split {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
+    grid-template-rows: auto 1fr;
     gap: 0.75rem;
+  }
+  .nav-columns.is-split > :first-child {
+    grid-row: 1 / span 2;
   }
   .nav-col-title {
     margin: 0;

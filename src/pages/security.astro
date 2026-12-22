@@ -134,7 +134,7 @@ const kept = [
 ];
 
 const browser = [
-  { label: 'The same rules come first', text: `${N} checks the address and robots.txt before it hands a page over. LinkedIn, private addresses and logins stay out of reach.` },
+  { label: 'The same rules come first', text: `${N} checks the address and robots.txt before it hands a page over. For a crawl, it checks the address you start from, and robots.txt is then applied to every page the crawl finds. LinkedIn, private addresses and logins stay out of reach.` },
   {
     label: 'Someone else opens the page',
     text: `Firecrawl, a company in the United States, loads it in a browser and sends the result back. That happens outside the network that holds customer data. The connection, size and pace checks above are for the pages ${N} reads without a browser.`,
@@ -146,7 +146,7 @@ const privacy: FeatureItem[] = [
   {
     icon: 'database',
     title: 'No second contact database',
-    body: `The people and emails ${N} finds go to your agent. So opt-outs and requests to be deleted have one home: your CRM. A page copy that names someone is gone after 30 days.`,
+    body: `The people and emails ${N} finds go to your agent, so opt-outs and requests to be deleted belong in your CRM. A page copy that names someone is gone after 30 days, and a signal after 90. A monitor keeps the last text of its page until you remove it.`,
   },
   {
     icon: 'ban',
@@ -179,7 +179,7 @@ const companies = [
   ['Amazon Web Services', `Hosts ${N}: everything it keeps, and everything that passes through`, 'Always'],
   ['Brave Search', 'The search queries', `While ${N}'s own search is switched on`],
   ['Findymail', "A person's name and their company's domain, or the address to check", 'When your agent looks up or checks a work email'],
-  ['Firecrawl (United States)', 'The address of a page and the options for reading it. It loads the page and keeps a record of the request', 'When a page has to be opened in a browser'],
+  ['Firecrawl (United States)', 'The address of a page and the options for reading it. It loads the page, sends the content back and keeps a record that can include that content', 'When your agent scrapes, maps or crawls, or a page has to be opened in a browser'],
 ];
 
 const aws: FeatureItem[] = [
@@ -266,7 +266,7 @@ const aws: FeatureItem[] = [
     <h3 class="h3 mt-14">What is kept, and for how long</h3>
     <p class="copy mb-5 mt-2 max-w-3xl">
       A page copy holds whatever the page said, so a copy of a team page has names on it until it is deleted. A signal names the
-      company it is about.
+      company it is about, and a person when the change was about one.
     </p>
     <SpecTable
       caption={`What ${N} keeps, why and for how long`}
@@ -391,7 +391,7 @@ const aws: FeatureItem[] = [
         </p>
         <p>
           <a class="link-arrow" href="/blog/safe-web-access-for-ai-agents/"
-            >More on safe web access for agents <Icon name="arrow-right" size={16} /></a
+            >More on safe web access for agents&nbsp;<Icon name="arrow-right" size={16} /></a
           >
         </p>
       </div>

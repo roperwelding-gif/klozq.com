@@ -1,7 +1,7 @@
 ---
 // A full-width band with an optional heading block (eyebrow, h2, lead).
 // Tones: light (paper), muted (mist), dark (navy). Alternate them down a page.
-import { slugify } from '~/lib/text';
+import { rich, slugify } from '~/lib/text';
 
 interface Props {
   tone?: 'light' | 'muted' | 'dark';
@@ -9,6 +9,7 @@ interface Props {
   eyebrow?: string;
   /** Section heading (h2 by default). */
   title?: string;
+  /** Plain text; `backticks` become code. */
   lead?: string;
   headingLevel?: 2 | 3;
   align?: 'left' | 'center';
@@ -53,7 +54,7 @@ const hasHead = Boolean(title || eyebrow || lead || Astro.slots.has('head'));
               {title}
             </Heading>
           )}
-          {lead && <p class="lead">{lead}</p>}
+          {lead && <p class="lead" set:html={rich(lead)} />}
           <slot name="head" />
         </div>
       )

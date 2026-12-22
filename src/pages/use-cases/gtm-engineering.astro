@@ -200,7 +200,6 @@ async function call(tool: string, args: object) {
 // new signals only, which is the default
 const { items } = await call('list_signals', {
   type: 'pricing_change',
-  minStrength: 4,
   limit: 50,
 });
 
@@ -304,8 +303,8 @@ curl -s "$API_URL/v1/me" \\
       widths={['20%', '34%', '46%']}
     />
     <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/features/web-scraping/" class="link-arrow">See everything scraping and crawling can do <Icon name="arrow-right" size={16} /></a>
-      <a href="/tools/" class="link-arrow">Browse all tools with their scopes <Icon name="arrow-right" size={16} /></a>
+      <a href="/features/web-scraping/" class="link-arrow">See everything scraping and crawling can do&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/tools/" class="link-arrow">Browse all tools with their scopes&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
@@ -328,7 +327,7 @@ curl -s "$API_URL/v1/me" \\
             { label: 'Rather let an agent do it?', text: 'Connect Claude to both, and the same three steps become one prompt.' },
           ]}
         />
-        <p><a href="/integrations/crm/" class="link-arrow">See how it works with your CRM <Icon name="arrow-right" size={16} /></a></p>
+        <p><a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a></p>
       </div>
       <CodeBlock code={pipeline} lang="ts" title="leads-to-crm.ts" class="self-start" />
     </div>
@@ -365,7 +364,7 @@ curl -s "$API_URL/v1/me" \\
           <h2 id="signals-title" class="h2">Pick up what changed, on your own schedule</h2>
           <p class="copy">
             Monitors leave what they notice as signals. <code>list_signals</code> returns the ones nobody has handled yet. Act on
-            one, mark it, and the next run will not see it again. This job puts every strong pricing change on the company in the CRM.
+            one, mark it, and the next run will not see it again. This job puts every pricing change on the company in the CRM.
           </p>
         </div>
         <FactList items={signalFacts} />

@@ -4,6 +4,8 @@
 // with a label per value, so nothing scrolls sideways.
 //
 // `head` and `cells` are HTML written in the repo (<code>, <a>, <strong>).
+import { rich } from '~/lib/text';
+
 interface Row {
   head: string;
   cells: string[];
@@ -15,7 +17,7 @@ interface Props {
   rows: Row[];
   /** Accessible name of the table, for screen readers. */
   caption: string;
-  /** A line of plain text under the table. */
+  /** A line of plain text under the table; `backticks` become code. */
   note?: string;
   /** Width of the heading column on wide screens. */
   headWidth?: string;
@@ -65,7 +67,7 @@ for (const row of rows) {
       }
     </tbody>
   </table>
-  {note && <p class="compare-note">{note}</p>}
+  {note && <p class="compare-note" set:html={rich(note)} />}
 </div>
 
 <style>

@@ -168,14 +168,14 @@ const contents = [
 
           <h2 id="service">What the {N} service keeps</h2>
           <p>
-            This policy covers the website only. It does not cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to early access, but there is no separate policy or agreement about its data. So here is how it works today, in plain words.
+            This policy covers the website only. It does not cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to early access, but there is no separate policy or agreement about its data. So here is how it works, in plain words.
           </p>
           <ul>
             <li>
               <strong>What it does not keep.</strong> The companies, people and email addresses it finds, the scores, and the lists of who to leave out. They go to your agent. {N} never connects to your CRM.
             </li>
             <li>
-              <strong>What it keeps.</strong> Your ICP profiles, your monitors, signals for 90 days, copies of the pages it read for 30 days, and your API keys as hashes. If a page names people, its copy does too, until it is deleted. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
+              <strong>What it keeps.</strong> Your ICP profiles, your monitors, signals for 90 days, copies of the pages it read for 30 days, and your API keys as hashes. If a page names people, its copy does too, until it is deleted. So can a signal about a change on that page, and the last version of a page you monitor. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
               <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. Each customer has a separate tenant there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
@@ -188,7 +188,7 @@ const contents = [
             </li>
           </ul>
           <p>Four other companies do part of the work:</p>
-          {/* STATUS: find_emails and loading pages in a browser are not finished; the last sentence under the list says so. */}
+          {/* STATUS: find_emails, scraping in a browser and crawling are not finished; the last sentence under the list says so. */}
           <ul>
             <li><strong>Amazon Web Services</strong> hosts the service.</li>
             <li><strong>Brave Search</strong> gets the search queries, while {N}'s own search is switched on.</li>
@@ -196,11 +196,11 @@ const contents = [
               <strong>Findymail</strong> gets a person's name and their company's domain, or the address to check, when your agent looks up or checks a work email.
             </li>
             <li>
-              <strong>Firecrawl</strong>, a company in the United States, gets the address of a page that has to be opened in a browser and the options for reading it. It loads the page and keeps a record of the request.
+              <strong>Firecrawl</strong>, a company in the United States, gets the address and the options when your agent scrapes, maps or crawls, or when a page has to be opened in a browser. It loads the page, sends the content back and keeps a record that can include that content.
             </li>
           </ul>
           <p>
-            The email lookup and opening pages in a browser are still being finished. Your agent and your CRM are your own, so what they do with your data is between you and their makers.
+            The email lookup, scraping in a browser and crawling are still being finished. Your agent and your CRM are your own, so what they do with your data is between you and their makers.
           </p>
 
           <h2 id="changes">Changes to this policy</h2>

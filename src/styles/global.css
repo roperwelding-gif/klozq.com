@@ -178,7 +178,7 @@
   /* Links inside sentences are underlined: color alone does not set them apart
      from the text around them (WCAG 1.4.1). :where() keeps the specificity low,
      so menus, contents lists and other styled links still win. */
-  :where(main) :where(p, dd, td, .prose li, .faq-answer li) > a:not([class]) {
+  :where(main) :where(p, dd, td, p > span, td > span, .prose li, .faq-answer li) > a:not([class]) {
     text-decoration-line: underline;
   }
   :focus-visible {
@@ -274,16 +274,25 @@
     line-height: 1.6;
     color: var(--text-body);
   }
+  .lead code {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
   .muted {
     color: var(--text-muted);
   }
   .mono {
     font-family: var(--font-mono);
   }
+  /* The arrow follows the last word, also when the text wraps. Its margins add
+     up to minus its width, so it takes no room in the line and never drops to a
+     line of its own (the &nbsp; before the icon ties the gap to the word). The
+     link's padding is the room it stands in. */
   .link-arrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
+    display: inline-block;
+    max-width: 100%;
+    padding-right: 1.125rem;
     font-weight: 600;
     text-decoration: none;
   }
@@ -291,6 +300,12 @@
     text-decoration: underline;
   }
   .link-arrow svg {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.125rem;
+    margin-right: -1.125rem;
+    vertical-align: -0.15em;
     transition: transform 0.15s ease;
   }
   .link-arrow:hover svg {

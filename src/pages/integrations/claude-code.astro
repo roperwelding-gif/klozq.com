@@ -112,12 +112,12 @@ const session: TerminalLine[] = [
     kind: 'reply',
     text: 'Ten companies, none of them in your CRM. The 7 in tiers A and B are a good fit. Shall I add those?',
   },
-  { kind: 'prompt', text: 'Yes. And tell me when the three in tier A change their jobs or news page.' },
+  { kind: 'prompt', text: 'Yes. And tell me when the three in tier A have new jobs or news.' },
   { kind: 'call', tool: 'your CRM: create', detail: '7 companies · score, reason and source on each' },
   { kind: 'call', tool: 'watch_companies', detail: '3 companies · 5 monitors created · 1 skipped, with the reason' },
   {
     kind: 'reply',
-    text: 'Done. The 7 are in your CRM. One company has no news page, so five monitors are running. They keep going when you close the terminal.',
+    text: 'Done. The 7 are in your CRM. One company has no job board I can read, so five monitors are running. They keep going when you close the terminal.',
   },
 ];
 
@@ -416,10 +416,5 @@ const fixes = [
     flex: none;
     margin-top: 0.25rem;
     color: var(--accent-text);
-  }
-  .lead code {
-    font-size: 0.875em;
-    color: var(--text);
-    overflow-wrap: anywhere;
   }
 </style>

@@ -163,7 +163,7 @@ The key in `render.yaml` sends requests to the owner's existing Web3Forms inbox.
 klozq does not store the companies, people and emails it finds. It does keep ICP profiles, monitors, signals (90 days) and copies of the pages it read (30 days) in its own AWS account, and a page copy or a signal can name people. The site says who can reach that and that no agreement about it exists yet. Only the owner can supply what is missing, so never fill in a guess or promise a date:
 
 - terms for the service, beyond the early access part of `/terms/`
-- a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for work emails, and Firecrawl for pages that need a browser)
+- a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for work emails, and Firecrawl for scraping, mapping, crawling and pages that need a browser; its activity logs keep the page content unless Zero Data Retention, part of its Enterprise plan, is on, and `/privacy/`, `/security/` and `src/data/llms.ts` say so)
 - a contact address (`LEGAL.email`), also for security reports
 - the AWS region
 - what happens to the data when a customer leaves

@@ -31,6 +31,7 @@ const session: TerminalLine[] = [
   { kind: 'prompt', text: 'Find 10 logistics software companies in the Netherlands that are not in HubSpot yet. Add the good ones.' },
   { kind: 'call', tool: 'your CRM: search', detail: '34 Dutch companies already in there' },
   { kind: 'call', tool: 'find_companies', detail: '34 domains left out · 10 new companies' },
+  { kind: 'call', tool: 'analyze_company ×10', detail: '10 websites read · size, technologies, open roles' },
   { kind: 'call', tool: 'evaluate_icp', detail: '10 scored · tier A 3 · B 2 · C 5' },
   { kind: 'reply', text: 'Ten new ones. Five are a good fit, with Fernlight Freight on top at 86. Shall I add those five to HubSpot?' },
   { kind: 'prompt', text: 'Yes.' },
@@ -188,8 +189,8 @@ const who = [
   >
     <Steps steps={steps} variant="horizontal" />
     <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/integrations/claude-desktop/" class="link-arrow">Set it up in claude.ai <Icon name="arrow-right" size={16} /></a>
-      <a href="/integrations/claude-code/" class="link-arrow">Set it up in Claude Code <Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/claude-desktop/" class="link-arrow">Set it up in claude.ai&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/claude-code/" class="link-arrow">Set it up in Claude Code&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 

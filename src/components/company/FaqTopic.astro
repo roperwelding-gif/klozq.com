@@ -32,7 +32,7 @@ const TONES = { light: 'tone-light', muted: 'tone-muted' } as const;
       <h2 id={`${id}-title`} class="h2">{title}</h2>
       <p class="max-w-prose text-body">{lead}</p>
       <p class="pt-1">
-        <a href={link.href} class="link-arrow">{link.label} <Icon name="arrow-right" size={16} /></a>
+        <a href={link.href} class="link-arrow">{link.label}&nbsp;<Icon name="arrow-right" size={16} /></a>
       </p>
     </div>
     <FAQ items={items} open={open} class="rich-copy" />

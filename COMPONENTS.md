@@ -167,7 +167,7 @@ A full-width band with an optional heading block.
 | `id` | `string` | none | Anchor id for the section. The heading's id is `<id>-title`, or `<slug of title>-title` without an id |
 | `eyebrow` | `string` | none | |
 | `title` | `string` | none | The section heading |
-| `lead` | `string` | none | |
+| `lead` | `string` | none | Plain text; `` `backticks` `` become code |
 | `headingLevel` | `2 \| 3` | `2` | |
 | `align` | `'left' \| 'center'` | `'left'` | Heading block alignment |
 | `width` | `'default' \| 'narrow'` | `'default'` | `narrow` = 46rem column for reading |
@@ -643,7 +643,7 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 | `.display`, `.h1`, `.h2`, `.h3` | Type scale: home h1, page h1, section h2, card/item h3 |
 | `.lead` | Larger intro paragraph |
 | `.muted`, `.mono` | Muted text color, monospace |
-| `.link-arrow` | Standalone link with an arrow icon: `<a class="link-arrow" href="/faq/">Read all questions <Icon name="arrow-right" size={16} /></a>` |
+| `.link-arrow` | Standalone link with an arrow icon. Keep the `&nbsp;` before the icon, so the arrow stays with the last word when the text wraps: `<a class="link-arrow" href="/faq/">Read all questions&nbsp;<Icon name="arrow-right" size={16} /></a>` |
 | `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-sm` | Buttons (use the Button component) |
 | `.card`, `.card.is-link`, `.card-title`, `.card-cta`, `.icon-tile` | Card surfaces (use Card) |
 | `.badge`, `.badge-accent`, `.badge-success`, `.badge-warning`, `.badge-mono`, `.badge-dot` | Labels (use Badge) |
@@ -656,7 +656,7 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 | `.code-block`, `.terminal` | Code and session surfaces (CodeBlock, Terminal) |
 | `.skip-link`, `.crumbs`, `.crumb-strip` | Layout internals |
 
-A global rule underlines links that sit directly in a paragraph, a definition or a table cell, and in the lists of articles and FAQ answers, unless they carry a class. Give a link a class only when it is not part of a sentence (`.link-arrow`, a card title).
+A global rule underlines links that sit directly in a paragraph, a definition or a table cell (or in a `span` directly inside a paragraph or cell), and in the lists of articles and FAQ answers, unless they carry a class. Give a link a class only when it is not part of a sentence (`.link-arrow`, a card title).
 
 Tailwind extras: `max-w-wrap` (75rem), `max-w-prose` (42rem), `rounded-card` (1rem). Use Tailwind utilities for layout (grid, flex, gap, spacing, responsive variants).
 

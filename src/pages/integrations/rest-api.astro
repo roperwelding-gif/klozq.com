@@ -315,7 +315,7 @@ const details: FeatureItem[] = [
     tone="light"
     eyebrow="Endpoints"
     title="Four calls for any agent"
-    lead="Two for working with tools, two that describe them. All four start with the API address you get with your key, written as $API_URL in the examples."
+    lead="Two for working with tools, two that describe them. All four start with the API address you get with your key, written as `$API_URL` in the examples."
   >
     <CompareTable
       caption={`Endpoints for using ${N} tools over REST`}
@@ -407,7 +407,7 @@ const details: FeatureItem[] = [
       <code class="text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
     <p class="mt-8">
-      <a href="/features/web-scraping/" class="link-arrow">Everything scraping and crawling can do <Icon name="arrow-right" size={16} /></a>
+      <a href="/features/web-scraping/" class="link-arrow">Everything scraping and crawling can do&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
@@ -474,10 +474,6 @@ const details: FeatureItem[] = [
 </BaseLayout>
 
 <style>
-  .lead code {
-    font-size: 0.875em;
-    color: var(--text);
-  }
   .notes {
     display: grid;
     gap: 2rem;

@@ -349,6 +349,7 @@ export interface Menu {
   /** Used for element ids: menu-<id>. */
   id: string;
   label: string;
+  /** The first fills the left side; a second and a third stack on the right. */
   columns: MenuColumn[];
   /** Hub linked at the foot of the panel ("All features"). */
   hub?: string;
@@ -386,7 +387,8 @@ export const MENUS: readonly Menu[] = [
           '/integrations/rest-api/',
         ],
       },
-      { title: 'Connect your CRM', paths: ['/integrations/crm/', '/tools/'] },
+      { title: 'Connect your CRM', paths: ['/integrations/crm/'] },
+      { title: 'Reference', paths: ['/tools/'] },
     ],
     hub: '/integrations/',
   },

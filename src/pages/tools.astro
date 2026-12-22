@@ -109,7 +109,7 @@ const notes: FeatureItem[] = [
   >
     <CompareTable
       caption="API key scopes, how many tools need each one, and which preset includes it"
-      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. find_companies and web_search are counted, although they are listed only while ${N}'s own search is switched on.`}
+      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. \`find_companies\` and \`web_search\` are counted, although they are listed only while ${N}'s own search is switched on.`}
       inlineFrom={1}
       columns={['Scope', 'What it allows', 'Tools', ...SCOPE_PRESETS.map((p) => p.name)]}
       rows={scopeRows}
@@ -117,7 +117,7 @@ const notes: FeatureItem[] = [
     />
     <FeatureList items={presetNotes} cols={3} class="mt-12" />
     <p class="mt-10">
-      <a href="/security/" class="link-arrow">How keys are stored and checked <Icon name="arrow-right" size={16} /></a>
+      <a href="/security/" class="link-arrow">How keys are stored and checked&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
@@ -234,8 +234,8 @@ const notes: FeatureItem[] = [
   <Section tone="light" eyebrow="Good to know" title="Before you build on a tool name">
     <FeatureList items={notes} cols={2} />
     <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/integrations/crm/" class="link-arrow">How it works with your CRM <Icon name="arrow-right" size={16} /></a>
-      <a href="/integrations/rest-api/" class="link-arrow">The same calls over REST <Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/crm/" class="link-arrow">How it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/rest-api/" class="link-arrow">The same calls over REST&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
     <RelatedLinks
       class="mt-16"
