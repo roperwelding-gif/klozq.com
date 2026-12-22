@@ -4,7 +4,8 @@
 //
 // Slots: default = actions (Buttons); "aside" = right column (Terminal,
 // CodeBlock, diagram); "meta" = a line under the actions; "title" = rich h1
-// content instead of the `title` prop.
+// content instead of the `title` prop; "visual" = a picture right after the
+// title, which takes the right column on wide screens (use it or "aside").
 interface Props {
   /** The h1 text. It must contain the page's primary keyword. */
   title?: string;
@@ -21,10 +22,11 @@ interface Props {
 
 const { title, eyebrow, lead, tone = 'dark', size = 'md', align = 'left', glow = tone === 'dark', class: className } = Astro.props;
 const hasAside = Astro.slots.has('aside');
+const hasVisual = Astro.slots.has('visual');
 // Literal class names, so Tailwind's content scan keeps them in the CSS.
 const TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark' } as const;
 const hasActions = Astro.slots.has('default');
-const centered = align === 'center' && !hasAside;
+const centered = align === 'center' && !hasAside && !hasVisual;
 ---
 
 <section class:list={[TONES[tone], glow && 'glow', 'hero overflow-hidden', className]} aria-labelledby="page-title">
@@ -35,11 +37,25 @@ const centered = align === 'center' && !hasAside;
       hasAside && 'grid items-center gap-12 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-14',
     ]}
   >
-    <div class:list={['grid gap-6', centered && 'mx-auto max-w-3xl justify-items-center text-center', !hasAside && !centered && 'max-w-3xl']}>
+    <div
+      class:list={[
+        'grid gap-6',
+        centered && 'mx-auto max-w-3xl justify-items-center text-center',
+        !hasAside && !hasVisual && !centered && 'max-w-3xl',
+        hasVisual && 'with-visual',
+      ]}
+    >
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h1 id="page-title" class:list={[size === 'lg' ? 'display' : 'h1']}>
         {title}<slot name="title" />
       </h1>
+      {
+        hasVisual && (
+          <div class="visual">
+            <slot name="visual" />
+          </div>
+        )
+      }
       {lead && <p class="lead max-w-2xl">{lead}</p>}
       {
         hasActions && (
@@ -59,3 +75,31 @@ const centered = align === 'center' && !hasAside;
     }
   </div>
 </section>
+
+<style>
+  .visual {
+    width: 100%;
+    max-width: 20.5rem;
+    margin-inline: auto;
+    padding-block: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .with-visual {
+      position: relative;
+      align-content: center;
+      min-height: 36rem;
+    }
+    .with-visual > :global(*) {
+      max-width: 51%;
+    }
+    .with-visual > .visual {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: 44%;
+      max-width: 29rem;
+      padding: 0;
+      transform: translateY(-50%);
+    }
+  }
+</style>

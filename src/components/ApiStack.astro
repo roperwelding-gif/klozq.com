@@ -1,0 +1,98 @@
+---
+// A picture of the API for the home page: see-through square layers in a
+// stack, the interface on top and the records at the bottom. It is decoration,
+// so nothing in it links or moves. Each label runs along the front edge of its
+// layer, where the layers above do not cover it.
+import { SITE } from '~/data/site';
+import { PROMPTS, TOOLS } from '~/data/tools';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// Top to bottom.
+const layers = [
+  { name: 'API + MCP', note: `${TOOLS.length} tools · ${PROMPTS.length} prompts`, kind: 'api' },
+  { name: 'Signals', note: 'hiring · funding · pricing' },
+  { name: 'CRM', note: 'deals · activities · reports' },
+  { name: 'Enrichment', note: 'websites · emails · scores' },
+  { name: 'Lead sourcing', note: 'companies · people' },
+  { name: 'Records', note: 'sources · history', kind: 'core' },
+];
+
+// A square turned 45 degrees and flattened looks like one lying on a table.
+const SIDE = 240;
+const RADIUS = 20;
+const FLAT = 0.56;
+const STEP = 40;
+const EDGE = 2; // room for the outlines
+
+// From the center to a rounded corner, before flattening.
+const reach = SIDE / Math.SQRT2 - RADIUS * (Math.SQRT2 - 1);
+const width = Math.ceil(2 * (reach + EDGE));
+const height = Math.ceil(2 * (reach * FLAT + EDGE) + STEP * (layers.length - 1));
+const place = (i: number) =>
+  `translate(${width / 2} ${(reach * FLAT + EDGE + STEP * i).toFixed(1)}) scale(1 ${FLAT}) rotate(-45)`;
+const names = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(layers.map((l) => l.name));
+---
+
+<svg
+  class:list={['api-stack', className]}
+  viewBox={`0 0 ${width} ${height}`}
+  role="img"
+  aria-label={`${SITE.name} as a stack of layers, top to bottom: ${names}`}
+>
+  {
+    /* Painted from the bottom up, so that upper layers lie on lower ones. */
+    layers
+      .map((layer, i) => (
+        <g transform={place(i)} class:list={['layer', layer.kind && `is-${layer.kind}`]}>
+          <rect x={-SIDE / 2} y={-SIDE / 2} width={SIDE} height={SIDE} rx={RADIUS} vector-effect="non-scaling-stroke" />
+          <text x={-SIDE / 2 + 17} y={SIDE / 2 - 29} class="name">
+            {layer.name}
+          </text>
+          <text x={-SIDE / 2 + 17} y={SIDE / 2 - 12} class="note">
+            {layer.note}
+          </text>
+        </g>
+      ))
+      .reverse()
+  }
+</svg>
+
+<style>
+  .api-stack {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* See-through, but dark enough to quiet the outlines behind the labels. */
+  .layer rect {
+    fill: rgb(56 48 140 / 0.4);
+    stroke: rgb(173 163 255 / 0.4);
+    stroke-width: 1;
+  }
+  .is-api rect {
+    fill: rgb(110 94 250 / 0.4);
+    stroke: rgb(207 200 255 / 0.75);
+  }
+  .is-core rect {
+    fill: rgb(79 63 214 / 0.62);
+    stroke: rgb(173 163 255 / 0.6);
+  }
+  .name {
+    fill: var(--ink-100);
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .note {
+    fill: var(--ink-200);
+    font-size: 13.5px;
+  }
+</style>

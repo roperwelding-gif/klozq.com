@@ -4,6 +4,7 @@
 // The product is a hosted service: its makers run it on AWS, and readers
 // connect with an API key. Nothing here may ask them to install or host it.
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import ApiStack from '~/components/ApiStack.astro';
 import ArchitectureDiagram from '~/components/ArchitectureDiagram.astro';
 import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
@@ -39,8 +40,7 @@ const session: TerminalLine[] = [
     kind: 'prompt',
     text: 'Find logistics software companies in Germany that fit our ICP. Skip any we already have.',
   },
-  { kind: 'comment', text: `# it searches the web, then asks ${N}` },
-  { kind: 'call', tool: 'lookup_domains', detail: '24 domains · 9 already stored · 15 new' },
+  { kind: 'call', tool: 'find_companies', detail: '24 found · 9 you already have, left out' },
   { kind: 'call', tool: 'capture_company ×15', detail: '15 created · tier A 4 · B 6 · C 3 · D 2' },
   { kind: 'call', tool: 'save_list', detail: '"DE logistics, tier A and B" created' },
   { kind: 'call', tool: 'update_list_members', detail: '10 added, each with a reason and evidence' },
@@ -233,15 +233,22 @@ const rows = [
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} MCP tools and {PROMPTS.length} prompts</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />No server-side LLM calls</li>
     </ul>
-    <div slot="aside" class="hero-aside">
-      <svg class="hero-rings" viewBox="0 0 900 900" fill="none" aria-hidden="true" focusable="false">
-        <circle cx="450" cy="450" r="250" stroke-opacity="0.16" />
-        <circle cx="450" cy="450" r="340" stroke-opacity="0.11" />
-        <circle cx="450" cy="450" r="430" stroke-opacity="0.07" />
-      </svg>
+    <ApiStack slot="visual" />
+  </PageHero>
+
+  <Section tone="muted">
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+      <div class="section-head mb-0">
+        <p class="eyebrow">An example</p>
+        <h2 id="example-title" class="h2">Say who you are looking for</h2>
+        <p class="lead">You do not need a list. Your agent finds the companies, {N} leaves out the ones you already have, and the rest are scored and kept.</p>
+        <p class="pt-2">
+          <a href="/features/lead-sourcing/" class="link-arrow">See how sourcing works <Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
       <Terminal lines={session} title="terminal" />
     </div>
-  </PageHero>
+  </Section>
 
   <Section tone="light" eyebrow="The principle" title={SITE.motto} lead={`Your agent already knows how to reason. What it lacks is a safe way to act on the web and a durable place to keep what it learns. ${N} is that part.`}>
     <FeatureList items={pillars} cols={2} />
@@ -275,7 +282,7 @@ const rows = [
     </Grid>
   </Section>
 
-  <Section tone="light" eyebrow="How it works" title="One loop, from a domain to a deal" lead={`Your agent decides what to do next. ${N} does the fetching, storing, scoring and watching, and remembers all of it.`}>
+  <Section tone="light" eyebrow="How it works" title="One loop, from a search to a deal" lead={`Your agent decides what to do next. ${N} does the fetching, storing, scoring and watching, and remembers all of it.`}>
     <Steps steps={loop} variant="horizontal" />
     <p class="mt-10">
       <a href="/how-it-works/" class="link-arrow">How it works, step by step <Icon name="arrow-right" size={16} /></a>
@@ -391,23 +398,6 @@ const rows = [
 </BaseLayout>
 
 <style>
-  .hero-aside {
-    position: relative;
-    isolation: isolate;
-  }
-  .hero-rings {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: -1;
-    width: 900px;
-    height: 900px;
-    max-width: none;
-    transform: translate(-50%, -50%);
-    stroke: var(--violet-500);
-    stroke-width: 1.25;
-    pointer-events: none;
-  }
   :global(.card-plain) {
     background: transparent;
     box-shadow: none;
