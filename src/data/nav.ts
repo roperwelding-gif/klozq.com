@@ -83,6 +83,15 @@ export const NAV: readonly NavItem[] = [
     blurb: `Every job ${SITE.name} does for your agent`,
     icon: 'grid',
   },
+  // Not a job: what the five jobs below are built on. The hub presents it that way.
+  {
+    path: '/features/live-web-intelligence/',
+    label: 'Live web intelligence',
+    group: 'Features',
+    parent: '/features/',
+    blurb: 'What the web says now, with the link and the date',
+    icon: 'pulse',
+  },
   {
     path: '/features/lead-sourcing/',
     label: 'Lead sourcing',
@@ -364,6 +373,7 @@ export const MENUS: readonly Menu[] = [
       {
         title: 'Features',
         paths: [
+          '/features/live-web-intelligence/',
           '/features/lead-sourcing/',
           '/features/web-scraping/',
           '/features/lead-enrichment/',

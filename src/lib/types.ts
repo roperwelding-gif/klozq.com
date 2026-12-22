@@ -9,6 +9,7 @@ export type TerminalLine =
   | { kind: 'prompt'; text: string; who?: string } // what the person asks the agent
   | { kind: 'call'; tool: string; detail?: string } // a tool call and a short result
   | { kind: 'reply'; text: string; who?: string } // the agent's answer
+  | { kind: 'point'; text: string; source: string } // one point of that answer, with the page behind it
   | { kind: 'output'; text: string }; // plain output
 
 /** One item in <FeatureList>. Bodies are plain text; `backticks` render as code. */

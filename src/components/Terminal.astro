@@ -55,6 +55,12 @@ const { lines, title = 'terminal', caption, class: className } = Astro.props;
                 <span class="t-reply">{line.text}</span>
               </p>
             );
+          case 'point':
+            return (
+              <p>
+                <span class="t-reply">{line.text}</span> <span class="t-detail">{line.source}</span>
+              </p>
+            );
           default:
             return <p class="t-detail">{line.text}</p>;
         }

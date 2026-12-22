@@ -18,6 +18,7 @@ import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
 import SplitList from '~/components/usecases/SplitList.astro';
 import { SITE } from '~/data/site';
 import { PROMPTS, TOOLS, toolsByScopeSet } from '~/data/tools';
@@ -62,6 +63,43 @@ const crmSteps: FeatureItem[] = [
 ];
 const crms = ['HubSpot', 'Salesforce', 'Pipedrive', 'Zoho CRM', 'Attio', 'Close', 'monday.com'];
 
+// What an agent can know, and how far each source goes. The first two are not
+// ours, so their cards are plain, like "Into your CRM" further down.
+const sources: Array<{ title: string; icon: IconName; reach: string; body: string; class?: string }> = [
+  {
+    title: 'The AI model',
+    icon: 'agent',
+    reach: 'Ends with its training',
+    body: 'What it learned about the world. Nothing from this week.',
+    class: 'card-plain',
+  },
+  {
+    title: 'Your CRM',
+    icon: 'database',
+    reach: 'Ends with the last note',
+    body: 'What your team wrote down: deals, notes, who said what.',
+    class: 'card-plain',
+  },
+  {
+    title: N,
+    icon: 'pulse',
+    reach: 'Read when your agent asks',
+    body: 'What the web says now: websites, prices, open roles and news. And what changed on the pages it watches for you.',
+    // Alone on the second row of a tablet.
+    class: 'sm:col-span-2 lg:col-span-1',
+  },
+];
+const contextPoints = [
+  { term: 'With its source', text: 'Every page brings its address and the time it was read, so you can check it.' },
+  { term: 'Ready to use', text: 'Clean text without menus or scripts, in parts your agent can handle. Or a company profile.' },
+  {
+    term: 'About your market',
+    text: `Save your ideal customer and your competitors once. ${N} uses them to find, profile and score companies.`,
+  },
+];
+
+// Where a page comes from and when it was read is in the section above ("With its
+// source"), so nothing here says it again.
 const pillars: FeatureItem[] = [
   {
     icon: 'globe',
@@ -70,10 +108,10 @@ const pillars: FeatureItem[] = [
     tools: ['scrape_page', 'crawl_site'],
   },
   {
-    icon: 'link',
-    title: 'Everything comes with its source',
-    body: 'Every result carries its link and the date. Every score gives a reason per criterion, and says so when too little is known to give one.',
-    tools: ['find_companies', 'evaluate_icp'],
+    icon: 'check-circle',
+    title: 'Every score explains itself',
+    body: 'Companies are scored against your ICP profile, with a reason per criterion. When too little is known, it says so instead of guessing.',
+    tools: ['evaluate_icp'],
   },
   {
     icon: 'radar',
@@ -284,8 +322,32 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
   </Section>
 
   <Section
+    id="live"
     tone="muted"
     eyebrow="What it does"
+    title="Feed your agent live web intelligence and context"
+    lead={`Your agent answers from what it knows and from what is in front of it: its context. ${N} adds the web to that, so you can open a call with last week's news, not with an old note.`}
+  >
+    <Grid cols={3} as="ul">
+      {
+        sources.map((s) => (
+          <Card as="li" icon={s.icon} eyebrow={s.reach} title={s.title} class={s.class}>
+            <p>{s.body}</p>
+          </Card>
+        ))
+      }
+    </Grid>
+    <div class="mt-10">
+      <SpecGrid items={contextPoints} />
+    </div>
+    <p class="mt-8">
+      <a href="/features/live-web-intelligence/" class="link-arrow">How live web intelligence works&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="The jobs"
     title="Five jobs your agent can hand off"
     lead="Ask in your own words. Your agent picks the tools, and what comes back can go straight into your CRM."
   >
@@ -315,7 +377,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
   </Section>
 
   <Section
-    tone="light"
+    tone="muted"
     eyebrow="The principle"
     title="The part your agent is missing"
     lead={`${SITE.motto} Here is what that part does well.`}
@@ -323,7 +385,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
     <FeatureList items={pillars} cols={2} />
   </Section>
 
-  <Section tone="muted" eyebrow="How it works" title="One loop, from a search to your CRM" lead="You say what you want and approve what goes in. The steps in between are handled.">
+  <Section tone="light" eyebrow="How it works" title="One loop, from a search to your CRM" lead="You say what you want and approve what goes in. The steps in between are handled.">
     <Steps steps={loop} variant="horizontal" />
     <p class="mt-10 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
       Then it goes round again. Monitors watch the companies you picked, and when something changes, your agent can put it on the company in your CRM as a note or a task.

@@ -17,7 +17,7 @@ const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const unfinished = PENDING_TOOLS.length > 0 || PENDING_MONITORS.length > 0;
 
 export const LLMS = {
-  summary: `${N} is GTM sales software for AI agents: a lead-intelligence API and an MCP server in one, which works next to any CRM. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
+  summary: `${N} is GTM sales software for AI agents: a lead-intelligence API and an MCP server in one, which works next to any CRM. It feeds agents live web intelligence and context: what the web says when they ask, with the source and the date. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
 
   principle: `Your agent does the thinking. ${N} works the web: it searches, scrapes, crawls, enriches, scores and watches. Your CRM keeps the leads: the agent carries them there, so ${N} does not store them.`,
 
@@ -30,6 +30,7 @@ export const LLMS = {
     .join(' '),
 
   whatItDoes: [
+    `Live web intelligence and context, which the five jobs below are built on: an agent asks, ${N} reads the public web at that moment and returns clean text or a company profile, with the address and the time. The agent uses it next to what its model learned and what is in the CRM. Not everything is live: web_search runs on a search index, signals are as fresh as the last check of their monitor, and read_snapshot returns a copy that can be up to 30 days old, with the time it was read.`,
     'Source leads: the user says who they are looking for. The agent looks up who is already in the CRM and passes those domains along; find_companies returns new companies with a website, a description and the source. Without it, agents use their own search. Lists and directories on the web can be scraped into rows.',
     'Scrape and crawl: fetch_page reads a plain page quickly; scrape_page opens one in a real browser, so JavaScript runs, and can click, type, scroll and wait first; it returns markdown, HTML, links, images, contact details, a screenshot or fields defined with CSS selectors, and reads PDF and Office files; map_site lists the pages of a site; crawl_site reads a whole site, a section or a list of pages in the background, with a page limit, depth and path filters, and get_crawl returns the progress and the pages.',
     'Enrich and score: analyze_company turns a website into a profile (technologies, key pages, feeds, job board, open roles, contact points, competitors in use); find_emails looks up a work email through Findymail from a name and a company and says whether it was verified; evaluate_icp scores companies and people against an ICP profile and explains each score.',

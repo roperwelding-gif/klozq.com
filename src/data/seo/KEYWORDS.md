@@ -42,6 +42,7 @@ files they are built from `SITE.name`, so a rename carries through.
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
 | `/features/` | lead intelligence platform | AI prospecting tools, sales agent tools, MCP tools for sales | Compare capabilities |
+| `/features/live-web-intelligence/` | live web intelligence | live web data for AI agents, web context for AI agents, company research with Claude, sales call briefing | Understand what live web data gives an agent, and how fresh it is |
 | `/features/lead-sourcing/` | AI lead sourcing | find companies with AI, exclude CRM companies from search, find_companies, prospect lists with evidence | Find new companies with an agent |
 | `/features/web-scraping/` | web scraping and crawling | web scraping API for AI agents, website crawler API, scrape JavaScript pages, scrape_page, crawl_site | Read pages and whole sites from an agent |
 | `/features/lead-enrichment/` | lead enrichment API | analyze_company, work email finder, ICP scoring, evaluate_icp, technographics | Enrich and score companies and people from code |
@@ -81,6 +82,14 @@ files they are built from `SITE.name`, so a rename carries through.
 
 ## Overlaps to keep apart
 
+- `/features/live-web-intelligence/` (live web intelligence, what the five jobs
+  are built on) and `/features/web-scraping/` (web scraping and crawling, one of
+  the jobs): the first says what an agent can know and how fresh it is; the
+  second says how a page is read. Keep formats, options and REST calls off the
+  first.
+- `/features/live-web-intelligence/` and `/` (lead intelligence for AI agents):
+  the home page says what the product is and has one section on this. Keep "lead
+  intelligence" out of the new page's title, h1 and first paragraph.
 - `/features/signal-monitoring/` (sales signal monitoring, product intent) and
   `/blog/buying-signals-to-monitor/` (buying signals, informational): the post
   explains which signals matter and links to the feature page for the how.

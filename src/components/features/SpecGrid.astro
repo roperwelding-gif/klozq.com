@@ -82,6 +82,12 @@ const LAYOUTS = { rows: 'is-rows', 'cols-3': 'is-grid is-cols-3', 'cols-4': 'is-
       margin-bottom: 0;
     }
   }
+  /* Two columns and an odd number of items: the last one takes the whole row. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .is-cols-3 > div:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
   @media (min-width: 64rem) {
     .is-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));

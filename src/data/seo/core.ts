@@ -16,7 +16,7 @@ export const coreSEO: SEOMap = {
     keywords: ['GTM sales software', 'lead intelligence API', 'MCP server for sales', 'web scraping for AI agents'],
     section: 'Lead intelligence API',
     linkText: 'Home',
-    llms: `what ${N} is: GTM sales software for AI agents, an API and an MCP server in one; the five jobs it does, how it works next to the CRM you already use, what ${N} keeps and what it does not, the security model, and what the hosted service runs for you`,
+    llms: `what ${N} is: GTM sales software for AI agents, an API and an MCP server in one; the live web intelligence and context it gives an agent, the five jobs it does, how it works next to the CRM you already use, what ${N} keeps and what it does not, the security model, and what the hosted service runs for you`,
     og: 'Lead intelligence for AI agents',
     updated: '2026-12-22',
   },

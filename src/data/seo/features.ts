@@ -1,4 +1,4 @@
-// SEO entries for the Features hub and its five feature pages.
+// SEO entries for the Features hub, the live web intelligence page and the five jobs built on it.
 // Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
 import { SITE } from '../site';
 import type { SEOMap } from './types';
@@ -13,8 +13,20 @@ export const featuresSEO: SEOMap = {
     keywords: ['AI prospecting tools', 'sales agent tools', 'MCP tools for sales'],
     section: 'Features',
     linkText: 'Features',
-    llms: 'the five jobs side by side (lead sourcing, web scraping and crawling, lead enrichment, signal monitoring, competitive intelligence): what to ask for, what comes back, the tools behind each, and the five built-in prompts; the agent puts the results in the CRM',
+    llms: 'the five jobs side by side (lead sourcing, web scraping and crawling, lead enrichment, signal monitoring, competitive intelligence): what to ask for, what comes back, the tools behind each, and the five built-in prompts; the live web intelligence all five are built on; the agent puts the results in the CRM',
     og: 'Five jobs your agent can hand off.',
+    updated: '2026-12-22',
+  },
+  '/features/live-web-intelligence/': {
+    title: 'Live web intelligence and context for AI agents',
+    description:
+      'Live web intelligence for AI agents: company websites, prices, open roles and news, read when your agent asks, with the link and the date to check it.',
+    primaryKeyword: 'live web intelligence',
+    keywords: ['live web data for AI agents', 'web context for AI agents', 'company research with Claude', 'sales call briefing'],
+    section: 'Live web intelligence',
+    linkText: 'Live web intelligence',
+    llms: 'what the five jobs are built on: the public web, read at the moment an agent asks and handed over as context, with the address and the time; what an agent knows from its model and from the CRM, and what the web adds; what this adds to an agent that already has a web search (whole pages, whole websites, a profile of each company, what changed, the ICP profile); one complete fetch_page result; how fresh each kind of information is (read for the question, searched in an index, as of the last check of a monitor, or a copy that can be up to 30 days old); and what live does not mean',
+    og: 'Know what changed before you call.',
     updated: '2026-12-22',
   },
   '/features/lead-sourcing/': {

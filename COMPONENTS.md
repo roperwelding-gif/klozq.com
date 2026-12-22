@@ -20,6 +20,7 @@ import { SITE } from '~/data/site';
 - **The name** is `SITE.name` (in copy: `` `${SITE.name} finds...` ``), never the literal. Machine identifiers use `SITE.slug`; env var examples use `ENV_PREFIX` (`KLOZQ_API_KEY`).
 - **Next to any CRM, never one itself.** klozq has no CRM and keeps no leads. The reader connects klozq and their own CRM to the same agent; the agent checks who is already in the CRM, klozq finds the ones who are not, and the agent writes the good ones into the CRM. klozq never connects to the CRM. Say "companies" and "people". CRM names are plain text, never logos, and never "partner" or "official". Example sessions show the CRM's side as calls named `your CRM: search`, `your CRM: create` and `your CRM: note`.
 - **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/`, `/bot/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
+- **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
 - **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
 - **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support. Those docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
@@ -367,6 +368,7 @@ An illustrative terminal or agent session, always labelled "Example". Lines are 
 - `{ kind: 'prompt', text, who? }`: what the person asks (`who` defaults to "you")
 - `{ kind: 'call', tool, detail? }`: a tool call and a short result
 - `{ kind: 'reply', text, who? }`: the agent's answer (`who` defaults to "agent")
+- `{ kind: 'point', text, source }`: one point of that answer, with the page behind it
 - `{ kind: 'output', text }`: plain output
 
 | Prop | Type | Default |
@@ -484,7 +486,7 @@ A 24x24 line icon (1.5px stroke, `currentColor`) from `src/lib/icons.ts`. Decora
 | `strokeWidth` | `number` | `1.5` |
 | `class`, `data-*` | | |
 
-Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, menu, copy, external, link, search, info, help, alert, check-circle, ban, home, grid, loop, cloud, shield, target, layers, radar, compass, database, plug, terminal, window, code, braces, wrench, users, user, workflow, briefcase, book, file, key, lock, globe, eye-off, bell, clock, history, list, mail, trash, calendar, fingerprint, gateway, bolt, bucket, queue, events, agent. Add new ones to `ICONS` in the same style (24 grid, round caps and joins, no fills).
+Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, menu, copy, external, link, search, info, help, alert, check-circle, ban, home, grid, loop, cloud, shield, pulse, target, layers, radar, compass, database, plug, terminal, window, code, braces, wrench, users, user, workflow, briefcase, book, file, key, lock, globe, eye-off, bell, clock, history, list, mail, trash, calendar, fingerprint, gateway, bolt, bucket, queue, events, agent. Add new ones to `ICONS` in the same style (24 grid, round caps and joins, no fills).
 
 ```astro
 <Icon name="shield" size={22} />
@@ -552,7 +554,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `DataTable`, `SpecGrid` | Reference table with ToolChips (`compact` puts the cells of a row side by side on phones, without labels); short term and definition pairs |
 | `CallPanels`, `EvidenceList` | Steps in order, with the tools or the CRM that do them; a shortlist with reasons and evidence |
 | `ScoreCard`, `SignalInbox`, `Battlecard`, `IncumbentMatches`, `CompanyCard` | One illustration each: ICP score, signals, battlecard, competitors in use, one company through the five jobs |
-| `JobRows` | The five jobs on `/features/` |
+| `JobRows` | The five jobs on `/features/`. What they are built on, live web intelligence, is not a row: it has a section above them |
 
 **`integrations/`: the guides and the tool reference**
 

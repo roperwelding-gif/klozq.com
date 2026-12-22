@@ -53,6 +53,10 @@ const topics: Topic[] = [
         a: `<p>Yes, both. For one page, <code>scrape_page</code> uses a real browser, so JavaScript runs. It can click, type, scroll and wait before it reads. You get clean text, links, a screenshot, or a list on the page as rows of data. PDF and Office files work too.</p> <p>For a whole website, <code>crawl_site</code> reads it in the background. You set how many pages, how deep, and which parts to skip. The <a href="/features/web-scraping/">scraping and crawling page</a> has every option.</p>`,
       },
       {
+        q: 'How fresh is the information?',
+        a: `<p>A page is read when your agent asks for it, and ${N} says when that was.</p> <p>Some things can be older. Search results come from an index, which can be behind the page. Signals are from the last check of a monitor. A saved copy is up to 30 days old, with its date on it. And a work email is looked up, not read from a page. The page on <a href="/features/live-web-intelligence/#how-live">live web intelligence</a> has the full list.</p>`,
+      },
+      {
         q: 'Does it find or verify email addresses?',
         a: `<p>Yes, both. Give a person's name and company, and <code>find_emails</code> looks up the work email and says whether it was verified. It can also check an address you already have. The lookup runs through Findymail.</p> <p>It never guesses an address, and it never sends email. Your agent checks do-not-contact in your CRM first.</p>`,
       },
@@ -183,7 +187,7 @@ const topics: Topic[] = [
 
 const allQuestions = topics.flatMap((topic) => topic.items);
 // The /llms.txt line in src/data/seo/company.ts says how many there are.
-if (allQuestions.length !== 24) throw new Error(`[faq] expected 24 questions, found ${allQuestions.length}`);
+if (allQuestions.length !== 25) throw new Error(`[faq] expected 25 questions, found ${allQuestions.length}`);
 
 const shortVersion = [
   { term: 'Your CRM', value: 'You keep it. Works with any CRM your agent can reach' },

@@ -102,6 +102,10 @@ const rotation: Step[] = [
 
 const faqs = [
   {
+    q: 'Claude can search the web already. What does this add?',
+    a: `<p>It takes over after the search. Claude can read whole pages and whole websites, get a profile of a company, and see what changed at the ones you watch. Save who you sell to once, and it can score companies against that. Read <a href="/features/live-web-intelligence/">what live web intelligence adds</a>.</p>`,
+  },
+  {
     q: 'The connection fails. What should I check?',
     a: `<p>First the prefix. The header needs the word <code>Bearer</code> exactly once: the dialog adds it, or you type it, never both.</p>
 <p>Then the URL. It has to be your MCP address, with the <code>/mcp</code> at the end, and not your API address. Then the key itself: ${N} answers <code>401</code> when it is mistyped, expired or revoked.</p>`,

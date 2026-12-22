@@ -237,7 +237,10 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
   .nav-trigger[aria-expanded='true'] + .nav-panel {
     display: block;
   }
+  /* The header stays in view, so on a low window the panel has to scroll by itself. */
   .nav-panel-inner {
+    max-height: calc(100vh - var(--header-h) - 0.5rem);
+    overflow-y: auto;
     padding: 1rem;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);

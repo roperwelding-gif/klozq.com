@@ -297,8 +297,9 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
   >
     <SpecGrid items={formats} />
     <p class="mt-8 max-w-prose text-[0.9375rem]">
-      A long page comes in parts: <code class="text-[0.9em] text-fg">read_snapshot</code> reads the next one from a copy that is kept for 30 days. Page
-      text always arrives marked as untrusted, so your agent treats it as information, not as instructions.
+      A long page comes in parts: <code class="text-[0.9em] text-fg">read_snapshot</code> reads the next one from a copy that is kept for 30 days. A new
+      request always opens the page again: see <a href="/features/live-web-intelligence/#how-live">what is live and what is a copy</a>. Page text always
+      arrives marked as untrusted, so your agent treats it as information, not as instructions.
     </p>
   </Section>
 

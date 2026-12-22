@@ -25,7 +25,12 @@ const route = '/features/';
 const seo = getSEO(route);
 const spokes = spokesOf(route);
 
-// Every page under /features/ needs a row; a missing one fails the build.
+// Not a job but what the jobs are built on, so it has a section of its own
+// above the rows instead of a row.
+const foundation = navItem('/features/live-web-intelligence/');
+
+// Every other page under /features/ is a job and needs a row; a missing one
+// fails the build.
 const jobFacts: Record<string, Omit<Job, 'page'>> = {
   '/features/lead-sourcing/': {
     ask: 'Find logistics software companies in Germany that are not in our CRM yet.',
@@ -53,7 +58,8 @@ const jobFacts: Record<string, Omit<Job, 'page'>> = {
     tools: ['save_icp_profile', 'analyze_company', 'crawl_site'],
   },
 };
-const jobs: Job[] = spokes.map((page) => {
+const jobPages = spokes.filter((page) => page.path !== foundation.path);
+const jobs: Job[] = jobPages.map((page) => {
   const facts = jobFacts[page.path];
   if (!facts) throw new Error(`[features] add a row for ${page.path} in src/pages/features/index.astro`);
   return { page, ...facts };
@@ -96,7 +102,7 @@ const handoffs: FeatureItem[] = [
 const promptPage: Record<string, string> = {
   prospect_for_icp: '/features/lead-sourcing/',
   find_people_at_company: '/features/lead-sourcing/',
-  company_deep_dive: '/features/lead-enrichment/',
+  company_deep_dive: foundation.path,
   competitor_battlecard: '/features/competitive-intelligence/',
   triage_signals: '/features/signal-monitoring/',
 };
@@ -133,6 +139,24 @@ const promptPage: Record<string, string> = {
       caption="An invented company. The point is the shape: five jobs, one good lead in your CRM."
     />
   </PageHero>
+
+  <Section tone="muted" spacing="tight">
+    <div class="grid gap-3.5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-16">
+      <div class="section-head mb-0 content-start">
+        <p class="eyebrow">The foundation</p>
+        <h2 class="h2">All five jobs run on live web intelligence and context</h2>
+      </div>
+      <div class="grid content-end gap-3.5">
+        <p class="lead">
+          {N} reads the web when your agent asks, and in between it checks the companies you pick. So your agent has what the web says in front of it,
+          next to what is in your CRM. The five jobs are what it does with that.
+        </p>
+        <p>
+          <a href={foundation.path} class="link-arrow">How live web intelligence works&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+    </div>
+  </Section>
 
   <Section
     tone="light"
