@@ -18,15 +18,15 @@ export const featuresSEO: SEOMap = {
     updated: '2026-12-22',
   },
   '/features/lead-sourcing/': {
-    title: 'AI lead sourcing: from a domain to a scored account',
+    title: 'AI lead sourcing from one plain English sentence',
     description:
-      'AI lead sourcing that skips companies you already have, analyzes each new website, then stores, scores and shortlists it with a reason and the evidence.',
+      `AI lead sourcing from one sentence: your agent finds the companies on the web, and ${N} skips the ones you have, then scores and shortlists the rest.`,
     primaryKeyword: 'AI lead sourcing',
-    keywords: ['lookup_domains', 'capture_company', 'upsert_leads', 'prospect lists with evidence'],
+    keywords: ['find companies with AI', 'capture_company', 'upsert_leads', 'prospect lists with evidence'],
     section: 'Lead sourcing',
     linkText: 'Lead sourcing',
-    llms: 'lookup_domains (skip known companies, up to 100 domains per call), capture_company (analyze, store, enrich, ICP-score and list in one call), upsert_leads (up to 25 people per call, matched by email, LinkedIn URL or name and company, auto-linked to accounts by domain), lists with a reason and evidence per member, and the prospect_for_icp and find_people_at_account prompts',
-    og: 'From a domain to a scored account in one call.',
+    llms: 'the user describes the companies they want and the agent finds them on the web; then lookup_domains (skip known companies), capture_company (analyze, store, enrich, ICP-score and list in one call), upsert_leads (up to 25 people per call, matched by email, LinkedIn URL or name and company, auto-linked to accounts by domain), lists with a reason and evidence per member, and the prospect_for_icp and find_people_at_account prompts',
+    og: 'Say who you want. Get a scored shortlist.',
     updated: '2026-12-22',
   },
   '/features/lead-enrichment/': {

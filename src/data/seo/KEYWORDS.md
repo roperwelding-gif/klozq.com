@@ -41,7 +41,7 @@ files they are built from `SITE.name`, so a rename carries through.
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
 | `/features/` | lead intelligence platform | AI prospecting tools, sales agent tools, MCP tools for sales | Compare capabilities |
-| `/features/lead-sourcing/` | AI lead sourcing | lookup_domains, capture_company, upsert_leads, prospect lists with evidence | Find new accounts with an agent |
+| `/features/lead-sourcing/` | AI lead sourcing | find companies with AI, capture_company, upsert_leads, prospect lists with evidence | Find new accounts with an agent |
 | `/features/lead-enrichment/` | lead enrichment API | enrich_from_website, add_enrichment, ICP scoring, evaluate_icp, technographics | Enrich and score records programmatically |
 | `/features/signal-monitoring/` | sales signal monitoring | website change monitoring, job board monitoring, watch_accounts, signal triage | Watch accounts for timing signals |
 | `/features/competitive-intelligence/` | AI competitive intelligence | competitor battlecards, incumbent detection, win/loss report, save_research | Track competitors and incumbents |

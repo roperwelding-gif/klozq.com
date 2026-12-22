@@ -15,7 +15,7 @@ export const companySEO: SEOMap = {
     keywords: ['hosted service', 'MCP clients', 'data access', 'pricing', 'robots.txt', 'multi-tenant'],
     section: 'FAQ',
     linkText: 'FAQ',
-    llms: `21 short answers: hosting (a hosted service that runs on AWS, nothing to install, not offered for your own AWS account), what you need to start, price (none published yet), supported agents, no server-side LLM calls, when ${N} searches the web itself, where data is stored and who can reach it, separate tenants for several clients, reading data back and deleting it, robots.txt, LinkedIn, email finding, JavaScript pages, how to get in, and what is not finished yet`,
+    llms: `22 short answers: whether you need a list of companies (no: describe them and the agent finds them), hosting (a hosted service that runs on AWS, nothing to install, not offered for your own AWS account), what you need to start, price (none published yet), supported agents, no server-side LLM calls, when ${N} searches the web itself, where data is stored and who can reach it, separate tenants for several clients, reading data back and deleting it, robots.txt, LinkedIn, email finding, JavaScript pages, how to get in, and what is not finished yet`,
     og: 'Short answers about hosting, agents, data and cost.',
     updated: '2026-12-22',
   },

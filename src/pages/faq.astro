@@ -42,6 +42,10 @@ const topics: Topic[] = [
         a: `<p>${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Your agent calls it to find and enrich leads, watch accounts for changes, research competitors and work the pipeline.</p> <p>It is a hosted service. ${N} does the fetching, scoring and storing, and keeps the sources next to the data. Your agent decides what to do with it.</p>`,
       },
       {
+        q: 'Do I need a list of companies to start?',
+        a: `<p>No. Say who you are looking for, for example "logistics software companies in Germany with 50 to 500 people", and your agent searches the web for them. ${N} skips the ones you already have, reads the websites of the rest, and scores them against your ideal customer.</p> <p>Got a list already, from a trade show or a spreadsheet? Paste it in. That works too.</p>`,
+      },
+      {
         q: `Does ${N} call an LLM?`,
         a: `<p>No. There are no model calls on the server. Your agent does the reasoning, with the model you already use.</p> <p>Scoring does not need one either. ICP scores are plain arithmetic: the same data gives the same score, and <code>evaluate_icp</code> lists the reason for each criterion.</p>`,
       },

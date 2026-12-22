@@ -24,15 +24,16 @@ const N = SITE.name;
 const session: TerminalLine[] = [
   {
     kind: 'prompt',
-    text: 'Here are 25 domains from the trade show. Add the ones we do not have and shortlist the good fits.',
+    text: 'Find 20 logistics software companies in Germany and the Netherlands that fit our ICP. Shortlist the best ones.',
   },
-  { kind: 'call', tool: 'lookup_domains', detail: '14 new · 10 already stored · 1 not a domain' },
-  { kind: 'call', tool: 'capture_company ×14', detail: '13 created · 1 blocked by robots.txt' },
-  { kind: 'call', tool: 'save_list', detail: '"Trade show, first calls" created' },
-  { kind: 'call', tool: 'update_list_members', detail: '8 added, each with a reason and evidence' },
+  { kind: 'comment', text: `# it searches the web, then asks ${N}` },
+  { kind: 'call', tool: 'lookup_domains', detail: '34 found · 14 already stored · 20 new' },
+  { kind: 'call', tool: 'capture_company ×20', detail: '19 created · 1 blocked by robots.txt' },
+  { kind: 'call', tool: 'save_list', detail: '"DE and NL, first calls" created' },
+  { kind: 'call', tool: 'update_list_members', detail: '11 added, each with a reason and evidence' },
   {
     kind: 'reply',
-    text: 'Thirteen new accounts: 3 in tier A, 5 in B, 2 in C, 1 in D, and 2 that publish too little to score. The A and B tiers are on the list. One site does not allow crawling, so I left it alone.',
+    text: 'Nineteen new accounts: 4 in tier A, 7 in B, 5 in C, 1 in D, and 2 that publish too little to score. The A and B tiers are on the list. One site does not allow crawling, so I left it alone.',
   },
 ];
 
@@ -45,9 +46,15 @@ const questions = [
 
 const calls = [
   {
+    title: 'Find who fits',
+    tool: 'web_search',
+    give: 'A sentence from you: the kind of company, the place, whatever else matters.',
+    get: `Companies and their websites. Your agent uses its own web search, or \`web_search\` while ${N}'s is switched on.`,
+  },
+  {
     title: 'Skip what you have',
     tool: 'lookup_domains',
-    give: 'Up to 100 domains or URLs, as messy as you found them.',
+    give: 'The companies your agent just found. It passes their websites along; you never type one.',
     get: 'The clean domain for each, and the account or competitor that already holds it. Accounts come with their lifecycle stage and ICP tier. Alias domains count, and archived accounts are flagged.',
   },
   {
@@ -129,8 +136,8 @@ const limits: FeatureItem[] = [
 <BaseLayout>
   <PageHero
     eyebrow="Lead sourcing"
-    title="AI lead sourcing that checks before it adds"
-    lead={`AI lead sourcing falls apart when the agent forgets what it found last week. ${N} looks every domain up in your records first, then captures the new ones with a score, their sources and a reason to be on the list.`}
+    title="AI lead sourcing that starts with one sentence"
+    lead={`Say who you are looking for. Your agent searches the web and finds them. ${N} skips the companies you already have, reads the website of each new one, and keeps it with a score, its sources and a reason to be on the list.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/blog/source-b2b-leads-with-claude/" variant="secondary">Read the step-by-step guide</Button>
@@ -141,9 +148,9 @@ const limits: FeatureItem[] = [
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
       <div class="grid content-start gap-5">
         <p class="eyebrow">The gap</p>
-        <h2 class="h2">Finding companies is the easy part</h2>
+        <h2 class="h2">Your agent finds them. {N} remembers them.</h2>
         <p class="lead">
-          Your agent can search all day. Left alone, it will find the same company on Monday and again on Thursday, and be delighted both times.
+          Claude is good at searching the web. Left alone, it will find the same company on Monday and again on Thursday, and be delighted both times.
         </p>
         <p>So every company answers four questions before it reaches your list.</p>
       </div>
@@ -163,8 +170,8 @@ const limits: FeatureItem[] = [
   <Section
     tone="muted"
     eyebrow="The calls"
-    title="Three calls, from a domain to a person"
-    lead="Each one takes plain input and says what happened to every item in it."
+    title="From one sentence to a shortlist"
+    lead="You type the first line. Your agent makes the calls, and each one says what happened to every company in it."
   >
     <CallPanels calls={calls} />
   </Section>

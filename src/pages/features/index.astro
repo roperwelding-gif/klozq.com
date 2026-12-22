@@ -28,7 +28,7 @@ const spokes = spokesOf(route);
 // Every page under /features/ needs a row; a missing one fails the build.
 const jobFacts: Record<string, Omit<Job, 'page'>> = {
   '/features/lead-sourcing/': {
-    ask: 'Turn a list of domains into new accounts, skipping the ones you have.',
+    ask: 'Find logistics software companies in Germany that we do not have yet.',
     lands: 'The account, its people as leads, the sources, and the reason each one made the list.',
     tools: ['lookup_domains', 'capture_company', 'upsert_leads'],
   },
