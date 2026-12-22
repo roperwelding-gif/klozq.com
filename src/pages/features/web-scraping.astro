@@ -63,7 +63,7 @@ const onePage: FeatureItem[] = [
   {
     icon: 'book',
     title: 'Reads PDF and Office files',
-    body: 'PDF, scanned ones too, Word, Excel, PowerPoint, CSV and EPUB all become markdown.',
+    body: 'PDF, scanned ones too, Word, Excel, PowerPoint, CSV and EPUB all become markdown. You set how many pages of a PDF to read.',
   },
   {
     icon: 'layers',
@@ -190,6 +190,10 @@ const scrapeResponse = `{
   "url": "https://tradefair.example/exhibitors",
   "status": 200,
   "title": "Exhibitors 2027",
+  "details": {
+    "description": "Who you meet in 2027",
+    "language": "en"
+  },
   "snapshotId": "snap_01KD2M7V9QH4T8XRW5B3NCE6FJ",
   "fields": {
     "exhibitors": [
@@ -360,7 +364,8 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
     </div>
     <p class="options">
       More options: <code>include</code> and <code>exclude</code> for parts of the page, <code>mainContentOnly</code>, <code>country</code>,
-      <code>language</code>, <code>device</code> and <code>maxPdfPages</code>.
+      <code>language</code>, <code>device</code>, and <code>times</code> to limit how often a button is clicked. Set <code>maxPdfPages</code> for a PDF
+      whose address does not end in <code>.pdf</code>, or only its first page is read.
     </p>
 
     <h3 class="h3 mb-2 mt-14">Crawl two sections of a site</h3>
@@ -377,7 +382,8 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
     <p class="options">
       More options: <code>urls</code> for a list of pages, <code>wholeDomain</code>, <code>includeSubdomains</code>,
       <code>followExternalLinks</code>, <code>sitemap</code>, <code>ignoreQueryString</code>, <code>delaySeconds</code>,
-      <code>concurrency</code>, and <code>page</code> for any scraping option, used on every page.
+      <code>concurrency</code>, and <code>page</code> for any scraping option, used on every page. With a <code>maxDepth</code>, the crawl follows links
+      only, unless you ask for the <code>sitemap</code> too. Of a PDF it reads the first page, or as many as <code>maxPdfPages</code> says.
     </p>
     <p class="mt-8 max-w-prose text-[0.9375rem]">
       The sites are invented. Over MCP, the tools take the same arguments. The <a href="/integrations/rest-api/">REST guide</a> covers keys and errors,

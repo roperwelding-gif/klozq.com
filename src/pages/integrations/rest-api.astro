@@ -116,10 +116,11 @@ const findResponse = `{
         "name": "Fernlight Freight",
         "domain": "fernlight.example",
         "description": "Dock planning software for mid-size carriers",
-        "source": "https://tradefair.example/exhibitors"
+        "source": "https://fernlight.example/"
       }
     ],
-    "leftOut": 2
+    "leftOut": 2,
+    "retrievedAt": "2027-01-14T09:30:00Z"
   }
 }`;
 
@@ -282,7 +283,7 @@ const details: FeatureItem[] = [
   {
     icon: 'clock',
     title: 'Rate limits per tenant',
-    body: 'The current defaults are 600 requests a minute, with separate budgets for web fetches (120 a minute, 10,000 a day) and for searches. Past a limit you get a `429`.',
+    body: 'The current defaults are 600 requests a minute, and 300 web fetches a minute with 10,000 a day. Searches, browser pages and email lookups have daily budgets of their own. Past a limit you get a `429`.',
   },
   {
     icon: 'layers',

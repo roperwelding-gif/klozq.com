@@ -155,7 +155,7 @@ const monitoring: Step[] = [
   },
   {
     title: 'A worker fetches and compares',
-    body: 'It reads the page under the same rules as the tools, then compares it with the last version. Timestamps are ignored, and edits under 50 characters wait until they add up.',
+    body: 'It reads the page under the same rules as the tools, then compares it with the last version. Timestamps are ignored. Edits under 50 characters wait until they add up, except a changed price on a pricing page.',
   },
   {
     title: 'A real change becomes a signal',
