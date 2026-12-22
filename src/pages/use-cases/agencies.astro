@@ -147,7 +147,7 @@ const upFront: FeatureItem[] = [
     title: `${N} holds their data`,
     body: `Each client's records, page snapshots and change log are stored by ${N}, in ${N}'s own AWS account, apart from every other tenant. As with any hosted service, the people who run it can technically reach them.`,
   },
-  // STATUS: drop the last sentence once people can be added to the suppression list.
+  // STATUS: drop the last sentences once people can be added to the suppression list, and once find_emails is finished.
   {
     icon: 'ban',
     title: 'Opt-outs stop at the tenant',
@@ -155,8 +155,8 @@ const upFront: FeatureItem[] = [
   },
   {
     icon: 'mail',
-    title: 'No email finding',
-    body: `${N} does not find or verify email addresses. Bring your own source, and \`upsert_leads\` fills them in.`,
+    title: 'Email lookups go to a provider',
+    body: '`find_emails` sends the name and the company to Findymail to get a work email. Tell your clients. The lookup is still being finished.',
   },
   {
     icon: 'window',

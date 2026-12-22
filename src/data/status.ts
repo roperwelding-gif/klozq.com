@@ -13,6 +13,8 @@ import { tool } from './tools';
 
 /** Tools in the design that the product does not offer yet. */
 export const PENDING_TOOLS: readonly string[] = [
+  'find_companies',
+  'find_emails',
   'capture_company',
   'enrich_from_website',
   'watch_accounts',

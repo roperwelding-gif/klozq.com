@@ -26,8 +26,7 @@ const session: TerminalLine[] = [
     kind: 'prompt',
     text: 'Find 20 logistics software companies in Germany and the Netherlands that fit our ICP. Shortlist the best ones.',
   },
-  { kind: 'comment', text: `# it searches the web, then asks ${N}` },
-  { kind: 'call', tool: 'lookup_domains', detail: '34 found · 14 already stored · 20 new' },
+  { kind: 'call', tool: 'find_companies', detail: '34 found · 14 you already have, left out' },
   { kind: 'call', tool: 'capture_company ×20', detail: '19 created · 1 blocked by robots.txt' },
   { kind: 'call', tool: 'save_list', detail: '"DE and NL, first calls" created' },
   { kind: 'call', tool: 'update_list_members', detail: '11 added, each with a reason and evidence' },
@@ -47,14 +46,14 @@ const questions = [
 const calls = [
   {
     title: 'Find who fits',
-    tool: 'web_search',
+    tool: 'find_companies',
     give: 'A sentence from you: the kind of company, the place, whatever else matters.',
-    get: `Companies and their websites. Your agent uses its own web search, or \`web_search\` while ${N}'s is switched on.`,
+    get: 'New companies with their websites, without the ones you have, your competitors and directory sites. An agent that searches the web itself, like Claude, can do this step on its own.',
   },
   {
     title: 'Skip what you have',
     tool: 'lookup_domains',
-    give: 'The companies your agent just found. It passes their websites along; you never type one.',
+    give: 'Whatever your agent found with its own search. It passes the websites along; you never type one.',
     get: 'The clean domain for each, and the account or competitor that already holds it. Accounts come with their lifecycle stage and ICP tier. Alias domains count, and archived accounts are flagged.',
   },
   {
@@ -112,8 +111,8 @@ const prompts = [
 const limits: FeatureItem[] = [
   {
     icon: 'mail',
-    title: 'Find email addresses',
-    body: `${N} does not find or verify emails. It stores the ones you or your data provider bring.`,
+    title: 'Guess an email address',
+    body: 'Work emails come from a lookup with `find_emails`, marked as verified or not. None is made up from a pattern.',
   },
   {
     icon: 'lock',
@@ -128,7 +127,7 @@ const limits: FeatureItem[] = [
   {
     icon: 'search',
     title: 'Search on its own',
-    body: `Your agent brings its own web search. \`web_search\` is listed only while ${N}'s own search is switched on.`,
+    body: `It searches when your agent asks. \`find_companies\` and \`web_search\` are listed only while ${N}'s own search is switched on.`,
   },
 ];
 ---

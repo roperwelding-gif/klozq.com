@@ -1,4 +1,4 @@
-// The MCP tool surface: the 35 tools and 5 prompts from the product design
+// The MCP tool surface: the 37 tools and 5 prompts from the product design
 // (gtm-sales-api docs/DESIGN.md §14.3 and §14.6). Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
 // the home page read this file. When the product's tool list changes, change
@@ -107,6 +107,15 @@ export const TOOLS: readonly Tool[] = [
 
   // Sourcing
   {
+    name: 'find_companies',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Sourcing',
+    purpose:
+      'Describe the companies you want, or use your ICP profile, and get new ones back with their websites. Leaves out the companies you already have, your competitors and directory sites.',
+    availability: `Uses ${SITE.name}'s own search, so it is listed only while that is switched on. Without it, agents use their own search.`,
+  },
+  {
     name: 'lookup_domains',
     scopes: ['read'],
     hints: ['readOnly'],
@@ -197,6 +206,14 @@ export const TOOLS: readonly Tool[] = [
     group: 'Enrichment',
     purpose:
       'Attach data from the agent or a provider with sources, confidence and a merge policy: fill, prefer_confident, overwrite or skip.',
+  },
+  {
+    name: 'find_emails',
+    scopes: ['web', 'write'],
+    hints: ['openWorld'],
+    group: 'Enrichment',
+    purpose:
+      "Look up a person's work email from their name and company, or check one you have, and store it with its source and whether it was verified. Skips anyone marked do-not-contact or opted out.",
   },
   {
     name: 'save_icp_profile',
@@ -431,7 +448,7 @@ export function toolsByScopeSet(): Array<{ key: string; scopes: Scope[]; tools: 
 }
 
 // Self-check at module load: the catalog must match the product exactly.
-if (TOOLS.length !== 35) throw new Error(`[tools] expected 35 tools, found ${TOOLS.length}`);
+if (TOOLS.length !== 37) throw new Error(`[tools] expected 37 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
 if (PROMPTS.length !== 5) throw new Error(`[tools] expected 5 prompts, found ${PROMPTS.length}`);
 for (const t of TOOLS) {

@@ -34,10 +34,10 @@ export const featuresSEO: SEOMap = {
     description:
       'A lead enrichment API for data from websites or any provider. Every entry keeps its sources and confidence, and each ICP score explains itself.',
     primaryKeyword: 'lead enrichment API',
-    keywords: ['enrich_from_website', 'add_enrichment', 'ICP scoring', 'evaluate_icp', 'technographics'],
+    keywords: ['enrich_from_website', 'work email finder', 'add_enrichment', 'ICP scoring', 'technographics'],
     section: 'Lead enrichment',
     linkText: 'Lead enrichment',
-    llms: 'enrich_from_website (technologies, key pages, feeds, job boards, hiring, incumbent competitors), add_enrichment (agent or provider data with sources, confidence and a merge policy: fill, prefer_confident, overwrite or skip), and ICP profiles with explainable scores, coverage and tiers through evaluate_icp',
+    llms: 'enrich_from_website (technologies, key pages, feeds, job boards, hiring, incumbent competitors), find_emails (a work email from a name and a company, verified or not, looked up through Findymail), add_enrichment (agent or provider data with sources, confidence and a merge policy: fill, prefer_confident, overwrite or skip), and ICP profiles with explainable scores, coverage and tiers through evaluate_icp',
     og: 'Enrichment that keeps its sources.',
     updated: '2026-12-22',
   },

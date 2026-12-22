@@ -407,7 +407,11 @@ const today: FeatureItem[] = [
           <p>Then add the people behind the companies that stay:</p>
           <Prompt text={peoplePrompt} label="Say this to your agent" />
           <p>
-            <code>upsert_leads</code> links each person to the company by its domain, and scores them on the company and on their role. That is your first scored lead. Expect names and roles rather than contact details: {N} does no email finding, and LinkedIn is blocked.
+            <code>upsert_leads</code> links each person to the company by its domain, and scores them on the company and on their role. That is your first scored lead.
+          </p>
+          {/* STATUS: find_emails. Once it is finished, keep only the first sentence. */}
+          <p>
+            Need their work emails? Ask for them: <code>find_emails</code> looks each one up from the name and the company, and says which are verified. It is still being finished, so for now expect names and roles. LinkedIn is blocked.
           </p>
         </GuideStep>
 

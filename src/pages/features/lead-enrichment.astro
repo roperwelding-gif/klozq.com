@@ -45,6 +45,11 @@ const ways = [
     title: 'Bring data from anywhere else',
     body: 'Attach what your agent or a data provider found to an account, lead, contact or competitor. Each entry names its provider, its sources and a confidence from 0 to 1.',
   },
+  {
+    name: 'find_emails',
+    title: 'Look up a work email',
+    body: 'Give it a person and their company. It comes back with a work email, says whether it was verified, and stores it on the person with its source and the date. Anyone marked do-not-contact or opted out is skipped.',
+  },
 ];
 
 const reads: FeatureItem[] = [
@@ -143,11 +148,11 @@ const session: TerminalLine[] = [
 
   <Section
     tone="light"
-    eyebrow="Two ways in"
-    title="Two ways to fill in a record"
-    lead="Either way, the entry joins the record's enrichment history: provider, sources, confidence, and which fields it changed."
+    eyebrow="Three ways in"
+    title="Three ways to fill in a record"
+    lead="Each way leaves a trace on the record: where the data came from, when, and what it changed."
   >
-    <ul class="ways m-0 grid list-none gap-5 p-0 md:grid-cols-2" role="list">
+    <ul class="ways m-0 grid list-none gap-5 p-0 md:grid-cols-3" role="list">
       {
         ways.map((w) => (
           <li class="card gap-4">
@@ -266,8 +271,8 @@ const session: TerminalLine[] = [
         use.
       </p>
       <p>
-        <strong class="block text-fg">Not an email finder</strong>
-        It does not find or verify email addresses, and it does not read LinkedIn.
+        <strong class="block text-fg">Not a guess</strong>
+        A work email comes from a lookup and says whether it was verified. {N} never builds one from a pattern, and it does not read LinkedIn.
       </p>
       {/* STATUS */}
       <p>

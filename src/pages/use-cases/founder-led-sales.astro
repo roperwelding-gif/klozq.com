@@ -231,12 +231,12 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     {/* STATUS: the second paragraph names what this routine is waiting for. */}
     <Callout title="Worth knowing before you start" class="mt-6">
       <p>
-        {N} does not find or verify email addresses, and it does not send anything. LinkedIn is blocked, so people come from
+        {N} can look up a work email, but it does not send anything: writing to people stays with you. LinkedIn is blocked, so people come from
         public team, press and news pages. Sites that only render in a browser give it little to read.
       </p>
       <p>
         {N} is in early access. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">capture_company</code>,
-        <code class="text-[0.9em] text-fg">watch_accounts</code> and job-board monitors, is still being finished.
+        <code class="text-[0.9em] text-fg">watch_accounts</code>, <code class="text-[0.9em] text-fg">find_emails</code> and job-board monitors, is still being finished.
       </p>
     </Callout>
   </Section>

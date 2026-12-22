@@ -47,7 +47,7 @@ export const useCasesSEO: SEOMap = {
     keywords: ['multi-client prospecting', 'tenant per client', 'agency CRM'],
     section: 'Agencies',
     linkText: 'Agencies',
-    llms: 'prospecting for several clients on the hosted service: one tenant per client (set up for you during early access), keys per client and per agent, shortlists that keep a reason and evidence for each company, offboarding steps (no one-call tenant delete yet), and what to tell clients up front (who holds their data, opt-outs per tenant, no email finding, no client login)',
+    llms: 'prospecting for several clients on the hosted service: one tenant per client (set up for you during early access), keys per client and per agent, shortlists that keep a reason and evidence for each company, offboarding steps (no one-call tenant delete yet), and what to tell clients up front (who holds their data, opt-outs per tenant, email lookups through a provider, no client login)',
     og: 'Every client in its own tenant.',
     updated: '2026-12-22',
   },

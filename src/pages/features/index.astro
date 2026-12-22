@@ -30,12 +30,12 @@ const jobFacts: Record<string, Omit<Job, 'page'>> = {
   '/features/lead-sourcing/': {
     ask: 'Find logistics software companies in Germany that we do not have yet.',
     lands: 'The account, its people as leads, the sources, and the reason each one made the list.',
-    tools: ['lookup_domains', 'capture_company', 'upsert_leads'],
+    tools: ['find_companies', 'capture_company', 'upsert_leads'],
   },
   '/features/lead-enrichment/': {
     ask: 'Fill the gaps, then say how well each company fits.',
-    lands: 'Technologies, open roles and outside data with its confidence, plus an ICP score you can inspect.',
-    tools: ['enrich_from_website', 'add_enrichment', 'evaluate_icp'],
+    lands: 'Technologies, open roles, work emails and outside data with its confidence, plus an ICP score you can inspect.',
+    tools: ['enrich_from_website', 'find_emails', 'evaluate_icp'],
   },
   '/features/signal-monitoring/': {
     ask: 'Keep an eye on ten accounts, or on one pricing page.',
@@ -191,7 +191,7 @@ const promptPage: Record<string, string> = {
           <code class="text-[0.9em] text-fg">web_search</code> is listed only while {N}'s own search is switched on.
         </p>
         <p>
-          Some things are out of scope on purpose. {N} does not find or verify email addresses, read LinkedIn, run JavaScript on pages or send
+          Some things are out of scope on purpose. {N} does not guess email addresses, read LinkedIn, run JavaScript on pages or send
           messages. Each feature page says where its job stops.
         </p>
       </div>

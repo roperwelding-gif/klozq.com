@@ -170,7 +170,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Tool reference',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: '35 MCP tools and 5 prompts, grouped by job',
+    blurb: '37 MCP tools and 5 prompts, grouped by job',
     icon: 'wrench',
   },
 

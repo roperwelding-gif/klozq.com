@@ -55,7 +55,8 @@ const topics: Topic[] = [
       },
       {
         q: 'Does it find or verify email addresses?',
-        a: `<p>No. ${N} does not guess addresses, check whether they work or send email. When it analyzes a website, it reads the addresses the site publishes as links or in its structured data. Out of running text it picks only role addresses, such as <code>sales@</code>. A stored snapshot keeps the page as it was.</p> <p>Addresses you have from elsewhere go in with <code>upsert_leads</code>.</p>`,
+        // STATUS: drop the last sentence of the first paragraph once find_emails is finished.
+        a: `<p>Yes. Ask for a person's work email, and ${N} looks it up through Findymail from their name and company. It says whether the address was verified and stores it with its source and the date, and it can check an address you already have. Anyone marked do-not-contact or opted out is skipped. The lookup is still being finished, and early access members hear when it is ready.</p> <p>From websites, ${N} reads the addresses a company publishes as links or in its structured data, and only role addresses, such as <code>sales@</code>, out of running text. It never guesses an address and never sends email.</p>`,
       },
       {
         q: 'Can it read pages that need JavaScript?',

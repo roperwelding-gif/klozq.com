@@ -167,13 +167,18 @@ const manual = [
     text="For each tier A account, find the people who match our personas. Use the company's own team, leadership and press pages, and public talks. Store each person with their title and the page you found them on. Do not guess email addresses, and skip anyone marked as do not contact."
   />
   <p>
-    {N} does not find or verify email addresses, and it never fetches LinkedIn or pages behind a login. That leaves three
-    honest ways to reach someone:
+    {N} never guesses an address, and it never fetches LinkedIn or pages behind a login. That leaves four honest ways to
+    reach someone:
   </p>
   <ul>
     <li>
       <strong>Role addresses the company publishes</strong>, such as <code>sales@</code>. <code>analyze_company</code> returns the
       contact addresses it finds on the site.
+    </li>
+    {/* STATUS: drop the last sentence once find_emails is finished. */}
+    <li>
+      <strong>A work address that was looked up.</strong> <code>find_emails</code> gets one from a data provider by name and
+      company, and says whether it was verified. It is still being finished.
     </li>
     <li>
       <strong>Data from a provider you pay.</strong> Titles, departments and phone numbers go in through <code

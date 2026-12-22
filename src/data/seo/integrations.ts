@@ -65,14 +65,14 @@ export const integrationsSEO: SEOMap = {
     updated: '2026-12-22',
   },
   '/tools/': {
-    title: 'MCP tools reference: 35 tools, 5 prompts and scopes',
-    description: `MCP tools reference for ${N}: all 35 tools grouped by job, with their scopes, hints and purpose, plus the five workflow prompts and the key presets.`,
+    title: 'MCP tools reference: 37 tools, 5 prompts and scopes',
+    description: `MCP tools reference for ${N}: all 37 tools grouped by job, with their scopes, hints and purpose, plus the five workflow prompts and the key presets.`,
     primaryKeyword: 'MCP tools reference',
     keywords: ['MCP tool list', 'API key scopes', 'MCP prompts'],
     section: 'Tool reference',
     linkText: 'MCP tool reference',
-    llms: `all 35 MCP tools with scopes (read, write, web, delete, admin), hints and purpose, grouped by job; the key presets (agent, analyst, operator) and how many tools each sees; the 5 prompts with arguments and scopes; web_search is listed only while ${N}'s own search is switched on`,
-    og: '35 tools and 5 prompts, scoped per key.',
+    llms: `all 37 MCP tools with scopes (read, write, web, delete, admin), hints and purpose, grouped by job; the key presets (agent, analyst, operator) and how many tools each sees; the 5 prompts with arguments and scopes; web_search is listed only while ${N}'s own search is switched on`,
+    og: '37 tools and 5 prompts, scoped per key.',
     updated: '2026-12-22',
   },
 };

@@ -42,8 +42,8 @@ const loop = [
   {
     title: 'Find candidates',
     agent: 'Searches the web with its own tools and picks names worth checking.',
-    own: `Lists a search tool as well, while ${N}'s own search is switched on.`,
-    tools: ['web_search'],
+    own: 'Finds companies from your description too, and leaves out the ones you already have.',
+    tools: ['find_companies'],
   },
   {
     title: 'Skip what you have',
@@ -259,8 +259,8 @@ const limits: FeatureItem[] = [
   },
   {
     icon: 'mail',
-    title: 'It does not find emails',
-    body: 'No guessing and no verification. It picks only role addresses such as sales@ out of page text, and reads the addresses a site links as mailto.',
+    title: 'It does not guess or send emails',
+    body: 'Work emails come from a lookup with `find_emails`, marked as verified or not. From web pages it takes only addresses the site links itself, and role addresses such as sales@.',
   },
   {
     icon: 'lock',
