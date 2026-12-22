@@ -101,7 +101,7 @@ const checklist = [
 ];
 ---
 
-<PostLayout slug="safe-web-access-for-ai-agents" wordCount={1782}>
+<PostLayout slug="safe-web-access-for-ai-agents" wordCount={1856}>
   <p class="lead">
     Safe web access for AI agents comes down to three questions. Where may the agent go? Is it welcome there? And what
     happens to the text it brings back?
@@ -109,8 +109,7 @@ const checklist = [
   <p>
     Each question has its own way of going wrong. A fetch tool without limits can be pointed at your internal network. A
     crawler that ignores the rules is a nuisance with your name on it. And a page that an agent reads can try to give it
-    orders. Below is what goes wrong in each case, what to put in place, and tests you can run today. Where we say that {N} does
-    something, we checked it against the code.
+    orders. Below is what goes wrong in each case, what to put in place, and tests you can run today. Where we say how {N}'s own fetcher behaves, we checked it against the code.
   </p>
 
   <Toc items={toc} />
@@ -250,14 +249,15 @@ const checklist = [
     <li><strong>Clean.</strong> Remove scripts, hidden elements and invisible characters.</li>
     <li><strong>Label.</strong> Mark page text as untrusted wherever it is shown to the model.</li>
     <li>
-      <strong>Limit.</strong> Give the agent that reads the web a key that cannot delete records, erase people or create other
-      keys. In {N}, that is any key without the <code>delete</code> and <code>admin</code> scopes. This layer holds even when the
-      model is fooled.
+      <strong>Limit.</strong> Give the agent only the permissions its job needs. It should not be able to delete records in your
+      CRM, export the whole database or create keys. In {N}, only the <code>admin</code> scope can create a key, so leave it off.
+      This layer holds even when the model is fooled.
     </li>
-    <li><strong>Ask.</strong> Put a person in front of anything you cannot undo, such as sending a message.</li>
+    <li><strong>Ask.</strong> Put a person in front of anything you cannot undo, such as sending a message, and in front of writes
+      to the CRM.</li>
     <li>
-      <strong>Record.</strong> Keep a copy of what the agent read, so that a strange decision can be traced to the page behind
-      it.
+      <strong>Trace.</strong> Keep a copy of what the agent read, so that a strange decision can be traced to the page behind it.
+      {N} keeps page copies for 30 days.
     </li>
   </ol>
   <p>
@@ -266,21 +266,30 @@ const checklist = [
   </p>
   <p>
     Finally, a fetch is also a way out. An injected page can ask your agent to open a public address with your notes in the
-    query string, and no address check will object. So separate the duties: the agent that reads strange pages should not be
-    the one that can read your records. In {N}, a key with only the <code>web</code> scope can fetch and analyze pages, but not
-    read accounts, leads or deals.
+    query string, and no address check will object. This matters most when one agent holds both a web tool and your CRM. Approve the calls that send something out. For large jobs, separate the duties: one agent reads the web and returns rows, and
+    another one, without a web tool, puts them in the CRM.
   </p>
 
   <h2 id="checklist">A checklist for your own fetcher</h2>
-  <p>Twelve defenses, and what {N} does for each. The numbers are its current defaults, and a reasonable place to start.</p>
-  <DataTable caption="Defenses for a fetch tool" columns={['Defense', `In ${N}`]} rows={checklist} />
   <p>
-    Two more choices keep the target small. {N} does not run JavaScript, so there is no browser to attack, though some pages
-    come back thin. And it is a hosted service that does the fetching on its own side, in functions with no private network
-    next to them. When your agent calls <code>fetch_page</code>, the page is not requested from inside your network. The page on <a
+    Twelve defenses, and what {N}'s own fetcher does for each. It is the one behind <code>fetch_page</code>. The numbers are its
+    current defaults, and a reasonable place to start.
+  </p>
+  <DataTable caption="Defenses for a fetch tool" columns={['Defense', `In ${N}`]} rows={checklist} />
+  <h3>If your agent also needs a browser</h3>
+  <p>
+    Many pages stay empty until JavaScript runs, so sooner or later you will want a real browser. It is a much larger thing to
+    protect: every page runs its own code and loads addresses of its own. Keep it in a separate network with nothing private in
+    reach, start each visit without cookies or logins, and check the address and <code>robots.txt</code> before the browser opens
+    anything.
+  </p>
+  <p>
+    {N} follows the same order. <code>fetch_page</code> reads plain pages without a browser. <code>scrape_page</code> opens a page in
+    a real one, outside the network that holds customer data, and only after the address and <code>robots.txt</code> have been checked.
+    Neither request comes from inside your network. The page on <a
       href="/security/">{N} security</a
-    > covers the rest, and <a href="/how-it-works/">how {N} works</a> follows a request from start to finish. {N} is in early
-    access and still being built, so read both before you depend on it.
+    > covers the rest, and <a href="/how-it-works/">how {N} works</a> follows a request from start to finish. {/* STATUS: drop this sentence once scrape_page is finished. */}{N} is in early access, and <code>scrape_page</code> is still
+    being finished.
   </p>
 
   <h2 id="three-things">If you only do three things</h2>
@@ -292,8 +301,8 @@ const checklist = [
     </ol>
   </Callout>
   <p>
-    The third is a design question as much as a security one. Limited keys, sources and safe retries are what we look for in
-    an <a href="/blog/agent-native-crm/">agent-native CRM</a>, and the same fetching rules apply when software watches a site for
-    you, as in <a href="/blog/buying-signals-to-monitor/">monitoring buying signals</a>.
+    The third is a design question as much as a security one. If the same agent also writes to your CRM, read <a href="/blog/ai-leads-to-crm/">how to push AI-sourced leads into your CRM
+      cleanly</a>. The fetching rules apply just as much when software watches a site for you, as in <a
+      href="/blog/buying-signals-to-monitor/">monitoring buying signals</a>.
   </p>
 </PostLayout>

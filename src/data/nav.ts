@@ -56,7 +56,7 @@ export const NAV: readonly NavItem[] = [
     path: '/how-it-works/',
     label: 'How it works',
     group: 'Product',
-    blurb: 'The agent loop, the data model and provenance',
+    blurb: 'Your agent, the web and your CRM, step by step',
     icon: 'loop',
   },
   {
@@ -88,15 +88,23 @@ export const NAV: readonly NavItem[] = [
     label: 'Lead sourcing',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Skip known companies and capture new ones in one call',
+    blurb: 'New companies only, without the ones in your CRM',
     icon: 'target',
+  },
+  {
+    path: '/features/web-scraping/',
+    label: 'Web scraping and crawling',
+    group: 'Features',
+    parent: '/features/',
+    blurb: 'One page or a whole website, JavaScript included',
+    icon: 'globe',
   },
   {
     path: '/features/lead-enrichment/',
     label: 'Lead enrichment',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Website analysis and sourced data, scored against your ICP',
+    blurb: 'Company profiles, work emails and a score with reasons',
     icon: 'layers',
   },
   {
@@ -112,16 +120,8 @@ export const NAV: readonly NavItem[] = [
     label: 'Competitive intelligence',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Incumbents, sourced battlecards and a win/loss report',
+    blurb: 'Who your prospects use, and what your rivals change',
     icon: 'compass',
-  },
-  {
-    path: '/features/agent-crm/',
-    label: 'Agent CRM',
-    group: 'Features',
-    parent: '/features/',
-    blurb: 'Accounts, leads, deals, activities and reports',
-    icon: 'database',
   },
 
   // Integrations
@@ -130,8 +130,16 @@ export const NAV: readonly NavItem[] = [
     label: 'Integrations',
     menuLabel: 'All integrations',
     group: 'Integrations',
-    blurb: 'Connect any agent over MCP or REST',
+    blurb: 'Connect any agent over MCP or REST, and any CRM',
     icon: 'plug',
+  },
+  {
+    path: '/integrations/crm/',
+    label: 'Your CRM',
+    group: 'Integrations',
+    parent: '/integrations/',
+    blurb: 'Any CRM your agent can reach, with nothing to sync',
+    icon: 'database',
   },
   {
     path: '/integrations/claude-code/',
@@ -170,7 +178,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Tool reference',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: '37 MCP tools and 5 prompts, grouped by job',
+    blurb: '19 MCP tools and 5 prompts, grouped by job',
     icon: 'wrench',
   },
 
@@ -196,7 +204,7 @@ export const NAV: readonly NavItem[] = [
     label: 'GTM engineering',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'Agent workflows on a typed API with a change log',
+    blurb: 'Web data as clean JSON, for agents and your own code',
     icon: 'workflow',
   },
   {
@@ -204,7 +212,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Agencies',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'One tenant per client and one key per agent',
+    blurb: 'One tenant per client, one key per agent',
     icon: 'briefcase',
   },
 
@@ -217,11 +225,11 @@ export const NAV: readonly NavItem[] = [
     icon: 'book',
   },
   {
-    path: '/blog/agent-native-crm/',
-    label: 'What is an agent-native CRM?',
+    path: '/blog/ai-leads-to-crm/',
+    label: 'How to push AI-sourced leads into your CRM cleanly',
     group: 'Resources',
     parent: '/blog/',
-    blurb: 'What changes when the main user of a CRM is an agent',
+    blurb: 'No duplicates, no overwritten fields, a source on every lead',
     icon: 'file',
   },
   {
@@ -355,10 +363,10 @@ export const MENUS: readonly Menu[] = [
         title: 'Features',
         paths: [
           '/features/lead-sourcing/',
+          '/features/web-scraping/',
           '/features/lead-enrichment/',
           '/features/signal-monitoring/',
           '/features/competitive-intelligence/',
-          '/features/agent-crm/',
         ],
       },
       { title: 'Platform', paths: ['/get-started/', '/how-it-works/', '/security/'] },
@@ -370,7 +378,7 @@ export const MENUS: readonly Menu[] = [
     label: 'Integrations',
     columns: [
       {
-        title: 'Guides',
+        title: 'Connect your agent',
         paths: [
           '/integrations/claude-code/',
           '/integrations/claude-desktop/',
@@ -378,7 +386,7 @@ export const MENUS: readonly Menu[] = [
           '/integrations/rest-api/',
         ],
       },
-      { title: 'Reference', paths: ['/tools/'] },
+      { title: 'Connect your CRM', paths: ['/integrations/crm/', '/tools/'] },
     ],
     hub: '/integrations/',
   },

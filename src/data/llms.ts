@@ -17,9 +17,9 @@ const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const unfinished = PENDING_TOOLS.length > 0 || PENDING_MONITORS.length > 0;
 
 export const LLMS = {
-  summary: `${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
+  summary: `${N} is a lead-intelligence API for AI agents that works next to the CRM you already use. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
 
-  principle: `The agent brings the reasoning. ${N} brings the hands and the memory: safe web access, durable storage with provenance, monitoring that runs without the agent, and CRM workflows and reports.`,
+  principle: `Your agent does the thinking. ${N} works the web: it searches, scrapes, crawls, enriches, scores and watches. Your CRM keeps the leads: the agent carries them there, so ${N} does not store them.`,
 
   status: [
     'Early access, in active development. Not generally available.',
@@ -30,25 +30,27 @@ export const LLMS = {
     .join(' '),
 
   whatItDoes: [
-    'Source leads: the user says who they are looking for and the agent searches the web for them, with its own search or with find_companies, which returns only new companies; lookup_domains skips the ones already stored; capture_company analyzes a website, then stores, enriches, ICP-scores and optionally lists the company in one call; upsert_leads adds people, who auto-link to their company account by domain; lists keep a reason and evidence for each member.',
-    'Enrich: enrich_from_website reads technologies, key pages, feeds, job boards, hiring and incumbent competitors from a website; find_emails looks up a work email through Findymail from a name and a company and says whether it was verified; add_enrichment stores data from the agent or a provider with sources, confidence and a merge policy; ICP profiles score accounts and leads, and evaluate_icp explains a score.',
-    'Monitor: page, feed, job-board, search and website monitors run daily or weekly, pages and feeds also hourly, even when no agent is running (a dispatcher checks for due monitors every 10 minutes); changes become signals such as funding, leadership change, hiring, pricing change, product launch and tech change, triaged with list_signals and update_signal; watch_accounts sets up monitors for up to 10 accounts at a time.',
-    'Competitive research: competitor records with detection rules, incumbent detection on prospect websites, research notes and battlecards with revisions and sources (save_research), and a competitors win/loss report.',
-    'CRM: accounts, contacts, leads, opportunities with stage rules and stage history, activities and timelines, lead conversion (convert_lead), and reports through get_report: pipeline, lead_funnel, competitors, pipeline_changes and signal_digest.',
-    'Storage: one multi-tenant DynamoDB table with sources on records, enrichment history and a change log you can read back (GET /v1/changes); page snapshots in S3. Agent writes are fill-only by default, and every result reports what happened to each item (created, updated, unchanged, conflict, suppressed and so on).',
-    'Interfaces: 37 MCP tools and 5 prompts (prospect_for_icp, find_people_at_account, account_deep_dive, competitor_battlecard, triage_signals). A key only sees the tools its scopes allow. REST tools (GET /v1/tools, POST /v1/tools/{name}) and OpenAPI documents (/v1/openapi.json, /v1/openapi-tools.json) serve any other framework.',
+    'Source leads: the user says who they are looking for. The agent looks up who is already in the CRM and passes those domains along; find_companies returns new companies with a website, a description and the source. Without it, agents use their own search. Lists and directories on the web can be scraped into rows.',
+    'Scrape and crawl: fetch_page reads a plain page quickly; scrape_page opens one in a real browser, so JavaScript runs, and can click, type, scroll and wait first; it returns markdown, HTML, links, images, contact details, a screenshot or fields defined with CSS selectors, and reads PDF and Office files; map_site lists the pages of a site; crawl_site reads a whole site, a section or a list of pages in the background, with a page limit, depth and path filters, and get_crawl returns the progress and the pages.',
+    'Enrich and score: analyze_company turns a website into a profile (technologies, key pages, feeds, job board, open roles, contact points, competitors in use); find_emails looks up a work email through Findymail from a name and a company and says whether it was verified; evaluate_icp scores companies and people against an ICP profile and explains each score.',
+    'Monitor: page, feed, job-board, search and website monitors run daily or weekly, pages and feeds also hourly, even when no agent is running (a dispatcher checks for due monitors every 10 minutes); changes become signals such as funding, leadership change, hiring, pricing change, product launch and tech change, read with list_signals and marked as handled with update_signal; watch_companies sets up monitors for up to 10 companies at a time.',
+    'Competitive research: competitors named in the ICP profile are recognized on prospect websites; a competitor site can be scraped, crawled and monitored; the competitor_battlecard prompt builds a battlecard with a source for each point.',
+    `Your CRM: ${N} has no CRM of its own and works next to any. The same agent is connected to both: it checks who is already in the CRM, asks ${N} for the ones who are not, and writes the good ones into the CRM with the score, the reason and the source. ${N} never connects to the CRM and never sees its login. Claude has connectors for HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com, and Zapier and Make reach most others; code can use the API of any CRM; a CSV file works everywhere.`,
+    `What is kept: ICP profiles, monitors, signals (90 days), copies of the pages it read (30 days) and hashed API keys. What is not kept: the companies, people and emails ${N} finds. They go to the agent.`,
+    'Interfaces: 19 MCP tools and 5 prompts (prospect_for_icp, find_people_at_company, company_deep_dive, competitor_battlecard, triage_signals). A key only sees the tools its scopes allow. REST tools (GET /v1/tools, POST /v1/tools/{name}) and OpenAPI documents (/v1/openapi.json, /v1/openapi-tools.json) serve any other framework.',
     `Connects to Claude Code, to claude.ai and Claude Desktop through a custom connector, and to any agent framework through REST tools and OpenAPI. The MCP connector in the Claude Messages API is a beta at Anthropic, and using a ${N} key as its token is untested.`,
-    `Built serverless on AWS and run by ${N}: API Gateway HTTP API, one Lambda for REST and MCP, one DynamoDB table, S3, SQS and scheduled monitor workers. Each customer is a separate tenant. The agent's model is billed by its own provider.`,
-    'Security: the tenant always comes from the verified API key; keys are random 256-bit secrets stored only as SHA-256 hashes, compared in constant time, scoped (read, write, web, delete, admin) and expiring (180 days by default); web fetches reach public http(s) on standard ports only, with DNS checked before every connection and redirect, size and time caps, and robots.txt always honored.',
+    `Built serverless on AWS and run by ${N}. Each customer is a separate tenant. The agent's model is billed by its own provider.`,
+    'Security: the tenant always comes from the verified API key; keys are random 256-bit secrets stored only as SHA-256 hashes, compared in constant time, scoped (read, write, web, admin) and expiring (180 days by default); web fetches reach public http(s) on standard ports only, with DNS checked before every connection and redirect, size and time caps, and robots.txt always honored. Pages that need a browser are loaded by Firecrawl, outside the network that holds customer data.',
   ],
 
   whatItDoesNot: [
     `No self-hosting: ${N} runs the service, and you connect with an API key. No published pricing yet.`,
-    'No JavaScript rendering: pages are fetched as HTML.',
-    'No guessed email addresses and no sending: find_emails looks an address up and says whether it was verified. Website analysis reports the addresses a site publishes as mailto links or in its structured data, and picks only role addresses such as sales@ out of page text. A stored page snapshot keeps the page as it was.',
-    'No LinkedIn: it is blocked by name, even behind a redirect. Nothing behind a login either: the fetcher never signs in and sends no cookies.',
-    'No server-side LLM calls: the agent does the thinking.',
-    'No OAuth for MCP clients yet: clients send an API key header today.',
-    `web_search is listed only while ${N}'s own search is switched on; without it, agents use their own search.`,
+    'No CRM of its own, and no copy of your leads: no contact database, deals, pipeline or activity log.',
+    'No guessed email addresses and no sending: find_emails looks an address up and says whether it was verified. Website analysis reports the addresses a site publishes as mailto links or in its structured data, and picks only role addresses such as sales@ out of page text.',
+    'No LinkedIn: it is blocked by name, even behind a redirect. Nothing behind a login either: no passwords and no cookies.',
+    'No way around a refusal: robots.txt is always honored, and a page that answers with a bot check counts as a no.',
+    'No server-side LLM calls: the agent does the thinking, and scraping returns the page itself, not a summary of it.',
+    'No OAuth for MCP clients yet: clients send an API key header today. No webhooks yet: agents and jobs ask for new signals.',
+    `find_companies and web_search are listed only while ${N}'s own search is switched on; without them, agents use their own search.`,
   ],
 } as const;

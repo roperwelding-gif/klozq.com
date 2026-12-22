@@ -13,14 +13,14 @@ import type { FeatureItem } from '~/lib/types';
 
 const prepare: FeatureItem[] = [
   {
-    icon: 'key',
-    title: 'Decide which agents get a key',
-    body: 'Each agent can have a key of its own, with only the scopes its job needs. For one that prospects, `read`, `write` and `web` are enough.',
+    icon: 'agent',
+    title: 'Pick the agent to connect first',
+    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
   },
   {
-    icon: 'agent',
-    title: 'Pick the one to connect first',
-    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
+    icon: 'database',
+    title: 'Connect your CRM to that agent',
+    body: 'Claude has connectors for the well-known CRMs. Then your agent can check who is already in there, and add the new ones.',
   },
   {
     icon: 'target',
@@ -43,6 +43,6 @@ const prepare: FeatureItem[] = [
     <FeatureList items={prepare} cols={3} />
   </Section>
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="While you wait" paths={['/get-started/', '/integrations/', '/security/', '/tools/']} />
+    <RelatedLinks title="While you wait" paths={['/get-started/', '/integrations/crm/', '/security/', '/tools/']} />
   </Section>
 </BaseLayout>

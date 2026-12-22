@@ -8,7 +8,7 @@ import ExampleCard from './ExampleCard.astro';
 export interface Criterion {
   name: string;
   weight: number;
-  /** 0 to 1, or null when the record has no data for it. */
+  /** 0 to 1, or null when nothing is known about it. */
   match: number | null;
   reason: string;
 }

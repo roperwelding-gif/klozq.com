@@ -55,6 +55,11 @@ export ${KEY}="<token>"`;
 const listCommand = `claude mcp list
 # ${S}: <your MCP address> (HTTP) - Connected`;
 
+const crmCommand = `claude mcp add --transport http crm "<your CRM's MCP address>"
+
+# then, inside Claude Code: check both, and sign in to the CRM
+/mcp`;
+
 const mcpJson = `{
   "mcpServers": {
     "${S}": {
@@ -99,19 +104,20 @@ const places: Array<{ icon: IconName; title: string; badge: string; who: string;
 
 const session: TerminalLine[] = [
   { kind: 'prompt', text: `/mcp__${S}__prospect_for_icp` },
-  { kind: 'call', tool: 'lookup_domains', detail: '22 domains · 8 already stored · 14 new' },
-  { kind: 'call', tool: 'capture_company ×10', detail: '10 created · tier A 3 · B 4 · C 2 · D 1' },
-  { kind: 'call', tool: 'save_list', detail: '"ICP shortlist" created' },
-  { kind: 'call', tool: 'update_list_members', detail: '7 added, each with a reason and evidence' },
+  { kind: 'call', tool: 'your CRM: search', detail: '212 companies already in there' },
+  { kind: 'call', tool: 'find_companies', detail: '212 domains left out · 10 new companies' },
+  { kind: 'call', tool: 'analyze_company ×10', detail: '10 profiles, each with its source' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '10 scored · tier A 3 · B 4 · C 3' },
   {
     kind: 'reply',
-    text: 'I captured 10 of the 14 new companies. The 7 in tiers A and B are on a list, with the evidence for each. Should I watch the three tier A accounts?',
+    text: 'Ten companies, none of them in your CRM. The 7 in tiers A and B are a good fit. Shall I add those?',
   },
-  { kind: 'prompt', text: 'Yes. Tell me when their job boards or news change.' },
-  { kind: 'call', tool: 'watch_accounts', detail: '3 accounts · 7 monitors created · 2 skipped, with reasons' },
+  { kind: 'prompt', text: 'Yes. And tell me when the three in tier A change their jobs or news page.' },
+  { kind: 'call', tool: 'your CRM: create', detail: '7 companies · score, reason and source on each' },
+  { kind: 'call', tool: 'watch_companies', detail: '3 companies · 5 monitors created · 1 skipped, with the reason' },
   {
     kind: 'reply',
-    text: 'Done. One company has no job board I can read and one has no news feed, so those two were skipped. The other 7 monitors run without me.',
+    text: 'Done. The 7 are in your CRM. One company has no news page, so five monitors are running. They keep going when you close the terminal.',
   },
 ];
 
@@ -119,22 +125,22 @@ const notes: FeatureItem[] = [
   {
     icon: 'search',
     title: 'Known companies came out first',
-    body: '`lookup_domains` checked all 22 in one call. Eight were already stored, so no work went into them twice.',
+    body: 'Claude looked in the CRM and gave `find_companies` the domains to leave out. Nobody you already know came back.',
   },
   {
     icon: 'layers',
-    title: 'Each website became a record',
-    body: '`capture_company` read the site, stored the account with its sources and scored it against the ICP profile.',
+    title: 'Every score has a reason',
+    body: '`analyze_company` read each website, and `evaluate_icp` compared it with the ICP profile, one criterion at a time.',
   },
   {
-    icon: 'list',
-    title: 'The list explains itself',
-    body: 'Every member keeps a reason and its evidence. Read them back over REST with `GET /v1/lists/{id}/members`.',
+    icon: 'database',
+    title: 'The CRM got the good ones',
+    body: `Claude asked, then added seven companies through the CRM's own connector. ${N} kept no copy of them.`,
   },
   {
     icon: 'radar',
     title: 'The monitors outlive the session',
-    body: `Close the terminal and they keep running, because ${N} runs the schedule and not your computer. Run \`triage_signals\` later to work through what changed.`,
+    body: `${N} runs the schedule, not your computer. Use \`triage_signals\` later to work through what changed.`,
   },
 ];
 
@@ -167,12 +173,12 @@ const fixes = [
   // STATUS: the second paragraph says that some tools are unfinished.
   {
     see: 'Tools or prompts are missing',
-    body: `<p>Claude sees only what the key's scopes cover. <code>capture_company</code> needs <code>web</code> and <code>write</code>. The <code>prospect_for_icp</code> prompt needs <code>read</code>, <code>write</code> and <code>web</code>. A key's scopes are fixed when it is made, so create a new key to change them.</p>
+    body: `<p>Claude sees only what the key's scopes cover. <code>scrape_page</code> needs <code>web</code>, and <code>save_monitor</code> needs <code>web</code> and <code>write</code>. The <code>prospect_for_icp</code> prompt needs <code>read</code> and <code>web</code>. A key's scopes are fixed when it is made, so create a new key to change them.</p>
 <p>If the scopes are right, it may be us: ${N} is in early access and some tools are still being finished.</p>`,
   },
   {
-    see: 'There is no web_search tool',
-    body: `<p>It is listed only while ${N}'s own search is switched on. Without it, Claude Code searches with its own tool and hands the results to <code>lookup_domains</code> and <code>capture_company</code>.</p>`,
+    see: 'There is no find_companies or web_search',
+    body: `<p>They are listed only while ${N}'s own search is switched on. Without them, Claude Code searches with its own tool and hands the websites it finds to <code>analyze_company</code>.</p>`,
   },
 ];
 ---
@@ -181,7 +187,7 @@ const fixes = [
   <PageHero
     eyebrow="Claude Code guide"
     title={h1}
-    lead={`Lead generation in Claude Code starts with one command, which adds ${N} as an MCP server. From then on your terminal can find companies, score them and remember them, and the five prompts show up next to your other slash commands.`}
+    lead={`Lead generation in Claude Code starts with one command, which adds ${N} as an MCP server. From then on you can find, scrape, enrich and score companies from your terminal, and put the good ones in the CRM you already have.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="#setup" variant="secondary">See the setup steps</Button>
@@ -198,7 +204,7 @@ const fixes = [
     id="setup"
     tone="light"
     eyebrow="Setup"
-    title="Connect Claude Code in four steps"
+    title="Connect Claude Code in five steps"
     lead="You need Claude Code and what comes with early access: an admin key and two addresses, one for the API and one for MCP. The rest is a handful of commands."
   >
     <Guide>
@@ -206,8 +212,8 @@ const fixes = [
       <GuideStep n={1} id="make-a-key" title="Make a key just for Claude Code">
         <p>
           Your first key is an admin key. Keep it for yourself, and use it to create a narrower one. <code>read</code>,
-          <code>write</code> and <code>web</code> are the scopes we suggest for an agent: enough to source, enrich, monitor and update,
-          with no way to delete a record.
+          <code>write</code> and <code>web</code> are the scopes we suggest for an agent: enough to find, scrape, enrich and monitor, with no
+          way to make or revoke keys.
         </p>
         <p>
           Keys expire after 180 days. Set <code>expiresInDays</code> in the same request if you want another date.
@@ -220,8 +226,7 @@ const fixes = [
           header, key included, in its settings on your machine.
         </p>
         <p>
-          That is all there is to set up. {N} is a hosted service, so there is no server to install, update or keep running next to
-          Claude Code.
+          {N} is a hosted service, so there is no server to install, update or keep running next to Claude Code.
         </p>
         <CodeBlock slot="aside" code={addCommand} />
       </GuideStep>
@@ -232,22 +237,32 @@ const fixes = [
         </p>
         <CodeBlock slot="aside" code={listCommand} />
       </GuideStep>
-      <GuideStep n={4} title="Run your first prompt">
+      <GuideStep n={4} title="Put your CRM next to it">
+        <p>
+          Does your CRM have an MCP server? Add it the same way. Claude then checks who is already in there and adds the good ones, and{' '}
+          {N} never touches it.
+        </p>
+        <p>
+          No MCP server? Use Zapier or Make, or ask Claude for a CSV file. <a href="/integrations/crm/">See every way to connect your CRM</a>.
+        </p>
+        <CodeBlock slot="aside" title="your CRM" code={crmCommand} />
+      </GuideStep>
+      <GuideStep n={5} title="Run your first prompt">
         <p>
           Type <code>/</code> and pick a {N} prompt. The menu lists this one as <code>{`/${S}:prospect_for_icp (MCP)`}</code>. You can
-          also type its full name. This one finds companies, skips the ones you have,
-          captures and scores the rest, and puts the best on a list.
+          also type its full name. It finds companies that are not in your CRM,
+          scores them and offers to add the best.
         </p>
         <p>
           It works from your primary ICP profile. No profile yet? Describe your best customers and ask Claude to save one with
           <code>save_icp_profile</code>.
         </p>
-        {/* STATUS: gone by itself once capture_company leaves src/data/status.ts. */}
+        {/* STATUS: gone by itself once find_companies leaves src/data/status.ts. */}
         {
-          isPending('capture_company') && (
+          isPending('find_companies') && (
             <p>
-              One tool this prompt relies on, <code>capture_company</code>, is still being finished. Until then,{' '}
-              <a href="/get-started/">Get started with {N}</a> shows the same job with the tools that work today.
+              One tool this prompt relies on, <code>find_companies</code>, is still being finished. Until then
+              Claude uses its own search, and the rest works the same.
             </p>
           )
         }
@@ -323,14 +338,13 @@ const fixes = [
     tone="light"
     eyebrow="A first session"
     title="What prospecting from the terminal looks like"
-    lead="One slash command, then a plain follow-up. Claude does the reasoning and the searching. The tools do the checking, storing and watching."
+    lead={`One slash command, then a plain follow-up. Claude does the thinking and talks to your CRM. ${N} does the searching, reading and watching.`}
   >
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-14">
       <div class="grid min-w-0 gap-4">
         <Terminal lines={session} title="claude" caption="Companies and numbers are invented. Tool names and limits match the tool reference." />
         <p class="text-[0.875rem] text-muted">
-          Results stop at 40,000 characters, below the size at which Claude Code moves them into a file, so there is no output limit to
-          raise.
+          Results stop at 40,000 characters, below the size at which Claude Code moves them into a file. Longer pages are read in parts.
         </p>
       </div>
       <FeatureList items={notes} cols={1} />
@@ -357,13 +371,13 @@ const fixes = [
   <Section tone="muted" spacing="tight">
     <RelatedLinks
       title="Read next"
-      paths={['/integrations/', '/blog/source-b2b-leads-with-claude/', '/features/lead-sourcing/', '/tools/']}
+      paths={['/integrations/', '/integrations/crm/', '/blog/source-b2b-leads-with-claude/', '/tools/']}
     />
   </Section>
 
   <CTABand
     title="Give your terminal a pipeline"
-    lead={`${N} is in early access. Bring your ICP. When a place opens, you get an API key and two addresses, and Claude Code does the legwork.`}
+    lead={`${N} is in early access. Bring your ICP. When a place opens, you get an API key and two addresses, and Claude Code does the rest.`}
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

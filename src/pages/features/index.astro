@@ -1,7 +1,7 @@
 ---
 // Features hub. Primary keyword: "lead intelligence platform" (src/data/seo/features.ts).
-// Tool, prompt and scope facts come from src/data/tools.ts; the rest is backed
-// by the product design (docs/DESIGN.md sections 1, 6, 8, 9 and 10).
+// Tool and prompt facts come from src/data/tools.ts; the rest is backed by the
+// product's plan (docs/BUILD-PLAN.md in the product repository).
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -11,8 +11,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import CompanyCard from '~/components/features/CompanyCard.astro';
 import JobRows, { type Job } from '~/components/features/JobRows.astro';
-import RecordCard from '~/components/features/RecordCard.astro';
 import { navItem, spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
@@ -28,29 +28,29 @@ const spokes = spokesOf(route);
 // Every page under /features/ needs a row; a missing one fails the build.
 const jobFacts: Record<string, Omit<Job, 'page'>> = {
   '/features/lead-sourcing/': {
-    ask: 'Find logistics software companies in Germany that we do not have yet.',
-    lands: 'The account, its people as leads, the sources, and the reason each one made the list.',
-    tools: ['find_companies', 'capture_company', 'upsert_leads'],
+    ask: 'Find logistics software companies in Germany that are not in our CRM yet.',
+    back: 'New companies only, each with its website, a short description and the page it came from.',
+    tools: ['find_companies', 'web_search'],
+  },
+  '/features/web-scraping/': {
+    ask: 'Turn this exhibitor list into rows, or read a whole website before a call.',
+    back: 'Clean text, rows of data, links, contact details or a screenshot. PDF and Office files too.',
+    tools: ['scrape_page', 'crawl_site', 'map_site'],
   },
   '/features/lead-enrichment/': {
-    ask: 'Fill the gaps, then say how well each company fits.',
-    lands: 'Technologies, open roles, work emails and outside data with its confidence, plus an ICP score you can inspect.',
-    tools: ['enrich_from_website', 'find_emails', 'evaluate_icp'],
+    ask: 'Fill in what we do not know, then say how well each company fits.',
+    back: 'A company profile, work emails marked as verified or not, and a score with its reasons.',
+    tools: ['analyze_company', 'find_emails', 'evaluate_icp'],
   },
   '/features/signal-monitoring/': {
-    ask: 'Keep an eye on ten accounts, or on one pricing page.',
-    lands: 'Signals with a date, a type, a strength and a link to what changed.',
-    tools: ['watch_accounts', 'save_monitor', 'list_signals'],
+    ask: 'Keep an eye on ten companies, or on one pricing page.',
+    back: 'Signals with a date, a type, a strength and a link to what changed.',
+    tools: ['watch_companies', 'save_monitor', 'list_signals'],
   },
   '/features/competitive-intelligence/': {
-    ask: 'Find out who a prospect already uses, and keep the battlecard current.',
-    lands: 'Incumbents with evidence, battlecards with revisions, and competitors named on deals.',
-    tools: ['upsert_competitors', 'save_research', 'get_report'],
-  },
-  '/features/agent-crm/': {
-    ask: 'Convert the lead, move the deal, log the call, report on the quarter.',
-    lands: 'Contacts, deals with their stage history, a timeline, and the numbers behind the pipeline.',
-    tools: ['convert_lead', 'save_opportunity', 'log_activity'],
+    ask: 'Find out who a prospect already uses, and build the battlecard.',
+    back: "The competitors a prospect's website gives away, and what those competitors publish, with a source for each point.",
+    tools: ['save_icp_profile', 'analyze_company', 'crawl_site'],
   },
 };
 const jobs: Job[] = spokes.map((page) => {
@@ -61,42 +61,42 @@ const jobs: Job[] = spokes.map((page) => {
 
 const handoffs: FeatureItem[] = [
   {
-    icon: 'target',
-    title: 'Sourcing hands over a scored account',
-    body: 'A captured company is analyzed, enriched and scored in the same call. It arrives with its tier.',
+    icon: 'database',
+    title: 'It starts in your CRM',
+    body: `Your agent looks up who is already there. ${N} leaves those companies out of the search.`,
+  },
+  {
+    icon: 'globe',
+    title: 'Scraping turns lists into leads',
+    body: 'An exhibitor list or a directory becomes rows with a name and a website, ready to score.',
   },
   {
     icon: 'layers',
     title: 'Enrichment finds what to watch',
-    body: 'The analysis picks up the job board, the feeds and the pricing page. `watch_accounts` turns them into monitors.',
+    body: 'The analysis picks up the job board, the feeds and the pricing page. `watch_companies` turns them into monitors.',
   },
   {
     icon: 'compass',
-    title: 'Enrichment spots the incumbent too',
-    body: 'The same analysis checks your detection rules and records the competitors it recognizes.',
+    title: 'It spots who they use, too',
+    body: 'The same analysis says which of your competitors the company already works with, when its website gives that away.',
   },
   {
     icon: 'radar',
-    title: 'Signals land where they belong',
-    body: 'Each one points at the account, lead, contact or competitor it is about, so it shows up in that dossier.',
+    title: 'Signals say when to call',
+    body: 'Your agent reads what changed, and puts what matters on the company in your CRM as a note or a task.',
   },
   {
-    icon: 'briefcase',
-    title: 'Deals settle the argument',
-    body: 'Name the competitors on a deal, and the win/loss report counts it once the deal closes.',
-  },
-  {
-    icon: 'database',
-    title: 'One call reads it all back',
-    body: '`get_dossier` returns the account with its people, deals, signals, research and timeline.',
+    icon: 'check-circle',
+    title: 'The good ones go in',
+    body: 'Into your CRM, with the score, the reason and the source link. Claude asks before it writes, unless you allowed it.',
   },
 ];
 
 // Where each prompt's workflow is explained.
 const promptPage: Record<string, string> = {
   prospect_for_icp: '/features/lead-sourcing/',
-  find_people_at_account: '/features/lead-sourcing/',
-  account_deep_dive: '/features/lead-enrichment/',
+  find_people_at_company: '/features/lead-sourcing/',
+  company_deep_dive: '/features/lead-enrichment/',
   competitor_battlecard: '/features/competitive-intelligence/',
   triage_signals: '/features/signal-monitoring/',
 };
@@ -113,23 +113,24 @@ const promptPage: Record<string, string> = {
   <PageHero
     eyebrow="Features"
     title="One lead intelligence platform, five jobs for your agent"
-    lead={`${N} is a lead intelligence platform with an agent at the controls. Yours can add companies, learn about them, watch them, size up the competition and work the deals. Every job reads and writes the same records.`}
+    lead={`${N} is a lead intelligence platform with your agent at the controls. It finds companies, scrapes and crawls websites, fills in the details, watches for changes and sizes up the competition. The results go into the CRM you already have.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/tools/" variant="secondary">{`Browse all ${TOOLS.length} tools`}</Button>
-    <RecordCard
+    <CompanyCard
       slot="aside"
       name="Brindlecart"
       domain="brindlecart.example"
-      badges={['prospect', 'tier B']}
+      badges={['new', 'tier B']}
       rows={[
-        { job: 'Sourcing', icon: 'target', text: 'Captured 2\u00a0November. Snapshots of the homepage, pricing, about and careers pages.' },
+        { job: 'Sourcing', icon: 'target', text: 'Not in your CRM yet. Found on a trade fair website.' },
+        { job: 'Scraping', icon: 'globe', text: 'Exhibitor in hall 7. The list came back as 38 rows.' },
         { job: 'Enrichment', icon: 'layers', text: '11 technologies, 6 open roles. ICP score 74, with a reason for every criterion.' },
         { job: 'Monitoring', icon: 'radar', text: '3 monitors. Newest signal: pricing page changed.' },
-        { job: 'Research', icon: 'compass', text: 'Incumbent: Quillroute. Evidence: a link on the homepage.' },
-        { job: 'CRM', icon: 'database', text: '1 deal in proposal, 2 contacts, last call 12\u00a0December.' },
+        { job: 'Competitors', icon: 'compass', text: 'Uses Quillroute. Evidence: a link on the homepage.' },
+        { job: 'Your CRM', icon: 'database', text: 'Company added by your agent, with the score, the reason and the source.' },
       ]}
-      caption="An invented company. The point is the shape: five jobs, one account."
+      caption="An invented company. The point is the shape: five jobs, one good lead in your CRM."
     />
   </PageHero>
 
@@ -144,10 +145,13 @@ const promptPage: Record<string, string> = {
 
   <Section
     tone="muted"
-    eyebrow="One record"
-    title="What one job learns, the next one uses"
-    lead="There is no sync between the jobs, because there is nothing to sync. They meet on the account."
+    eyebrow="Together"
+    title="From a search to your CRM"
+    lead={`Your agent carries the results from one job to the next, and the good ones into your CRM. ${N} never touches the CRM and does not keep your leads.`}
   >
+    <p slot="head">
+      <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM <Icon name="arrow-right" size={16} /></a>
+    </p>
     <FeatureList items={handoffs} cols={3} />
   </Section>
 
@@ -187,15 +191,16 @@ const promptPage: Record<string, string> = {
       <div class="grid content-start gap-4">
         <h2 class="h2">What stays with your agent</h2>
         <p>
-          The thinking. {N} never calls a language model, so your agent reads, judges and decides. It brings its own web search too:
-          <code class="text-[0.9em] text-fg">web_search</code> is listed only while {N}'s own search is switched on.
+          The thinking. {N} never calls a language model, so your agent reads, judges and decides. It can bring its own web search too:
+          <code class="text-[0.9em] text-fg">find_companies</code> and <code class="text-[0.9em] text-fg">web_search</code> are listed only while
+          {N}'s own search is switched on.
         </p>
         <p>
-          Some things are out of scope on purpose. {N} does not guess email addresses, read LinkedIn, run JavaScript on pages or send
+          Some things are out of scope on purpose. {N} does not guess email addresses, read LinkedIn, get around a site that says no, or send
           messages. Each feature page says where its job stops.
         </p>
       </div>
-      {/* STATUS */}
+      {/* STATUS: drop this callout once src/data/status.ts lists nothing. */}
       <Callout title={`${SITE.status}, in active development`} class="self-start">
         <p>
           Some of the tools behind these jobs are still being finished. The <a href="/tools/#tools">tool reference</a> marks which ones. When you ask for access, tell us which of the five matters most to you.
@@ -205,7 +210,7 @@ const promptPage: Record<string, string> = {
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/how-it-works/', '/tools/', '/integrations/', '/use-cases/']} title="Where to go next" />
+    <RelatedLinks paths={['/integrations/crm/', '/how-it-works/', '/tools/', '/use-cases/']} title="Where to go next" />
   </Section>
 
   <CTABand

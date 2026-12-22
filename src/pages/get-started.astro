@@ -1,10 +1,9 @@
 ---
 // Get started. Primary keyword: "get started with klozq" (src/data/seo/core.ts).
 // The first hour with the hosted service: from the key a new member receives to
-// scored companies, the people behind them and a monitor. The commands, the ICP
-// profile, the Harbor Cargo score and its move to tier A were run against the
-// product's dev server on 2026-12-22; the companies, and the counts in the two
-// sessions, are invented. Never print a concrete address for the service:
+// scored companies and people in their own CRM, then a monitor. The Harbor Cargo
+// score follows the product's scoring rules; the companies, and the counts in
+// the sessions, are invented. Never print a concrete address for the service:
 // readers get theirs with their key.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
@@ -49,11 +48,12 @@ const guide = [
   { id: 'step-access', n: '1', label: 'Request a place' },
   { id: 'step-check', n: '2', label: 'Check your key' },
   { id: 'step-agent-key', n: '3', label: 'Make a key for your agent' },
-  { id: 'step-connect', n: '4', label: 'Connect your agent' },
+  { id: 'step-connect', n: '4', label: 'Connect agent and CRM' },
   { id: 'step-icp', n: '5', label: 'Describe your ideal customer' },
-  { id: 'step-companies', n: '6', label: 'Score and store companies' },
-  { id: 'step-review', n: '7', label: 'Review, then add people' },
-  { id: 'step-watch', n: '8', label: 'Watch the best ones' },
+  { id: 'step-companies', n: '6', label: 'Find and score companies' },
+  { id: 'step-review', n: '7', label: 'Review, then find people' },
+  { id: 'step-crm', n: '8', label: 'Put the best in your CRM' },
+  { id: 'step-watch', n: '9', label: 'Watch them' },
 ];
 
 const check = `export API_URL='<the API address>'
@@ -65,8 +65,7 @@ curl -s "$API_URL/v1/me" \\
 const checkResponse = `{
   "tenantId": "acme",
   "apiKeyId": "key_01MADMYC1GV52N5M5C7PQ9KS71",
-  "scopes": ["read", "write", "web", "delete", "admin"],
-  "defaultOwnerId": null
+  "scopes": ["read", "write", "web", "admin"]
 }`;
 
 const agentKey = `curl -s "$API_URL/v1/api-keys" \\
@@ -84,10 +83,12 @@ export ${ENV_PREFIX}_API_KEY='<the token from step 3>'
 claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
   --header "Authorization: Bearer ${KEY}"`;
 
-const lookup = `curl -s "$API_URL/v1/tools/lookup_domains" \\
+const hello = `Which ${N} tools do you have? And can you look up a company in my CRM?`;
+
+const readPage = `curl -s "$API_URL/v1/web/fetch" \\
   -H "Authorization: Bearer ${KEY}" \\
   -H 'content-type: application/json' \\
-  -d '{"domains": ["example.com", "example.org"]}'`;
+  -d '{"url": "https://example.com/"}'`;
 
 const icpPrompt =
   'Save our primary ICP profile. We sell to logistics software companies in Germany, Austria and Switzerland with 50 to 500 people. A product built with React is a plus. We talk to directors and VPs of sales.';
@@ -107,23 +108,21 @@ const icp = `{
 }`;
 
 const companiesPrompt =
-  'Find companies that fit our ICP. Skip the ones we already have. Read each website and score the company before you save anything. Store the ones in tier A and B with their sources, and put them on a list with a reason for each.';
+  'Find ten new companies that fit our ICP. Look in my CRM first, and leave out everyone who is already there. Read each website, score the companies, and show me the best ones with the reason and the source.';
 
+// The counts add up: 10 found and scored, 2 + 3 in tiers A and B.
 const firstSearch: TerminalLine[] = [
-  { kind: 'comment', text: `# it searches the web, then asks ${N}` },
-  { kind: 'call', tool: 'lookup_domains', detail: '8 domains · none stored yet' },
-  { kind: 'call', tool: 'analyze_company ×8', detail: 'technologies, key pages and hiring for each' },
-  { kind: 'call', tool: 'evaluate_icp', detail: '8 scored · tier A 2 · B 3 · C 1 · D 2' },
-  { kind: 'call', tool: 'upsert_accounts', detail: '5 created, each with its sources' },
-  { kind: 'call', tool: 'save_list', detail: '"First shortlist" created' },
-  { kind: 'call', tool: 'update_list_members', detail: '5 added, each with a reason and evidence' },
+  { kind: 'call', tool: 'your CRM: search', detail: '14 logistics companies in there · domains noted' },
+  { kind: 'call', tool: 'find_companies', detail: '10 new · 3 left out, already in your CRM' },
+  { kind: 'call', tool: 'analyze_company ×10', detail: 'technologies, key pages and open roles for each' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '10 scored · tier A 2 · B 3 · C 3 · D 2' },
   {
     kind: 'reply',
-    text: 'Five of the eight fit, and all five are on "First shortlist". Acme Freight leads: logistics software, 180 people, Hamburg. Harbor Cargo is a B, because its industry is freight forwarding.',
+    text: 'Five of the ten fit. Acme Freight leads: logistics software, 180 people, Hamburg. Harbor Cargo is a B, because its industry is freight forwarding.',
   },
 ];
 
-// evaluate_icp with view "full" for this company and the profile above.
+// evaluate_icp for this company and the profile above.
 const harbor: Criterion[] = [
   { name: 'Industry', weight: 20, match: 0, reason: '"Freight forwarding" is not a target industry' },
   { name: 'Size', weight: 15, match: 1, reason: '95 employees, within 50 to 500' },
@@ -132,23 +131,33 @@ const harbor: Criterion[] = [
 ];
 
 const peoplePrompt =
-  'Find who leads sales at Acme Freight and Harbor Cargo, on public pages only. Store them as leads, each with the page where you found them.';
+  'Find who leads sales at Acme Freight and Harbor Cargo, on public pages only. Check in my CRM that we may contact them, then look up their work emails.';
 
-const monitorPrompt = "Check Acme Freight's pricing page every day, and link the monitor to the account.";
+const crmPrompt =
+  'Add the five companies and the two people to my CRM. Do not create duplicates, and fill empty fields only. Add the score, the reason and the source link to each company.';
+
+const intoCrm: TerminalLine[] = [
+  { kind: 'call', tool: 'your CRM: search', detail: '5 domains and 2 emails · none there yet' },
+  { kind: 'call', tool: 'your CRM: create', detail: '5 companies · score, reason and source on each' },
+  { kind: 'call', tool: 'your CRM: create', detail: '2 people · linked to their company' },
+  { kind: 'reply', text: 'Done. Five companies and two people are in your CRM, and nobody is in there twice.' },
+];
+
+const monitorPrompt = "Check Acme Freight's pricing page every day.";
 
 const nextSession: TerminalLine[] = [
   { kind: 'prompt', text: 'Anything new since last week?' },
   { kind: 'call', tool: 'list_signals', detail: '1 new · "Pricing page changed" · Acme Freight' },
-  { kind: 'reply', text: 'Acme Freight dropped its Starter plan from 5 seats to 3. Shall I note it for your next call?' },
+  { kind: 'reply', text: 'Acme Freight dropped its Starter plan from 5 seats to 3. Shall I note that in your CRM?' },
   { kind: 'prompt', text: 'Yes, and mark it as handled.' },
-  { kind: 'call', tool: 'log_activity', detail: 'note logged on Acme Freight' },
+  { kind: 'call', tool: 'your CRM: note', detail: 'added to Acme Freight' },
   { kind: 'call', tool: 'update_signal', detail: '1 updated · actioned' },
 ];
 
 const presetUse: Record<string, string> = {
-  agent: 'An agent that sources, enriches, monitors and runs the CRM',
-  analyst: 'Reading records, signals and reports, and nothing else',
-  operator: 'You, for making keys and for permanent deletes',
+  agent: 'An agent that finds, scrapes, enriches, scores and watches',
+  analyst: 'Scoring, and reading signals and crawls. It cannot go out to the web',
+  operator: 'You, for making and revoking keys',
 };
 const presets = SCOPE_PRESETS.map((p) => [p.name, p.scopes.map((s) => `\`${s}\``).join(' '), presetUse[p.name] ?? '']);
 
@@ -166,11 +175,11 @@ const keyFacts = [
   { label: 'Your admin key can expire too', text: 'Look at its `expiresAt` in the list, and make the next admin key before that day. Only an admin key can make keys.' },
 ];
 
-// The three prompts that match steps 6, 7 and 8, with their own descriptions.
+// The three prompts that match steps 6 to 9, with their own descriptions.
 const promptStep: Record<string, { args: string; step: string }> = {
-  prospect_for_icp: { args: '', step: 'Step 6' },
-  find_people_at_account: { args: ' <account id>', step: 'Step 7, the people' },
-  triage_signals: { args: '', step: 'Step 8, the follow-up' },
+  prospect_for_icp: { args: '', step: 'Steps 6 and 8' },
+  find_people_at_company: { args: ' <domain>', step: 'Step 7, the people' },
+  triage_signals: { args: '', step: 'Step 9, the follow-up' },
 };
 const shortcuts = PROMPTS.filter((p) => promptStep[p.name]).map((p) => [
   `\`/mcp__${SITE.slug}__${p.name}${promptStep[p.name].args}\``,
@@ -178,7 +187,8 @@ const shortcuts = PROMPTS.filter((p) => promptStep[p.name]).map((p) => [
   p.description,
 ]);
 
-const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+// Built here, not in the item below: nested template literals trip Astro's compiler.
+const pendingTools = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(PENDING_TOOLS.map((t) => '`' + t + '`'));
 const today: FeatureItem[] = [
   // STATUS: from src/data/status.ts. Drop the item once the list is empty.
   ...(PENDING_TOOLS.length > 0
@@ -186,10 +196,19 @@ const today: FeatureItem[] = [
         {
           icon: 'wrench',
           title: 'Some tools are unfinished',
-          body: `Still being finished: ${list.format(PENDING_TOOLS.map((t) => `\`${t}\``))}. Your agent does not see a tool until it works.`,
+          body: `Still being finished: ${pendingTools}. Your agent does not see a tool until it works.`,
         } satisfies FeatureItem,
       ]
     : []),
+  // STATUS: empty once every kind of monitor runs.
+  ...(monitorStatus()
+    ? [{ icon: 'radar', title: 'Which monitors run today', body: monitorStatus() } satisfies FeatureItem]
+    : []),
+  {
+    icon: 'database',
+    title: 'What is kept',
+    body: `Your ICP profiles and monitors, signals for 90 days and page copies for 30 days, apart per customer. The people who run ${N} can technically reach that, as with any hosted service. Your leads are not kept.`,
+  },
   {
     icon: 'grid',
     title: 'No dashboard yet',
@@ -198,22 +217,12 @@ const today: FeatureItem[] = [
   {
     icon: 'bell',
     title: 'Nothing is pushed to you',
-    body: 'There are no webhooks yet. Read `GET /v1/changes` for changed records, up to 31 days per request, and `list_signals` for what the monitors found.',
+    body: 'There are no alerts or webhooks yet. Your agent asks for what the monitors found with `list_signals`.',
   },
   {
     icon: 'clock',
     title: 'Limits you may meet',
-    body: 'Today a tenant gets 600 requests a minute, 10,000 page fetches a day and 500 monitors. Past a limit, the error says which one.',
-  },
-  {
-    icon: 'database',
-    title: 'Where it is stored',
-    body: `In ${N}'s own AWS account, apart per tenant. The people who run ${N} can technically reach what is stored, as with any hosted service.`,
-  },
-  {
-    icon: 'external',
-    title: 'Taking your data out',
-    body: 'You can read your records back through the API, page by page. A bulk export, and deleting a whole tenant in one call, are not there yet.',
+    body: 'Today a tenant gets 600 requests a minute, 10,000 plain page reads a day and 500 monitors. Past a limit, the error says which one.',
   },
 ];
 ---
@@ -222,7 +231,7 @@ const today: FeatureItem[] = [
   <PageHero
     eyebrow="Get started"
     title={h1}
-    lead="There is nothing to install. When your early access place opens, you get an API key and two addresses. Then you connect an agent, describe your ideal customer, and store your first companies and people, each with a score."
+    lead="There is nothing to install. You get an API key and two addresses, connect the agent that has your CRM, and describe your ideal customer. The first hour ends with the first good companies in your CRM."
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="#guide" variant="secondary">Go to the steps</Button>
@@ -250,15 +259,15 @@ const today: FeatureItem[] = [
         <li>
           <Icon name="check-circle" size={22} />
           <div>
-            <p class="ready-title">A picture of your best customers</p>
-            <p>Their industry, size and country, the technologies they use, and the roles you sell to. A few lines will do.</p>
+            <p class="ready-title">Your CRM, connected to that agent</p>
+            <p>Claude has connectors for HubSpot, Salesforce, Pipedrive and more. The <a href="/integrations/crm/">CRM guide</a> has the list, and what to do without one.</p>
           </div>
         </li>
         <li>
           <Icon name="check-circle" size={22} />
           <div>
-            <p class="ready-title">A lawful reason to keep people's data</p>
-            <p>You decide what goes in, and you are responsible for having a lawful reason to hold names and job details.</p>
+            <p class="ready-title">A picture of your best customers</p>
+            <p>Their industry, size and country, the technologies they use, and the roles you sell to. A few lines will do.</p>
           </div>
         </li>
       </ul>
@@ -267,8 +276,8 @@ const today: FeatureItem[] = [
         <ul class="skip" role="list">
           <li><Icon name="close" size={18} />An AWS account. {N} runs in its own.</li>
           <li><Icon name="close" size={18} />Servers, containers or a database to look after.</li>
-          <li><Icon name="close" size={18} />A crawler and a scheduler. Both are part of the service.</li>
-          <li><Icon name="close" size={18} />A search API key. Your agent uses its own search.</li>
+          <li><Icon name="close" size={18} />A scraper, a crawler and a scheduler. They are part of the service.</li>
+          <li><Icon name="close" size={18} />A sync with your CRM. Your agent carries the leads across.</li>
         </ul>
         <p class="border-t border-line pt-4 text-[0.9375rem] leading-relaxed text-body">
           There is no dashboard yet, so everything below happens in a terminal or in a chat with your agent.
@@ -310,7 +319,7 @@ const today: FeatureItem[] = [
               It can do everything in your tenant, including making other keys. {N} stores only a hash of it and cannot show it to you again, so put it in a password manager or a secrets store right away.
             </p>
             <p>
-              We made this key, so we have seen it. For one that only you have seen, make a new admin key as in <a href="#step-agent-key">step 3</a>, with all five scopes, and then <a href="#keys">revoke this one</a>.
+              We made this key, so we have seen it. For one that only you have seen, make a new admin key as in <a href="#step-agent-key">step 3</a>, with all four scopes, and then <a href="#keys">revoke this one</a>.
             </p>
           </Callout>
         </GuideStep>
@@ -320,13 +329,13 @@ const today: FeatureItem[] = [
           <CodeBlock code={check} />
           <CodeBlock lang="json" title="The answer" label="Example" code={checkResponse} copy={false} />
           <p>
-            Your tenant and five scopes mean that you are in. A <code>401</code> means that the key is mistyped, expired or revoked. The answer does not say which, on purpose.
+            Your tenant and four scopes mean that you are in. A <code>401</code> means that the key is mistyped, expired or revoked. The answer does not say which, on purpose.
           </p>
         </GuideStep>
 
         <GuideStep id="step-agent-key" n="3" title="Make a key for your agent">
           <p>
-            Keep the admin key for yourself and give the agent a narrower one. With <code>read</code>, <code>write</code> and <code>web</code> it can source, score, store and watch. It cannot make keys or delete a record for good.
+            Keep the admin key for yourself and give the agent a narrower one. With <code>read</code>, <code>write</code> and <code>web</code> it can find, scrape, score and watch. It cannot make or revoke keys.
           </p>
           <CodeBlock code={agentKey} />
           <p>
@@ -334,7 +343,7 @@ const today: FeatureItem[] = [
           </p>
         </GuideStep>
 
-        <GuideStep id="step-connect" n="4" title="Connect your agent">
+        <GuideStep id="step-connect" n="4" title="Connect your agent, next to your CRM">
           <p>In Claude Code this is one command. <code>$MCP_URL</code> is the MCP address you get with your key.</p>
           <CodeBlock code={connect} />
           <p>
@@ -347,40 +356,46 @@ const today: FeatureItem[] = [
             <li><a href="/integrations/claude-api/">Claude API guide</a></li>
             <li><a href="/integrations/rest-api/">REST and OpenAPI guide</a></li>
           </ul>
-          <p>No MCP client at hand? Every tool also answers over REST. This call asks whether you already have two companies:</p>
-          <CodeBlock code={lookup} />
           <p>
-            A new tenant is empty, so both come back without an account. Once a company is stored, the answer names it, with its id and its tier.
+            Your CRM goes next to it, through the CRM's own connector. {N} has no connection to the CRM and never sees its login. Ask your agent whether it can reach both:
           </p>
+          <Prompt text={hello} label="Say this to your agent" />
+          <p>
+            No MCP client at hand? Every tool also answers over REST. This call reads a page and returns it as clean text:
+          </p>
+          <CodeBlock code={readPage} />
         </GuideStep>
 
         <GuideStep id="step-icp" n="5" title="Describe your ideal customer" tools={['save_icp_profile', 'evaluate_icp']}>
           <p>
-            Say it in your own words. The agent turns it into an ICP profile, and from then on every company and every person you store gets a score against it.
+            Say it in your own words. The agent turns it into an ICP profile, and from then on it can score every company and every person against it.
           </p>
           <Prompt text={icpPrompt} label="Say this to your agent" />
           <p>This is what it saves with <code>save_icp_profile</code>:</p>
           <CodeBlock lang="json" title="save_icp_profile" code={icp} />
           <p>
-            The scores on your records always come from the primary profile. You can keep up to ten, and try the others with <code>evaluate_icp</code>, which saves nothing.
+            You can keep up to ten profiles, for example one per market. Add your competitors too, and {N} tells you when a company already uses one of them.
           </p>
         </GuideStep>
 
         <GuideStep
           id="step-companies"
           n="6"
-          title="Score and store the first companies"
-          tools={['lookup_domains', 'analyze_company', 'evaluate_icp', 'upsert_accounts', 'save_list', 'update_list_members']}
+          title="Find and score the first companies"
+          tools={['find_companies', 'analyze_company', 'evaluate_icp']}
         >
           <p>
-            Now ask for some companies. The agent searches with its own tools, {N} reads the websites and does the scoring, and only what fits goes in.
+            Now ask for some companies. Your agent checks your CRM first, so you only get ones you do not have yet.
           </p>
           <Prompt text={companiesPrompt} label="Say this to your agent" />
           <Terminal lines={firstSearch} title="the first search" />
-          {/* STATUS: capture_company. Once it is finished, let it do this step. */}
-          <Callout title="One call for all of this is on the way">
+          <p>
+            Know a good list, such as the exhibitors of a trade fair? Give your agent the link. <a href="/features/web-scraping/">Scraping</a> turns it into rows, also when it hides behind a "load more" button.
+          </p>
+          {/* STATUS: find_companies, scrape_page, crawl_site and find_emails. Drop this once they are finished. */}
+          <Callout title="Still being finished">
             <p>
-              <code class="text-[0.875em] text-fg">capture_company</code> will read, store, enrich and score a company in one go. It is still being finished. Until it is, the calls above do the job.
+              Finding companies, scraping, crawling and looking up emails are not ready yet. Until they are, your agent searches with its own tools, {N} reads plain pages, and the rest works as shown.
             </p>
           </Callout>
         </GuideStep>
@@ -388,38 +403,49 @@ const today: FeatureItem[] = [
         <GuideStep
           id="step-review"
           n="7"
-          title="Review the result, then add the people"
-          tools={['evaluate_icp', 'save_icp_profile', 'update_record', 'get_dossier', 'fetch_page', 'upsert_leads']}
+          title="Review the result, then find the people"
+          tools={['evaluate_icp', 'save_icp_profile', 'crawl_site', 'find_emails']}
         >
           <p>Ask why a company scored the way it did. Every score comes with a reason per criterion, so you can disagree with it.</p>
-          <ScoreCard name="Harbor Cargo" domain="harbor.example" criteria={harbor} />
+          <ScoreCard name="Harbor Cargo" domain="harborcargo.example" criteria={harbor} />
           <ul class="review" role="list">
             <li>
-              <strong>The profile is too narrow?</strong> Tell the agent to add freight forwarding to the industries. {N} scores every stored company and person again in the background, and Harbor Cargo moves to tier A.
+              <strong>The profile is too narrow?</strong> Tell the agent to add freight forwarding to the industries and score again. Harbor Cargo moves to tier A.
             </li>
             <li>
-              <strong>A fact is wrong?</strong> Have it corrected with <code>update_record</code>. When the agent stores the same company again, it only fills gaps, so your correction stays.
+              <strong>Not sure about a fact?</strong> Ask for the source. Every result comes with its link and the date.
             </li>
             <li>
-              <strong>Want the whole picture?</strong> <code>get_dossier</code> returns a company with its people, deals, signals and lists in one call.
+              <strong>Want to know more first?</strong> Have the agent crawl the company's website, and ask it anything about what is there.
             </li>
           </ul>
-          <p>Then add the people behind the companies that stay:</p>
+          <p>Then look for the people behind the best companies:</p>
           <Prompt text={peoplePrompt} label="Say this to your agent" />
           <p>
-            <code>upsert_leads</code> links each person to the company by its domain, and scores them on the company and on their role. That is your first scored lead.
+            <code>find_emails</code> looks up each work email from the name and the company, and says whether it was verified. It never guesses. LinkedIn is blocked, so names and roles come from public pages. You decide whom to keep, and you need a lawful reason to hold their details.
           </p>
-          {/* STATUS: find_emails. Once it is finished, keep only the first sentence. */}
+        </GuideStep>
+
+        <GuideStep id="step-crm" n="8" title="Put the best ones in your CRM">
           <p>
-            Need their work emails? Ask for them: <code>find_emails</code> looks each one up from the name and the company, and says which are verified. It is still being finished, so for now expect names and roles. LinkedIn is blocked.
+            This is where the first hour pays off. Your agent writes to your CRM through the CRM's own connector. Claude asks before it writes, unless you allowed it.
+          </p>
+          <Prompt text={crmPrompt} label="Say this to your agent" />
+          <Terminal lines={intoCrm} title="into your CRM" />
+          <p>
+            There they are: your first scored leads, where your team already works. {N} does not keep a copy, so do this before you close the session. No connector for your CRM? Ask for a CSV file and import that.
+          </p>
+          <p>
+            <a href="/integrations/crm/">What goes into your CRM, field by field</a>
           </p>
         </GuideStep>
 
         <GuideStep
           id="step-watch"
-          n="8"
-          title="Watch the best ones"
-          tools={['save_monitor', 'list_signals', 'log_activity', 'update_signal']}
+          n="9"
+          title="Watch the ones that matter"
+          tag="When you are ready"
+          tools={['save_monitor', 'list_signals', 'update_signal']}
         >
           <p>
             Pick a page whose changes matter to you, such as pricing or careers. {N} checks it on a schedule, also when no agent is connected.
@@ -429,14 +455,6 @@ const today: FeatureItem[] = [
             The first run only records what the page looks like. The first real change after that becomes a signal, which waits until your agent asks for it.
           </p>
           <Terminal lines={nextSession} title="a week later" />
-          {/* STATUS: monitorStatus() is empty once every kind of monitor runs. */}
-          {
-            monitorStatus() && (
-              <Callout title="Which monitors run today">
-                <p>{monitorStatus()} So start with a page.</p>
-              </Callout>
-            )
-          }
         </GuideStep>
       </ol>
     </div>
@@ -447,7 +465,7 @@ const today: FeatureItem[] = [
     tone="muted"
     eyebrow="Keys"
     title="One key for each agent"
-    lead="Repeat step 3 for every agent, script and teammate. You can then stop one without stopping the others, and the change log shows which key wrote what."
+    lead="Repeat step 3 for every agent, script and teammate. You can then stop one without stopping the others."
   >
     <SpecTable caption="Suggested key presets" columns={['Preset', 'Scopes', 'For']} rows={presets} layout="short-key" boxed class="presets" />
     <p class="mt-5 text-[0.9375rem] leading-relaxed text-body">
@@ -463,7 +481,7 @@ const today: FeatureItem[] = [
     id="prompts"
     tone="light"
     eyebrow="Shortcuts"
-    title="Three steps, one line each"
+    title="Whole steps, one line each"
     lead={`${N} comes with prompts that walk an agent through a whole job. In Claude Code they are slash commands, and three of them match the steps above.`}
   >
     <SpecTable
@@ -474,10 +492,6 @@ const today: FeatureItem[] = [
       boxed
       class="shortcuts"
     />
-    {/* STATUS: prospect_for_icp tells the agent to call capture_company. */}
-    <p class="mt-5 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      <code class="text-[0.875em] text-fg">prospect_for_icp</code> leans on <code class="text-[0.875em] text-fg">capture_company</code>, which is still being finished. Until it is, use the prompt in <a href="#step-companies">step 6</a>.
-    </p>
     <p class="mt-6">
       <a href="/tools/#prompts" class="link-arrow">See all {PROMPTS.length} prompts and their arguments <Icon name="arrow-right" size={16} /></a>
     </p>
@@ -498,7 +512,7 @@ const today: FeatureItem[] = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Read next" paths={['/integrations/', '/how-it-works/', '/tools/', '/blog/source-b2b-leads-with-claude/']} />
+    <RelatedLinks title="Read next" paths={['/integrations/crm/', '/features/web-scraping/', '/how-it-works/', '/blog/ai-leads-to-crm/']} />
   </Section>
 
   <CTABand

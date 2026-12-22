@@ -116,3 +116,16 @@ services:
       - type: redirect
         source: /self-hosting
         destination: /get-started/
+      # klozq has no CRM of its own: it pushes to the one its users have.
+      - type: redirect
+        source: /features/agent-crm/
+        destination: /integrations/crm/
+      - type: redirect
+        source: /features/agent-crm
+        destination: /integrations/crm/
+      - type: redirect
+        source: /blog/agent-native-crm/
+        destination: /blog/ai-leads-to-crm/
+      - type: redirect
+        source: /blog/agent-native-crm
+        destination: /blog/ai-leads-to-crm/

@@ -1,7 +1,8 @@
 ---
-// The working loop in two lanes: what the agent decides and what the product
-// does at each step, with the real tool names. A table on wide screens, a
-// stack of cards on phones.
+// The working loop in three lanes: what the agent decides, what the product
+// does (with the real tool names) and what happens in the reader's own CRM. A
+// table on wide screens, a stack of cards on phones. A step may leave the
+// product or the CRM out: the cell stays empty, and phones skip it.
 import Icon from '~/components/Icon.astro';
 import Mark from '~/components/Mark.astro';
 import ToolChip from '~/components/ToolChip.astro';
@@ -14,8 +15,10 @@ interface Props {
     /** What the agent decides. Plain text; `backticks` become code. */
     agent: string;
     /** What the product does. Plain text; `backticks` become code. */
-    own: string;
-    tools: string[];
+    own?: string;
+    tools?: string[];
+    /** What happens in the reader's CRM. Plain text; `backticks` become code. */
+    crm?: string;
   }>;
   class?: string;
 }
@@ -24,7 +27,7 @@ const { steps, class: className } = Astro.props;
 ---
 
 <table class:list={['lanes', className]} role="table">
-  <caption class="sr-only">The working loop: what the agent decides and what {SITE.name} does at each step</caption>
+  <caption class="sr-only">The working loop: what the agent decides, what {SITE.name} does and what happens in your CRM at each step</caption>
   <thead role="rowgroup">
     <tr role="row">
       <th scope="col" role="columnheader"><span class="sr-only">Step</span></th>
@@ -33,6 +36,9 @@ const { steps, class: className } = Astro.props;
       </th>
       <th scope="col" role="columnheader">
         <span class="lane-head"><Mark size={20} />{SITE.name} does the work</span>
+      </th>
+      <th scope="col" role="columnheader">
+        <span class="lane-head"><Icon name="database" size={20} />Your CRM</span>
       </th>
     </tr>
   </thead>
@@ -49,13 +55,18 @@ const { steps, class: className } = Astro.props;
             </span>
           </th>
           <td role="cell" data-label="Your agent decides" set:html={rich(s.agent)} />
-          <td role="cell" data-label={`${SITE.name} does the work`}>
-            <span class="lane-text" set:html={rich(s.own)} />
-            <span class="lane-tools">
-              {s.tools.map((name) => (
-                <ToolChip name={name} />
-              ))}
-            </span>
+          <td role="cell" data-label={`${SITE.name} does the work`} class:list={[!s.own && 'is-empty']}>
+            {s.own ? <span class="lane-text" set:html={rich(s.own)} /> : <span class="sr-only">Not involved</span>}
+            {s.tools && (
+              <span class="lane-tools">
+                {s.tools.map((name) => (
+                  <ToolChip name={name} />
+                ))}
+              </span>
+            )}
+          </td>
+          <td role="cell" data-label="Your CRM" class:list={[!s.crm && 'is-empty']}>
+            {s.crm ? <span class="lane-text" set:html={rich(s.crm)} /> : <span class="sr-only">Not involved</span>}
           </td>
         </tr>
       ))
@@ -125,7 +136,7 @@ const { steps, class: className } = Astro.props;
     color: var(--text);
   }
 
-  /* Wide: two tinted lanes run the height of the table. */
+  /* Wide: three tinted lanes run the height of the table. */
   @media (min-width: 60rem) {
     .lanes thead th,
     .lanes tbody th,
@@ -138,12 +149,12 @@ const { steps, class: className } = Astro.props;
     }
     .lanes thead th:first-child,
     .lanes tbody th {
-      width: 25%;
+      width: 19%;
       padding-left: 0;
     }
     .lanes thead th:nth-child(2),
     .lanes td:nth-child(2) {
-      width: 29%;
+      width: 26%;
       background: var(--surface);
       border-inline: 1px solid var(--border);
     }
@@ -152,18 +163,27 @@ const { steps, class: className } = Astro.props;
       background: var(--accent-soft);
       border-right: 1px solid var(--border);
     }
+    .lanes thead th:nth-child(4),
+    .lanes td:nth-child(4) {
+      width: 23%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
     .lanes thead th:nth-child(2) {
       border-top: 1px solid var(--border);
       border-top-left-radius: var(--radius);
     }
     .lanes thead th:nth-child(3) {
       border-top: 1px solid var(--border);
+    }
+    .lanes thead th:nth-child(4) {
+      border-top: 1px solid var(--border);
       border-top-right-radius: var(--radius);
     }
     .lanes tbody tr:last-child td:nth-child(2) {
       border-bottom-left-radius: var(--radius);
     }
-    .lanes tbody tr:last-child td:nth-child(3) {
+    .lanes tbody tr:last-child td:nth-child(4) {
       border-bottom-right-radius: var(--radius);
     }
     .lanes tbody tr:last-child th {
@@ -209,6 +229,9 @@ const { steps, class: className } = Astro.props;
     .lanes td:nth-child(3) {
       padding-block: 0.875rem 1.125rem;
       background: var(--accent-soft);
+    }
+    .lanes td.is-empty {
+      display: none;
     }
     .lanes td::before {
       content: attr(data-label);

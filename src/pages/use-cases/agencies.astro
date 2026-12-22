@@ -1,9 +1,9 @@
 ---
 // Agencies. Primary keyword: "lead generation for agencies" (src/data/seo/use-cases.ts).
 // The product is a hosted service: every client is a tenant that the people who
-// run it set up during early access. The two lookup_domains results and the
-// (shortened) /v1/me answer are real output for two tenants' keys. Limits come from the
-// product's defaults: re-check them there.
+// run it set up during early access. Leads go into the client's own CRM and
+// are not stored here. Limits come from the product's defaults: re-check them
+// there. The sessions are examples and their numbers add up.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -27,32 +27,33 @@ const URL_VAR = `${ENV_PREFIX}_MCP_URL`;
 const agentKey = { name: 'sourcing-agent', scopes: 'read, write, web' };
 const reportKey = { name: 'reporting', scopes: 'read' };
 const lanes = [
-  { tenant: 'acme', note: 'Its own ICP, accounts, lists, signals and opt-outs', keys: [agentKey, reportKey] },
-  { tenant: 'birch', note: 'Its own ICP, accounts, lists, signals and opt-outs', keys: [agentKey, reportKey] },
-  { tenant: 'cobalt', note: 'Its own ICP, accounts, lists, signals and opt-outs', keys: [agentKey] },
+  { tenant: 'acme', note: 'Its own ICP, monitors and signals. Leads go to the CRM of Acme.', keys: [agentKey, reportKey] },
+  { tenant: 'birch', note: 'Its own ICP, monitors and signals. Leads go to the CRM of Birch.', keys: [agentKey, reportKey] },
+  { tenant: 'cobalt', note: 'Its own ICP, monitors and signals. Leads go to the CRM of Cobalt.', keys: [agentKey] },
 ];
 
-const acmeAnswer = `{
-  "input": "example.com",
-  "domain": "example.com",
-  "account": {
-    "id": "acct_01MADMGQAV24EHY2YCVWK3AT4W",
-    "name": "Example Corp",
-    "lifecycleStage": "customer",
-    "archived": false
-  }
-}`;
-const birchAnswer = `{
-  "input": "example.com",
-  "domain": "example.com"
-}`;
+const ask = 'Find 20 companies that fit the ICP and are not in the CRM yet.';
+const acmeSession: TerminalLine[] = [
+  { kind: 'command', text: 'cd clients/acme && claude' },
+  { kind: 'prompt', text: ask },
+  { kind: 'call', tool: 'your CRM: search', detail: 'the CRM of Acme · 212 domains' },
+  { kind: 'call', tool: 'find_companies', detail: '20 new · 14 left out' },
+  { kind: 'call', tool: 'evaluate_icp', detail: "Acme's ICP · tier A 6 · B 8 · C 6" },
+];
+const birchSession: TerminalLine[] = [
+  { kind: 'command', text: 'cd clients/birch && claude' },
+  { kind: 'prompt', text: ask },
+  { kind: 'call', tool: 'your CRM: search', detail: 'the CRM of Birch · 37 domains' },
+  { kind: 'call', tool: 'find_companies', detail: '20 new · 2 left out' },
+  { kind: 'call', tool: 'evaluate_icp', detail: "Birch's ICP · tier A 3 · B 9 · C 8" },
+];
 
 const perTenant: FeatureItem[] = [
-  { icon: 'target', title: 'ICP profiles', body: 'Up to 10 per client. One is primary, and it scores every account and lead.' },
-  { icon: 'list', title: 'Shortlists', body: 'Up to 200 lists. Each member keeps a reason and links to the evidence.' },
-  { icon: 'radar', title: 'Monitors and signals', body: 'Up to 500 monitors today, all feeding one inbox per client.' },
-  { icon: 'compass', title: 'Competitors', body: "Each client's rivals, with their detection rules and battlecards." },
-  { icon: 'ban', title: 'Opt-outs', body: 'One suppression list per client, checked before any person is stored.' },
+  { icon: 'target', title: 'ICP profiles', body: 'Up to 10 per client. One is primary, and companies are scored against it.' },
+  { icon: 'compass', title: 'Competitors', body: "Each client's rivals, named in the ICP profile and recognized on prospect websites." },
+  { icon: 'radar', title: 'Monitors and signals', body: 'Up to 500 monitors today. What they notice stays with that client.' },
+  { icon: 'file', title: 'Pages and crawls', body: 'Copies of the pages that were read for this client, for 30 days.' },
+  { icon: 'key', title: 'API keys', body: 'Each key opens one client. You can revoke it without touching the others.' },
   { icon: 'clock', title: 'Budgets', body: 'Today 600 API requests a minute and 10,000 page fetches a day per client.' },
 ];
 
@@ -64,15 +65,15 @@ const onboarding: Step[] = [
   },
   {
     title: 'Give each agent its own key',
-    body: 'That admin key creates narrower ones, inside its own tenant only. It cannot hand out a scope it does not have.',
+    body: 'The admin key creates narrower ones, inside its own tenant only.',
   },
   {
-    title: 'Load what the client already knows',
-    body: 'Save their ICP with `save_icp_profile`, and put companies to avoid in `excludeDomains`. Add current customers with `upsert_accounts`, so sourcing skips them.',
+    title: "Connect the client's CRM next to it",
+    body: `Keep one folder per client, with ${N} and that client's CRM in one \`.mcp.json\`. Ask the client for a login of your own, so they can see what you did and take it back.`,
   },
   {
-    title: 'Open the project with that key',
-    body: "Keep one folder per client, each with its own `.mcp.json`. A session started there carries that client's key.",
+    title: 'Save the ICP, and start with ten',
+    body: 'Write it down with the client and save it with `save_icp_profile`. Let them check the first ten companies before you do more.',
   },
 ];
 
@@ -84,7 +85,7 @@ curl -s "$API_URL/v1/api-keys" \\
        "scopes":["read","write","web"],
        "expiresInDays":90}'
 
-# whose records does the new key open?
+# which client does the new key open?
 curl -s "$API_URL/v1/me" \\
   -H "Authorization: Bearer $BIRCH_AGENT_KEY"
 # {"tenantId":"birch","scopes":["read","write","web"], ...}`;
@@ -97,71 +98,74 @@ const mcpJson = `{
       "headers": {
         "Authorization": "Bearer \${BIRCH_AGENT_KEY}"
       }
+    },
+    "crm": {
+      "type": "http",
+      "url": "\${BIRCH_CRM_MCP_URL}"
     }
   }
 }`;
 // A typo in an example fails the build.
-[acmeAnswer, birchAnswer, mcpJson].forEach((json) => JSON.parse(json));
+JSON.parse(mcpJson);
 
 const keyRows = [
-  ['`sourcing-agent`', '`read` `write` `web`', 'The agent that finds, captures and lists companies'],
-  ['`research`', '`read` `web`', 'An agent that reads records and public sites and changes no record'],
-  ['`reporting`', '`read`', 'The weekly report, or a client who wants to look for themselves'],
-  ['`admin`', 'All five', 'You. It creates and revokes the others, so keep it out of agent configs'],
+  ['`sourcing-agent`', '`read` `write` `web`', 'The agent that finds, scores and monitors companies for this client'],
+  ['`research`', '`read` `web`', 'An agent that searches, scrapes and crawls, and cannot change the ICP or the monitors'],
+  ['`reporting`', '`read`', 'The weekly report on signals, or a client who wants to look for themselves'],
+  ['`admin`', 'All four', 'You. It creates and revokes the others, so keep it out of agent configs'],
 ];
 
 const session: TerminalLine[] = [
   { kind: 'command', text: 'cd clients/birch && claude' },
   { kind: 'prompt', text: "Draft Birch's weekly update: what we added, what changed, what needs their decision." },
-  { kind: 'call', tool: 'get_report', detail: 'lead_funnel · 31 leads this quarter · 6 qualified' },
-  { kind: 'call', tool: 'get_report', detail: 'signal_digest · 14 signals in 7 days · 3 at strength 4' },
-  { kind: 'call', tool: 'find_records', detail: 'accounts in tier A · 9 found' },
+  { kind: 'call', tool: 'your CRM: search', detail: 'tag week-51 · 10 companies · 4 in tier A, 6 in tier B' },
+  { kind: 'call', tool: 'list_signals', detail: 'last 7 days · 14 signals · 3 at strength 4' },
   {
     kind: 'reply',
-    text: 'Draft ready. Nine accounts are in tier A, and three signals need a decision from Birch. The first is a new depot at a company on their shortlist. Want the fit breakdown for each of the nine?',
+    text: 'Draft ready. Ten companies went in this week, each with its reason and source. Three signals need a decision from Birch. The first is a new depot at Example Freight. Want the fit breakdown for the four in tier A?',
   },
 ];
 
 const offboarding: Step[] = [
   {
-    title: 'Stop the writes',
-    body: 'Revoke the agent keys with `POST /v1/api-keys/{id}/revoke`. They stop working within about 30 seconds.',
+    title: 'The leads are already theirs',
+    body: 'Companies, people, reasons and sources are in their CRM. There is nothing to export and nothing to hand over.',
   },
   {
-    title: 'Read back what they need',
-    body: 'Page through the REST lists with a `read` key and hand over the result. There is no bulk export yet, so plan for a small script.',
+    title: 'Stop the monitors',
+    body: 'Remove them with `save_monitor`, so nothing keeps watching for a client you no longer have.',
   },
   {
-    title: 'Delete the records',
-    body: 'Use a key with the `delete` scope. Deals and contacts go first: an account that still has either is refused. Revoke the admin key last.',
+    title: 'Close both doors',
+    body: 'Revoke the keys with `POST /v1/api-keys/{id}/revoke`. They stop working within about 30 seconds. The client takes back your CRM login.',
   },
   {
     title: 'Let the rest run out',
-    body: 'Page snapshots expire after 365 days and backups after 14. For 400 days the change log keeps ids, field names, the names of companies, deals, lists and ICP profiles, and the stage, amount and close date of each deal.',
+    body: 'Page copies expire after 30 days, signals after 90 and backups after 14.',
   },
 ];
 
 const upFront: FeatureItem[] = [
   {
-    icon: 'cloud',
-    title: `${N} holds their data`,
-    body: `Each client's records, page snapshots and change log are stored by ${N}, in ${N}'s own AWS account, apart from every other tenant. As with any hosted service, the people who run it can technically reach them.`,
+    icon: 'eye-off',
+    title: 'Their leads are not stored here',
+    body: `${N} does not keep the companies, people and emails it finds, or the list of who to leave out. Your agent puts the leads in their CRM, and ${N} never connects to it.`,
   },
-  // STATUS: drop the last sentences once people can be added to the suppression list, and once find_emails is finished.
   {
-    icon: 'ban',
-    title: 'Opt-outs stop at the tenant',
-    body: 'Each client has its own suppression list. Someone who opts out of everything you do has to go on every one of them. Managing the list is still being finished. Until then, set `doNotContact` on the person.',
+    icon: 'cloud',
+    title: 'What is stored, and where',
+    body: `The ICP, the monitors, the signals and copies of web pages, in ${N}'s own AWS account and apart from every other client. As with any hosted service, the people who run it can technically reach them.`,
   },
+  // STATUS: drop the last sentence once find_emails is finished.
   {
     icon: 'mail',
     title: 'Email lookups go to a provider',
-    body: '`find_emails` sends the name and the company to Findymail to get a work email. Tell your clients. The lookup is still being finished.',
+    body: '`find_emails` sends a name and a company domain to Findymail to get a work email. The lookup is still being finished.',
   },
   {
-    icon: 'window',
-    title: 'No client login',
-    body: 'There is no web interface. Clients read the report you send, or point their own agent at a `read` key.',
+    icon: 'ban',
+    title: 'Opt-outs live in their CRM',
+    body: 'Your agent checks do-not-contact there before it looks up an email or adds a person. Someone who opts out with one client is not marked with the others.',
   },
 ];
 ---
@@ -170,7 +174,7 @@ const upFront: FeatureItem[] = [
   <PageHero
     eyebrow="Multi-client prospecting"
     title="Lead generation for agencies, with every client kept apart"
-    lead={`Lead generation for agencies means many clients and no mixing. In ${N} every client is a tenant of its own, and the API key decides whose data a session works with. Nothing in a prompt can change that.`}
+    lead={`Lead generation for agencies means many clients and no mixing. In ${N} every client is a tenant: a closed part of its own, with its own ICP and keys. The leads go straight into that client's CRM.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/security/" variant="secondary">Read how tenants are isolated</Button>
@@ -185,12 +189,12 @@ const upFront: FeatureItem[] = [
   <Section
     tone="light"
     eyebrow="Separation"
-    title="Ask the same question with two keys"
-    lead="Has anyone here talked to example.com? Acme's agent finds a customer. Birch's agent finds nothing, and neither can tell that the other one asked."
+    title="Ask the same question for two clients"
+    lead="Each session leaves out the companies in that client's CRM and scores against that client's ICP. Neither can tell that the other one asked."
   >
     <div class="grid items-start gap-5 lg:grid-cols-2">
-      <CodeBlock code={acmeAnswer} lang="json" title="lookup_domains, with Acme's key" />
-      <CodeBlock code={birchAnswer} lang="json" title="lookup_domains, with Birch's key" />
+      <Terminal lines={acmeSession} title="Acme" />
+      <Terminal lines={birchSession} title="Birch" />
     </div>
     <h3 class="h3 mb-7 mt-14">What each client keeps to itself</h3>
     <FeatureList items={perTenant} cols={3} headingLevel={4} />
@@ -200,7 +204,7 @@ const upFront: FeatureItem[] = [
     tone="muted"
     eyebrow="Onboarding"
     title="Add a client in four steps"
-    lead="A new client takes a tenant, a few keys and a folder. There is nothing to install."
+    lead="A new client takes a tenant, a key, a CRM login and a folder. There is nothing to install."
   >
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <Steps steps={onboarding} />
@@ -208,9 +212,10 @@ const upFront: FeatureItem[] = [
         <CodeBlock code={createKey} title="A key for Birch's agent" />
         <CodeBlock code={mcpJson} lang="json" title="clients/birch/.mcp.json" />
         <p class="copy text-[0.9375rem] leading-relaxed">
-          <code>$API_URL</code> and <code>{URL_VAR}</code> hold the two addresses you get with your key. They are the same for every
-          client, because the key alone decides whose records open. The
-          <a href="/integrations/claude-code/">Claude Code guide</a> covers project files and where the key lives.
+          <code>crm</code> stands for the connector of the client's CRM, which asks for its own login. <a href="/integrations/crm/"
+            >See which CRMs work</a
+          >. <code>$API_URL</code> and <code>{URL_VAR}</code> are the same for every client, because the key alone decides which
+          one opens. The <a href="/integrations/claude-code/">Claude Code guide</a> covers project files and where the key lives.
         </p>
       </div>
     </div>
@@ -229,15 +234,10 @@ const upFront: FeatureItem[] = [
       widths={['22%', '26%', '52%']}
     />
     <p class="copy mt-6 max-w-3xl leading-relaxed">
-      Keys expire after 180 days unless you set another date, and an admin key is no exception. Make its successor before it runs out:
-      an admin key can create another one.
+      Keys expire after 180 days unless you set another date, and an admin key is no exception. Make its successor before it runs
+      out. There are no roles inside a tenant: two people who share a key can do the same things. What an agent may do in the CRM is
+      set in the CRM.
     </p>
-    <Callout type="warning" title="No roles inside a tenant yet" class="mt-6">
-      <p>
-        Access follows the key, not the person holding it. Two people who share a key can do the same things, and the record
-        shows only which key wrote it. Make a person's key <code>read</code> unless they need more.
-      </p>
-    </Callout>
   </Section>
 
   <Section
@@ -245,13 +245,13 @@ const upFront: FeatureItem[] = [
     glow
     eyebrow="Reporting"
     title="Send a report that shows its work"
-    lead="When a client asks why a company is on the list, the answer is already written down next to it."
+    lead="When a client asks why a company is on the list, the answer is already in their own CRM."
   >
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
       <Terminal lines={session} title="claude code" />
       <div class="grid gap-4">
         <EvidenceCard
-          list="Birch, week 51"
+          list="week-51"
           name="Example Freight"
           domain="example.org"
           tier="A"
@@ -262,25 +262,25 @@ const upFront: FeatureItem[] = [
             { url: 'example.org/careers', note: 'Four dispatcher roles' },
           ]}
         />
-        <p class="copy text-[0.875rem] text-muted">
-          <code>GET /v1/lists/&#123;id&#125;/members</code> returns the whole list like this, page by page.
-        </p>
+        <p class="text-[0.875rem] text-muted">What the note on the company says, in Birch's CRM.</p>
       </div>
     </div>
   </Section>
 
-  {/* STATUS: the lead, and the callout under the steps. */}
   <Section
     tone="light"
     eyebrow="Offboarding"
     title="When a client leaves"
-    lead="No single call deletes a whole tenant yet. These four steps clear out the records, and they are worth writing into the contract."
+    lead="The results were never locked in here, so leaving is short."
   >
     <Steps steps={offboarding} variant="horizontal" />
-    <Callout title="When a contract asks for a separate system" class="mt-12">
+    {/* STATUS: the first paragraph, once customers can remove a tenant themselves. */}
+    <Callout title="Worth writing into the contract" class="mt-12">
+      <p>The ICP profile stays until the whole tenant is removed. You cannot do that yourself yet.</p>
       <p>
-        All tenants share one service, and {N} does not run a separate one for a single client. If a contract asks for that, settle
-        it before you load their data. The page on <a href="/security/">{N} security</a> says how tenants are kept apart.
+        All tenants share one service, and {N} does not run a separate one for a single client. The page on <a href="/security/"
+          >{N} security</a
+        > says how they are kept apart.
       </p>
     </Callout>
   </Section>
@@ -290,13 +290,13 @@ const upFront: FeatureItem[] = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/use-cases/', '/security/', '/features/lead-sourcing/', '/features/competitive-intelligence/']} />
+    <RelatedLinks paths={['/use-cases/', '/integrations/crm/', '/security/', '/features/lead-sourcing/']} />
   </Section>
 
   {/* STATUS */}
   <CTABand
     title="Start with one client"
-    lead={`${N} is in early access, and some tools are still being finished. Bring one client and tell us what your agents should do for them.`}
+    lead={`${N} is in early access, and some tools are still being finished. Bring one client, and tell us which CRM they use.`}
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

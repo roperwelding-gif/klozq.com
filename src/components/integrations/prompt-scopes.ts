@@ -1,7 +1,5 @@
-// The scopes an API key needs before it is offered a prompt. Source: the
-// `scopes` of each prompt in the product's src/mcp/prompts.ts, checked with
-// prompts/list on the dev server (DESIGN.md 14.6 describes the prompts but
-// not this rule).
+// The scopes an API key needs before it is offered a prompt, as planned in the
+// product's docs/BUILD-PLAN.md.
 import { PROMPTS, type Scope } from '~/data/tools';
 
 interface PromptAccess {
@@ -11,11 +9,10 @@ interface PromptAccess {
 }
 
 export const PROMPT_ACCESS: Readonly<Record<string, PromptAccess>> = {
-  prospect_for_icp: { scopes: ['read', 'write', 'web'] },
-  find_people_at_account: { scopes: ['read', 'write'] },
-  // Offered to read-only keys, but its last step is save_research (write).
-  account_deep_dive: { scopes: ['read'], extra: { scope: 'write', why: 'to save the note' } },
-  competitor_battlecard: { scopes: ['read', 'write'] },
+  prospect_for_icp: { scopes: ['read', 'web'] },
+  find_people_at_company: { scopes: ['read', 'web'] },
+  company_deep_dive: { scopes: ['read', 'web'] },
+  competitor_battlecard: { scopes: ['read', 'web'] },
   triage_signals: { scopes: ['read', 'write'] },
 };
 

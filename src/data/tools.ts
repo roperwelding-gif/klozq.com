@@ -1,27 +1,21 @@
-// The MCP tool surface: the 37 tools and 5 prompts from the product design
-// (gtm-sales-api docs/DESIGN.md §14.3 and §14.6). Names, scopes and hints are
+// The MCP tool surface: the 19 tools and 5 prompts of the product, as planned
+// in its docs/BUILD-PLAN.md. There are no tools that store companies or people:
+// results go to the agent, and the agent puts them in its user's CRM. Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
 // the home page read this file. When the product's tool list changes, change
 // it here and nowhere else. Which of them are not finished yet is a separate
 // list, in src/data/status.ts.
 import { SITE } from './site';
 
-export type Scope = 'read' | 'write' | 'web' | 'delete' | 'admin';
-export type Hint = 'readOnly' | 'idempotent' | 'openWorld' | 'destructive';
-export type ToolGroup =
-  | 'Records and search'
-  | 'Sourcing'
-  | 'Enrichment'
-  | 'Monitoring and signals'
-  | 'Competitive research'
-  | 'CRM workflow'
-  | 'Admin and privacy';
+export type Scope = 'read' | 'write' | 'web' | 'admin';
+export type Hint = 'readOnly' | 'idempotent' | 'openWorld';
+export type ToolGroup = 'Finding leads' | 'Scraping and crawling' | 'Enrichment and scoring' | 'Monitoring and signals';
 
 export interface Tool {
   name: string;
   /** Every scope listed is required to see and call the tool. */
   scopes: Scope[];
-  /** MCP annotations; tools with none set readOnly and destructive to false. */
+  /** MCP annotations. */
   hints: Hint[];
   group: ToolGroup;
   purpose: string;
@@ -30,28 +24,26 @@ export interface Tool {
 }
 
 export const SCOPES: ReadonlyArray<{ id: Scope; grants: string }> = [
-  { id: 'read', grants: 'All reads and read-only tools' },
-  { id: 'write', grants: 'Creates, updates, archive and restore, upserts, signal triage and lists' },
+  { id: 'read', grants: 'Read ICP profiles, monitors, signals, crawls and page copies' },
+  { id: 'write', grants: 'Change ICP profiles and monitors, and mark signals as handled' },
   {
     id: 'web',
-    grants: 'Outbound requests: fetch, analyze, search and run monitors. Tools that also store data need web and write',
+    grants: 'Go out to the web: find, search, scrape, crawl, analyze and look up emails. Tools that set up or run a monitor need web and write',
   },
-  { id: 'delete', grants: 'Hard deletes, which cannot be undone. Grant it deliberately' },
-  { id: 'admin', grants: 'API keys, privacy erase and subject access' },
+  { id: 'admin', grants: 'Create and revoke API keys' },
 ];
 
 /** Suggested key presets from the product docs. */
 export const SCOPE_PRESETS: ReadonlyArray<{ name: string; scopes: Scope[] }> = [
   { name: 'agent', scopes: ['read', 'write', 'web'] },
   { name: 'analyst', scopes: ['read'] },
-  { name: 'operator', scopes: ['read', 'write', 'web', 'delete', 'admin'] },
+  { name: 'operator', scopes: ['read', 'write', 'web', 'admin'] },
 ];
 
 export const HINTS: Record<Hint, { label: string; annotation: string; meaning: string }> = {
   readOnly: { label: 'Read-only', annotation: 'readOnlyHint', meaning: 'Changes nothing' },
   idempotent: { label: 'Idempotent', annotation: 'idempotentHint', meaning: 'Safe to repeat with the same input' },
   openWorld: { label: 'Open world', annotation: 'openWorldHint', meaning: 'Reaches the public web' },
-  destructive: { label: 'Destructive', annotation: 'destructiveHint', meaning: 'Permanently removes data' },
 };
 
 // The product registers web_search only while a search provider is configured
@@ -59,183 +51,109 @@ export const HINTS: Record<Hint, { label: string; annotation: string; meaning: s
 const OWN_SEARCH = `Listed only while ${SITE.name}'s own search is switched on. Without it, agents use their own search.`;
 
 export const TOOLS: readonly Tool[] = [
-  // Records and search
-  {
-    name: 'find_records',
-    scopes: ['read'],
-    hints: ['readOnly'],
-    group: 'Records and search',
-    purpose:
-      'Search accounts, leads, contacts, competitors, opportunities, activities, research, lists or monitors by filters. Signals have their own tool.',
-  },
-  {
-    name: 'get_record',
-    scopes: ['read'],
-    hints: ['readOnly'],
-    group: 'Records and search',
-    purpose: 'Fetch any record by type and id, including signals, monitors, snapshot metadata, ICP profiles and lists.',
-  },
-  {
-    name: 'get_dossier',
-    scopes: ['read'],
-    hints: ['readOnly'],
-    group: 'Records and search',
-    purpose: 'Get a record with its related data (people, deals, signals, research, timeline) in one call.',
-  },
-  {
-    name: 'update_record',
-    scopes: ['write'],
-    hints: [],
-    group: 'Records and search',
-    purpose:
-      'Change fields on an account, lead, contact, competitor, activity, research note or list. Pass ifVersion to avoid overwriting a newer change.',
-  },
-  {
-    name: 'archive_record',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Records and search',
-    purpose: 'Archive a record so it drops out of results, or restore it with restore: true.',
-  },
-  {
-    name: 'read_snapshot',
-    scopes: ['read'],
-    hints: ['readOnly'],
-    group: 'Records and search',
-    purpose: 'Read more of a stored page snapshot, a slice of text at a time.',
-  },
-
-  // Sourcing
+  // Finding leads
   {
     name: 'find_companies',
     scopes: ['web'],
     hints: ['readOnly', 'openWorld'],
-    group: 'Sourcing',
+    group: 'Finding leads',
     purpose:
-      'Describe the companies you want, or use your ICP profile, and get new ones back with their websites. Leaves out the companies you already have, your competitors and directory sites.',
+      'Describe the companies you want, or use your ICP profile, and get new ones back with their website, a short description and the source. Takes a list of domains to leave out, such as the companies already in your CRM.',
     availability: `Uses ${SITE.name}'s own search, so it is listed only while that is switched on. Without it, agents use their own search.`,
-  },
-  {
-    name: 'lookup_domains',
-    scopes: ['read'],
-    hints: ['readOnly'],
-    group: 'Sourcing',
-    purpose:
-      'Check up to 100 domains at once and see which are already stored as accounts or competitors, so the agent skips companies you have.',
   },
   {
     name: 'web_search',
     scopes: ['web'],
     hints: ['readOnly', 'openWorld'],
-    group: 'Sourcing',
-    purpose: 'Search the web. Every search is kept as a snapshot so research can cite it.',
+    group: 'Finding leads',
+    purpose: 'Search the web and get titles, links, dates and a line of text for each result.',
     availability: OWN_SEARCH,
   },
+
+  // Scraping and crawling
   {
     name: 'fetch_page',
     scopes: ['web'],
     hints: ['openWorld'],
-    group: 'Sourcing',
-    purpose: 'Fetch a URL and get clean markdown, wrapped as untrusted content, with metadata and a snapshot id.',
+    group: 'Scraping and crawling',
+    purpose:
+      'Read a plain web page, feed or text file as clean markdown, wrapped as untrusted content. The quick option, without a browser.',
   },
+  {
+    name: 'scrape_page',
+    scopes: ['web'],
+    hints: ['openWorld'],
+    group: 'Scraping and crawling',
+    purpose:
+      'Open a page in a real browser, JavaScript included, and get clean markdown, links, images, contact details, a screenshot or your own fields. Reads PDF and Office files, and can click, type, scroll and wait first.',
+  },
+  {
+    name: 'map_site',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Scraping and crawling',
+    purpose: 'List the pages of a website without reading them, or only the ones that match a word.',
+  },
+  {
+    name: 'crawl_site',
+    scopes: ['web'],
+    hints: ['openWorld'],
+    group: 'Scraping and crawling',
+    purpose:
+      'Read a whole website, one section of it or a list of pages in the background. You set the page limit, the depth and the paths to include or skip. It also stops a crawl.',
+  },
+  {
+    name: 'get_crawl',
+    scopes: ['read'],
+    hints: ['readOnly'],
+    group: 'Scraping and crawling',
+    purpose: 'See how far a crawl is, read its pages as they come in, and see which ones failed or were ruled out by robots.txt.',
+  },
+  {
+    name: 'read_snapshot',
+    scopes: ['read'],
+    hints: ['readOnly'],
+    group: 'Scraping and crawling',
+    purpose: 'Read the next part of a long page, or a page from a crawl, from the copy that is kept for 30 days.',
+  },
+
+  // Enrichment and scoring
   {
     name: 'analyze_company',
     scopes: ['web'],
     hints: ['openWorld', 'idempotent'],
-    group: 'Sourcing',
+    group: 'Enrichment and scoring',
     purpose:
-      'Turn a company website into a profile: technologies, key pages, feeds, job board, hiring and incumbent competitors. Stores snapshots, not CRM records.',
-  },
-  {
-    name: 'capture_company',
-    scopes: ['web', 'write'],
-    hints: ['openWorld'],
-    group: 'Sourcing',
-    purpose: 'Analyze a website, then store, enrich, ICP-score and optionally list the company, all in one call.',
-  },
-  {
-    name: 'upsert_accounts',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Sourcing',
-    purpose: 'Add up to 25 companies, matched by domain. Existing records only get their empty fields filled.',
-  },
-  {
-    name: 'upsert_leads',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Sourcing',
-    purpose:
-      "Add up to 25 people, matched by email, LinkedIn URL or name and company. Leads link to their company's account by domain.",
-  },
-  {
-    name: 'upsert_contacts',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Sourcing',
-    purpose: 'Add up to 25 contacts with the same fill-only matching.',
-  },
-  {
-    name: 'save_list',
-    scopes: ['write'],
-    hints: [],
-    group: 'Sourcing',
-    purpose: 'Create a list (a shortlist with its criteria), or update one by id.',
-  },
-  {
-    name: 'update_list_members',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Sourcing',
-    purpose: 'Add or remove list members, each with a reason and evidence.',
-  },
-
-  // Enrichment
-  {
-    name: 'enrich_from_website',
-    scopes: ['web', 'write'],
-    hints: ['openWorld'],
-    group: 'Enrichment',
-    purpose:
-      "Run website analysis for an existing account, a competitor or a lead's company, and store it as an enrichment. ICP scores of accounts and leads are recomputed.",
-  },
-  {
-    name: 'add_enrichment',
-    scopes: ['write'],
-    hints: [],
-    group: 'Enrichment',
-    purpose:
-      'Attach data from the agent or a provider with sources, confidence and a merge policy: fill, prefer_confident, overwrite or skip.',
+      'Turn a company website into a profile: technologies, key pages, feeds, job board, open roles, contact points, and which of your competitors the company already uses.',
   },
   {
     name: 'find_emails',
-    scopes: ['web', 'write'],
-    hints: ['openWorld'],
-    group: 'Enrichment',
-    purpose:
-      "Look up a person's work email from their name and company, or check one you have, and store it with its source and whether it was verified. Skips anyone marked do-not-contact or opted out.",
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Enrichment and scoring',
+    purpose: "Look up a person's work email from their name and company, or check one you have, and learn whether it was verified.",
+  },
+  {
+    name: 'get_icp_profile',
+    scopes: ['read'],
+    hints: ['readOnly'],
+    group: 'Enrichment and scoring',
+    purpose: 'Read your ICP profile: the industries, sizes, places, technologies and roles you are after, and your competitors.',
   },
   {
     name: 'save_icp_profile',
     scopes: ['write'],
     hints: [],
-    group: 'Enrichment',
+    group: 'Enrichment and scoring',
     purpose:
-      'Create or update an ICP profile: industries, size, location, funding, hiring, technologies, keywords and personas.',
+      'Create or update an ICP profile: industries, size, location, funding, hiring, technologies, keywords, personas and competitors.',
   },
   {
     name: 'evaluate_icp',
     scopes: ['read'],
     hints: ['readOnly'],
-    group: 'Enrichment',
-    purpose: 'Score stored records or inline candidates against an ICP profile without saving, with the reason for each criterion.',
-  },
-  {
-    name: 'save_page',
-    scopes: ['write'],
-    hints: [],
-    group: 'Enrichment',
-    purpose: 'Store page content the agent read with its own tools as a snapshot, so later research can cite it.',
+    group: 'Enrichment and scoring',
+    purpose: 'Score up to 25 companies or people against an ICP profile, with the reason for each criterion.',
   },
 
   // Monitoring and signals
@@ -244,14 +162,21 @@ export const TOOLS: readonly Tool[] = [
     scopes: ['web', 'write'],
     hints: ['openWorld', 'idempotent'],
     group: 'Monitoring and signals',
-    purpose: 'Create or update a page, feed, job-board, search or website monitor.',
+    purpose: 'Watch a page, a feed, a job board, a search or a whole website on a schedule. It also changes, pauses and removes monitors.',
   },
   {
-    name: 'watch_accounts',
+    name: 'watch_companies',
     scopes: ['web', 'write'],
     hints: ['openWorld', 'idempotent'],
     group: 'Monitoring and signals',
-    purpose: 'Set up a bundle of monitors (website, jobs, news, blog, pricing) for up to 10 accounts at a time.',
+    purpose: 'Set up a bundle of monitors (website, jobs, news, blog, pricing) for up to 10 companies at a time.',
+  },
+  {
+    name: 'list_monitors',
+    scopes: ['read'],
+    hints: ['readOnly'],
+    group: 'Monitoring and signals',
+    purpose: 'See what is being watched, how often, and how the last run of each monitor went.',
   },
   {
     name: 'run_monitor',
@@ -265,97 +190,22 @@ export const TOOLS: readonly Tool[] = [
     scopes: ['read'],
     hints: ['readOnly'],
     group: 'Monitoring and signals',
-    purpose: 'Read the signal inbox, or the signals for one record or monitor, by status, type, strength and date.',
-  },
-  {
-    name: 'record_signal',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Monitoring and signals',
-    purpose: 'Record something the agent noticed as a signal, with its source URL. A dedupe key prevents repeats.',
+    purpose: 'Read what changed: signals by company, monitor, status, type, strength and date.',
   },
   {
     name: 'update_signal',
     scopes: ['write'],
     hints: ['idempotent'],
     group: 'Monitoring and signals',
-    purpose: 'Triage up to 50 signals at once: status, notes, type, strength or target.',
-  },
-
-  // Competitive research
-  {
-    name: 'upsert_competitors',
-    scopes: ['write'],
-    hints: ['idempotent'],
-    group: 'Competitive research',
-    purpose:
-      'Add up to 25 competitors by domain, with detection rules (detectAs) that spot them on prospect websites.',
-  },
-  {
-    name: 'save_research',
-    scopes: ['write'],
-    hints: [],
-    group: 'Competitive research',
-    purpose: 'Create or update a research note or battlecard. Changed content becomes a new revision, with its sources.',
-  },
-
-  // CRM workflow
-  {
-    name: 'convert_lead',
-    scopes: ['write'],
-    hints: [],
-    group: 'CRM workflow',
-    purpose: 'Turn a lead into an account, a contact and, if you ask, an opportunity, in one transaction.',
-  },
-  {
-    name: 'save_opportunity',
-    scopes: ['write'],
-    hints: [],
-    group: 'CRM workflow',
-    purpose:
-      'Create an opportunity or update one by id. Stage rules set probability and forecast category and record stage history.',
-  },
-  {
-    name: 'log_activity',
-    scopes: ['write'],
-    hints: [],
-    group: 'CRM workflow',
-    purpose: 'Log a call, email, meeting, note or task against accounts, contacts, leads or opportunities.',
-  },
-  {
-    name: 'get_report',
-    scopes: ['read'],
-    hints: ['readOnly'],
-    group: 'CRM workflow',
-    purpose: 'Run a report: pipeline, lead_funnel, competitors, pipeline_changes or signal_digest.',
-  },
-
-  // Admin and privacy
-  {
-    name: 'delete_record',
-    scopes: ['delete'],
-    hints: ['destructive'],
-    group: 'Admin and privacy',
-    purpose: 'Permanently delete a record. Listed only for keys with the delete scope.',
-  },
-  {
-    name: 'erase_person',
-    scopes: ['admin'],
-    hints: ['destructive'],
-    group: 'Admin and privacy',
-    purpose:
-      'Erase a person: their leads and contacts, with the activities, signals and snapshots attached to them, and add them to the suppression list.',
+    purpose: 'Mark up to 50 signals as reviewed, actioned or dismissed, with a note.',
   },
 ];
 
 export const TOOL_GROUPS: ReadonlyArray<{ name: ToolGroup; id: string; blurb: string }> = [
-  { name: 'Records and search', id: 'records-and-search', blurb: 'Find, read, change and archive anything stored.' },
-  { name: 'Sourcing', id: 'sourcing', blurb: 'Find companies and people, skip the ones you have, keep shortlists.' },
-  { name: 'Enrichment', id: 'enrichment', blurb: 'Add sourced data and score records against your ICP.' },
-  { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch accounts on a schedule and triage what changes.' },
-  { name: 'Competitive research', id: 'competitive-research', blurb: 'Track competitors and keep battlecards with sources.' },
-  { name: 'CRM workflow', id: 'crm-workflow', blurb: 'Convert leads, move deals, log activities and run reports.' },
-  { name: 'Admin and privacy', id: 'admin-and-privacy', blurb: 'Hard deletes and privacy erasure, for keys that hold the scope.' },
+  { name: 'Finding leads', id: 'finding-leads', blurb: 'New companies from a description, without the ones you have.' },
+  { name: 'Scraping and crawling', id: 'scraping-and-crawling', blurb: 'One page or a whole website, JavaScript included.' },
+  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Company profiles, work emails and a score that explains itself.' },
+  { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch companies on a schedule and hear what changed.' },
 ];
 
 export interface PromptArg {
@@ -375,44 +225,38 @@ export const PROMPTS: readonly Prompt[] = [
   {
     name: 'prospect_for_icp',
     title: 'Prospect for the ICP',
-    description: 'Find, capture, score and shortlist new companies that match an ICP profile.',
+    description: 'Find new companies that match your ICP, leave out the ones in your CRM, score the rest and offer to add the best.',
     arguments: [
       { name: 'icpProfileId', description: 'ICP profile id; defaults to the primary profile' },
-      { name: 'count', description: 'How many new companies to capture (1 to 50, default 10)' },
+      { name: 'count', description: 'How many new companies to find (1 to 50, default 10)' },
       { name: 'region', description: 'Region or country to focus on, for example DACH or US' },
     ],
   },
   {
-    name: 'find_people_at_account',
-    title: 'Find people at an account',
-    description: 'Find the right people at an account for the ICP personas and store them as leads.',
+    name: 'find_people_at_company',
+    title: 'Find people at a company',
+    description: 'Find the right people at a company for your personas, each with a role, a work email and the page that names them.',
     arguments: [
-      { name: 'accountId', description: 'Account id', required: true },
+      { name: 'domain', description: 'Company domain', required: true },
       { name: 'personas', description: 'Roles to look for; defaults to the ICP personas' },
     ],
   },
   {
-    name: 'account_deep_dive',
-    title: 'Account deep dive',
-    description: 'Research one company in depth and save a company profile note.',
-    arguments: [
-      { name: 'accountId', description: 'Account id, or give domain' },
-      { name: 'domain', description: 'Company domain, or give accountId' },
-    ],
+    name: 'company_deep_dive',
+    title: 'Company deep dive',
+    description: 'Research one company in depth before a call: website, people, hiring, news and what changed.',
+    arguments: [{ name: 'domain', description: 'Company domain', required: true }],
   },
   {
     name: 'competitor_battlecard',
     title: 'Competitor battlecard',
-    description: 'Build or refresh a battlecard for a competitor.',
-    arguments: [
-      { name: 'competitorId', description: 'Competitor id, or give domain' },
-      { name: 'domain', description: 'Competitor domain, or give competitorId' },
-    ],
+    description: "Build a battlecard from a competitor's own pages: positioning, pricing, changelog and proof, with a source for each point.",
+    arguments: [{ name: 'domain', description: 'Competitor domain', required: true }],
   },
   {
     name: 'triage_signals',
     title: 'Triage signals',
-    description: 'Work through new signals: decide, act and mark each one reviewed, actioned or dismissed.',
+    description: 'Work through new signals: judge each one, put what matters on the company in your CRM, and mark it as handled.',
     arguments: [{ name: 'since', description: 'Only signals detected since this date or time; defaults to all new signals' }],
   },
 ];
@@ -432,12 +276,12 @@ export function toolsInGroup(group: ToolGroup): Tool[] {
   return TOOLS.filter((t) => t.group === group);
 }
 
-/** The anchor id of a tool's row in ToolTable: /tools/#capture_company */
+/** The anchor id of a tool's row in ToolTable: /tools/#scrape_page */
 export const toolAnchor = (name: string) => name;
 
 /** Tools bucketed by their exact scope set, for "grouped by scope" displays. */
 export function toolsByScopeSet(): Array<{ key: string; scopes: Scope[]; tools: Tool[] }> {
-  const order = ['read', 'web', 'write', 'web+write', 'delete', 'admin'];
+  const order = ['read', 'web', 'write', 'web+write', 'admin'];
   const buckets = new Map<string, { key: string; scopes: Scope[]; tools: Tool[] }>();
   for (const t of TOOLS) {
     const key = [...t.scopes].sort((a, b) => (a === 'web' ? -1 : b === 'web' ? 1 : 0)).join('+');
@@ -448,7 +292,7 @@ export function toolsByScopeSet(): Array<{ key: string; scopes: Scope[]; tools: 
 }
 
 // Self-check at module load: the catalog must match the product exactly.
-if (TOOLS.length !== 37) throw new Error(`[tools] expected 37 tools, found ${TOOLS.length}`);
+if (TOOLS.length !== 19) throw new Error(`[tools] expected 19 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
 if (PROMPTS.length !== 5) throw new Error(`[tools] expected 5 prompts, found ${PROMPTS.length}`);
 for (const t of TOOLS) {

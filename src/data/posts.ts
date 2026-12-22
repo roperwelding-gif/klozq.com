@@ -23,17 +23,17 @@ export interface Post {
 
 export const POSTS: readonly Post[] = [
   {
-    slug: 'agent-native-crm',
-    title: 'What is an agent-native CRM?',
+    slug: 'ai-leads-to-crm',
+    title: 'How to push AI-sourced leads into your CRM cleanly',
     excerpt:
-      'Most CRMs were built for people clicking through screens. Here is what changes when the main user is an agent, with seven tests for any product that claims it.',
+      'An agent can fill a CRM faster than anyone can clean it. Seven rules that keep out duplicates, overwritten fields and names nobody can explain.',
     standfirst:
-      'A plain definition, eight traits to look for, seven tests to run before you believe anyone, and the cases where a CRM built for people is still the better choice.',
-    category: 'Concepts',
-    date: '2026-12-21',
+      'Seven rules, the prompts that go with them and a field map: how to let an agent add leads to the CRM your team already trusts, and still trust it on Friday.',
+    category: 'Guides',
+    date: '2026-12-22',
     updated: '2026-12-22',
-    readMinutes: 6,
-    related: ['source-b2b-leads-with-claude', 'safe-web-access-for-ai-agents'],
+    readMinutes: 7,
+    related: ['source-b2b-leads-with-claude', 'buying-signals-to-monitor'],
   },
   {
     slug: 'source-b2b-leads-with-claude',
@@ -46,7 +46,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-21',
     updated: '2026-12-22',
     readMinutes: 7,
-    related: ['agent-native-crm', 'buying-signals-to-monitor'],
+    related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
   },
   {
     slug: 'buying-signals-to-monitor',
@@ -59,7 +59,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-21',
     updated: '2026-12-22',
     readMinutes: 7,
-    related: ['source-b2b-leads-with-claude', 'agent-native-crm'],
+    related: ['source-b2b-leads-with-claude', 'ai-leads-to-crm'],
   },
   {
     slug: 'safe-web-access-for-ai-agents',
@@ -72,7 +72,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-21',
     updated: '2026-12-22',
     readMinutes: 8,
-    related: ['agent-native-crm', 'buying-signals-to-monitor'],
+    related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
   },
 ];
 

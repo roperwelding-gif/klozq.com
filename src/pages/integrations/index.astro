@@ -1,5 +1,5 @@
 ---
-// Integrations hub. Primary keyword: "MCP server for sales"
+// Integrations hub: four ways to connect an agent, and the CRM next to it. Primary keyword: "MCP server for sales"
 // (src/data/seo/integrations.ts). Facts: product README, "Connect Claude and
 // other agents", and DESIGN.md sections 4 and 14. The product is a hosted
 // service: readers get a key and two addresses, and never set up a server. No
@@ -66,6 +66,25 @@ const clients: Array<{ href: string; icon: IconName; title: string; body: string
   },
 ];
 
+// Names as plain text, never logos. The full story is on /integrations/crm/.
+const crmFacts: FeatureItem[] = [
+  {
+    icon: 'search',
+    title: 'It checks your CRM first',
+    body: 'Companies that are already in there are left out of the search.',
+  },
+  {
+    icon: 'check-circle',
+    title: 'It adds the good ones',
+    body: 'With a score, the reason and the page each one came from. Claude asks before it writes.',
+  },
+  {
+    icon: 'eye-off',
+    title: `${N} never touches it`,
+    body: `The CRM and ${N} never talk to each other. ${N} does not see your login and does not keep your leads.`,
+  },
+];
+
 const compareRows = [
   {
     head: 'Connects with',
@@ -122,9 +141,9 @@ const keyFacts: FeatureItem[] = [
     body: "Tools a key's scopes do not cover are left out of the list, and they fail if a client calls them anyway. The agent never plans around a tool it cannot use.",
   },
   {
-    icon: 'history',
-    title: 'You can tell who did what',
-    body: 'Every record keeps the key that created it and the key that last changed it. Give each agent its own and the history reads itself.',
+    icon: 'fingerprint',
+    title: 'You see it once',
+    body: `${N} shows a new key one time and keeps only a hash of it. Lost it? Make another one and revoke the old.`,
   },
   {
     icon: 'ban',
@@ -140,7 +159,7 @@ const ready: Step[] = [
   },
   {
     title: 'Make a key for this agent',
-    body: 'Your first key is an admin key. Use it to make a narrower one with `POST /v1/api-keys`: `read`, `write` and `web` for an agent that prospects, `read` alone for one that only answers questions.',
+    body: 'Your first key is an admin key. Use it to make a narrower one with `POST /v1/api-keys`: `read`, `write` and `web` for an agent that prospects, `read` alone for one that only reads signals.',
   },
   {
     title: 'Ask the key who it is',
@@ -158,8 +177,8 @@ const faqs = [
     a: '<p>They can share one, but then you cannot tell them apart, scope them differently or cut one off alone. Make a key per agent.</p>',
   },
   {
-    q: 'Do all my agents see the same records?',
-    a: `<p>Yes, when their keys belong to the same tenant. What one agent stores, the next one finds. ${N} keeps the records on AWS, apart from those of other customers. The page on <a href="/security/">${N} security</a> covers how, and who can reach them.</p>`,
+    q: 'Do all my agents share one setup?',
+    a: `<p>Yes, when their keys belong to the same tenant. They share your ICP profiles, monitors and signals, apart from those of other customers. The leads themselves are in your CRM, where your team already works. The page on <a href="/security/">${N} security</a> says what is kept and who can reach it.</p>`,
   },
   {
     q: 'Is there something to install or host?',
@@ -179,7 +198,7 @@ const faqs = [
   <PageHero
     eyebrow="Integrations"
     title="One MCP server for sales, four ways to connect"
-    lead={`${N} is a hosted MCP server for sales: your agent finds, scores, watches and works leads through it. Claude connects over MCP, and everything else over MCP or REST. Pick the guide for your agent and give it an API key of its own.`}
+    lead={`${N} is a hosted MCP server for sales: your agent uses it to find companies, scrape and crawl the web, enrich, score and watch. The good ones go into the CRM you already have. Claude connects over MCP, everything else over MCP or REST.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
@@ -213,7 +232,25 @@ const faqs = [
     </p>
   </Section>
 
-  <Section tone="muted" eyebrow="Side by side" title="What each client can and cannot do">
+  <Section tone="muted">
+    <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="section-head mb-0">
+        <p class="eyebrow">Your CRM</p>
+        <h2 class="h2">Any CRM, through the same agent</h2>
+        <p class="lead">
+          Connect your CRM to the agent too, and it carries the leads across. Nothing to sync, and nothing to set up in {N}.
+        </p>
+        <p class="text-body">
+          HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com have a connector for Claude. Zapier and Make reach most
+          others.
+        </p>
+        <p><a href="/integrations/crm/" class="link-arrow">See how it works with your CRM <Icon name="arrow-right" size={16} /></a></p>
+      </div>
+      <FeatureList items={crmFacts} cols={1} />
+    </div>
+  </Section>
+
+  <Section tone="light" eyebrow="Side by side" title="What each client can and cannot do">
     <CompareTable
       caption={`How Claude Code, claude.ai, the Claude API and other agents connect to ${N}`}
       columns={['At a glance', 'Claude Code', 'claude.ai and Desktop', 'Claude API', 'Any other agent']}
@@ -256,8 +293,7 @@ const faqs = [
           code={`{
   "tenantId": "acme",
   "apiKeyId": "key_01JFAB3D5E7G9HJKMNPQRSTVWX",
-  "scopes": ["read", "write", "web"],
-  "defaultOwnerId": null
+  "scopes": ["read", "write", "web"]
 }`}
         />
         <p class="text-[0.875rem] text-muted">
@@ -279,12 +315,12 @@ const faqs = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="Read next" paths={['/get-started/', '/tools/', '/security/', '/how-it-works/']} />
+    <RelatedLinks title="Read next" paths={['/integrations/crm/', '/get-started/', '/tools/', '/security/']} />
   </Section>
 
   <CTABand
     title="Your agent is one key away"
-    lead={`${N} is in early access. Tell us which agent you want to connect. When a place opens, you get an API key and the addresses to connect to.`}
+    lead={`${N} is in early access. Tell us which agent and which CRM you use. When a place opens, you get an API key and the addresses to connect to.`}
     secondary={{ href: '/integrations/claude-code/', label: 'Start with Claude Code' }}
   />
 </BaseLayout>

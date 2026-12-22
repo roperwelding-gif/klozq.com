@@ -31,7 +31,7 @@ const URL_VAR = `${ENV_PREFIX}_MCP_URL`;
 const KEY_VAR = `${ENV_PREFIX}_API_KEY`;
 const route = '/integrations/claude-api/';
 const seo = getSEO(route);
-const h1 = 'Point the Claude API MCP connector at your CRM';
+const h1 = 'Claude API MCP connector: prospecting from your own code';
 
 const twoParts = `{
   "mcp_servers": [
@@ -51,12 +51,16 @@ const typescript = `import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic(); // \`ant auth login\`, or ANTHROPIC_API_KEY
 
+// your own code: read them from your CRM's API, or from an export
+const inCrm: string[] = await domainsInMyCrm();
+
 const messages: Anthropic.Beta.BetaMessageParam[] = [
   {
     role: "user",
     content:
-      "Find 10 B2B logistics software companies in Germany that fit our primary ICP. " +
-      "Check which we already have, capture the new ones and add the best 5 to a list called 'DE logistics'.",
+      "Find 10 B2B logistics software companies in Germany that fit our ICP profile. " +
+      \`Leave out the ones in our CRM: \${inCrm.join(", ")}. \` +
+      "Score the rest and return the best 5 with domain, score, reason and source link.",
   },
 ];
 
@@ -99,10 +103,14 @@ import anthropic
 
 client = anthropic.Anthropic()  # \`ant auth login\`, or ANTHROPIC_API_KEY
 
+# your own code: read them from your CRM's API, or from an export
+in_crm = domains_in_my_crm()
+
 messages = [{
     "role": "user",
-    "content": "Find 10 B2B logistics software companies in Germany that fit our primary ICP. "
-               "Check which we already have, capture the new ones and add the best 5 to a list called 'DE logistics'.",
+    "content": "Find 10 B2B logistics software companies in Germany that fit our ICP profile. "
+               f"Leave out the ones in our CRM: {', '.join(in_crm)}. "
+               "Score the rest and return the best 5 with domain, score, reason and source link.",
 }]
 
 for resumes in range(6):
@@ -144,7 +152,7 @@ const curl = `curl https://api.anthropic.com/v1/messages \\
   "fallbacks": "default",
   "mcp_servers": [{"type": "url", "url": "$${URL_VAR}", "name": "${S}", "authorization_token": "$${KEY_VAR}"}],
   "tools": [{"type": "mcp_toolset", "mcp_server_name": "${S}"}],
-  "messages": [{"role": "user", "content": "Show me the pipeline report for this quarter and the 5 newest signals."}]
+  "messages": [{"role": "user", "content": "Show me the 5 newest signals, one line each, with the link."}]
 }
 EOF`;
 
@@ -171,7 +179,7 @@ const flow: Step[] = [
   },
   {
     title: 'Claude calls the tools',
-    body: 'It looks up domains, captures companies and fills lists. Each result goes straight back to the model, not through your code.',
+    body: 'It finds companies, reads their websites and scores them. Each result goes straight back to the model, not through your code.',
   },
   {
     title: 'You read the answer',
@@ -189,14 +197,35 @@ const refusalSnippet = `if (message.stop_reason === "refusal") {
   break;
 }`;
 
+const twoServers = `{
+  "mcp_servers": [
+    {
+      "type": "url",
+      "url": "<your MCP address>",
+      "name": "${S}",
+      "authorization_token": "<your ${N} key>"
+    },
+    {
+      "type": "url",
+      "url": "<your CRM's MCP address>",
+      "name": "crm",
+      "authorization_token": "<your CRM token>"
+    }
+  ],
+  "tools": [
+    { "type": "mcp_toolset", "mcp_server_name": "${S}" },
+    { "type": "mcp_toolset", "mcp_server_name": "crm" }
+  ]
+}`;
+
 const allowlist = `{
   "type": "mcp_toolset",
   "mcp_server_name": "${S}",
   "default_config": { "enabled": false },
   "configs": {
-    "get_report": { "enabled": true },
     "list_signals": { "enabled": true },
-    "get_dossier": { "enabled": true }
+    "list_monitors": { "enabled": true },
+    "read_snapshot": { "enabled": true }
   }
 }`;
 
@@ -264,8 +293,8 @@ const limits: FeatureItem[] = [
     tone="dark"
     glow
     eyebrow="Full example"
-    title="Ten companies in, five on a list"
-    lead="Claude looks for candidates, checks which ones you have, captures the rest and keeps a shortlist. Your code sends the request and prints the answer."
+    title="Ten new companies in, the best five out"
+    lead="Your code says who is already in the CRM. Claude finds ten companies that are not, scores them and returns the best five with their sources."
   >
     <ul class="before" role="list">
       <li>
@@ -290,9 +319,9 @@ const limits: FeatureItem[] = [
         </p>
       </li>
     </ul>
-    {/* STATUS: the example prompt leads to capture_company. */}
+    {/* STATUS: the example prompt leads to find_companies. */}
     <p class="mb-6 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      {N} is in early access, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">capture_company</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your key can call today.
+      {N} is in early access, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">find_companies</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
     <CodeTabs tabs={tabs} label="Example language" />
     <p class="mt-6 max-w-3xl text-[0.875rem] leading-relaxed text-muted">
@@ -300,6 +329,34 @@ const limits: FeatureItem[] = [
       run <code class="text-fg">/login</code> there before <code class="text-fg">ant auth login</code>. Otherwise Claude Code can switch to
       this sign-in without asking, which sends the conversation so far to that Console organization and bills it.
     </p>
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+      <div class="section-head mb-0">
+        <p class="eyebrow">Your CRM</p>
+        <h2 class="h2">Two ways to get the results in</h2>
+        <p class="lead">{N} returns the companies and keeps no copy. Where they go next is up to you.</p>
+        <div class="grid gap-5 pt-2">
+          <div class="ending">
+            <h3 class="h3">Your code writes them</h3>
+            <p>
+              Read the answer and add the companies through your CRM's API. You decide on every field, and nothing gets in that your code
+              did not check.
+            </p>
+          </div>
+          <div class="ending">
+            <h3 class="h3">Claude writes them</h3>
+            <p>
+              Does your CRM have an MCP server? Name it in the same request. Claude then checks who is there and adds the new ones
+              itself. Nobody approves each write in this setup, so switch on only the CRM tools the job needs.
+            </p>
+          </div>
+        </div>
+        <p><a href="/integrations/crm/" class="link-arrow">See how {N} works with your CRM <Icon name="arrow-right" size={16} /></a></p>
+      </div>
+      <CodeBlock lang="json" title="both servers in one request" code={twoServers} />
+    </div>
   </Section>
 
   <Section tone="light" eyebrow="Stop reasons" title="Two endings your code should expect">
@@ -334,7 +391,7 @@ const limits: FeatureItem[] = [
           <div class="ending">
             <h3 class="h3">With the key</h3>
             <p>
-              A key with only <code>read</code> cannot write, whatever the prompt says. {N} checks the scopes on every call. This is the
+              A key with only <code>read</code> changes nothing and cannot go out to the web, whatever the prompt says. {N} checks the scopes on every call. This is the
               limit that holds.
             </p>
           </div>
@@ -351,8 +408,8 @@ const limits: FeatureItem[] = [
       <div class="grid min-w-0 gap-4">
         <CodeBlock lang="json" title="a toolset for a morning report" code={allowlist} />
         <p class="text-[0.875rem] leading-relaxed text-muted">
-          Pair it with a <code class="text-fg">read</code> key and the job can read reports, signals and dossiers. That is all it can
-          do.
+          Pair it with a <code class="text-fg">read</code> key and the job can read signals, monitors and the pages behind them. That is all
+          it can do.
         </p>
       </div>
     </div>
@@ -369,7 +426,7 @@ const limits: FeatureItem[] = [
   <Section tone="muted" spacing="tight">
     <RelatedLinks
       title="Read next"
-      paths={['/integrations/', '/integrations/rest-api/', '/use-cases/gtm-engineering/', '/tools/']}
+      paths={['/integrations/', '/integrations/crm/', '/integrations/rest-api/', '/use-cases/gtm-engineering/']}
     />
   </Section>
 

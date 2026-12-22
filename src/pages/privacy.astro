@@ -10,10 +10,11 @@
 // Who "we" are comes from LEGAL in src/data/site.ts. Only the owner can fill
 // that in; until then the page names nobody.
 //
-// The policy covers the website. klozq itself is a hosted service, and what
-// customers store in it sits in klozq's AWS account: the section "service" says
-// so, and says that the people who run it can technically reach it. Keep both
-// statements. /terms/ covers early access, but the owner has published no data
+// The policy covers the website. klozq itself is a hosted service. It does not
+// store the leads it finds; the little it keeps sits in klozq's AWS account. The
+// section "service" says both, and says that the people who run it can
+// technically reach what is kept. Keep these statements in step with
+// /security/#data and /security/#companies. /terms/ covers early access, but the owner has published no data
 // processing agreement and no other contract about that data, so never point to
 // one. When they exist, link them there.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -63,7 +64,7 @@ const contents = [
   { id: 'time', label: 'How long we keep it' },
   { id: 'rights', label: 'Your choices and rights' },
   { id: 'contact', label: 'How to reach us' },
-  { id: 'service', label: `Data your agents store in ${N}` },
+  { id: 'service', label: `What the ${N} service keeps` },
   { id: 'changes', label: 'Changes to this policy' },
 ];
 ---
@@ -80,7 +81,7 @@ const contents = [
   <Section tone="muted" title="What this website handles, at a glance" lead="Three kinds of data, and where each one goes.">
     <DataTable caption="Data this website handles, why, who handles it and for how long" columns={columns} rows={rows} />
     <p class="mt-6 max-w-prose text-body">
-      What your agents store in {N} is a different matter, so it is not in this table. Read <a href="#service">where that data sits and who can reach it</a>.
+      The {N} service is a different matter, so it is not in this table. In short: the companies, people and emails it finds go to your agent and are not stored. Read <a href="#service">what the service keeps and who can reach it</a>.
     </p>
   </Section>
 
@@ -165,31 +166,41 @@ const contents = [
             For anything about your data, {LEGAL.email && (<Fragment>write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>, or </Fragment>)}use the <a href="/early-access/#request">early access form</a> and start the message with "Privacy request". Give the same email address as before, so we can find your request. We may write to that address to check that it is really you.
           </p>
 
-          <h2 id="service">Data your agents store in {N}</h2>
+          <h2 id="service">What the {N} service keeps</h2>
           <p>
-            This policy covers the website only. It does not cover the {N} service, which we host and where your agents store data. The <a href="/terms/">terms of use</a> apply to early access, but there is no separate policy or agreement about that data. So here is how it works today, in plain words.
+            This policy covers the website only. It does not cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to early access, but there is no separate policy or agreement about its data. So here is how it works today, in plain words.
           </p>
           <ul>
             <li>
-              <strong>Where it sits.</strong> Records, page snapshots and logs are stored in {N}'s own AWS account. Each customer has a separate tenant there, and an API key reaches only the tenant it belongs to.
+              <strong>What it does not keep.</strong> The companies, people and email addresses it finds, the scores, and the lists of who to leave out. They go to your agent. {N} never connects to your CRM.
             </li>
             <li>
-              <strong>Who can reach it.</strong> We run the service, so the people who run it can technically reach what is stored there, as with any hosted service.
-            </li>
-            {/* STATUS: find_emails is not finished; the Findymail sentence describes it once it is. */}
-            <li>
-              <strong>Which other companies handle it.</strong> Amazon Web Services stores it. While {N}'s own search is switched on, search queries go to Brave Search. When one of your agents looks up a work email, {N} sends the person's name and their company's domain to Findymail, and gets the address back.
+              <strong>What it keeps.</strong> Your ICP profiles, your monitors, signals for 90 days, copies of the pages it read for 30 days, and your API keys as hashes. If a page names people, its copy does too, until it is deleted. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Who decides.</strong> You decide what your agents store. If that includes details about people, you need a lawful reason to hold them, and you are responsible for following the law that applies to you.
+              <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. Each customer has a separate tenant there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
             </li>
             <li>
-              <strong>What the request logs leave out.</strong> The content of requests and answers, API keys, email addresses and page content.
+              <strong>What the request logs hold.</strong> The method, the route, the status and the ids of the key and the tenant, for 30 days. Not the content of requests and answers, API keys, email addresses or page text.
+            </li>
+            <li>
+              <strong>Who decides.</strong> You do. If your agents collect details about people, you need a lawful reason for it, and you are responsible for following the law that applies to you.
             </li>
           </ul>
-          {/* STATUS: suppression list management, erase and subject access are not in the product yet. */}
+          <p>Four other companies do part of the work:</p>
+          {/* STATUS: find_emails and loading pages in a browser are not finished; the last sentence under the list says so. */}
+          <ul>
+            <li><strong>Amazon Web Services</strong> hosts the service.</li>
+            <li><strong>Brave Search</strong> gets the search queries, while {N}'s own search is switched on.</li>
+            <li>
+              <strong>Findymail</strong> gets a person's name and their company's domain, or the address to check, when your agent looks up or checks a work email.
+            </li>
+            <li>
+              <strong>Firecrawl</strong>, a company in the United States, gets the address of a page that has to be opened in a browser and the options for reading it. It loads the page and keeps a record of the request.
+            </li>
+          </ul>
           <p>
-            {N} has privacy tools for people whose details you store. The do-not-contact, opt-out and lawful-basis fields work today. Managing the suppression list, erasing a person and finding everything stored about someone are still being finished. The <a href="/security/#privacy">security page</a> describes them all, and says how long each kind of data is kept.
+            The email lookup and opening pages in a browser are still being finished. Your agent and your CRM are your own, so what they do with your data is between you and their makers.
           </p>
 
           <h2 id="changes">Changes to this policy</h2>

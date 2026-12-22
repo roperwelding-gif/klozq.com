@@ -16,8 +16,10 @@ import { SITE } from '~/data/site';
 
 - **One layout.** Every page renders inside `BaseLayout` (posts inside `PostLayout`, which wraps it). Never add `<main>`, `<header>`, `<footer>`, `<html>` or `<head>` content in a page.
 - **One `<h1>`**, from `PageHero` (or `PostLayout`). It must contain the page's primary keyword from its SEO entry. Then `h2` per section (`Section title`), `h3` inside. Never skip a level.
-- **Links** are root-relative and end with `/`: `/features/lead-sourcing/`, `/tools/#capture_company`. Link text says where it goes ("Read the get-started guide", not "click here"). Every page links to its hub and 2 to 4 related pages; hubs link every spoke.
-- **The name** is `SITE.name` (in copy: `` `${SITE.name} stores...` ``), never the literal. Machine identifiers use `SITE.slug`; env var examples use `ENV_PREFIX` (`KLOZQ_API_KEY`).
+- **Links** are root-relative and end with `/`: `/features/lead-sourcing/`, `/tools/#scrape_page`. Link text says where it goes ("Read the get-started guide", not "click here"). Every page links to its hub and 2 to 4 related pages; hubs link every spoke.
+- **The name** is `SITE.name` (in copy: `` `${SITE.name} finds...` ``), never the literal. Machine identifiers use `SITE.slug`; env var examples use `ENV_PREFIX` (`KLOZQ_API_KEY`).
+- **Next to any CRM, never one itself.** klozq has no CRM and keeps no leads. The reader connects klozq and their own CRM to the same agent; the agent checks who is already in the CRM, klozq finds the ones who are not, and the agent writes the good ones into the CRM. klozq never connects to the CRM. Say "companies" and "people". CRM names are plain text, never logos, and never "partner" or "official". Example sessions show the CRM's side as calls named `your CRM: search`, `your CRM: create` and `your CRM: note`.
+- **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
 - **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
 - **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support. Those docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
@@ -77,7 +79,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
    - `BaseLayout` finds the route and breadcrumbs from the URL (Home > hub > page, from `nav.ts`). Pass `breadcrumbs={[...]}` only to override (the last crumb must be the page), and `crumbsTone` when the first section is not dark.
    - Add structured data with the helpers in `src/lib/schema.ts` (below). Only what is true. A `headline` is the page's h1, word for word.
-   - Tool names in copy: `<ToolChip name="capture_company" />`, or backticks inside `FeatureList`/`Steps` bodies.
+   - Tool names in copy: `<ToolChip name="scrape_page" />`, or backticks inside `FeatureList`/`Steps` bodies.
    - If the page leans on something the product cannot do yet, say so, and put a comment that starts with `STATUS` next to the sentence (README.md, "Keeping the status notes true").
 4. **Check.**
 
@@ -119,9 +121,9 @@ Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post 
 | `wordCount` | `number` | none | Words in the article, without the contents list and button labels. Change it together with `readMinutes` in `posts.ts` (words divided by 230, rounded) |
 
 ```astro
-<PostLayout slug="agent-native-crm" wordCount={1450}>
+<PostLayout slug="ai-leads-to-crm" wordCount={1508}>
   <p>Opening paragraph...</p>
-  <h2>What changes when the user is an agent</h2>
+  <h2>Check the CRM before you search</h2>
   <p>...</p>
 </PostLayout>
 ```
@@ -195,7 +197,7 @@ One column on phones, two from 640px, `cols` from 1024px.
 ```astro
 <Grid cols={3} as="ul">
   <Card as="li" href="/features/lead-sourcing/" icon="target" title="Lead sourcing" cta="Read more">
-    <p>Skip companies you have, capture the rest in one call.</p>
+    <p>New companies only, without the ones already in your CRM.</p>
   </Card>
 </Grid>
 ```
@@ -223,7 +225,7 @@ The closing dark band with a heading, a line and two buttons. Use once, as the l
 
 | Prop | Type | Default |
 |---|---|---|
-| `title` | `string` | "Give your agent hands and a memory" |
+| `title` | `string` | "Give your agent the web, and your CRM the leads" |
 | `lead` | `string` | early access line using `SITE.name` |
 | `primary` | `{ href, label }` | Get early access, `SITE.earlyAccessPath` |
 | `secondary` | `{ href, label } \| null` | See how it works, `/how-it-works/` |
@@ -300,8 +302,8 @@ A numbered sequence. Items are `Step`: `{ title, body, tools? }`.
 
 ```astro
 <Steps steps={[
-  { title: 'Skip what you have', body: '`lookup_domains` checks up to 100 domains per call.', tools: ['lookup_domains'] },
-  { title: 'Capture and score', body: 'One call analyzes, stores, enriches and scores.' },
+  { title: 'Find new companies', body: '`find_companies` leaves out the domains you pass along.', tools: ['find_companies'] },
+  { title: 'Score them', body: 'Up to 25 per call, with a reason per criterion.', tools: ['evaluate_icp'] },
 ]} />
 ```
 
@@ -353,7 +355,7 @@ Highlighted code (Astro `<Code>`, themed by CSS variables) with a language label
 Name a shell or file block with `title`: screen readers hear it in the name of the copy button.
 
 ```astro
-<CodeBlock lang="json" title="POST /v1/tools/lookup_domains" code={JSON.stringify({ domains: ['example.com'] }, null, 2)} />
+<CodeBlock lang="json" title="POST /v1/web/map" code={JSON.stringify({ url: 'https://quillroute.example', search: 'pricing' }, null, 2)} />
 ```
 
 ### Terminal
@@ -376,9 +378,10 @@ An illustrative terminal or agent session, always labelled "Example". Lines are 
 
 ```astro
 <Terminal lines={[
-  { kind: 'prompt', text: 'Which of these do we already have?' },
-  { kind: 'call', tool: 'lookup_domains', detail: '12 domains · 3 stored · 9 new' },
-  { kind: 'reply', text: 'Nine are new. Want me to capture them?' },
+  { kind: 'prompt', text: 'Which of these are not in HubSpot yet?' },
+  { kind: 'call', tool: 'your CRM: search', detail: '12 domains · 3 already there' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '9 scored · tier A 4 · B 3 · C 2' },
+  { kind: 'reply', text: 'Nine are new, and seven are a good fit. Shall I add those seven?' },
 ]} />
 ```
 
@@ -386,11 +389,11 @@ Sessions must be believable and match the real tools and limits in `src/data/too
 
 ### ArchitectureDiagram
 
-The service at a glance, in plain HTML (reflows on phones, reads in order): the reader's agents, MCP or REST, klozq on AWS (API Gateway, API Lambda, DynamoDB, S3, SQS, scheduled workers, the 10-minute monitor schedule, one tenant per customer), safe fetching, the public web.
+The service at a glance, in plain HTML (reflows on phones, reads in order): the reader's agents and CRM, MCP or REST, klozq on AWS (API Gateway, API Lambda, DynamoDB, S3, SQS, scheduled workers, the 10-minute monitor schedule, one tenant per customer), the public web. Used on `/how-it-works/` only.
 
 | Prop | Type | Default |
 |---|---|---|
-| `caption` | `string` | "A simplified view. klozq runs everything in the middle. Your side is an agent, an address and an API key." |
+| `caption` | `string` | "A simplified view. klozq takes care of everything in the middle. Your agent and your CRM stay yours." |
 | `class` | `string` | none |
 
 ```astro
@@ -410,7 +413,7 @@ A tool name as a chip linking to its row in the tool reference (`/tools/#<name>`
 | `class` | `string` | none | |
 
 ```astro
-<ToolChip name="capture_company" />
+<ToolChip name="scrape_page" />
 ```
 
 ### ToolTable
@@ -419,7 +422,7 @@ The tool reference table from `src/data/tools.ts`: name, purpose, scopes and hin
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `group` | `ToolGroup` | none | One group: 'Records and search', 'Sourcing', 'Enrichment', 'Monitoring and signals', 'Competitive research', 'CRM workflow', 'Admin and privacy' |
+| `group` | `ToolGroup` | none | One group: 'Finding leads', 'Scraping and crawling', 'Enrichment and scoring', 'Monitoring and signals' |
 | `names` | `string[]` | none | Specific tools, in this order |
 | `headingLevel` | `2 \| 3` | `2` | Group headings when rendering all groups |
 | `class` | `string` | none | |
@@ -428,8 +431,8 @@ With neither `group` nor `names` it renders every group with headings (the `/too
 
 ```astro
 <ToolTable />
-<ToolTable group="Sourcing" />
-<ToolTable names={['lookup_domains', 'capture_company']} />
+<ToolTable group="Finding leads" />
+<ToolTable names={['find_companies', 'scrape_page']} />
 ```
 
 ## Primitives
@@ -538,8 +541,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `JumpLinks` | "On this page" links in the `meta` slot of a `PageHero` |
 | `GuideStep` | One numbered step of the get-started guide, with free content and optional tool chips |
 | `SpecTable` | The get-started tables |
-| `LoopLanes`, `RoleSplit` | What the agent does and what klozq does, step by step or at a glance |
-| `RecordCard`, `FillExample` | One example record, and what a fill-only write does to it |
+| `LoopLanes`, `RoleSplit` | The three parties (the agent, klozq and the reader's CRM), step by step or at a glance |
 | `AccessKit` | What a new member receives: two addresses and a first API key (hero of `/get-started/`) |
 
 **`features/`: the feature pages**
@@ -547,9 +549,9 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | Component | What it is for |
 |---|---|
 | `ExampleCard` | The frame around invented data. It always carries the "Example" badge; build new illustrations on it |
-| `DataTable`, `SpecGrid` | Reference table with ToolChips; short term and definition pairs |
-| `CallPanels`, `EvidenceList` | Tool calls in order; a shortlist with reasons and evidence |
-| `ScoreCard`, `SignalInbox`, `Battlecard`, `IncumbentMatches`, `ConvertFlow`, `RecordCard` | One illustration each: ICP score, signals, battlecard, incumbents, lead conversion, a full record |
+| `DataTable`, `SpecGrid` | Reference table with ToolChips (`compact` puts the cells of a row side by side on phones, without labels); short term and definition pairs |
+| `CallPanels`, `EvidenceList` | Steps in order, with the tools or the CRM that do them; a shortlist with reasons and evidence |
+| `ScoreCard`, `SignalInbox`, `Battlecard`, `IncumbentMatches`, `CompanyCard` | One illustration each: ICP score, signals, battlecard, competitors in use, one company through the five jobs |
 | `JobRows` | The five jobs on `/features/` |
 
 **`integrations/`: the guides and the tool reference**
@@ -570,7 +572,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `SpecTable` | The default table |
 | `FactList`, `CheckList`, `SplitList` | Facts with hairlines; numbered checks; two short lists side by side |
 | `Prompt` | A prompt to copy (in a post, use `blog/Prompt`) |
-| `RequestPath`, `TenantLanes`, `WeekPlan`, `Routine`, `ScoreCard`, `EvidenceCard` | One illustration each: a request, tenants and keys, a week, prompts by day, ICP scores, a list member |
+| `RequestPath`, `TenantLanes`, `WeekPlan`, `Routine`, `ScoreCard`, `EvidenceCard` | One illustration each: a request, tenants and keys, a week, prompts by day, ICP scores, what a lead carries into the CRM |
 
 **`blog/`: posts and the index**
 
@@ -598,7 +600,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
-| `src/data/tools.ts` | `TOOLS` (35, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor`, `toolsByScopeSet` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
+| `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor`, `toolsByScopeSet` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
 | `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
 | `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
 

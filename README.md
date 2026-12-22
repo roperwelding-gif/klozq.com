@@ -1,10 +1,10 @@
 # klozq-site
 
-The marketing site for **klozq**, a lead-intelligence API with a built-in CRM, made for AI agents. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects early access requests.
+The marketing site for **klozq**, a lead-intelligence API for AI agents that works next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects early access requests.
 
 The site is static (Astro): no server, no cookies, and only small first-party scripts (menus, copy buttons, the form). It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 32 pages are written (30 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 33 pages are written (31 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -70,7 +70,7 @@ klozq-site/
     │   ├── status.ts       # what the product cannot do yet
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
-    │   ├── tools.ts        # the 35 MCP tools, 5 prompts, scopes and hints
+    │   ├── tools.ts        # the 19 MCP tools, 5 prompts, scopes and hints
     │   ├── posts.ts        # blog post metadata
     │   └── llms.ts         # narrative blocks for /llms.txt
     ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), icons.ts, mark.mjs, text.ts, types.ts
@@ -122,7 +122,7 @@ Check a claim against the product's code, not only its documents, before you put
 ## URL policy
 
 - Every page is a folder with an `index.html` (`build.format: 'directory'`) and is served and linked **with a trailing slash**: `/features/lead-sourcing/`. Static hosts, Render included, serve a folder's `index.html` for that URL, so this form needs no rewrites.
-- Internal links are root-relative and end with `/` (`/how-it-works/`), or with a fragment after the slash (`/tools/#capture_company`). Never link `.html` files or relative paths. `check-seo` fails the build otherwise.
+- Internal links are root-relative and end with `/` (`/how-it-works/`), or with a fragment after the slash (`/tools/#scrape_page`). Never link `.html` files or relative paths. `check-seo` fails the build otherwise.
 - Canonical URL = `SITE_URL` + route; the home page is `SITE_URL/`.
 - `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/thanks/` carries `noindex`.
 - A new route needs three things in the same change: an entry in `src/data/nav.ts`, an SEO entry in the right `src/data/seo/<group>.ts`, and the `.astro` file. The build fails if they disagree.
@@ -158,17 +158,17 @@ The key in `render.yaml` sends requests to the owner's existing Web3Forms inbox.
 
 `/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
 
-## Before customers store data
+## Before the first customer connects
 
-klozq keeps its customers' records in its own AWS account, and that includes details about people. The site says who can reach them and that no agreement about that data exists yet. Only the owner can supply what is missing, so never fill in a guess or promise a date:
+klozq does not store the companies, people and emails it finds. It does keep ICP profiles, monitors, signals (90 days) and copies of the pages it read (30 days) in its own AWS account, and a page copy or a signal can name people. The site says who can reach that and that no agreement about it exists yet. Only the owner can supply what is missing, so never fill in a guess or promise a date:
 
 - terms for the service, beyond the early access part of `/terms/`
-- a data processing agreement, with the companies that handle the data (AWS, and Brave Search while klozq's own search is switched on)
+- a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for work emails, and Firecrawl for pages that need a browser)
 - a contact address (`LEGAL.email`), also for security reports
 - the AWS region
 - what happens to the data when a customer leaves
 
-When one of these exists, change the places that say it does not: the section "Data your agents store in klozq" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/early-access/`, and the answers "Where is my data, and who can see it?" and "Do you guarantee uptime or support?" on `/faq/`. The comment at the top of each file names what to keep.
+When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/early-access/`, and the answers "Where is my data, and who can see it?" and "Do you guarantee uptime or support?" on `/faq/`. The comment at the top of each file names what to keep.
 
 ## Security headers
 

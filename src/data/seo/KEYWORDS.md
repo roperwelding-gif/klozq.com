@@ -24,10 +24,10 @@ files they are built from `SITE.name`, so a rename carries through.
 
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
-| `/` | lead intelligence for AI agents | lead intelligence API, MCP server for sales, AI agent CRM, CRM API for AI agents | Understand what the product is and whether it fits |
-| `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, fill-only upserts | Evaluate the mechanism before trying it |
+| `/` | lead intelligence for AI agents | lead intelligence API, MCP server for sales, web scraping for AI agents, leads into your CRM | Understand what the product is and whether it fits |
+| `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it |
 | `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
-| `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, privacy erase | Security review before adoption |
+| `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption |
 | `/about/` | about klozq | agent-first software, lead intelligence, early access | Why it exists and where it stands now |
 | `/faq/` | klozq FAQ | hosted service, MCP clients, data access, pricing, robots.txt, multi-tenant | Quick answers before committing |
 | `/early-access/` | klozq early access | request access, early release | Ask for access |
@@ -41,17 +41,18 @@ files they are built from `SITE.name`, so a rename carries through.
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
 | `/features/` | lead intelligence platform | AI prospecting tools, sales agent tools, MCP tools for sales | Compare capabilities |
-| `/features/lead-sourcing/` | AI lead sourcing | find companies with AI, capture_company, upsert_leads, prospect lists with evidence | Find new accounts with an agent |
-| `/features/lead-enrichment/` | lead enrichment API | enrich_from_website, add_enrichment, ICP scoring, evaluate_icp, technographics | Enrich and score records programmatically |
-| `/features/signal-monitoring/` | sales signal monitoring | website change monitoring, job board monitoring, watch_accounts, signal triage | Watch accounts for timing signals |
-| `/features/competitive-intelligence/` | AI competitive intelligence | competitor battlecards, incumbent detection, win/loss report, save_research | Track competitors and incumbents |
-| `/features/agent-crm/` | CRM for AI agents | convert_lead, save_opportunity, log_activity, get_report, pipeline report | A CRM an agent can operate |
+| `/features/lead-sourcing/` | AI lead sourcing | find companies with AI, exclude CRM companies from search, find_companies, prospect lists with evidence | Find new companies with an agent |
+| `/features/web-scraping/` | web scraping and crawling | web scraping API for AI agents, website crawler API, scrape JavaScript pages, scrape_page, crawl_site | Read pages and whole sites from an agent |
+| `/features/lead-enrichment/` | lead enrichment API | analyze_company, work email finder, ICP scoring, evaluate_icp, technographics | Enrich and score companies and people from code |
+| `/features/signal-monitoring/` | sales signal monitoring | website change monitoring, job board monitoring, watch_companies, signal triage | Watch companies for timing signals |
+| `/features/competitive-intelligence/` | AI competitive intelligence | competitor battlecards, incumbent detection, competitor website monitoring, competitor pricing changes | Track competitors and incumbents |
 
 ## Integrations and reference
 
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
 | `/integrations/` | MCP server for sales | MCP integrations, remote MCP server, agent framework integration | Check that their agent can connect |
+| `/integrations/crm/` | push leads to any CRM | CRM integration, HubSpot and Claude, Salesforce and Claude, exclude CRM contacts from search, MCP and CRM | Check that their CRM works with it |
 | `/integrations/claude-code/` | Claude Code lead generation | claude mcp add, .mcp.json, Claude Code MCP server, slash command prompts | Set up Claude Code |
 | `/integrations/claude-desktop/` | Claude custom connector | claude.ai connector, Claude Desktop MCP, remote MCP connector | Set up claude.ai or Claude Desktop |
 | `/integrations/claude-api/` | Claude API MCP connector | Messages API mcp_servers, mcp_toolset, Anthropic SDK MCP | Call it from their own code |
@@ -63,16 +64,16 @@ files they are built from `SITE.name`, so a rename carries through.
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
 | `/use-cases/` | AI prospecting use cases | AI SDR alternative, agent prospecting workflows | See who it is for |
-| `/use-cases/founder-led-sales/` | founder-led sales | founder prospecting, Claude for sales, lightweight CRM | Sell while building |
-| `/use-cases/gtm-engineering/` | GTM engineering | GTM engineer tools, agent workflows, CRM change log API | Build agent workflows over the API and MCP |
-| `/use-cases/agencies/` | lead generation for agencies | multi-client prospecting, tenant per client, agency CRM | Prospect for several clients safely |
+| `/use-cases/founder-led-sales/` | founder-led sales | founder prospecting, Claude for sales, AI prospecting for founders | Sell while building |
+| `/use-cases/gtm-engineering/` | GTM engineering | GTM engineer tools, agent workflows, web data API for sales | Build agent workflows over the API and MCP |
+| `/use-cases/agencies/` | lead generation for agencies | multi-client prospecting, tenant per client, agency prospecting with Claude | Prospect for several clients safely |
 
 ## Blog
 
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
 | `/blog/` | AI agents for B2B sales | AI prospecting guides, MCP for sales | Browse the writing |
-| `/blog/agent-native-crm/` | agent-native CRM | AI-native CRM, CRM for agents, MCP CRM | Definition (informational) |
+| `/blog/ai-leads-to-crm/` | AI-sourced leads | AI leads in CRM, CRM deduplication, lead field mapping, CRM data quality | How-to (informational) |
 | `/blog/source-b2b-leads-with-claude/` | source B2B leads with Claude | Claude prospecting, MCP lead generation, ICP scoring | How-to (informational) |
 | `/blog/buying-signals-to-monitor/` | buying signals | intent signals, hiring signals, pricing page changes, website monitoring | Which signals matter (informational) |
 | `/blog/safe-web-access-for-ai-agents/` | safe web access for AI agents | SSRF protection, prompt injection, robots.txt for bots, untrusted content | Security how-to (informational) |
@@ -82,9 +83,12 @@ files they are built from `SITE.name`, so a rename carries through.
 - `/features/signal-monitoring/` (sales signal monitoring, product intent) and
   `/blog/buying-signals-to-monitor/` (buying signals, informational): the post
   explains which signals matter and links to the feature page for the how.
-- `/features/agent-crm/` (CRM for AI agents) and `/blog/agent-native-crm/`
-  (agent-native CRM): the post defines the category; the feature page sells
-  the product. Each links to the other.
+- `/integrations/crm/` (push leads to any CRM, product intent) and
+  `/blog/ai-leads-to-crm/` (AI-sourced leads, how-to): the page says how klozq
+  works next to any CRM; the post teaches a clean handoff with any tool.
+- `/features/web-scraping/` (web scraping and crawling, product) and
+  `/blog/safe-web-access-for-ai-agents/` (safe web access for AI agents): the
+  page lists what can be read; the post explains what can go wrong.
 - `/security/` (klozq security) and `/blog/safe-web-access-for-ai-agents/`
   (safe web access for AI agents): the post covers the problem in general;
   the security page documents what this product does.

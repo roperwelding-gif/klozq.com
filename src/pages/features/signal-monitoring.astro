@@ -1,7 +1,8 @@
 ---
 // Signal monitoring. Primary keyword: "sales signal monitoring" (src/data/seo/features.ts).
-// Sources of truth: docs/DESIGN.md sections 8, 10.5, 12 and 14.6, and
-// src/modules/{monitors,signals,reports} in the product repository.
+// Which kinds run today comes from src/data/status.ts. Sources of truth: the
+// monitoring sections of docs/DESIGN.md, as changed by docs/BUILD-PLAN.md, and
+// src/modules/{monitors,signals} in the product repository.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
@@ -18,16 +19,18 @@ import DataTable from '~/components/features/DataTable.astro';
 import SignalInbox from '~/components/features/SignalInbox.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
-import { monitorStatus } from '~/data/status';
+import { isPending, monitorStatus } from '~/data/status';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
 const status = monitorStatus();
+const bundlePending = isPending('watch_companies');
 
 const session: TerminalLine[] = [
   { kind: 'comment', text: '# Friday' },
-  { kind: 'prompt', text: 'Watch these eight accounts, and include their pricing pages.' },
-  { kind: 'call', tool: 'watch_accounts', detail: '27 monitors created · 5 skipped' },
+  { kind: 'prompt', text: 'Watch these eight companies from HubSpot, and include their pricing pages.' },
+  { kind: 'call', tool: 'your CRM: search', detail: '8 companies · their websites' },
+  { kind: 'call', tool: 'watch_companies', detail: '27 monitors created · 5 skipped' },
   {
     kind: 'reply',
     text: 'All eight are covered. Three have no job board I can read and two have no pricing page, so I skipped those five monitors.',
@@ -35,11 +38,11 @@ const session: TerminalLine[] = [
   { kind: 'comment', text: '# Monday, a new session' },
   { kind: 'prompt', text: 'What changed over the weekend?' },
   { kind: 'call', tool: 'list_signals', detail: '3 new · strongest 4' },
-  { kind: 'call', tool: 'log_activity', detail: 'task on Fernlight Freight · due tomorrow' },
+  { kind: 'call', tool: 'your CRM: note', detail: 'Fernlight Freight · what happened, with the link' },
   { kind: 'call', tool: 'update_signal ×2', detail: '1 actioned · 2 dismissed, with notes' },
   {
     kind: 'reply',
-    text: 'One worth your time: Fernlight Freight announced a Series A on Saturday. I left you a task to call them. The other two were a newsletter and a reworded headline.',
+    text: 'One worth your time: Fernlight Freight announced a Series A on Saturday. The note is on the company in HubSpot, with a link to the news. The other two were a newsletter and a reworded headline.',
   },
 ];
 
@@ -88,14 +91,14 @@ const types = [
   { term: 'Money', text: '`funding`, `acquisition`, `expansion`' },
   { term: 'People', text: '`hiring`, `leadership_change`, `job_posting`' },
   { term: 'Product', text: '`pricing_change`, `product_launch`, `tech_change`, `page_changed`' },
-  { term: 'Everything else', text: '`news`, `feed_item`, `search_result`, `keyword_match`, `agent_observation`, `other`' },
+  { term: 'Everything else', text: '`news`, `feed_item`, `search_result`, `keyword_match`, `other`' },
 ];
 
 const limits = [
   { value: '10 min', text: 'The scheduler looks for due monitors every 10 minutes. This is steady watching, not real time.' },
   { value: '500', text: 'Monitors per tenant today, and up to 20 of them can be searches. Paused ones count too.' },
   { value: '5 misses', text: 'Five failed runs in a row stop a monitor and raise a `monitor_error` signal, so it never dies quietly.' },
-  { value: 'HTML', text: 'Pages are read without JavaScript. robots.txt is honored, and a bot challenge counts as blocked, not as a change.' },
+  { value: '90 days', text: 'How long a signal is kept. What matters belongs in your CRM by then, and your agent puts it there.' },
 ];
 ---
 
@@ -116,7 +119,7 @@ const limits = [
         { strength: 3, type: 'pricing_change', title: 'Pricing page changed: quillroute.example/pricing', meta: 'Quillroute, a competitor · page · Friday' },
         { strength: 2, type: 'feed_item', title: 'Our autumn customer newsletter', meta: 'Ospreytally · blog feed · Thursday' },
       ]}
-      caption="Rules set the type and the strength. Your agent can correct both."
+      caption="Rules set the type and the strength. Your agent decides what is worth a call."
     />
   </PageHero>
 
@@ -164,13 +167,23 @@ const limits = [
       ]}
     />
     <p class="mt-8 max-w-prose text-[0.9375rem]">
-      Monitors work on accounts and on competitors. Need an answer now? <code class="text-[0.9em] text-fg">run_monitor</code> checks without waiting
-      for the schedule.
+      Name any company by its website: a prospect, a customer or a competitor. Need an answer now?
+      <code class="text-[0.9em] text-fg">run_monitor</code> checks without waiting for the schedule. robots.txt is always honored, and a bot check
+      counts as blocked, not as a change.
     </p>
     {
+      /* STATUS: the text comes from src/data/status.ts and disappears by itself once every kind runs. */
       status && (
         <Callout title="Which kinds run today" class="mt-6 max-w-3xl">
-          <p>{status}</p>
+          <p>
+            {N} is in early access. {status}
+            {bundlePending && (
+              <Fragment>
+                {' '}
+                <code>watch_companies</code> is still being finished too.
+              </Fragment>
+            )}
+          </p>
         </Callout>
       )
     }
@@ -180,10 +193,10 @@ const limits = [
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div class="grid content-start gap-5">
         <p class="eyebrow">Setup</p>
-        <h2 class="h2">Watch ten accounts with one call</h2>
+        <h2 class="h2">Watch ten companies with one call</h2>
         <p>
-          <code class="text-[0.9em] text-fg">watch_accounts</code> sets up a bundle of monitors for up to 10 accounts at a time. When an account has no
-          job board, feed or pricing page, it says so and moves on.
+          Your agent takes the websites from your CRM, and <code class="text-[0.9em] text-fg">watch_companies</code> sets up a bundle of monitors for up
+          to 10 of them at a time. When a company has no job board, feed or pricing page, it says so and moves on.
         </p>
         <dl class="bundle">
           {
@@ -226,15 +239,15 @@ const limits = [
     <div class="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
       <p class="grid content-start justify-items-start gap-2.5">
         <ToolChip name="list_signals" />
-        <span>The inbox, newest first, filtered by target, monitor, type, strength or date. For a summary, the <code class="text-[0.9em] text-fg">signal_digest</code> report covers the last seven days.</span>
+        <span>The inbox, newest first, by company, monitor, status, type, strength or date. Every signal links to what changed.</span>
       </p>
       <p class="grid content-start justify-items-start gap-2.5">
         <ToolChip name="update_signal" />
         <span>Marks up to 50 at once as reviewed, actioned or dismissed, with notes. The <code class="text-[0.9em] text-fg">triage_signals</code> prompt walks through the pile.</span>
       </p>
       <p class="grid content-start justify-items-start gap-2.5">
-        <ToolChip name="record_signal" />
-        <span>Adds what your agent noticed on its own, with the source. A dedupe key stops repeats.</span>
+        <Badge tone="accent">your CRM</Badge>
+        <span>Gets the ones that matter. Your agent puts them on the company as a note or a task, so whoever calls sees them. <a href="/integrations/crm/">How that works</a>.</span>
       </p>
     </div>
     {/* STATUS: rewrite once signals can be pushed (alerts or webhooks). */}
@@ -243,18 +256,17 @@ const limits = [
       does.
     </p>
     <p class="mt-5">
-      <a href="/use-cases/gtm-engineering/#changes" class="link-arrow">
+      <a href="/use-cases/gtm-engineering/#signals-title" class="link-arrow">
         Read signals from your own code <Icon name="arrow-right" size={16} />
       </a>
     </p>
   </Section>
 
-  {/* STATUS: the lead names the only kind that runs today. */}
   <Section
     tone="light"
     eyebrow="Limits"
     title="What to expect from it"
-    lead={`${N} is in early access, and only page monitors run today. These are its current limits.`}
+    lead="Four numbers to plan with."
   >
     <dl class="limits">
       {
@@ -270,13 +282,13 @@ const limits = [
 
   <Section tone="muted" spacing="tight">
     <RelatedLinks
-      paths={['/features/', '/blog/buying-signals-to-monitor/', '/features/competitive-intelligence/', '/features/agent-crm/']}
+      paths={['/integrations/crm/', '/blog/buying-signals-to-monitor/', '/features/competitive-intelligence/', '/features/web-scraping/']}
     />
   </Section>
 
   <CTABand
     title="Stop refreshing their pricing page"
-    lead={`${N} is in early access, and it does the watching for you. Tell us which accounts you would watch first, and for what.`}
+    lead={`${N} is in early access, and it does the watching for you. Tell us which companies you would watch first, and for what.`}
   />
 </BaseLayout>
 

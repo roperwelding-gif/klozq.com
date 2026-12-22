@@ -34,16 +34,18 @@ const h1 = `Add ${N} as a Claude custom connector`;
 const toolCount = (scopes: Scope[]) => TOOLS.filter((t) => t.scopes.every((s) => scopes.includes(s))).length;
 
 const chat: TerminalLine[] = [
-  { kind: 'prompt', text: 'Which tier A accounts have a new signal this week?' },
-  { kind: 'call', tool: 'list_signals', detail: '6 new since Monday · 4 accounts' },
-  { kind: 'call', tool: 'find_records', detail: 'accounts in tier A · 19 found' },
+  { kind: 'prompt', text: 'What changed this week at the companies we have open deals with?' },
+  { kind: 'call', tool: 'list_signals', detail: '6 new since Monday · 4 companies' },
+  { kind: 'call', tool: 'your CRM: search', detail: '2 of the 4 have an open deal' },
   {
     kind: 'reply',
-    text: 'Two of them. Example Freight posted five engineering jobs, and Example Cargo changed its pricing page on Tuesday. Want a follow-up task for each?',
+    text: 'Two things. Fernlight Freight posted five engineering jobs, and Harbor Cargo changed its pricing page on Tuesday. Shall I put both in your CRM, with a task to follow up?',
   },
   { kind: 'prompt', text: 'Yes, due tomorrow.' },
-  { kind: 'call', tool: 'log_activity ×2', detail: '2 tasks created · due tomorrow' },
-  { kind: 'reply', text: 'Both tasks are on the timelines of their accounts.' },
+  { kind: 'call', tool: 'your CRM: note ×2', detail: '2 notes, each with the link' },
+  { kind: 'call', tool: 'your CRM: create', detail: '2 tasks · due tomorrow' },
+  { kind: 'call', tool: 'update_signal', detail: '2 marked as handled' },
+  { kind: 'reply', text: 'Done. Both companies have a note and a task in your CRM.' },
 ];
 
 const needs: FeatureItem[] = [
@@ -68,14 +70,14 @@ const access: Array<{ title: string; scopes: Scope[]; can: string; cannot: strin
   {
     title: 'A connector for questions',
     scopes: ['read'],
-    can: 'Search records, open dossiers, read signals and run pipeline reports.',
-    cannot: 'Change anything, or fetch a web page.',
+    can: 'Read signals, monitors and ICP profiles, score companies, and read the pages of a crawl.',
+    cannot: 'Change anything, or go out to the web.',
   },
   {
     title: 'A connector for prospecting',
     scopes: ['read', 'write', 'web'],
-    can: 'Do all of that, and also capture companies, enrich them, set up monitors and move deals.',
-    cannot: 'Delete a record for good, erase a person or make API keys.',
+    can: 'Do all of that, and also find companies, scrape and crawl websites, look up work emails and set up monitors.',
+    cannot: 'Make or revoke API keys.',
   },
 ];
 
@@ -128,11 +130,11 @@ const faqs = [
   <PageHero
     eyebrow="claude.ai and Claude Desktop"
     title={h1}
-    lead={`Ask about your pipeline in the chat you already have open. One custom connector gives claude.ai and Claude Desktop the ${N} tools, with nothing to install and no code to write.`}
+    lead={`Find leads from the chat you already have open. One custom connector gives claude.ai and Claude Desktop the ${N} tools. Switch on the connector of your CRM next to it, and the good leads go straight in.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="#steps" variant="secondary">See the steps</Button>
-    <Terminal slot="aside" lines={chat} title="chat" />
+    <Terminal slot="aside" lines={chat} title="Claude, with your CRM connected" />
   </PageHero>
 
   <Section tone="light" eyebrow="Before you start" title="Have three things ready">
@@ -147,7 +149,7 @@ const faqs = [
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
       <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
         <p class="eyebrow">Set it up</p>
-        <h2 class="h2">Four steps, most of them clicks</h2>
+        <h2 class="h2">Five steps, most of them clicks</h2>
         <p class="lead">
           The names in the dialog differ a little between accounts. The header that has to come out at the end is always the same.
         </p>
@@ -185,10 +187,21 @@ const faqs = [
         </GuideStep>
         <GuideStep n={4} title="Add it, then ask a harmless question">
           <p>
-            In a chat, open the <strong>+</strong> menu, find {N} under Connectors and switch it on. Then ask: "Which accounts do we have
-            in {N}?" Claude should call <code>find_records</code> and answer from your data.
+            In a chat, open the <strong>+</strong> menu, find {N} under Connectors and switch it on. Then ask: "Are there new
+            signals in {N}?" Claude should call <code>list_signals</code>. On a new account the answer is no, and that is fine: it means
+            the connection works.
           </p>
           <p>Claude can ask for permission before it uses a tool. Allow it once, or always for the tools you trust.</p>
+        </GuideStep>
+        <GuideStep n={5} title="Switch on your CRM as well">
+          <p>
+            Add the connector of your CRM from Claude's directory and switch it on in the same chat. HubSpot, Salesforce, Pipedrive, Zoho
+            CRM, Attio, Close and monday.com have one. Zapier and Make reach most others.
+          </p>
+          <p>
+            Claude now checks who is already in there before it searches, and adds the good ones when you say yes. {N} never touches your
+            CRM. <a href="/integrations/crm/#prompts">Copy a prompt to try it</a>.
+          </p>
         </GuideStep>
       </Guide>
     </div>
@@ -230,8 +243,8 @@ const faqs = [
       }
     </div>
     <p class="mt-8 max-w-3xl text-body">
-      {N} sees a key, not a person. Records created through the connector name that key as their author, whoever was typing. If you need to
-      know who asked, give people keys of their own in Claude Code.
+      {N} sees a key, not a person. If you need to know who asked, give people keys of their own in Claude Code. What Claude may do in
+      your CRM is a separate matter: you set that in the CRM and in Claude.
     </p>
   </Section>
 
@@ -257,13 +270,13 @@ const faqs = [
   <Section tone="light" spacing="tight">
     <RelatedLinks
       title="Read next"
-      paths={['/integrations/', '/integrations/claude-code/', '/features/agent-crm/', '/security/']}
+      paths={['/integrations/', '/integrations/claude-code/', '/integrations/crm/', '/security/']}
     />
   </Section>
 
   <CTABand
-    title="Put your pipeline in the chat"
-    lead={`${N} is in early access. Tell us what your team wants to ask it first. When a place opens, you get an API key and the address for the connector.`}
+    title="Ask for leads where you already chat"
+    lead={`${N} is in early access. Tell us what your team wants to ask it first, and which CRM you use. When a place opens, you get an API key and the address for the connector.`}
     secondary={{ href: '/tools/', label: 'Browse the tool reference' }}
   />
 </BaseLayout>

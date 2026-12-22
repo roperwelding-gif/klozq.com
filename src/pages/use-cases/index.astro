@@ -27,27 +27,27 @@ const detail: Record<string, { you: string; problem: string; answer: string; cta
   '/use-cases/founder-led-sales/': {
     you: 'You sell between product work',
     problem:
-      'Prospecting gets an hour on Monday and ten minutes on Thursday. Whatever Monday learned has to be there on Thursday.',
+      'Prospecting gets an hour on Monday and ten minutes on Thursday. There is no time to look up companies you already know.',
     answer:
-      'One ICP scores every company. Monitors watch the ones you keep. Notes, next steps and deals wait in the CRM instead of a closed chat.',
+      'Claude checks your CRM, finds the companies that are not in it, scores them and adds the best with a reason and a source. Monitors watch them while you build.',
     cta: 'See a week of prompts',
-    leansOn: ['/features/lead-sourcing/', '/features/signal-monitoring/', '/features/agent-crm/'],
+    leansOn: ['/features/lead-sourcing/', '/features/signal-monitoring/', '/integrations/crm/'],
   },
   '/use-cases/gtm-engineering/': {
     you: 'You build workflows for agents',
-    problem: 'You want agents that write to the CRM on their own, without spending Friday cleaning up after them.',
+    problem: 'You want web data in your workflows, without looking after scrapers and crawlers yourself.',
     answer:
-      'Typed tools over MCP and REST, writes that report a status for every item, scoped keys, and a change log your own jobs can follow.',
+      'Search, scraping, crawling and enrichment as typed tools over MCP and REST. Your code or your agent gets clean JSON with a source, and writes it to the CRM.',
     cta: 'See the building blocks',
-    leansOn: ['/features/lead-enrichment/', '/features/signal-monitoring/', '/integrations/rest-api/'],
+    leansOn: ['/features/web-scraping/', '/features/lead-enrichment/', '/integrations/rest-api/'],
   },
   '/use-cases/agencies/': {
     you: 'You prospect for several clients',
     problem: 'Every client has its own ICP, its own customers to leave alone and its own idea of a good lead.',
     answer:
-      'One tenant per client, set up for you. The key decides whose data a session can touch, and list members carry a reason and evidence you can show.',
+      'One tenant and one agent per client, connected to their CRM. Every lead goes in with a reason and a source you can show.',
     cta: 'See the client setup',
-    leansOn: ['/features/lead-sourcing/', '/features/competitive-intelligence/', '/security/'],
+    leansOn: ['/integrations/crm/', '/features/competitive-intelligence/', '/security/'],
   },
 };
 const cases = spokes.map((item) => {
@@ -62,7 +62,7 @@ const setups = [
     'Keys',
     'The admin key for you, and one for Claude: `read`, `write`, `web`',
     'One per agent or job, with the fewest scopes that work',
-    'Per client: one per agent and a `read` key for reports',
+    'One per agent, for each client',
   ],
   [
     'How it connects',
@@ -70,6 +70,7 @@ const setups = [
     'MCP, REST tools or an OpenAPI import',
     'One project folder per client, each with its own key',
   ],
+  ['Where the leads go', 'Your CRM, after you approve', 'Your CRM, from your code or your agent', "Each client's own CRM"],
   ['What starts the work', 'You, in a Claude session', 'Your code, on your own schedule', "A session opened with that client's key"],
   ['First move', 'Save an ICP, then run `prospect_for_icp`', 'List the tools with `GET /v1/tools`', 'Ask for a tenant, then make its keys'],
 ];
@@ -86,7 +87,7 @@ const setups = [
   <PageHero
     eyebrow="Use cases"
     title="AI prospecting use cases, from one founder to many clients"
-    lead={`${N} is for people who hand prospecting to an agent and still want to see its work. These AI prospecting use cases share the same tools and the same hosted service. What changes is how many tenants you need, who holds the keys and what starts the work.`}
+    lead={`These AI prospecting use cases share one idea: your agent finds new companies with ${N} and puts the good ones in the CRM you already have. What changes is who holds the keys, what starts the work and how many CRMs are waiting for the results.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/features/" variant="secondary">Browse the features</Button>
@@ -153,7 +154,7 @@ const setups = [
     tone="muted"
     eyebrow="Side by side"
     title="Same tools, three setups"
-    lead={`In all three, ${N} runs the service. Monitors run without an agent, upserts from agents only fill empty fields, and records keep their sources.`}
+    lead={`In all three, the agent leaves out who is already in the CRM, every result comes with its source, and ${N} does not keep the leads. A tenant is one customer's closed part of ${N}, with its own ICP, monitors and keys.`}
   >
     <SpecTable
       caption="How the setup differs between the three use cases"
@@ -167,18 +168,20 @@ const setups = [
     tone="light"
     eyebrow="Fit"
     title="When it fits, and when to look elsewhere"
-    lead={`${N} is not an AI SDR in a box. It gives the agent you already use the tools and the memory to prospect, and leaves the talking to you.`}
+    lead={`${N} is not an AI SDR in a box. It gives the agent you already use the tools to prospect, and leaves the talking to you.`}
   >
     <SplitList
       left={{
         title: 'A good fit if',
         icon: 'check',
         items: [
-          'You already work with Claude, or with another agent that can call tools',
+                    'You already work with Claude, or with another agent that can call tools',
+          'You have a CRM and want new companies in it, without duplicates',
           'You want to see where a fact came from before you act on it',
-          'You want accounts watched after the session ends',
+          'You need data from pages, lists and whole websites, also when they load in the browser',
+          'You want companies watched after the session ends',
           'You would rather connect to a service than run one: there is nothing to install or host',
-          'Your market leaves traces on the web: pricing, careers, team and news pages',
+          
         ],
       }}
       right={{
@@ -186,11 +189,12 @@ const setups = [
         icon: 'close',
         tone: 'quiet',
         items: [
-          `You need email addresses found or verified: ${N} does neither`,
-          'You want sequences sent: it logs outreach and sends nothing',
+                    `You need a CRM: ${N} works next to one and does not replace it`,
+          'You want emails and sequences sent: it finds work addresses, and sends nothing',
           'You want screens to click through: there is no web interface, only your agent and the API',
-          `Your records may not leave your own systems: ${N} stores them for you, and there is no version to run yourself`,
-          "Your prospects' sites need a browser to render: pages are fetched as HTML, without JavaScript",
+          'You want a ready-made database of contacts to export: it searches the web when you ask',
+          'You need LinkedIn, or pages behind a login: it reads neither',
+          'You want to run it on your own servers: it is a hosted service only',
         ],
       }}
     />

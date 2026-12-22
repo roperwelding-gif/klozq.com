@@ -55,6 +55,20 @@ const LAYOUTS = { rows: 'is-rows', 'cols-3': 'is-grid is-cols-3', 'cols-4': 'is-
     color: var(--text);
     overflow-wrap: anywhere;
   }
+  /* Phones: the term beside its text, so a long set stays short. */
+  @media (max-width: 39.99rem) {
+    .is-grid > div {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: 0.875rem 0;
+    }
+    .is-grid dt {
+      margin-bottom: 0;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+  }
   @media (min-width: 40rem) {
     .is-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

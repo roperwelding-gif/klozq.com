@@ -1,14 +1,13 @@
 ---
 // Competitive intelligence. Primary keyword: "AI competitive intelligence"
-// (src/data/seo/features.ts). Sources of truth: docs/DESIGN.md sections 5.5,
-// 6.5, 9, 10.5, 10.7 and 14.6, and src/modules/{competitors,research,reports}
-// and src/web/analyze.ts in the product repository. The report example was
-// computed by the product's own report code.
+// (src/data/seo/features.ts). Tool and prompt facts come from
+// src/data/tools.ts; the rest is backed by the product's plan
+// (docs/BUILD-PLAN.md in the product repository).
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
@@ -16,94 +15,73 @@ import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
 import Battlecard from '~/components/features/Battlecard.astro';
-import DataTable from '~/components/features/DataTable.astro';
-import ExampleCard from '~/components/features/ExampleCard.astro';
 import IncumbentMatches from '~/components/features/IncumbentMatches.astro';
-import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
 
-// Hand-formatted to stay short; JSON.parse fails the build if it goes wrong.
-const rules = `{
-  "items": [
-    {
-      "name": "Quillroute",
-      "domain": "quillroute.example",
-      "positioning": "Route planning for small fleets",
-      "detectAs": [
-        { "kind": "domain", "value": "quillroute.example" },
-        { "kind": "keyword", "value": "Powered by Quillroute" }
-      ],
-      "sources": [{ "url": "https://quillroute.example/" }]
-    }
-  ]
-}`;
-JSON.parse(rules);
-
-const ruleKinds = [
-  { term: '`domain`', text: "A link to the competitor's domain, or a script, frame or image loaded from it" },
-  { term: '`keyword`', text: 'A phrase in the homepage text, matched on whole words' },
-  { term: '`technology`', text: 'A tool the website analysis already recognizes by name' },
+const reads: FeatureItem[] = [
+  {
+    icon: 'bolt',
+    title: 'Pricing, every tab of it',
+    body: 'Opens the page in a real browser and clicks through monthly and yearly. What a visitor sees is what you get.',
+    tools: ['scrape_page'],
+  },
+  {
+    icon: 'history',
+    title: 'Changelog and documentation',
+    body: 'Reads the whole section in one go. That is where you learn what shipped, and what is still missing.',
+    tools: ['crawl_site', 'get_crawl'],
+  },
+  {
+    icon: 'users',
+    title: 'Customers and integrations',
+    body: 'Lists the pages that name them, then reads the ones that matter to you.',
+    tools: ['map_site', 'fetch_page'],
+  },
+  {
+    icon: 'radar',
+    title: 'Whatever they change next',
+    body: 'Watches their pricing page or their feed on a schedule. A change becomes a signal with a date and a link.',
+    tools: ['save_monitor', 'list_signals'],
+  },
 ];
 
 const steps: Step[] = [
   {
-    title: "Open the competitor's dossier",
-    body: 'Profile, monitors, recent signals, earlier research, and the open deals that name it.',
+    title: 'Size them up',
+    body: '`analyze_company` reads their website and finds the pricing, customers, docs and changelog pages.',
   },
   {
-    title: 'Refresh the facts',
-    body: '`analyze_company` reads the website again. `fetch_page` opens the pricing and product pages.',
-  },
-  {
-    title: 'Check the scoreboard',
-    body: '`get_report` counts wins and losses per competitor.',
+    title: 'Read the pages that count',
+    body: '`scrape_page` opens the pricing page. `crawl_site` takes the changelog.',
   },
   {
     title: 'Write the card',
-    body: '`save_research` stores positioning, pricing, strengths, weaknesses and objection handling, each with its sources.',
+    body: 'Your agent writes positioning, pricing, strengths, weaknesses and good questions to ask, with a source for each point.',
   },
   {
-    title: 'Say what changed',
-    body: 'The agent sums up what is different from the last revision, and suggests a pricing monitor if there is none.',
+    title: 'Keep it current',
+    body: '`save_monitor` watches the pricing page, so you hear about the next change.',
+  },
+  {
+    title: 'Save it where your team looks',
+    body: `In your docs, your wiki or your CRM. ${N} does not keep the card.`,
   },
 ];
 
 const session: TerminalLine[] = [
-  { kind: 'prompt', text: 'Refresh the Quillroute battlecard before my call on Thursday.' },
-  { kind: 'call', tool: 'get_dossier', detail: 'competitor · revision 4 · 3 new signals' },
-  { kind: 'call', tool: 'analyze_company', detail: 'quillroute.example · 5 pages read' },
-  { kind: 'call', tool: 'get_report', detail: 'competitors · this quarter · 3 won · 5 lost' },
-  { kind: 'call', tool: 'save_research', detail: 'battlecard · revision 5 · 3 sources' },
-  { kind: 'call', tool: 'save_monitor', detail: 'pricing page · daily · unchanged' },
+  { kind: 'prompt', text: 'Build a Quillroute battlecard before my call on Thursday, and save it with the others.' },
+  { kind: 'call', tool: 'analyze_company', detail: 'quillroute.example · pricing, customers, docs and changelog found' },
+  { kind: 'call', tool: 'scrape_page', detail: 'pricing page · monthly and yearly tabs · 3 plans' },
+  { kind: 'call', tool: 'crawl_site', detail: 'only /changelog/ · running' },
+  { kind: 'call', tool: 'get_crawl', detail: 'completed · 13 pages read' },
+  { kind: 'call', tool: 'save_monitor', detail: 'pricing page · daily' },
+  { kind: 'call', tool: 'your docs: create', detail: '"Quillroute battlecard" · 4 sources' },
   {
     kind: 'reply',
-    text: 'Revision 5 is saved. The big change: a ten-vehicle minimum on their pricing page. We won three deals against them this quarter and lost five, so lead with the smaller fleets they now turn away.',
-  },
-];
-
-const history: FeatureItem[] = [
-  {
-    icon: 'history',
-    title: 'Revisions, not overwrites',
-    body: 'New content becomes a new revision, and the earlier ones stay readable. Saving the same text again changes nothing.',
-  },
-  {
-    icon: 'link',
-    title: 'Up to 50 sources per card',
-    body: 'Cite a snapshot, and the page behind a claim stays readable after the original changes, for 365 days.',
-  },
-  {
-    icon: 'bell',
-    title: 'Signals folded in',
-    body: 'A card can list the signals it took into account and the date a person last reviewed it.',
-  },
-  {
-    icon: 'file',
-    title: 'More than battlecards',
-    body: 'The same tool keeps company profiles, market research, meeting prep and plain notes.',
+    text: 'The battlecard is with the others. The big news: a ten-vehicle minimum since December. Lead with the smaller fleets they now turn away. A monitor checks their pricing every day from now on.',
   },
 ];
 ---
@@ -112,82 +90,78 @@ const history: FeatureItem[] = [
   <PageHero
     eyebrow="Competitive intelligence"
     title="AI competitive intelligence that cites its sources"
-    lead={`AI competitive intelligence is only as good as its evidence. ${N} spots competitors on your prospects' websites, keeps every battlecard revision with its sources, and shows where you win and where you lose.`}
+    lead={`${N} spots the competitors your prospects already use, reads what those competitors publish, and watches their pages for changes. Your agent turns it into a battlecard, with a source for every point.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/features/signal-monitoring/" variant="secondary">Watch a competitor's site</Button>
     <Battlecard
       slot="aside"
-      title="battlecard · revision 5"
+      title="competitor_battlecard"
       name="Quillroute"
       domain="quillroute.example"
-      confidence="medium"
+      badge="4 sources"
       sections={[
         { term: 'Positioning', text: 'Route planning for small fleets. Sells on a one-day setup.', refs: [1] },
-        { term: 'Pricing', text: 'Per vehicle, per month. A ten-vehicle minimum since December.', refs: [2] },
+        { term: 'Pricing', text: 'Per vehicle, per month. A ten-vehicle minimum since December.', refs: [2, 4] },
         { term: 'Strengths', text: 'Quick onboarding and a simple driver app.', refs: [3] },
         { term: 'Weaknesses', text: 'No dock scheduling. No API on the entry plan.', refs: [2] },
         { term: 'Ask them', text: 'How many vehicles do you run in the quiet months?' },
       ]}
-      sources={['quillroute.example', 'quillroute.example/pricing', 'quillroute.example/customers']}
+      sources={['quillroute.example', 'quillroute.example/pricing', 'quillroute.example/customers', 'quillroute.example/changelog']}
       caption="An invented competitor. Your agent writes the card, and the sources come with it."
     />
   </PageHero>
 
   <Section tone="light">
-    <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+    <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">Detection rules</p>
-        <h2 class="h2">Teach it what a competitor looks like</h2>
+        <p class="eyebrow">On your prospect's website</p>
+        <h2 class="h2">Know who they use before the first call</h2>
         <p>
-          A competitor is a record of its own, with positioning, pricing, strengths, weaknesses and up to 20 detection rules. The
-          <code class="text-[0.9em] text-fg">detectAs</code> rules tell the website analysis what to look for. There are three kinds.
+          Name your competitors once, in your ICP profile. From then on, every company analysis says which of them the prospect already uses, when its
+          website gives that away.
         </p>
-        <SpecGrid items={ruleKinds} layout="rows" />
+        <p>
+          Your agent gets the match with the evidence beside it, and can put both on the company in your CRM.
+        </p>
+        <p class="text-[0.9375rem] text-muted">
+          A match is a clue, not a verdict. Partners and old blog posts link to competitors too, which is why the evidence stays in view.
+        </p>
         <p class="flex flex-wrap gap-1.5">
-          <ToolChip name="upsert_competitors" />
-          <ToolChip name="update_record" />
+          <ToolChip name="save_icp_profile" />
+          <ToolChip name="analyze_company" />
         </p>
       </div>
-      <CodeBlock lang="json" title="upsert_competitors" label="Arguments" code={rules} />
+      <IncumbentMatches
+        title="already use Quillroute"
+        competitor="Quillroute"
+        matches={[
+          { company: 'Brindlecart', evidence: 'links to quillroute.example', kind: 'link' },
+          { company: 'Fernlight Freight', evidence: 'loads a script from quillroute.example', kind: 'script' },
+          { company: 'Ospreytally', evidence: 'says "Powered by Quillroute"', kind: 'text' },
+        ]}
+      />
     </div>
   </Section>
 
-  <Section tone="muted">
-    <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
-      <IncumbentMatches
-        class="order-last lg:order-first"
-        title="incumbent: Quillroute"
-        competitor="Quillroute"
-        matches={[
-          { account: 'Brindlecart', evidence: 'links to quillroute.example', rule: 'domain' },
-          { account: 'Fernlight Freight', evidence: 'loads resources from quillroute.example', rule: 'domain' },
-          { account: 'Tarnbridge Transport', evidence: 'mentions "Powered by Quillroute"', rule: 'keyword' },
-        ]}
-      />
-      <div class="grid content-start gap-5">
-        <p class="eyebrow">Incumbents</p>
-        <h2 class="h2">Know who they use before the first call</h2>
-        <p>
-          <code class="text-[0.9em] text-fg">capture_company</code> and <code class="text-[0.9em] text-fg">enrich_from_website</code> check your rules as
-          they read a prospect's site. A match goes on the account as an incumbent, with the evidence beside it.
-        </p>
-        <p>
-          It works in both directions. The competitor's dossier lists the accounts where it was found and the open deals that name it.
-        </p>
-        <p class="text-[0.9375rem] text-muted">
-          A match is a lead, not a verdict. Partners and old blog posts link to competitors too, which is why the evidence stays in view.
-        </p>
-      </div>
-    </div>
+  <Section
+    tone="muted"
+    eyebrow="On their own website"
+    title="They publish more than you think"
+    lead="Prices, releases, customers, gaps in the documentation. Your agent reads it, and a monitor looks again tomorrow."
+  >
+    <FeatureList items={reads} cols={2} />
+    <p class="mt-10">
+      <a href="/features/web-scraping/" class="link-arrow">See what scraping and crawling can do <Icon name="arrow-right" size={16} /></a>
+    </p>
   </Section>
 
   <Section
     tone="dark"
     glow
     eyebrow="The prompt"
-    title="One prompt refreshes the battlecard"
-    lead="The built-in competitor_battlecard prompt walks an agent through the whole job, for a new competitor or an old one."
+    title="One prompt builds the battlecard"
+    lead="The built-in competitor_battlecard prompt walks your agent through the whole job. Give it the competitor's website, and run it again when something changes."
   >
     <div class="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
       <Steps steps={steps} />
@@ -197,63 +171,24 @@ const history: FeatureItem[] = [
     </div>
   </Section>
 
-  <Section
-    tone="light"
-    eyebrow="History"
-    title="Old battlecards stay on file"
-    lead="Some battlecards outlive the product they describe. Here, every version keeps its number, its date and the key that wrote it."
-  >
-    <p slot="head"><ToolChip name="save_research" /></p>
-    <FeatureList items={history} cols={2} />
-  </Section>
-
-  <Section
-    tone="muted"
-    eyebrow="Win and loss"
-    title="See where you win, and against whom"
-    lead="Name up to 10 competitors on a deal. When it closes, the competitors report counts it."
-  >
-    <p slot="head" class="flex flex-wrap gap-1.5">
-      <ToolChip name="save_opportunity" />
-      <ToolChip name="get_report" />
-    </p>
-    <ExampleCard title="get_report · competitors" label="Example competitors report">
-      <div class="px-5 pb-2 pt-5">
-        <DataTable
-          class="is-boxed"
-          label="Closed deals by competitor"
-          columns={['Competitor', 'Won', 'Lost', 'Win rate by deals', 'Win rate by amount']}
-          rows={[
-            ['Quillroute', '3 deals · 54,000 EUR', '5 deals · 130,000 EUR', '37.5%', '29.3%'],
-            ['Mosswick Systems', '2 deals · 72,000 EUR', '1 deal · 16,000 EUR', '66.7%', '81.8%'],
-          ]}
-        />
-      </div>
-    </ExampleCard>
-    <p class="mt-8 max-w-prose text-[0.9375rem]">
-      The report covers deals that closed this quarter, unless you give it another range. Each currency is counted on its own. The reason a deal was won
-      or lost lives on the deal, so your agent can read the story behind a number.
-    </p>
-  </Section>
-
   <Section tone="light" width="narrow">
     <div class="grid gap-5">
       <h2 class="h2">What it cannot see</h2>
       <p class="lead">
-        {N} reads what competitors publish. It does not log in to their product, open LinkedIn or run JavaScript, and a competitor that leaves no trace on
-        a website will not be found there.
+        {N} reads what competitors publish. It does not log in to their product or open LinkedIn, and a competitor that leaves no trace on a prospect's
+        website will not be found there.
       </p>
-      {/* STATUS */}
+      {/* STATUS: drop the last sentence once scrape_page and crawl_site work. */}
       <p>
-        It does not judge either. Your agent writes the card. {N} keeps the sources, the revisions and the numbers. It is in early access, and some of
-        the tools behind this page are still being finished.
+        It does not judge either. Your agent writes the card, and you decide what to do with it. {N} is in early access, and some of the tools on this
+        page are still being finished.
       </p>
     </div>
   </Section>
 
   <Section tone="muted" spacing="tight">
     <RelatedLinks
-      paths={['/features/', '/features/signal-monitoring/', '/features/agent-crm/', '/use-cases/gtm-engineering/']}
+      paths={['/features/web-scraping/', '/features/signal-monitoring/', '/features/lead-enrichment/', '/integrations/crm/']}
     />
   </Section>
 

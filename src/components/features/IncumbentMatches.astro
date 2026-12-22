@@ -1,14 +1,13 @@
 ---
-// Example incumbent matches: which prospect, what the website gave away and
-// which detection rule caught it. The evidence text follows the product's own
-// wording. Used on /features/competitive-intelligence/.
+// Example matches: which prospect already uses a competitor, and what on its
+// website gave that away. Used on /features/competitive-intelligence/.
 import Badge from '~/components/Badge.astro';
 import ExampleCard from './ExampleCard.astro';
 
 interface Props {
   title: string;
   competitor: string;
-  matches: Array<{ account: string; evidence: string; rule: 'domain' | 'keyword' | 'technology' }>;
+  matches: Array<{ company: string; evidence: string; kind: string }>;
   caption?: string;
   class?: string;
 }
@@ -16,14 +15,14 @@ interface Props {
 const { title, competitor, matches, caption, class: className } = Astro.props;
 ---
 
-<ExampleCard title={title} label={`Example accounts where ${competitor} was found`} caption={caption} class={className}>
+<ExampleCard title={title} label={`Example companies that use ${competitor}`} caption={caption} class={className}>
   <ul class="matches m-0 list-none p-0" role="list">
     {
       matches.map((m) => (
         <li>
-          <p class="match-account">{m.account}</p>
+          <p class="match-company">{m.company}</p>
           <p class="match-evidence">{m.evidence}</p>
-          <Badge mono>{`${m.rule} rule`}</Badge>
+          <Badge mono>{m.kind}</Badge>
         </li>
       ))
     }
@@ -40,7 +39,7 @@ const { title, competitor, matches, caption, class: className } = Astro.props;
   .matches > li + li {
     border-top: 1px solid var(--border);
   }
-  .match-account {
+  .match-company {
     font-weight: 650;
     line-height: 1.4;
     color: var(--text);

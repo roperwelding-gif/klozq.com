@@ -25,11 +25,11 @@ import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 const N = SITE.name;
 
 const week = [
-  { day: 'Mon', what: 'Source ten companies, watch the best five', how: 'prospect_for_icp, watch_accounts', time: '45 min' },
+  { day: 'Mon', what: 'Ten new companies, the best five in your CRM', how: 'prospect_for_icp, watch_companies', time: '45 min' },
   { day: 'Tue', what: 'Triage what changed overnight', how: 'triage_signals', time: '10 min' },
-  { day: 'Wed', what: 'Triage, then find the right people', how: 'find_people_at_account', time: '30 min' },
+  { day: 'Wed', what: 'Triage, then find the right people', how: 'find_people_at_company', time: '30 min' },
   { day: 'Thu', what: 'Triage', how: 'triage_signals', time: '10 min' },
-  { day: 'Fri', what: 'Log the calls, settle the pipeline', how: 'log_activity, get_report', time: '20 min' },
+  { day: 'Fri', what: 'Log the calls, tidy up the CRM', how: 'the connector of your CRM', time: '20 min' },
 ];
 
 const icpPrompt =
@@ -57,33 +57,33 @@ const routine = [
   {
     when: 'Monday',
     time: '45 minutes',
-    title: 'Source a batch, watch the best',
-    say: 'Find 10 new companies that fit our ICP. Skip any we already have and capture the rest. Put the best five on a list called "This week", with a reason and evidence for each. Then watch those five, pricing pages included.',
-    runs: '`lookup_domains` drops the companies you already have. `capture_company` reads each new site, then stores, enriches and scores the company. `watch_accounts` sets monitors on the five; their first run only takes a baseline.',
+    title: 'Source a batch, keep the best',
+    say: 'Find 10 companies that fit our ICP and are not in our CRM yet. Score them and show me the reasons. Add the best five to the CRM with the reason, the source link and the tag "this week". Then watch those five, pricing pages included.',
+    runs: 'Claude looks in your CRM first. `find_companies` leaves those companies out, `analyze_company` reads each new site and `evaluate_icp` scores it. Claude adds the five you approve, and `watch_companies` starts watching them.',
     decide: 'Which five get your week. Read the reasons first and the websites second.',
   },
   {
     when: 'Tuesday to Thursday',
     time: '10 minutes a day',
     title: 'Triage signals',
-    say: 'What changed since yesterday? Strongest first. Tell me which ones are worth a message today, and why.',
-    runs: '`list_signals` reads the inbox, `get_dossier` adds the history, and `update_signal` marks up to 50 at once as reviewed, actioned or dismissed.',
+    say: 'What changed since yesterday? Strongest first. Check our history with each company in the CRM, tell me which ones are worth a message today, and leave a note with the link on those.',
+    runs: '`list_signals` reads what changed. Claude adds the history from your CRM and leaves a note on the companies that matter. `update_signal` marks the rest as reviewed or dismissed.',
     decide: 'Whether a change is a reason to write, or just news.',
   },
   {
     when: 'Wednesday',
     time: '20 minutes',
     title: 'Find the person',
-    say: 'Who runs platform or engineering at Example Pay? Check their team, press and news pages, and store whoever you find as a lead with the source.',
-    runs: '`fetch_page` reads the public pages. `upsert_leads` stores each person with sources and links them to the account by company domain.',
+    say: 'Who runs platform or engineering at Example Pay? Check their team, press and news pages, and look up a work email. Add the person to the company in our CRM, with the source and whether the email was verified.',
+    runs: '`fetch_page` reads plain pages, and `scrape_page` the ones that load in the browser. Claude checks the CRM for a do-not-contact mark, `find_emails` looks up the address, and the person goes in.',
     decide: 'Who to contact, where, and what to say. You press send.',
   },
   {
     when: 'Friday',
     time: '20 minutes',
-    title: 'Settle the pipeline',
-    say: 'I spoke with two of them, notes below. Log both calls, open a deal for the one that wants a pilot, set next steps, then tell me what moved this week.',
-    runs: '`log_activity` puts each call on the timeline, `save_opportunity` opens the deal, and `get_report` sums up the last seven days of pipeline changes.',
+    title: 'Tidy up the CRM',
+    say: 'I spoke with two of them, notes below. Log both calls in our CRM, open a deal for the one that wants a pilot, and set next steps. Then list the companies from this week that have no next step.',
+    runs: `This one is between Claude and your CRM, through the CRM's own connector. ${N} has no part in it and never sees your deals.`,
     decide: 'The stage, the amount and the date. A deal moves when you say it does.',
   },
 ];
@@ -92,32 +92,32 @@ const session: TerminalLine[] = [
   { kind: 'comment', text: '# Claude Code, Tuesday, 08:40' },
   { kind: 'prompt', text: 'What changed since yesterday? Strongest first.' },
   { kind: 'call', tool: 'list_signals', detail: '6 new · one at strength 4, one at 3, four at 2' },
-  { kind: 'call', tool: 'get_dossier', detail: 'Example Pay · tier A · on the list "This week"' },
+  { kind: 'call', tool: 'your CRM: search', detail: 'Example Pay · tier A · added Monday · no contact yet' },
   {
     kind: 'reply',
     text: 'Example Pay posted 3 new jobs, one of them Head of Platform. Example Books changed its pricing page: there is a new team plan. The other four are routine news.',
   },
   { kind: 'prompt', text: 'I will write to Example Pay today. Keep the pricing one for Friday. Dismiss the rest.' },
   { kind: 'call', tool: 'update_signal ×3', detail: '1 actioned · 1 reviewed · 4 dismissed' },
-  { kind: 'call', tool: 'log_activity', detail: 'task on Example Pay · due today' },
-  { kind: 'reply', text: 'Done. The task is on the Example Pay timeline with a link to the job posting. Want a draft to edit?' },
+  { kind: 'call', tool: 'your CRM: create', detail: 'task on Example Pay · due today' },
+  { kind: 'reply', text: 'Done. The task is in your CRM, with a link to the job posting. Want a draft to edit?' },
 ];
 
 const notes: FeatureItem[] = [
   {
     icon: 'radar',
-    title: 'The inbox filled itself',
-    body: 'Monitors ran on schedule. Claude reads what they found instead of checking five websites again.',
+    title: 'The checking was already done',
+    body: 'Monitors ran on schedule. Claude reads what they found instead of visiting five websites again.',
   },
   {
     icon: 'bell',
     title: 'Noise leaves in one call',
-    body: 'Dismissed signals drop out of the inbox but stay on record.',
+    body: 'Dismissed signals do not come back tomorrow.',
   },
   {
     icon: 'calendar',
     title: 'The follow-up has a home',
-    body: "The task is on the account's timeline, so Friday's session finds it.",
+    body: "The task is in your own CRM, next to the company, so you see it even when Claude is closed.",
   },
 ];
 
@@ -131,8 +131,8 @@ const setup: Step[] = [
     body: 'One request to `POST /v1/api-keys` makes a second key, with `read`, `write` and `web`. Keep the admin key to yourself.',
   },
   {
-    title: 'Connect Claude',
-    body: 'One command in Claude Code, or a custom connector in claude.ai. Then paste the ICP prompt, and Monday can start.',
+    title: 'Connect Claude to both',
+    body: `Add ${N} with one command in Claude Code, or as a custom connector in claude.ai. Add your CRM's own connector next to it. Then paste the ICP prompt, and Monday can start.`,
   },
 ];
 const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
@@ -142,8 +142,8 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
 <BaseLayout>
   <PageHero
     eyebrow="Selling while you build"
-    title="Founder-led sales between releases"
-    lead={`Founder-led sales tends to lose to shipping. Hand the legwork to Claude and the memory to ${N}, and keep the two things that close deals: your judgment and your conversations.`}
+    title="Founder-led sales with an AI agent and your own CRM"
+    lead={`Founder-led sales tends to lose to shipping. Let Claude find new companies with ${N}, score them and put the best in the CRM you already use. You keep the two things that close deals: your judgment and your conversations.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="#routine" variant="secondary">See the weekly routine</Button>
@@ -167,10 +167,10 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
         </div>
         <Prompt text={icpPrompt} />
         <p class="text-body">
-          Every account and lead then gets a score from 0 to 100 and a tier from A to D, or
-          <code class="text-[0.9em] text-fg">insufficient_data</code> when too little is known, recalculated whenever the record is
-          saved. It is arithmetic over your criteria, so the same facts give the same score, and
-          <code class="text-[0.9em] text-fg">evaluate_icp</code> shows the reason behind each part.
+          From then on, <code class="text-[0.9em] text-fg">evaluate_icp</code> gives every company a score from 0 to 100, a tier from A to
+          D and the reason behind each part. When too little is known, it says
+          <code class="text-[0.9em] text-fg">insufficient_data</code> instead of guessing. It is plain arithmetic, so the same facts
+          always give the same score.
         </p>
       </div>
       <ScoreCard name="Example Pay" meta="Payments software, Denmark" score={97} tier="A" parts={parts} others={others} />
@@ -184,8 +184,8 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
         One week of <span class="whitespace-nowrap">founder-led sales,</span> prompt by prompt
       </h2>
       <p class="lead">
-        Paste the prompts as they are, then make them yours. The MCP server also ships its own workflow prompts, which show up in
-        Claude Code as slash commands.
+        Paste the prompts as they are, then make them yours. {N} also comes with prompts of its own, which show up in Claude Code as
+        slash commands.
       </p>
     </div>
     <Routine items={routine} />
@@ -202,18 +202,18 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     tone="light"
     eyebrow="Who does what"
     title="What you hand over, and what stays yours"
-    lead={`Claude reads and writes. ${N} is the lightweight CRM behind it: it fetches, scores, watches and remembers. Neither of them talks to your buyers.`}
+    lead={`Claude does the thinking, ${N} works the web and your CRM keeps the leads. None of them talks to your buyers.`}
   >
     <SplitList
       left={{
         title: `Claude and ${N}`,
         icon: 'check',
         items: [
-          'Read websites, job boards and feeds',
-          'Check which companies you already have',
+                    'Check who is already in your CRM',
+          'Search, scrape and read the web for new companies',
           'Score the fit and show the reasons',
-          'Watch accounts while you are heads down',
-          'Write up calls, tasks and next steps',
+          'Watch companies while you are heads down',
+          'Put companies, people and tasks in your CRM, after you approve',
         ],
       }}
       right={{
@@ -231,12 +231,13 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     {/* STATUS: the second paragraph names what this routine is waiting for. */}
     <Callout title="Worth knowing before you start" class="mt-6">
       <p>
-        {N} can look up a work email, but it does not send anything: writing to people stays with you. LinkedIn is blocked, so people come from
-        public team, press and news pages. Sites that only render in a browser give it little to read.
+        {N} does not send anything: writing to people stays with you. LinkedIn is blocked, so people come from public team, press and
+        news pages. {N} never touches your CRM and does not keep your leads. <a href="/integrations/crm/">See how it works with your CRM</a>.
       </p>
       <p>
-        {N} is in early access. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">capture_company</code>,
-        <code class="text-[0.9em] text-fg">watch_accounts</code>, <code class="text-[0.9em] text-fg">find_emails</code> and job-board monitors, is still being finished.
+        {N} is in early access. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">find_companies</code>,
+        <code class="text-[0.9em] text-fg">find_emails</code>, <code class="text-[0.9em] text-fg">watch_companies</code> and job-board
+        monitors, is still being finished.
       </p>
     </Callout>
   </Section>
@@ -262,12 +263,12 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/use-cases/', '/features/lead-sourcing/', '/features/signal-monitoring/', '/features/agent-crm/']} />
+    <RelatedLinks paths={['/use-cases/', '/integrations/crm/', '/features/lead-sourcing/', '/features/signal-monitoring/']} />
   </Section>
 
   <CTABand
     title="Keep selling while you build"
-    lead={`${N} is in early access. Tell us who you sell to and which agent you use, and we reply by email when a place opens.`}
+    lead={`${N} is in early access. Tell us which agent and which CRM you use, and we reply by email when a place opens.`}
     secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
   />
 </BaseLayout>

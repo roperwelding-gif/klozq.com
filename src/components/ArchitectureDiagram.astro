@@ -1,5 +1,5 @@
 ---
-// The service at a glance: the reader's agents on the left, the product in
+// The service at a glance: the reader's agents and CRM on the left, the product in
 // the middle (its makers build it and run it in their own AWS account, never
 // in the reader's), the public web on the right. Plain HTML, so it reflows on
 // phones and reads in order with a screen reader. Facts follow the product
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const {
-  caption = `A simplified view. ${SITE.name} runs everything in the middle. Your side is an agent, an address and an API key.`,
+  caption = `A simplified view. ${SITE.name} takes care of everything in the middle. Your agent and your CRM stay yours.`,
   class: className,
 } = Astro.props;
 
@@ -25,28 +25,32 @@ interface Node {
   note: string;
 }
 
-const agents = ['Claude Code', 'claude.ai and Claude Desktop', 'Claude API (MCP connector)', 'Any agent framework'];
+const agents = ['Claude Code', 'claude.ai and Claude Desktop', 'Claude API', 'Any other agent'];
 const core: Node[] = [
   { icon: 'gateway', name: 'API Gateway', note: 'One entrance for MCP and REST, with a throttle' },
   { icon: 'bolt', name: 'API Lambda', note: 'Checks the key, then runs the tool' },
 ];
 const data: Node[] = [
-  { icon: 'database', name: 'DynamoDB', note: 'Records, their sources and the change log' },
-  { icon: 'bucket', name: 'S3', note: 'Page snapshots and research' },
-  { icon: 'queue', name: 'SQS', note: 'Queues for jobs and monitor runs' },
+  { icon: 'database', name: 'DynamoDB', note: 'ICP profiles, monitors, signals and crawls' },
+  { icon: 'bucket', name: 'S3', note: 'Copies of the pages it read, for 30 days' },
+  { icon: 'queue', name: 'SQS', note: 'Queues for crawls and monitor runs' },
   { icon: 'radar', name: 'Scheduled workers', note: 'Fetch pages, compare them, raise signals' },
 ];
-const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Web search, when switched on'];
+const web = ['Company websites', 'Lists and directories', 'Job boards', 'News and feeds', 'PDF and Office files'];
 ---
 
 <figure class:list={['arch', className]}>
   <div class="arch-grid">
     <div class="arch-col">
-      <p class="arch-label">Your agents</p>
+      <p class="arch-label">Your agent</p>
       <ul class="arch-list" role="list">
         {agents.map((a) => <li>{a}</li>)}
       </ul>
-      <p class="arch-aside">They run where they run today. Each one sends an API key, and the key's scopes decide which tools it sees.</p>
+      <p class="arch-label arch-second">Your CRM</p>
+      <ul class="arch-list" role="list">
+        <li>Any CRM your agent can reach</li>
+      </ul>
+      <p class="arch-aside">Your agent reads and fills the CRM through the CRM's own connector. {SITE.name} has no line to it.</p>
     </div>
 
     <div class="arch-link">
@@ -99,7 +103,7 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Web search
     </div>
 
     <div class="arch-link">
-      <span>Safe fetching</span>
+      <span>Search, scrape, crawl</span>
       <Icon name="arrow-right" size={18} class="arch-arrow" />
     </div>
 
@@ -175,6 +179,9 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Web search
     font-size: 0.6875rem;
     letter-spacing: 0.04em;
     color: var(--accent-text);
+  }
+  .arch-second {
+    margin-top: 0.25rem;
   }
   .arch-list {
     display: grid;

@@ -1,6 +1,6 @@
 ---
-// The five jobs side by side on /features/: what you ask for, what lands on
-// the record, and the tools that do it. One row per feature page.
+// The five jobs side by side on /features/: what you ask for, what your agent
+// gets back, and the tools that do it. One row per feature page.
 import Icon from '~/components/Icon.astro';
 import ToolChip from '~/components/ToolChip.astro';
 import type { NavItem } from '~/data/nav';
@@ -9,8 +9,8 @@ export interface Job {
   page: NavItem;
   /** What you ask your agent to do. */
   ask: string;
-  /** What ends up stored. */
-  lands: string;
+  /** What the tools return to the agent. */
+  back: string;
   tools: string[];
 }
 
@@ -24,7 +24,7 @@ const { jobs, class: className } = Astro.props;
 
 <ul class:list={['jobs m-0 list-none p-0', className]} role="list">
   {
-    jobs.map(({ page, ask, lands, tools }) => (
+    jobs.map(({ page, ask, back, tools }) => (
       <li class="job">
         <div class="job-name">
           {page.icon && (
@@ -48,8 +48,8 @@ const { jobs, class: className } = Astro.props;
             <dd class="text-fg">{ask}</dd>
           </div>
           <div>
-            <dt>What lands on the record</dt>
-            <dd>{lands}</dd>
+            <dt>What comes back</dt>
+            <dd>{back}</dd>
           </div>
         </dl>
         <p class="job-tools">

@@ -17,13 +17,15 @@ interface Props {
   widths?: string[];
   /** Turn rows into cards on phones (default). Set false for short columns that fit. */
   stack?: boolean;
+  /** On phones, put the cells of a row side by side without labels. For short cells that explain themselves. */
+  compact?: boolean;
   class?: string;
 }
 
-const { label, columns, rows, widths, stack = true, class: className } = Astro.props;
+const { label, columns, rows, widths, stack = true, compact = false, class: className } = Astro.props;
 ---
 
-<table class:list={['data-table', stack && 'is-stacking', className]} role="table" aria-label={label}>
+<table class:list={['data-table', stack && 'is-stacking', compact && 'is-compact', className]} role="table" aria-label={label}>
   {
     widths && (
       <colgroup>
@@ -163,7 +165,18 @@ const { label, columns, rows, widths, stack = true, class: className } = Astro.p
     .data-table.is-stacking tbody th :global(code) {
       font-size: 1rem;
     }
-    .data-table.is-stacking td[data-label]::before {
+    .data-table.is-compact tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.875rem;
+      padding: 0.9375rem 0;
+    }
+    .data-table.is-compact tbody th {
+      flex-basis: 100%;
+      font-size: 1rem;
+    }
+    .data-table.is-stacking:not(.is-compact) td[data-label]::before {
       content: attr(data-label);
       display: block;
       margin-bottom: 0.125rem;

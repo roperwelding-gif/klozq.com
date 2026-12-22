@@ -45,8 +45,8 @@ const clauses = [
     id: 'your-use',
     title: 'What you are responsible for',
     body: `<p>We host and run ${N}. You connect your agents to it with API keys. Anyone who holds a key can do what its scopes allow, so keep your keys safe.</p>
-      <p>You decide who gets a key, what your agents store, which websites they visit and whom you contact. You are responsible for those choices, and for following the laws and terms that apply to them. If your agents store details about people, you need a lawful reason to hold them.</p>
-      <p>Because we run the service, the people who run it can technically reach what is stored in it. The <a href="/privacy/#service">privacy policy</a> says more about that data.</p>`,
+      <p>You decide who gets a key, which websites your agents read, what goes into your CRM and whom you contact. You are responsible for those choices, and for following the laws and terms that apply to them. If your agents collect details about people, you need a lawful reason to use them.</p>
+      <p>${N} does not store the leads it finds. It does keep some data so that it can work, such as your ICP profiles, and the people who run the service can technically reach that. The <a href="/privacy/#service">privacy policy</a> says more.</p>`,
   },
   {
     id: 'fair-use',
@@ -62,7 +62,7 @@ const clauses = [
   {
     id: 'trademarks',
     title: 'Names and trademarks',
-    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn and the other names on this website belong to their owners. We use them to say what ${N} runs on, what it works with and what it leaves alone.</p>
+    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn, the names of CRMs and the other names on this website belong to their owners. We use them to say what ${N} runs on, what it works with and what it leaves alone.</p>
       <p>None of these companies sponsors or endorses ${N}. The ${N} name, and the text and design of this website, are ours.</p>`,
   },
   {
@@ -79,14 +79,14 @@ const clauses = [
     id: 'liability',
     title: 'Limits on our liability',
     body: `<p>The website, the service and anything else you receive through early access come as they are, without warranties of any kind, as far as the law allows.</p>
-      <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and what other companies charge you, such as the provider of your AI model.</p>
+      <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and what other companies charge you, such as the providers of your AI model and your CRM.</p>
       <p>There are kinds of liability that the law does not let anyone limit. Nothing here tries to.</p>${LEGAL.governingLaw ? `
       <p>The law of ${LEGAL.governingLaw} applies to these terms.</p>` : ''}`,
   },
   {
     id: 'privacy',
     title: 'Your details',
-    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the early access form sends, who handles it and how long we keep it. It also says where the data your agents store sits, and who can reach it.</p>`,
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the early access form sends, who handles it and how long we keep it. It also says what the ${N} service keeps, what it does not, and who can reach it.</p>`,
   },
   {
     id: 'changes',

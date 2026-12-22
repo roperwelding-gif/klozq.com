@@ -14,12 +14,14 @@ import { tool } from './tools';
 /** Tools in the design that the product does not offer yet. */
 export const PENDING_TOOLS: readonly string[] = [
   'find_companies',
+  'scrape_page',
+  'map_site',
+  'crawl_site',
+  'get_crawl',
   'find_emails',
-  'capture_company',
-  'enrich_from_website',
-  'watch_accounts',
-  'convert_lead',
-  'erase_person',
+  'get_icp_profile',
+  'watch_companies',
+  'list_monitors',
 ];
 
 type MonitorKind = 'page' | 'feed' | 'jobs' | 'search' | 'website';

@@ -1,11 +1,14 @@
 ---
-// Tool calls as an ordered set of panels: what to give each tool and what
-// comes back. Used on /features/lead-sourcing/.
+// An ordered set of steps as panels: what goes in, what comes back, and who does
+// it: one or more tools, or the reader's own CRM. Used on
+// /features/lead-sourcing/.
+import Badge from '~/components/Badge.astro';
 import ToolChip from '~/components/ToolChip.astro';
 import { rich } from '~/lib/text';
 
 interface Props {
-  calls: Array<{ title: string; tool: string; give: string; get: string }>;
+  /** Leave `tools` out for a step the agent takes in the reader's CRM. */
+  calls: Array<{ title: string; tools?: string[]; give: string; get: string }>;
   class?: string;
 }
 
@@ -22,16 +25,18 @@ const { calls, class: className } = Astro.props;
           </span>
           <div class="grid content-start justify-items-start gap-2">
             <h3 class="h3">{c.title}</h3>
-            <ToolChip name={c.tool} />
+            <p class="flex flex-wrap gap-1.5">
+              {c.tools ? c.tools.map((name) => <ToolChip name={name} />) : <Badge tone="accent">your CRM</Badge>}
+            </p>
           </div>
         </div>
         <dl class="call-io">
           <div>
-            <dt>Give it</dt>
+            <dt>Goes in</dt>
             <dd set:html={rich(c.give)} />
           </div>
           <div>
-            <dt>Get back</dt>
+            <dt>Comes back</dt>
             <dd set:html={rich(c.get)} />
           </div>
         </dl>

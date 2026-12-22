@@ -1,7 +1,6 @@
 ---
 // How much of the tool list each suggested key preset can see: one mark per
-// tool, always in the same order (read, web, write, web and write, delete,
-// admin), filled when the preset's scopes cover the tool. Everything is
+// tool, always in the same order (read, web, write, web and write), filled when the preset's scopes cover the tool. Everything is
 // counted from src/data/tools.ts.
 import Badge from '../Badge.astro';
 import { SITE } from '~/data/site';
@@ -15,7 +14,8 @@ const { class: className } = Astro.props;
 const ordered = toolsByScopeSet().flatMap((bucket) => bucket.tools);
 const presets = SCOPE_PRESETS.map((preset) => {
   const marks = ordered.map((t) => ({ name: t.name, on: t.scopes.every((s) => preset.scopes.includes(s)) }));
-  return { ...preset, marks, count: marks.filter((m) => m.on).length };
+  // No tool needs the admin scope: it is for managing keys, over REST.
+  return { ...preset, admin: preset.scopes.includes('admin'), marks, count: marks.filter((m) => m.on).length };
 });
 ---
 
@@ -27,7 +27,7 @@ const presets = SCOPE_PRESETS.map((preset) => {
           <div class="meter-head">
             <span class="meter-name">{p.name}</span>
             <span class="meter-count">
-              <strong>{p.count}</strong> of {TOOLS.length} tools
+              <strong>{p.count}</strong> of {TOOLS.length} tools{p.admin && ', and your API keys'}
             </span>
           </div>
           <div class="meter-bar" aria-hidden="true">
@@ -46,8 +46,8 @@ const presets = SCOPE_PRESETS.map((preset) => {
     }
   </ul>
   <figcaption class="meters-note">
-    One mark per tool, filled when the key can see it. The counts include <code>web_search</code>, which is listed only while
-    {SITE.name}'s own search is switched on.
+    One mark per tool, filled when the key can see it. The counts include <code>find_companies</code> and <code>web_search</code>, which are
+    listed only while {SITE.name}'s own search is switched on.
   </figcaption>
 </figure>
 

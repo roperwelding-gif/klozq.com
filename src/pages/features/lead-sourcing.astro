@@ -1,18 +1,18 @@
 ---
 // Lead sourcing. Primary keyword: "AI lead sourcing" (src/data/seo/features.ts).
-// Sources of truth: docs/DESIGN.md sections 5.7, 5.8, 6.5, 6.6, 6.8, 10.4 and
-// 14.6, and src/modules/{records,leads,lists,web} in the product repository.
+// Tool and prompt facts come from src/data/tools.ts; the rest is backed by the
+// product's plan (docs/BUILD-PLAN.md in the product repository).
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import Grid from '~/components/Grid.astro';
+import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
-import ToolChip from '~/components/ToolChip.astro';
 import CallPanels from '~/components/features/CallPanels.astro';
 import EvidenceList from '~/components/features/EvidenceList.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
@@ -24,62 +24,78 @@ const N = SITE.name;
 const session: TerminalLine[] = [
   {
     kind: 'prompt',
-    text: 'Find 20 logistics software companies in Germany and the Netherlands that fit our ICP. Shortlist the best ones.',
+    text: 'Find 20 logistics software companies in Germany and the Netherlands that are not in HubSpot yet. Add the ones that fit.',
   },
-  { kind: 'call', tool: 'find_companies', detail: '34 found · 14 you already have, left out' },
-  { kind: 'call', tool: 'capture_company ×20', detail: '19 created · 1 blocked by robots.txt' },
-  { kind: 'call', tool: 'save_list', detail: '"DE and NL, first calls" created' },
-  { kind: 'call', tool: 'update_list_members', detail: '11 added, each with a reason and evidence' },
+  { kind: 'call', tool: 'your CRM: search', detail: 'logistics, DE and NL · 14 companies' },
+  { kind: 'call', tool: 'find_companies', detail: '20 new · your 14 left out' },
+  { kind: 'call', tool: 'analyze_company ×20', detail: '19 profiles · 1 ruled out by robots.txt' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '19 scored · 4 in tier A · 7 in tier B' },
+  { kind: 'call', tool: 'your CRM: create', detail: '11 companies · score, reason and source on each' },
   {
     kind: 'reply',
-    text: 'Nineteen new accounts: 4 in tier A, 7 in B, 5 in C, 1 in D, and 2 that publish too little to score. The A and B tiers are on the list. One site does not allow crawling, so I left it alone.',
+    text: 'Eleven new companies are in HubSpot: 4 in tier A and 7 in tier B. Six did not fit and two publish too little to score, so I left those out. One site does not allow crawlers.',
   },
 ];
 
-const questions = [
-  { q: 'Do we have it already?', a: 'Looked up before any work is done.' },
-  { q: 'What does it do?', a: 'Read from its own website, with a snapshot of every page used.' },
-  { q: 'Does it fit?', a: 'Scored against your ideal customer profile, from tier A to D. Too little data gets its own answer, not a guess.' },
-  { q: 'Why is it on the list?', a: 'A reason and the evidence, stored with it.' },
+const checks = [
+  {
+    q: 'It looks in the CRM first',
+    a: `Your agent collects the websites of the companies you have and hands them to ${N} as a list to leave out. The list is used for that one search and not kept.`,
+  },
+  {
+    q: 'Very large CRM? The other way around',
+    a: `${N} finds, your agent checks each company in the CRM, and asks for more until there are enough new ones.`,
+  },
+  {
+    q: 'You decide who counts',
+    a: 'Leave out everyone in the CRM, or only customers and open deals. Just say so.',
+  },
 ];
 
 const calls = [
   {
-    title: 'Find who fits',
-    tool: 'find_companies',
+    title: 'See who you have',
     give: 'A sentence from you: the kind of company, the place, whatever else matters.',
-    get: 'New companies with their websites, without the ones you have, your competitors and directory sites. An agent that searches the web itself, like Claude, can do this step on its own.',
+    get: 'The companies already in your CRM. Your agent looks them up through the connector of the CRM itself.',
   },
   {
-    title: 'Skip what you have',
-    tool: 'lookup_domains',
-    give: 'Whatever your agent found with its own search. It passes the websites along; you never type one.',
-    get: 'The clean domain for each, and the account or competitor that already holds it. Accounts come with their lifecycle stage and ICP tier. Alias domains count, and archived accounts are flagged.',
+    title: 'Find who is missing',
+    tools: ['find_companies'],
+    give: 'The same sentence, or your ICP profile, and the companies to leave out.',
+    get: 'New companies with a website, a short description and the source. Your competitors and directory sites are left out too.',
   },
   {
-    title: 'Capture what is new',
-    tool: 'capture_company',
-    give: 'One domain or URL, and a list to put it on if you like.',
-    get: 'A stored account with its score, open roles, top technologies, key pages and incumbents. New companies start as candidates.',
+    title: 'Read their websites',
+    tools: ['analyze_company'],
+    give: 'The website of each new company.',
+    get: 'What it does, how to reach it, the tools it uses, its open roles, and which of your competitors it already works with.',
   },
   {
-    title: 'Add the people',
-    tool: 'upsert_leads',
-    give: 'Up to 25 people per call, with a title, the company domain and where you found them.',
-    get: 'A status for each person. Matching runs on email, LinkedIn URL, or name and company domain, so a second pass updates people instead of repeating them. Each lead links to its company\'s account by domain.',
+    title: 'Keep the ones that fit',
+    tools: ['evaluate_icp'],
+    give: 'Up to 25 companies or people per call.',
+    get: 'A score from 0 to 100, a tier, and a reason for every criterion. Too little data gets its own answer, not a guess.',
+  },
+  {
+    title: 'Find the right people',
+    tools: ['fetch_page', 'find_emails'],
+    give: 'The roles you want to talk to.',
+    get: 'Names and titles from public team pages, and a work email that says whether it was verified. Your agent checks do-not-contact in the CRM first.',
+  },
+  {
+    title: 'Put the best in your CRM',
+    give: 'Your go-ahead. Claude asks before it writes, unless you allowed it.',
+    get: 'The company and the person in your CRM, each with the score, the reason and the source link.',
   },
 ];
 
-const analysis = [
-  { term: 'Identity', text: 'Name, description and links to social profiles' },
-  { term: 'Contact points', text: 'The address, phone numbers and linked email addresses, plus shared mailboxes such as sales@ in the text' },
-  { term: 'Size', text: 'Founding year and headcount, when the site states them' },
-  { term: 'Technologies', text: 'Analytics, CRM, chat, CMS and other tools it can recognize' },
-  { term: 'Key pages', text: 'Pricing, careers, customers, docs, changelog and more' },
-  { term: 'Feeds', text: 'RSS and Atom feeds you can monitor later' },
-  { term: 'Hiring', text: 'Open roles by department, from public job boards' },
-  { term: 'Incumbents', text: 'Your competitors, when the site gives them away' },
-  { term: 'Snapshots', text: 'A dated copy of each page, kept for 365 days' },
+const places = [
+  { term: 'A search', text: '`find_companies` turns your sentence into a list of new companies' },
+  { term: "Your agent's own search", text: "Claude can search the web itself, and the rest works the same" },
+  { term: 'Exhibitor lists', text: 'Every company at a trade fair, scraped into rows with a name and a website' },
+  { term: 'Directories', text: 'Member lists, marketplaces and "find a dealer" pages, with their filters and "load more" buttons' },
+  { term: 'Partner and customer pages', text: 'The companies someone else is proud to work with' },
+  { term: 'Files', text: 'A PDF, a spreadsheet or a CSV that a trade body publishes' },
 ];
 
 const prompts = [
@@ -88,21 +104,22 @@ const prompts = [
     title: 'Find companies that fit',
     steps: [
       'Read your ICP profile',
-      'Search for candidates and collect their domains',
-      'Drop the ones you already have',
-      'Capture, enrich and score the rest',
-      'Shortlist the best, with reasons and evidence',
+      'Look up who is already in your CRM',
+      'Find new companies, without them',
+      'Analyze and score each one',
+      'Offer to add the best to your CRM',
     ],
     options: 'Ask for 1 to 50 companies (10 by default), a region, or a different profile.',
   },
   {
-    name: 'find_people_at_account',
+    name: 'find_people_at_company',
     title: 'Find the people at one of them',
     steps: [
-      'Open the account and the people already stored',
       'Read its public team, leadership and press pages',
-      'Store each person as a lead, with a title and sources',
-      'Report who was found and what was skipped',
+      'Pick the people who match your personas',
+      'Check do-not-contact in your CRM',
+      'Look up their work emails',
+      'Report who was found, with the page that names them',
     ],
     options: 'Name the roles you want, or let it use the personas in your ICP profile.',
   },
@@ -120,9 +137,9 @@ const limits: FeatureItem[] = [
     body: 'LinkedIn is blocked, nothing behind a login is read, and robots.txt is always honored.',
   },
   {
-    icon: 'code',
-    title: 'Run JavaScript',
-    body: 'Pages are read as HTML. A site that only renders in a browser gives up very little.',
+    icon: 'database',
+    title: 'Keep your leads',
+    body: `The companies and people go to your agent. ${N} has no copy, and it never logs in to your CRM.`,
   },
   {
     icon: 'search',
@@ -135,8 +152,8 @@ const limits: FeatureItem[] = [
 <BaseLayout>
   <PageHero
     eyebrow="Lead sourcing"
-    title="AI lead sourcing that starts with one sentence"
-    lead={`Say who you are looking for. Your agent searches the web and finds them. ${N} skips the companies you already have, reads the website of each new one, and keeps it with a score, its sources and a reason to be on the list.`}
+    title="AI lead sourcing, without the ones already in your CRM"
+    lead={`Say who you are looking for. Your agent checks who you have, and ${N} finds the companies you do not. It reads and scores each one, and the best go into your CRM with the source.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/blog/source-b2b-leads-with-claude/" variant="secondary">Read the step-by-step guide</Button>
@@ -146,16 +163,22 @@ const limits: FeatureItem[] = [
   <Section tone="light">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">The gap</p>
-        <h2 class="h2">Your agent finds them. {N} remembers them.</h2>
+        <p class="eyebrow">New companies only</p>
+        <h2 class="h2">Your CRM already knows who to skip</h2>
         <p class="lead">
-          Claude is good at searching the web. Left alone, it will find the same company on Monday and again on Thursday, and be delighted both times.
+          A list of leads is worth little when half of them are customers already. So every search starts with a look in your CRM.
         </p>
-        <p>So every company answers four questions before it reaches your list.</p>
+        <p>
+          It works with any CRM your agent can reach, such as HubSpot, Salesforce or Pipedrive. {N} never sees the CRM itself, only the websites to
+          leave out.
+        </p>
+        <p>
+          <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM <Icon name="arrow-right" size={16} /></a>
+        </p>
       </div>
       <ol class="questions m-0 list-none p-0" role="list">
         {
-          questions.map((item) => (
+          checks.map((item) => (
             <li>
               <h3 class="h3">{item.q}</h3>
               <p class="text-[0.9375rem] leading-relaxed text-body">{item.a}</p>
@@ -168,71 +191,64 @@ const limits: FeatureItem[] = [
 
   <Section
     tone="muted"
-    eyebrow="The calls"
-    title="From one sentence to a shortlist"
-    lead="You type the first line. Your agent makes the calls, and each one says what happened to every company in it."
+    eyebrow="Step by step"
+    title="From one sentence to your CRM"
+    lead="You type the first line and approve the last step. Your agent does the rest."
   >
     <CallPanels calls={calls} />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      The <a href="/features/lead-enrichment/">lead enrichment page</a> shows everything the analysis reads and how the score works.
+    </p>
   </Section>
 
   <Section
     tone="light"
-    eyebrow="The analysis"
-    title="What a capture reads"
-    lead="It starts at the homepage, reads up to four key pages (pricing, about, careers and customers come first) and checks the company's public job board."
+    eyebrow="Where they come from"
+    title="Any public list is a source"
+    lead="The best prospects are often on a page somebody else keeps up to date. Give your agent the link, and scrape_page turns it into rows."
   >
-    <SpecGrid items={analysis} />
-    <p class="mt-8 max-w-prose text-[0.9375rem]">
-      If time runs out, you get what was read so far, marked <code class="text-[0.9em] text-fg">complete: false</code>. The
-      <a href="/features/lead-enrichment/">lead enrichment page</a> covers how scores work and how to add data from elsewhere.
+    <SpecGrid items={places} />
+    <p class="mt-8">
+      <a href="/features/web-scraping/" class="link-arrow">See what scraping and crawling can do <Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
   <Section tone="dark" glow>
     <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="grid content-start gap-5">
-        <p class="eyebrow">Lists</p>
-        <h2 class="h2">A list that remembers why</h2>
+        <p class="eyebrow">The shortlist</p>
+        <h2 class="h2">Every company arrives with a reason</h2>
         <p>
-          In a month, nobody will recall why a company was picked. The list will. Give each member a reason, up to five evidence links and a score of
-          your own. Read them back with <code class="whitespace-nowrap text-[0.9em] text-fg">GET /v1/lists/&#123;id&#125;/members</code>. There is no MCP tool for that yet.
+          In a month, nobody will recall why a company was picked. Your CRM will. The reason, the score and the links that back it up go in with the
+          company, so whoever calls knows how to start.
         </p>
-        <p>
-          Point the evidence at a snapshot, and it still opens after the page has changed, for 365 days. If your agent read a page with its own tools,
-          <code class="text-[0.9em] text-fg">save_page</code> keeps a copy to cite. A list holds one type of record: accounts, leads, contacts or
-          competitors.
-        </p>
-        <p class="flex flex-wrap gap-1.5">
-          <ToolChip name="save_list" />
-          <ToolChip name="update_list_members" />
-          <ToolChip name="save_page" />
-        </p>
+        <p>And because your agent looked in the CRM first, they are companies you did not have.</p>
       </div>
       <EvidenceList
-        title="3 of 8 members"
-        listName="Trade show, first calls"
-        criteria="Tier A and B, met in November"
+        title="3 of 11, ready for your CRM"
+        listName="Logistics software, DE and NL"
+        criteria="Tier A and B, not in the CRM yet"
         members={[
           {
             name: 'Fernlight Freight',
             fit: 'tier A · 86',
             reason: 'Plans docks in spreadsheets, and says so in a job ad.',
-            evidence: [{ url: 'fernlight.example/careers/dock-planner', note: 'snapshot kept' }],
+            evidence: [{ url: 'fernlight.example/careers/dock-planner', note: '22 December' }],
           },
           {
             name: 'Ospreytally',
             fit: 'tier A · 81',
             reason: 'Opened a second warehouse in October. New operations lead.',
             evidence: [
-              { url: 'ospreytally.example/news/second-site', note: 'snapshot kept' },
-              { url: 'ospreytally.example/team', note: 'snapshot kept' },
+              { url: 'ospreytally.example/news/second-site', note: '22 December' },
+              { url: 'ospreytally.example/team', note: '22 December' },
             ],
           },
           {
             name: 'Brindlecart',
             fit: 'tier B · 74',
-            reason: 'Bigger than our usual customer, but six roles are open.',
-            evidence: [{ url: 'brindlecart.example/careers', note: 'snapshot kept' }],
+            reason: 'Bigger than your usual customer, but six roles are open.',
+            evidence: [{ url: 'brindlecart.example/careers', note: '22 December' }],
           },
         ]}
       />
@@ -266,7 +282,7 @@ const limits: FeatureItem[] = [
     </Grid>
   </Section>
 
-  {/* STATUS: the lead says that some sourcing tools are unfinished. */}
+  {/* STATUS: the lead says that some sourcing tools are unfinished; drop that sentence once find_companies, scrape_page and find_emails work. */}
   <Section
     tone="muted"
     eyebrow="Limits"
@@ -278,13 +294,13 @@ const limits: FeatureItem[] = [
 
   <Section tone="light" spacing="tight">
     <RelatedLinks
-      paths={['/features/', '/features/lead-enrichment/', '/blog/source-b2b-leads-with-claude/', '/use-cases/founder-led-sales/']}
+      paths={['/integrations/crm/', '/features/web-scraping/', '/features/lead-enrichment/', '/use-cases/founder-led-sales/']}
     />
   </Section>
 
   <CTABand
-    title="Build a list you can explain"
-    lead={`${N} is in early access, and there is nothing to install. Tell us who you sell to and how you find them today.`}
+    title="Fill your CRM with companies you do not know yet"
+    lead={`${N} is in early access, and there is nothing to install. Tell us who you sell to and which CRM you use.`}
   />
 </BaseLayout>
 

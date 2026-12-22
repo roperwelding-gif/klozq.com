@@ -1,0 +1,423 @@
+---
+// Web scraping and crawling. Primary keyword: "web scraping and crawling"
+// (src/data/seo/features.ts). Tool names and scopes come from src/data/tools.ts.
+// The request and response shapes are the product's own (docs/BUILD-PLAN.md in
+// the product repository); change them here when they change there. Who loads
+// the pages that need a browser is named on /security/ and /privacy/ only.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Steps from '~/components/Steps.astro';
+import Terminal from '~/components/Terminal.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import { SITE } from '~/data/site';
+import { isPending } from '~/data/status';
+import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+const session: TerminalLine[] = [
+  {
+    kind: 'prompt',
+    text: 'Here is the exhibitor list of a trade fair: tradefair.example/exhibitors. Add the ones worth a call to HubSpot, but skip who is already in there.',
+  },
+  { kind: 'call', tool: 'scrape_page', detail: 'clicked "load more" to the end · 38 rows: name, website, hall' },
+  { kind: 'call', tool: 'your CRM: search', detail: '38 domains · 12 already there' },
+  { kind: 'call', tool: 'analyze_company ×26', detail: '25 profiles · 1 ruled out by robots.txt' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '25 scored · 7 in tier A' },
+  { kind: 'call', tool: 'your CRM: create', detail: '7 companies · score, reason and source on each' },
+  {
+    kind: 'reply',
+    text: 'Seven exhibitors are new in HubSpot, all in tier A, each with a link back to the list. Twelve were there already. One site does not allow crawlers, so I left it alone.',
+  },
+];
+
+const onePage: FeatureItem[] = [
+  {
+    icon: 'window',
+    title: 'Opens it in a real browser',
+    body: 'JavaScript runs. It waits until the page has loaded, for a set time, or until an element you name appears.',
+  },
+  {
+    icon: 'bolt',
+    title: 'Clicks, types and scrolls first',
+    body: 'For "load more" buttons, tabs, filters and search boxes on public pages. Then it reads what they show.',
+  },
+  {
+    icon: 'grid',
+    title: 'Turns a list into rows',
+    body: 'Name the fields and point at them with CSS selectors. A table or a list comes back as rows of data.',
+  },
+  {
+    icon: 'file',
+    title: 'Keeps only the content',
+    body: 'Menus, footers, ads, cookie banners and pop-ups are left out. You can include or leave out any part yourself.',
+  },
+  {
+    icon: 'book',
+    title: 'Reads PDF and Office files',
+    body: 'PDF, scanned ones too, Word, Excel, PowerPoint, CSV and EPUB all become markdown.',
+  },
+  {
+    icon: 'layers',
+    title: 'Looks inside frames',
+    body: 'A job board or a table embedded from somewhere else is read along with the page around it.',
+  },
+  {
+    icon: 'globe',
+    title: 'Visits from another country',
+    body: 'See the page as a visitor from the country and in the language you choose, on a desktop or a phone.',
+  },
+  {
+    icon: 'search',
+    title: 'Brings the page details',
+    body: 'Title, description, language, author, headings, canonical address, structured data and status code.',
+  },
+  {
+    icon: 'clock',
+    title: 'Has a fast lane',
+    body: 'A plain page does not need a browser. `fetch_page` reads it quickly as clean markdown.',
+  },
+];
+
+const formats = [
+  { term: '`markdown`', text: 'Clean text with its headings, lists and tables. What most agents want' },
+  { term: '`fields`', text: 'Your own fields, picked with CSS selectors, as rows of data' },
+  { term: '`contacts`', text: 'The email addresses, phone numbers and other contact details the page publishes' },
+  { term: '`links`', text: 'Every link, with its text' },
+  { term: '`product`', text: 'Title, price, availability and variants from a product page' },
+  { term: '`screenshot`', text: 'What you see, the full page or one element' },
+  { term: '`images`', text: 'The images on the page' },
+  { term: '`html`', text: 'The cleaned HTML, without the clutter' },
+  { term: '`rawHtml`', text: 'The HTML exactly as the page has it' },
+];
+
+const crawlSteps: Step[] = [
+  {
+    title: 'List the pages',
+    body: 'See what a site has before you read it, or only the pages that match a word such as "pricing".',
+    tools: ['map_site'],
+  },
+  {
+    title: 'Start the crawl',
+    body: 'Give it one address. It finds the rest through the sitemap and the links. Or hand it a list of pages.',
+    tools: ['crawl_site'],
+  },
+  {
+    title: 'Read along',
+    body: 'It runs in the background. See how far it is, the pages as they come in, the ones that failed and the ones robots.txt rules out.',
+    tools: ['get_crawl'],
+  },
+  {
+    title: 'Stop when you have enough',
+    body: 'Any time. The pages it has read so far are still yours to use.',
+  },
+];
+
+const crawlSession: TerminalLine[] = [
+  { kind: 'prompt', text: 'What has Quillroute shipped this quarter? Read their changelog.' },
+  { kind: 'call', tool: 'map_site', detail: 'quillroute.example · "changelog" · 14 pages' },
+  { kind: 'call', tool: 'crawl_site', detail: 'only /changelog/ · up to 20 pages · running' },
+  { kind: 'call', tool: 'get_crawl', detail: 'completed · 13 pages read · 1 ruled out by robots.txt' },
+  {
+    kind: 'reply',
+    text: 'Three releases matter for us: live tracking in October, a public API in November and a ten-vehicle minimum in December. Each one links to its changelog page.',
+  },
+];
+
+const crawlOptions = [
+  { term: 'How much', text: 'The page limit, and how many links deep it goes' },
+  { term: 'Which paths', text: 'The ones to include and the ones to skip' },
+  { term: 'How wide', text: 'One section, the whole domain, or its subdomains too' },
+  { term: 'Other sites', text: 'Follow links to other sites one step, and no further' },
+  { term: 'Query strings', text: 'Count addresses that differ only after the ? as one page' },
+  { term: 'Pace', text: 'A pause between pages, and how many to read at once' },
+];
+
+const uses = [
+  { term: 'Exhibitor lists', text: 'Every company at a trade fair, with its website and hall' },
+  { term: 'Directories', text: 'Member lists and partner pages, as rows you can score' },
+  { term: 'Customer pages', text: 'Who a competitor already sells to' },
+  { term: 'Careers pages', text: 'Open roles that only load in a browser' },
+  { term: 'Pricing pages', text: 'Every tab, monthly and yearly' },
+  { term: 'PDF price lists', text: 'The numbers as text, scanned pages too' },
+  { term: 'Changelogs and docs', text: 'What a competitor shipped, and what it cannot do yet' },
+  { term: 'A whole website', text: "A prospect's site, read before the call" },
+];
+
+const calls = [
+  ['Read a plain page, fast', { tools: ['fetch_page'] }, '`POST /v1/web/fetch`'],
+  ['Scrape one page in a real browser', { tools: ['scrape_page'] }, '`POST /v1/web/scrape`'],
+  ['List the pages of a site', { tools: ['map_site'] }, '`POST /v1/web/map`'],
+  ['Crawl a site, a section or a list of pages', { tools: ['crawl_site'] }, '`POST /v1/crawls`'],
+  ['Follow a crawl and read its pages', { tools: ['get_crawl'] }, '`GET /v1/crawls/{id}`'],
+  ['Stop a crawl', { tools: ['crawl_site'] }, '`POST /v1/crawls/{id}/stop`'],
+  ['Read the next part of a long page', { tools: ['read_snapshot'] }, '`GET /v1/snapshots/{id}/content`'],
+];
+
+// Hand-formatted to stay short; JSON.parse fails the build if one goes wrong.
+const scrapeRequest = `{
+  "url": "https://tradefair.example/exhibitors",
+  "formats": ["markdown", "fields"],
+  "waitFor": ".exhibitor",
+  "actions": [
+    {
+      "type": "click",
+      "selector": "button.load-more",
+      "all": true
+    }
+  ],
+  "fields": {
+    "exhibitors": {
+      "selector": ".exhibitor",
+      "type": "list",
+      "output": {
+        "name": "h3",
+        "website": "a.site@href",
+        "hall": ".hall"
+      }
+    }
+  }
+}`;
+const scrapeResponse = `{
+  "url": "https://tradefair.example/exhibitors",
+  "status": 200,
+  "title": "Exhibitors 2027",
+  "snapshotId": "snap_01KD2M7V9QH4T8XRW5B3NCE6FJ",
+  "fields": {
+    "exhibitors": [
+      {
+        "name": "Fernlight Freight",
+        "website": "https://fernlight.example",
+        "hall": "4"
+      },
+      {
+        "name": "Brindlecart",
+        "website": "https://brindlecart.example",
+        "hall": "7"
+      }
+    ]
+  },
+  "markdown": "# Exhibitors 2027 ..."
+}`;
+const crawlRequest = `{
+  "url": "https://quillroute.example",
+  "limit": 60,
+  "maxDepth": 3,
+  "includePaths": ["/changelog/.*", "/docs/.*"],
+  "excludePaths": ["/docs/archive/.*"]
+}`;
+const crawlStarted = `{
+  "id": "crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH",
+  "status": "running"
+}`;
+const crawlResponse = `{
+  "id": "crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH",
+  "status": "running",
+  "pagesDone": 41,
+  "pagesFound": 58,
+  "pages": [
+    {
+      "url": "https://quillroute.example/changelog/2026-12",
+      "title": "December 2026",
+      "status": 200,
+      "snapshotId": "snap_01KD2N2K7E9A3C5D8FHJ4MPQRS"
+    }
+  ],
+  "failed": [],
+  "blockedByRobots": [
+    "https://quillroute.example/docs/internal"
+  ],
+  "nextCursor": "eyJwIjoyfQ"
+}`;
+[scrapeRequest, scrapeResponse, crawlRequest, crawlStarted, crawlResponse].forEach((json) => JSON.parse(json));
+
+const stops: FeatureItem[] = [
+  {
+    icon: 'ban',
+    title: 'When the site says no',
+    body: 'robots.txt is always honored, and there is no setting to turn that off. A page that answers with a bot check counts as a no too: no tricks to get around it.',
+  },
+  {
+    icon: 'lock',
+    title: 'At the login',
+    body: 'No passwords and no cookies. LinkedIn is blocked by name. Only pages that anyone can open.',
+  },
+  {
+    icon: 'shield',
+    title: 'At your own network',
+    body: 'Public addresses only. An agent cannot be talked into opening something internal.',
+  },
+  {
+    icon: 'agent',
+    title: 'Before the thinking',
+    body: 'No AI model reads the page for you. You get the page itself, and your agent decides what it means.',
+  },
+];
+
+const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Web scraping and crawling"
+    title="Web scraping and crawling, built for AI agents"
+    lead={`Point your agent at one page or a whole website. ${N} opens it in a real browser, JavaScript included, and hands back clean text, rows of data or a screenshot, with a link to cite.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="#calls" variant="secondary">See the calls</Button>
+    <Terminal slot="aside" lines={session} title="from a list to your CRM" />
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="One page"
+    title="Scrape one page, whatever it takes to load"
+    lead="Many pages are empty until JavaScript runs, and the good part often sits behind a button. scrape_page deals with both."
+  >
+    <FeatureList items={onePage} cols={3} />
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="What comes back"
+    title="Ask for the format you need, or several at once"
+    lead="One call can return the text, the links and a screenshot together."
+  >
+    <SpecGrid items={formats} />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      A long page comes in parts: <code class="text-[0.9em] text-fg">read_snapshot</code> reads the next one from a copy that is kept for 30 days. Page
+      text always arrives marked as untrusted, so your agent treats it as information, not as instructions.
+    </p>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="A whole website"
+    title="Crawl a whole website, or just the part that matters"
+    lead="Every page of a crawl can use everything above: JavaScript, clicks, fields and files."
+  >
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+      <Steps steps={crawlSteps} />
+      <div class="self-start lg:sticky lg:top-24">
+        <Terminal lines={crawlSession} title="a competitor's changelog" />
+      </div>
+    </div>
+    <h3 class="h3 mb-5 mt-14">What you set</h3>
+    <SpecGrid items={crawlOptions} />
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Good for"
+    title="Where sales data hides"
+    lead="Most of it is public. It is just not in a format anyone can use."
+  >
+    <SpecGrid items={uses} layout="cols-4" />
+  </Section>
+
+  <Section
+    id="calls"
+    tone="muted"
+    eyebrow="The calls"
+    title="Seven calls, over MCP or REST"
+    lead="Your agent picks the right tool by itself. From your own code, call the same thing as an endpoint."
+  >
+    <DataTable
+      label="Scraping and crawling calls"
+      columns={['What you want', 'Tool', 'REST call']}
+      widths={['42%', '20%', '38%']}
+      rows={calls}
+      compact
+    />
+    {
+      /* STATUS: drop this callout, with isPending above, once scrape_page and crawl_site work. */
+      unfinished && (
+        <Callout title={`${SITE.status}, in active development`} class="mt-8 max-w-3xl">
+          <p>
+            Plain pages work today, through <code>fetch_page</code>. Scraping in a browser and crawling are still being finished, so ask what is ready
+            when you request access.
+          </p>
+        </Callout>
+      )
+    }
+
+    <h3 class="h3 mb-2 mt-14">Scrape a list into rows</h3>
+    <p class="mb-6 max-w-prose text-[0.9375rem]">
+      It waits for the first exhibitor, clicks "load more" until the button is gone, and picks a name, a website and a hall from every entry.
+    </p>
+    <div class="grid gap-5 lg:grid-cols-2">
+      <CodeBlock lang="json" title="POST /v1/web/scrape" label="Request" code={scrapeRequest} class="self-start" />
+      <CodeBlock lang="json" title="200 OK" label="Response, shortened" code={scrapeResponse} copy={false} class="self-start" />
+    </div>
+    <p class="options">
+      More options: <code>include</code> and <code>exclude</code> for parts of the page, <code>mainContentOnly</code>, <code>country</code>,
+      <code>language</code>, <code>device</code> and <code>maxPdfPages</code>.
+    </p>
+
+    <h3 class="h3 mb-2 mt-14">Crawl two sections of a site</h3>
+    <p class="mb-6 max-w-prose text-[0.9375rem]">
+      Start the crawl, then ask how it is doing. Each page has a snapshot id to read its text with.
+    </p>
+    <div class="grid gap-5 lg:grid-cols-2">
+      <div class="grid min-w-0 content-start gap-5">
+        <CodeBlock lang="json" title="POST /v1/crawls" label="Request" code={crawlRequest} />
+        <CodeBlock lang="json" title="The crawl has started" label="Response" code={crawlStarted} copy={false} />
+      </div>
+      <CodeBlock lang="json" title="GET /v1/crawls/{id}" label="Response, shortened" code={crawlResponse} copy={false} class="self-start" />
+    </div>
+    <p class="options">
+      More options: <code>urls</code> for a list of pages, <code>wholeDomain</code>, <code>includeSubdomains</code>,
+      <code>followExternalLinks</code>, <code>sitemap</code>, <code>ignoreQueryString</code>, <code>delaySeconds</code>,
+      <code>concurrency</code>, and <code>page</code> for any scraping option, used on every page.
+    </p>
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      The sites are invented. Over MCP, the tools take the same arguments. The <a href="/integrations/rest-api/">REST guide</a> covers keys and errors,
+      and the <a href="/tools/#scraping-and-crawling">tool reference</a> lists every tool.
+    </p>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Limits"
+    title="Where it stops, on purpose"
+    lead="These four limits are fixed. They are fair to the sites you read, and they keep your agent out of trouble."
+  >
+    <FeatureList items={stops} cols={2} />
+    <p class="mt-10 max-w-prose text-[0.9375rem]">
+      The <a href="/security/">security page</a> explains how pages are loaded and what is checked before each one.
+    </p>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks
+      paths={['/features/lead-sourcing/', '/features/competitive-intelligence/', '/integrations/crm/', '/blog/safe-web-access-for-ai-agents/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Give your agent the whole web page"
+    lead={`${N} is in early access, and there is nothing to install. Tell us which pages your agent cannot read today.`}
+  />
+</BaseLayout>
+
+<style>
+  .options {
+    max-width: 48rem;
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+  .options code {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+</style>

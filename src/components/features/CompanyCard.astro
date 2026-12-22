@@ -1,6 +1,6 @@
 ---
-// One example account after all five jobs have written to it, as get_dossier
-// would let an agent see it. Used on /features/.
+// One example company, with what each of the five jobs told the agent about it
+// and where it ends up: the customer's own CRM. Used on /features/.
 import Badge from '~/components/Badge.astro';
 import Icon from '~/components/Icon.astro';
 import ExampleCard from './ExampleCard.astro';
@@ -16,23 +16,23 @@ interface Props {
   class?: string;
 }
 
-const { title = 'get_dossier · account', name, domain, badges, rows, caption, class: className } = Astro.props;
+const { title = 'what your agent gets', name, domain, badges, rows, caption, class: className } = Astro.props;
 ---
 
-<ExampleCard title={title} label={`Example account record for ${name}`} caption={caption} class={className}>
-  <div class="record-head">
+<ExampleCard title={title} label={`Example of what the five jobs return about ${name}`} caption={caption} class={className}>
+  <div class="company-head">
     <div>
-      <p class="record-name">{name}</p>
-      <p class="record-domain">{domain}</p>
+      <p class="company-name">{name}</p>
+      <p class="company-domain">{domain}</p>
     </div>
     <p class="flex flex-wrap gap-1.5">
       {badges.map((b) => <Badge mono>{b}</Badge>)}
     </p>
   </div>
-  <dl class="record-rows">
+  <dl class="company-rows">
     {
       rows.map((row) => (
-        <div class="record-row">
+        <div class="company-row">
           <dt>
             <Icon name={row.icon} size={18} class="text-accent" />
             {row.job}
@@ -45,7 +45,7 @@ const { title = 'get_dossier · account', name, domain, badges, rows, caption, c
 </ExampleCard>
 
 <style>
-  .record-head {
+  .company-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -53,7 +53,7 @@ const { title = 'get_dossier · account', name, domain, badges, rows, caption, c
     gap: 0.75rem;
     padding: 1.25rem 1.25rem 1rem;
   }
-  .record-name {
+  .company-name {
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 700;
@@ -61,16 +61,16 @@ const { title = 'get_dossier · account', name, domain, badges, rows, caption, c
     letter-spacing: -0.015em;
     color: var(--text);
   }
-  .record-domain {
+  .company-domain {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     color: var(--text-muted);
   }
-  .record-rows {
+  .company-rows {
     margin: 0;
     padding: 0 1.25rem 0.5rem;
   }
-  .record-row {
+  .company-row {
     display: grid;
     gap: 0.25rem;
     padding: 0.8125rem 0;
@@ -78,18 +78,18 @@ const { title = 'get_dossier · account', name, domain, badges, rows, caption, c
     font-size: 0.9375rem;
     line-height: 1.55;
   }
-  .record-row dt {
+  .company-row dt {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     font-weight: 600;
     color: var(--text);
   }
-  .record-row dd {
+  .company-row dd {
     margin: 0;
   }
   @media (min-width: 30rem) {
-    .record-row {
+    .company-row {
       grid-template-columns: 8.5rem minmax(0, 1fr);
       gap: 1rem;
     }

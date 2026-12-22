@@ -7,7 +7,7 @@ export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 /**
  * Escape a plain string, then turn `backtick` spans into <code> elements, so
  * data files can name tools without writing HTML:
- * rich('Run `lookup_domains` first') -> 'Run <code>lookup_domains</code> first'
+ * rich('Run `map_site` first') -> 'Run <code>map_site</code> first'
  */
 export function rich(text: string): string {
   return escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');

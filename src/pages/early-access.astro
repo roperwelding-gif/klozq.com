@@ -22,7 +22,7 @@ const N = SITE.name;
 
 const promises = [
   'Works with Claude, and with any agent that can send an API key over MCP or REST',
-  'Nothing to install, and no AWS account needed',
+  'Works next to the CRM you already have, with nothing to install',
   'A reply by email when a place opens, and no newsletter',
 ];
 
@@ -30,7 +30,7 @@ const included: FeatureItem[] = [
   {
     icon: 'database',
     title: 'A workspace of your own',
-    body: "We set up a tenant for you, kept apart from every other customer. Your accounts, leads, signals and page snapshots live there, where another customer's key cannot reach them.",
+    body: "We set up a tenant for you, kept apart from every other customer. Your ICP profiles, monitors and signals live there. The leads you find do not: they go to your agent, and from there into your CRM.",
   },
   {
     icon: 'key',
@@ -51,9 +51,9 @@ const included: FeatureItem[] = [
 ];
 
 const goodFit = [
-  'You already work with an agent, such as Claude Code, and want its sales research to outlive the session.',
+  'You already work with an agent, such as Claude, and have a CRM it can reach.',
   'You, or someone on your team, can add an MCP server to an agent or call an API.',
-  'You sell to companies whose public websites tell you something useful.',
+  'You sell to companies that can be found and understood on the public web.',
   'You are comfortable with a service that still changes.',
 ];
 
@@ -61,17 +61,17 @@ const goodFit = [
 // together with the "service" section of /privacy/.
 const betterToWait = [
   `You want a product with a login page. ${N} has no web app: your agent is the interface.`,
-  'You need email addresses found or verified, or data from LinkedIn.',
+  'You need data from LinkedIn, or from pages behind a login.',
   'Your agent can only sign in with OAuth. That is planned, not built.',
-  `Your data may not leave your own systems. We host ${N}, and there is no version to install yourself.`,
+  `You need to host it yourself. We run ${N}, and there is no version to install.`,
   'You need guarantees on uptime, support or dates, or a signed contract about data. Early access has none.',
 ];
 
 const haveReady: FeatureItem[] = [
   {
     icon: 'agent',
-    title: 'An agent to connect',
-    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
+    title: 'An agent, with your CRM connected to it',
+    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST. No connector for your CRM? A CSV file works too.',
   },
   {
     icon: 'target',
@@ -86,7 +86,7 @@ const haveReady: FeatureItem[] = [
   {
     icon: 'user',
     title: 'Your rules for personal data',
-    body: 'Which details about people your agents may store, and your lawful reason to hold them. That decision is yours.',
+    body: 'Which details about people may go into your CRM, and your lawful reason to hold them. That decision is yours.',
   },
 ];
 
@@ -105,7 +105,7 @@ const next: Step[] = [
   },
   {
     title: 'You connect your agent',
-    body: 'Add the MCP address to Claude Code or claude.ai, or call the REST API from your own code. Give each agent a key of its own, with only the scopes it needs.',
+    body: 'Add the MCP address to Claude Code or claude.ai, next to your CRM, or call the REST API from your own code. Then ask for your first companies.',
   },
 ];
 ---
@@ -114,7 +114,7 @@ const next: Step[] = [
   <PageHero
     eyebrow="Early access"
     title={`Get ${N} early access`}
-    lead="Tell us what you want your agents to do. When a place opens we reply by email, and you get an API key and the addresses your agents connect to."
+    lead={`${N} finds, scrapes and enriches leads for your agent, which puts the good ones in your CRM. Tell us what you want to use it for. When a place opens, we reply by email with an API key and the addresses to connect to.`}
   >
     <ul slot="meta" class="m-0 grid list-none gap-3 p-0 pt-2 text-[0.9375rem] text-body" role="list">
       {
@@ -175,7 +175,7 @@ const next: Step[] = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Before you decide" paths={['/how-it-works/', '/get-started/', '/integrations/', '/security/']} />
+    <RelatedLinks title="Before you decide" paths={['/how-it-works/', '/integrations/crm/', '/features/web-scraping/', '/security/']} />
   </Section>
 
   <CTABand

@@ -1,6 +1,6 @@
 ---
 // An example battlecard as an agent might write it: sections with numbered
-// sources, a revision number and the signals it took into account. Used on
+// sources. Used on
 // /features/competitive-intelligence/.
 import Badge from '~/components/Badge.astro';
 import ExampleCard from './ExampleCard.astro';
@@ -9,14 +9,15 @@ interface Props {
   title: string;
   name: string;
   domain: string;
-  confidence: string;
+  /** Small label on the right, e.g. "4 sources". */
+  badge: string;
   sections: Array<{ term: string; text: string; refs?: number[] }>;
   sources: string[];
   caption?: string;
   class?: string;
 }
 
-const { title, name, domain, confidence, sections, sources, caption, class: className } = Astro.props;
+const { title, name, domain, badge, sections, sources, caption, class: className } = Astro.props;
 /** Text up to its last word, and the last word, so a source marker never wraps alone. */
 const split = (text: string): [string, string] => {
   const at = text.lastIndexOf(' ') + 1;
@@ -30,7 +31,7 @@ const split = (text: string): [string, string] => {
       <p class="bc-name">{name}</p>
       <p class="bc-domain">{domain}</p>
     </div>
-    <Badge mono>{`confidence ${confidence}`}</Badge>
+    <Badge mono>{badge}</Badge>
   </div>
   <dl class="bc-sections">
     {

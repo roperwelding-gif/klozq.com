@@ -1,69 +1,70 @@
 ---
-// Who does what, for the hero of /how-it-works/: the agent on top, the product
-// below, joined by the protocol between them.
+// Who does what, for the hero of /how-it-works/: the product on top, the agent
+// in the middle and the reader's CRM below. The agent carries the data across;
+// the other two have no connection to each other.
 import Icon from '~/components/Icon.astro';
 import Mark from '~/components/Mark.astro';
 import { SITE } from '~/data/site';
 
-const agent = ['Decides who to look for', 'Judges fit, timing and what to say', 'Chooses the next step'];
-const own = [
-  'Fetches public pages, safely',
-  'Stores records with their sources',
-  'Scores fit against your ICP',
-  'Watches accounts on a schedule',
-];
+const roles = [
+  {
+    id: 'own',
+    name: SITE.name,
+    role: 'works the web',
+    text: 'Searches, scrapes and crawls. Enriches, scores and keeps watch. No LLM calls on this side.',
+  },
+  {
+    id: 'agent',
+    name: 'Your agent',
+    role: 'does the thinking',
+    text: 'Decides who to look for, judges the fit, and carries the results from one to the other.',
+  },
+  {
+    id: 'crm',
+    name: 'Your CRM',
+    role: 'keeps the leads',
+    text: 'Says who you already have, and gets the good new ones with their source.',
+  },
+] as const;
+const links = ['MCP or REST', "the CRM's own connector"];
 ---
 
-<div class="split">
-  <div class="split-card">
-    <p class="split-head">
-      <span class="icon-tile"><Icon name="agent" size={22} /></span>
-      <span class="split-title">
-        <strong>Your agent</strong>
-        <span>brings the reasoning</span>
-      </span>
-    </p>
-    <ul role="list">
-      {
-        agent.map((text) => (
-          <li>
-            <Icon name="check" size={16} />
-            <span>{text}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-
-  <p class="split-link"><span>MCP or REST</span></p>
-
-  <div class="split-card is-own">
-    <p class="split-head">
-      <Mark size={40} />
-      <span class="split-title">
-        <strong>{SITE.name}</strong>
-        <span>brings the hands and the memory</span>
-      </span>
-    </p>
-    <ul role="list">
-      {
-        own.map((text) => (
-          <li>
-            <Icon name="check" size={16} />
-            <span>{text}</span>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="split-note">No LLM calls on this side.</p>
-  </div>
-</div>
+<ul class="split" role="list">
+  {
+    roles.map((r, i) => (
+      <li>
+        <div class:list={['split-card', r.id === 'own' && 'is-own']}>
+          {r.id === 'own' ? (
+            <Mark size={40} />
+          ) : (
+            <span class="icon-tile">
+              <Icon name={r.id === 'agent' ? 'agent' : 'database'} size={22} />
+            </span>
+          )}
+          <div class="split-body">
+            <p class="split-title">
+              <strong>{r.name}</strong> <span>{r.role}</span>
+            </p>
+            <p class="split-text">{r.text}</p>
+          </div>
+        </div>
+        {links[i] && (
+          <p class="split-link">
+            <span>{links[i]}</span>
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ul>
 
 <style>
   .split {
     display: grid;
     max-width: 30rem;
-    margin-inline: auto;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
   }
   @media (min-width: 1024px) {
     .split {
@@ -72,8 +73,9 @@ const own = [
   }
   .split-card {
     display: grid;
-    gap: 1.125rem;
-    padding: 1.375rem 1.5rem 1.5rem;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 1.375rem 1.375rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
@@ -83,47 +85,27 @@ const own = [
     background: var(--surface-2);
     box-shadow: 0 0 0 4px rgb(124 108 255 / 0.08);
   }
-  .split-head {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-  }
-  .split-head :global(svg) {
-    flex: none;
+  .split-body {
+    display: grid;
+    gap: 0.375rem;
   }
   .split-title {
-    display: grid;
-    line-height: 1.35;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--accent-text);
   }
   .split-title strong {
+    margin-right: 0.25rem;
     font-family: var(--font-display);
     font-size: 1.1875rem;
     font-weight: 700;
     letter-spacing: -0.012em;
     color: var(--text);
   }
-  .split-title span {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-  }
-  ul {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .split-text {
     font-size: 0.9375rem;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--text-body);
-  }
-  li {
-    display: flex;
-    gap: 0.625rem;
-  }
-  li :global(svg) {
-    flex: none;
-    margin-top: 0.1875rem;
-    color: var(--accent-text);
   }
   .split-link {
     position: relative;
@@ -149,11 +131,5 @@ const own = [
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     color: var(--accent-text);
-  }
-  .split-note {
-    padding-top: 0.875rem;
-    border-top: 1px solid var(--border-strong);
-    font-size: 0.875rem;
-    color: var(--text-muted);
   }
 </style>

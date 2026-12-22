@@ -20,7 +20,7 @@ const ICON: Record<Post['category'], IconName> = {
 };
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const date = fmt.format(new Date(`${post.date}T00:00:00Z`));
-// Keep hyphenated words such as "agent-native" on one line.
+// Keep hyphenated words such as "AI-sourced" on one line.
 const words = post.title.split(/(\S+-\S+)/);
 ---
 

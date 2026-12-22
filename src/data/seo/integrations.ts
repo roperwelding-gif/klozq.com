@@ -1,4 +1,4 @@
-// SEO entries for the Integrations hub, the four guides and the tool reference.
+// SEO entries for the Integrations hub, the four agent guides, the CRM page and the tool reference.
 // Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
 import { SITE } from '../site';
 import type { SEOMap } from './types';
@@ -14,8 +14,19 @@ export const integrationsSEO: SEOMap = {
     keywords: ['MCP integrations', 'remote MCP server', 'agent framework integration'],
     section: 'Integrations',
     linkText: 'Integrations',
-    llms: 'how agents connect to the hosted service: Claude Code, claude.ai and Claude Desktop custom connectors, the Claude Messages API MCP connector, and REST tools plus OpenAPI for any other framework; a side-by-side table (where the key lives, where calls come from, prompts, what has been tested), what you get with early access (an API key, an MCP address and an API address), one key per agent, and what the agent, analyst and operator presets can see',
+    llms: 'how agents connect to the hosted service: Claude Code, claude.ai and Claude Desktop custom connectors, the Claude Messages API MCP connector, and REST tools plus OpenAPI for any other framework; a side-by-side table (where the key lives, where calls come from, prompts, what has been tested), what you get with early access (an API key, an MCP address and an API address), one key per agent, and what the agent, analyst and operator presets can see; plus how it works next to any CRM',
     og: 'One hosted MCP server, four ways to connect.',
+    updated: '2026-12-22',
+  },
+  '/integrations/crm/': {
+    title: 'Push leads to any CRM: HubSpot, Salesforce and more',
+    description: 'Push leads to any CRM from the agent you already use: Claude checks who is in there, finds companies that are not, and adds them with a source for each.',
+    primaryKeyword: 'push leads to any CRM',
+    keywords: ['CRM integration', 'HubSpot and Claude', 'Salesforce and Claude', 'exclude CRM contacts from search', 'MCP and CRM'],
+    section: 'Your CRM',
+    linkText: 'Connect your CRM',
+    llms: `${N} has no CRM of its own and works with the one you have, through the agent: the same Claude (or other agent) is connected to ${N} and to the CRM; it looks up who is already there, asks ${N} for companies and people who are not, and writes the good ones into the CRM with score, reason and source. ${N} never connects to the CRM, never sees its login and does not keep the leads. Claude has connectors for HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com, and Zapier and Make reach most others; your own code can use any CRM API; a CSV file works everywhere`,
+    og: 'Straight into the CRM you already use.',
     updated: '2026-12-22',
   },
   '/integrations/claude-code/': {
@@ -65,14 +76,14 @@ export const integrationsSEO: SEOMap = {
     updated: '2026-12-22',
   },
   '/tools/': {
-    title: 'MCP tools reference: 37 tools, 5 prompts and scopes',
-    description: `MCP tools reference for ${N}: all 37 tools grouped by job, with their scopes, hints and purpose, plus the five workflow prompts and the key presets.`,
+    title: 'MCP tools reference: 19 tools, 5 prompts and scopes',
+    description: `MCP tools reference for ${N}: all 19 tools grouped by job, with their scopes, hints and purpose, plus the five workflow prompts and the key presets.`,
     primaryKeyword: 'MCP tools reference',
     keywords: ['MCP tool list', 'API key scopes', 'MCP prompts'],
     section: 'Tool reference',
     linkText: 'MCP tool reference',
-    llms: `all 37 MCP tools with scopes (read, write, web, delete, admin), hints and purpose, grouped by job; the key presets (agent, analyst, operator) and how many tools each sees; the 5 prompts with arguments and scopes; web_search is listed only while ${N}'s own search is switched on`,
-    og: '37 tools and 5 prompts, scoped per key.',
+    llms: `all 19 MCP tools with scopes (read, write, web, admin), hints and purpose, grouped by job; the key presets (agent, analyst, operator) and how many tools each sees; the 5 prompts with arguments and scopes; web_search is listed only while ${N}'s own search is switched on`,
+    og: '19 tools and 5 prompts, scoped per key.',
     updated: '2026-12-22',
   },
 };

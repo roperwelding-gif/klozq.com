@@ -21,7 +21,7 @@ const toc = [
   { id: 'without-noise', label: 'How to watch without drowning' },
   { id: 'acting', label: 'How to act on a signal well' },
   { id: 'limits', label: 'What signals cannot tell you' },
-  { id: 'start', label: 'Start with ten accounts' },
+  { id: 'start', label: 'Start with ten companies' },
 ];
 
 const signals = [
@@ -100,10 +100,6 @@ const monitor = `{
     "url": "https://acme.example/pricing",
     "selector": "main"
   },
-  "target": {
-    "type": "account",
-    "id": "acct_01MAD…"
-  },
   "purpose": "pricing",
   "frequency": "daily",
   "keywords": [
@@ -121,7 +117,7 @@ const kinds = [
 ];
 ---
 
-<PostLayout slug="buying-signals-to-monitor" wordCount={1577}>
+<PostLayout slug="buying-signals-to-monitor" wordCount={1604}>
   <p class="lead">
     Buying signals are changes that make a company more likely to need what you sell today than it did last month. Many of
     them appear on the company's own website, in public, before anyone fills in a form. The work is knowing which pages to
@@ -229,11 +225,11 @@ const kinds = [
     </li>
     <li>
       <strong>Send one message to one person</strong>, chosen for the change: the head of sales for sales hiring, the security
-      lead for a trust page. Leave out anyone who asked not to be contacted.
+      lead for a trust page. Leave out anyone who asked not to be contacted, and check your CRM for that first.
     </li>
     <li>
-      <strong>Log what happened.</strong> A few months of replies and silences on the account will teach you more about your
-      signals than any list, this one included.
+      <strong>Log what happened in your CRM.</strong> Put the signal on the company as a note with its link, and the reply next
+      to it. A few months of replies and silences will teach you more about your signals than any list, this one included.
     </li>
   </ol>
   <MessagePair
@@ -253,23 +249,23 @@ const kinds = [
       <strong>A redesign moves everything.</strong> When every page changes in the same week, it is a new site, not eight signals.
     </li>
     <li>
-      <strong>Some pages look empty to a simple reader.</strong> {N} reads HTML and does not run JavaScript, so a page built entirely
-      in the browser gives it little to compare.
+      <strong>Some pages look empty to a simple reader.</strong> When a page is built in the browser, a tool that only reads
+      the HTML sees no change, because it sees nothing. Check what your first baseline contains.
     </li>
     <li><strong>The rest is private.</strong> Anything behind a login is out of bounds, and should be.</li>
   </ul>
 
-  <h2 id="start">Start with ten accounts</h2>
+  <h2 id="start">Start with ten companies</h2>
   <Callout type="success" title="Keep the first month small">
     <p>
-      Pick ten accounts. Watch three things on each: pricing, jobs and news. Triage once a week. At the end of the month, keep
+      Pick ten companies. Watch three things on each: pricing, jobs and news. Triage once a week. At the end of the month, keep
       what started a conversation and delete the rest.
     </p>
   </Callout>
   <p>
-    In {N}, <a href="/tools/#watch_accounts"><code>watch_accounts</code></a> sets that up for ten accounts in one call, and our
+    In {N}, <a href="/tools/#watch_companies"><code>watch_companies</code></a> sets that up for ten companies in one call, and our
     page on <a href="/features/signal-monitoring/">sales signal monitoring</a> explains how the runs, the signals and the triage
-    fit together. {/* STATUS */}Until <code>watch_accounts</code> is finished, <code>save_monitor</code> sets up one page monitor at a
+    fit together. {/* STATUS */}Until <code>watch_companies</code> is finished, <code>save_monitor</code> sets up one page monitor at a
     time. To watch rivals instead of prospects, read about <a href="/features/competitive-intelligence/"
       >AI competitive intelligence</a
     >. And if you have no list to watch yet, <a href="/blog/source-b2b-leads-with-claude/"

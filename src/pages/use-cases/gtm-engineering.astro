@@ -1,9 +1,9 @@
 ---
 // GTM engineering. Primary keyword: "GTM engineering" (src/data/seo/use-cases.ts).
 // The product is a hosted API: readers get a key and an address, and build
-// against it. Every request, response and script below was run against the
-// product's own code; a title says so when a response is shortened. Re-check
-// them there before changing a field name.
+// against it. Requests and responses use the product's own field names; a
+// title says so when a response is shortened. `crm` in the scripts is the
+// reader's own client for their CRM.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -26,87 +26,163 @@ const route = '/use-cases/gtm-engineering/';
 const seo = getSEO(route);
 const h1 = 'GTM engineering on an API made for agents';
 
-const request = `curl -s "$API_URL/v1/tools/upsert_accounts" \\
+const request = `curl -s "$API_URL/v1/web/companies" \\
   -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: crm-import-0043" \\
-  -d '{"items":[
-    {"name":"Example Corp","domain":"example.com",
-     "description":"Routing software for carriers"},
-    {"name":"Example Org","domain":"example.org"},
-    {"name":"No Domain Ltd"}
-  ]}'`;
+  -d '{
+    "describe": "Logistics software in the Netherlands",
+    "count": 20,
+    "exclude": [
+      "brindlecart.example",
+      "harborcargo.example"
+    ]
+  }'`;
 
-const response = `{ "result": { "results": [
-  { "index": 0, "status": "updated",
-    "id": "acct_01MADMGQAV24EHY2YCVWK3AT4W",
-    "changedFields": ["description"] },
-  { "index": 1, "status": "unchanged",
-    "id": "acct_01MADMGQBA2X4N0K87Q0CBCR8Z" },
-  { "index": 2, "status": "needs_key",
-    "error": { "code": "NEEDS_KEY" } }
-] } }`;
+const response = `{
+  "companies": [
+    {
+      "name": "Fernlight Freight",
+      "domain": "fernlight.example",
+      "description": "Dock planning for carriers",
+      "source": "https://tradefair.example/exhibitors"
+    }
+  ],
+  "leftOut": 2
+}`;
 
 const waysIn: FeatureItem[] = [
+  {
+    icon: 'braces',
+    title: 'REST',
+    body: 'One endpoint per job, such as `POST /v1/web/scrape`. `/v1/openapi.json` describes them all.',
+  },
+  {
+    icon: 'terminal',
+    title: 'REST tools',
+    body: '`GET /v1/tools` lists the tools a key may call, each with its JSON Schema. `POST /v1/tools/{name}` runs one. `/v1/openapi-tools.json` imports them as functions.',
+  },
   {
     icon: 'plug',
     title: 'MCP',
     body: '`POST /mcp` over Streamable HTTP. Claude and any other MCP client see the tools their key allows, plus prompts for whole workflows.',
   },
-  {
-    icon: 'terminal',
-    title: 'REST tools',
-    body: '`GET /v1/tools` lists the tools a key may call, each with its JSON Schema. `POST /v1/tools/{name}` runs one, with the arguments as the body.',
-  },
-  {
-    icon: 'braces',
-    title: 'OpenAPI',
-    body: '`/v1/openapi-tools.json` has one operation per tool, ready to import as functions. `/v1/openapi.json` covers the full REST API.',
-  },
 ];
 
-const outcomes = [
-  ['`created`, `updated`', 'Written. `changedFields` names what an update touched.', 'Keep the `id` and go on.'],
-  ['`unchanged`', 'Matched, with nothing to add.', 'Nothing. Running it again is safe.'],
-  ['`needs_key`', 'Nothing to match on, such as a company without a domain.', 'Send it back to the agent for a better identifier.'],
-  ['`conflict`', 'The keys in the item belong to different records.', 'Queue it for a person.'],
-  ['`archived`', 'Matched a record someone archived. Nothing written.', 'Leave it, or restore it on purpose.'],
-  ['`exists_as_contact`, `exists_as_lead`', 'The person is already stored as the other type. Nothing written.', 'Use the `id` that comes back.'],
-  ['`suppressed`', 'The person or domain is on the suppression list. Nothing written.', 'Drop it. Never retry.'],
-  ['`error`', 'This item failed validation. `details` says where.', 'Fix the field and resend that item.'],
+const calls = [
+  ['Find new companies', '`POST /v1/web/companies`', 'Name, website, description and source, without the domains you leave out'],
+  ['Scrape a page', '`POST /v1/web/scrape`', 'Markdown, links, contact details, or rows of your own fields picked with CSS selectors'],
+  ['Crawl a website', '`POST /v1/crawls`', 'Every page the crawl may read, in the background, with a page limit and path filters'],
+  ['Read a company', '`POST /v1/tools/analyze_company`', 'Technologies, open roles, key pages, contact points and which competitor they use'],
+  ['Look up a work email', '`POST /v1/web/emails`', 'The address, and whether it was verified'],
+  ['Score the fit', '`POST /v1/icp-profiles/{id}/evaluate`', 'A score, a tier and a reason per criterion, for up to 25 companies or people'],
+];
+
+const pipeline = `import { crm, readSite } from './mine'; // your code
+
+const API_URL = process.env.${ENV_PREFIX}_API_URL;
+const ICP = process.env.ICP_PROFILE_ID;
+
+async function post(path: string, body: object) {
+  const res = await fetch(\`\${API_URL}\${path}\`, {
+    method: 'POST',
+    headers: {
+      authorization: \`Bearer \${process.env.${ENV_PREFIX}_API_KEY}\`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(\`\${path}: \${res.status}\`);
+  return res.json();
+}
+
+// 1. leave out who is already in the CRM
+const { companies } = await post('/v1/web/companies', {
+  icpProfileId: ICP,
+  count: 20,
+  exclude: await crm.listDomains(),
+});
+
+// 2. score them: industry, headcount, country and so on
+const { results } = await post(
+  \`/v1/icp-profiles/\${ICP}/evaluate\`,
+  { companies: await Promise.all(companies.map(readSite)) },
+);
+
+// 3. write the good ones, with the reason and the source
+for (const r of results) {
+  if (r.tier !== 'A' && r.tier !== 'B') continue;
+  const found = companies.find((c) => c.domain === r.domain);
+  await crm.upsertCompany({
+    domain: r.domain,
+    name: found.name,
+    fitScore: r.score,
+    why: r.criteria.map((c) => c.reason).join('; '),
+    source: found.source,
+  });
+}`;
+
+const crawlRequest = `curl -s "$API_URL/v1/crawls" \\
+  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "url": "https://quillroute.example",
+    "limit": 60,
+    "maxDepth": 3,
+    "includePaths": ["/changelog/.*", "/docs/.*"],
+    "excludePaths": ["/docs/archive/.*"]
+  }'
+
+# {"id":"crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH",
+#  "status":"running"}`;
+
+const crawlResponse = `{
+  "id": "crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH",
+  "status": "running",
+  "pagesDone": 41,
+  "pagesFound": 58,
+  "pages": [
+    {
+      "url": "https://quillroute.example/changelog/2026-12",
+      "title": "December 2026",
+      "status": 200,
+      "snapshotId": "snap_01KD2N2K7E9A3C5D8FHJ4MPQRS"
+    }
+  ],
+  "failed": [],
+  "blockedByRobots": ["https://quillroute.example/docs/internal"],
+  "nextCursor": "eyJwIjoyfQ"
+}`;
+// A typo in an example fails the build.
+[response, crawlResponse].forEach((json) => JSON.parse(json));
+
+const crawlFacts: FeatureItem[] = [
+  {
+    icon: 'history',
+    title: 'Ask again, or stop',
+    body: 'Pages come in while the crawl runs. `GET /v1/crawls/{id}` returns them in parts, and `POST /v1/crawls/{id}/stop` ends it early.',
+  },
+  {
+    icon: 'file',
+    title: 'Copy what you want to keep',
+    body: 'Page copies stay for 30 days. `GET /v1/snapshots/{id}/content` returns the text of each page.',
+  },
+  {
+    icon: 'ban',
+    title: 'A closed door stays closed',
+    body: '`robots.txt` is always honored. The pages it rules out are listed, so you know what is missing and why.',
+  },
 ];
 
 const keys = [
-  ['Research agent', '`read` `web`', 'Look up, fetch and analyze companies', 'Change a CRM record'],
-  ['Sourcing agent', '`read` `write` `web`', 'Capture, enrich, list and monitor', 'Delete records or manage keys'],
-  ['Reporting job', '`read`', 'Run reports, read dossiers and changes', 'Write, or fetch the web'],
-  ['Cleanup script', '`read` `delete`', 'Remove the records you name', 'Create or update anything'],
+  ['Sourcing agent', '`read` `web`', 'Find, scrape, crawl, analyze, look up emails and score', 'Change your ICP profile or your monitors'],
+  ['Monitor script', '`read` `write` `web`', 'All of the above, and set up monitors', 'Create or revoke keys'],
+  ['Signal job', '`read` `write`', 'Read signals and mark them as handled', 'Go out to the web'],
+  ['Dashboard', '`read`', 'Read signals, crawls and monitors', 'Change anything'],
 ];
 
-const changesRequest = `curl -s -G "$API_URL/v1/changes" \\
-  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
-  -d type=opportunity \\
-  -d since=2026-12-22T01:00:00Z`;
+const play = `import { crm } from './mine'; // your code
 
-const changesResponse = `{ "items": [
-  { "occurredAt": "2026-12-22T01:05:40.921Z",
-    "type": "opportunity",
-    "id": "opp_01MADMGQDFTT3ZB96N5DW32Z3Y",
-    "event": "stage_changed",
-    "changedFields": ["closeDate", "closedAt",
-      "forecastCategory", "probability", "stage",
-      "stageChangedAt", "winReason"],
-    "actor": "apiKey:key_01MADMGQ8GMWFY515J803N9Z0Z",
-    "label": "Example Corp pilot",
-    "facts": { "stage": "closed_won",
-      "prevStage": "proposal",
-      "amountMinor": 2400000, "currency": "EUR" },
-    "eventId": "b081eedf-0e2f-44d5-83be-e05799efeec0" }
-], "nextCursor": null }`;
-// A typo in an example fails the build.
-[response, changesResponse].forEach((json) => JSON.parse(json));
-
-const play = `const API_URL = process.env.${ENV_PREFIX}_API_URL;
+const API_URL = process.env.${ENV_PREFIX}_API_URL;
 
 async function call(tool: string, args: object) {
   const res = await fetch(\`\${API_URL}/v1/tools/\${tool}\`, {
@@ -129,30 +205,19 @@ const { items } = await call('list_signals', {
 });
 
 for (const signal of items) {
-  await startPlay(signal); // your code
+  await crm.addNote(signal);
   await call('update_signal', {
     ids: [signal.id],
     patch: { status: 'actioned' },
   });
 }`;
 
-const changeFacts: FeatureItem[] = [
-  {
-    icon: 'eye-off',
-    title: 'Thin on purpose',
-    body: "Ids, types, changed field names, the key behind the change and a few facts. People's names, emails and page text stay out. Fetch the record when you need the rest.",
-  },
-  {
-    icon: 'history',
-    title: 'Overlap, then dedupe',
-    body: 'An entry can land a moment after its change. Let each run start a few minutes before the last one ended, and skip every `eventId` you have seen.',
-  },
+const signalFacts = [
+  { text: 'A new signal stays in the list until you mark it, so a run that fails halfway picks up where it stopped.' },
+  { text: 'You can ask by company, monitor, status, type, strength and date.' },
+  { text: 'Signals stay for 90 days.' },
   // STATUS: rewrite this one, and the limits below, once webhooks exist.
-  {
-    icon: 'clock',
-    title: 'No webhooks yet',
-    body: `${N} does not call your code, so poll at the pace your job needs. Due monitors are picked up every 10 minutes, and their signals come no faster than that.`,
-  },
+  { text: `There are no webhooks yet, so poll at the pace your job needs. ${N} looks for due monitors every 10 minutes, and signals come no faster than that.` },
 ];
 
 const monitors = `const API_URL = process.env.${ENV_PREFIX}_API_URL;
@@ -193,14 +258,12 @@ curl -s "$API_URL/v1/api-keys" \\
        "scopes":["read","write","web"],
        "expiresInDays":7}'
 
-# before a run: whose records does it open?
+# before a run: which tenant does it open?
 curl -s "$API_URL/v1/me" \\
   -H "Authorization: Bearer $CI_KEY"
 
 # {"tenantId":"acme-test",
-#  "apiKeyId":"key_01MADMJZ5MWTXS5SQGXEWC2WAB",
-#  "scopes":["read","write","web"],
-#  "defaultOwnerId":null}`;
+#  "scopes":["read","write","web"], ...}`;
 ---
 
 <BaseLayout
@@ -213,9 +276,9 @@ curl -s "$API_URL/v1/me" \\
   })}
 >
   <PageHero
-    eyebrow="Agent workflows"
+    eyebrow="Web data for your workflows"
     title={h1}
-    lead={`GTM engineering with agents has one hard part: trusting them with the CRM. ${N} is a hosted API with typed tools, scoped keys and writes that report what they did. A change log lets your own jobs pick up from there.`}
+    lead={`GTM engineering keeps running into the same chore: getting data off the web and into the CRM. ${N} does the first half. It searches, scrapes, crawls and enriches, and returns clean JSON with a source. Your code or your agent does the second half, in any CRM with an API.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
@@ -230,133 +293,128 @@ curl -s "$API_URL/v1/me" \\
 
   <Section
     tone="light"
-    eyebrow="Interfaces"
-    title="One set of tools, three ways in"
-    lead="There is nothing to install: an address and a key are enough. All three run the same operations, so validation, scopes and results match whichever one your code speaks."
+    eyebrow="Building blocks"
+    title="Six calls that cover most of the work"
+    lead="One request each, over REST or through your agent. Every result carries its source."
   >
-    <FeatureList items={waysIn} cols={3} />
-    <p class="mt-10">
+    <SpecTable
+      caption="Jobs, the call for each and what comes back"
+      columns={['Job', 'Call', 'What comes back']}
+      rows={calls}
+      widths={['20%', '34%', '46%']}
+    />
+    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      <a href="/features/web-scraping/" class="link-arrow">See everything scraping and crawling can do <Icon name="arrow-right" size={16} /></a>
       <a href="/tools/" class="link-arrow">Browse all tools with their scopes <Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
-  <Section
-    tone="muted"
-    eyebrow="Safe automation"
-    title="Every write says what happened to each item"
-    lead="Tool upserts take up to 25 items, fill what is empty and leave existing values alone. Each item gets its own status, so one bad row does not sink the batch."
-  >
-    <SpecTable
-      caption="Upsert statuses, what they mean and what to do with them"
-      columns={['Status', 'What it means', 'What your code does']}
-      rows={outcomes}
-      widths={['24%', '43%', '33%']}
-    />
-    <div class="mt-10 grid gap-8 md:grid-cols-2 lg:gap-14">
-      <div class="grid content-start gap-2">
-        <h3 class="h3">Retries that do not repeat</h3>
-        <p class="copy">
-          Send an <code>Idempotency-Key</code> with a tool call over REST. The same key and body replays the first answer for
-          24 hours. Over MCP, natural keys do the job: a domain, an email, a monitor's config, a signal's <code>dedupeKey</code>.
-        </p>
+  <Section tone="muted">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+      <div class="grid content-start gap-6">
+        <div class="section-head mb-0">
+          <p class="eyebrow">Into the CRM</p>
+          <h2 id="pipeline-title" class="h2">From a search to your CRM, in one script</h2>
+          <p class="copy">
+            Your CRM decides who is new, {N} finds and scores, and your own code writes. {N} never connects to the CRM and does not
+            keep the companies it finds.
+          </p>
+        </div>
+        <FactList
+          items={[
+            { label: 'You choose who to leave out', text: 'Pass the domains of everyone, or only of customers and open deals. The list is used for that one search and not kept.' },
+            { label: '`crm` and `readSite` are yours', text: 'The first talks to your CRM. The second returns what you know about a company, from `analyze_company` and from your own data.' },
+            { label: 'Match on the domain', text: 'It keeps a second run from creating a second company.' },
+            { label: 'Rather let an agent do it?', text: 'Connect Claude to both, and the same three steps become one prompt.' },
+          ]}
+        />
+        <p><a href="/integrations/crm/" class="link-arrow">See how it works with your CRM <Icon name="arrow-right" size={16} /></a></p>
       </div>
-      <div class="grid content-start gap-2">
-        <h3 class="h3">Corrections that do not collide</h3>
-        <p class="copy">
-          To change a value that is already there, call <code>update_record</code> with the <code>ifVersion</code> you read. If
-          someone got there first, it fails with <code>PRECONDITION_FAILED</code> instead of overwriting.
-        </p>
-      </div>
+      <CodeBlock code={pipeline} lang="ts" title="leads-to-crm.ts" class="self-start" />
     </div>
   </Section>
 
   <Section
     tone="light"
-    eyebrow="Access"
-    title="One key per agent, with only the scopes it needs"
-    lead="An agent does not even see the tools outside its key's scopes. A shorter list also gives the model fewer ways to be creative."
+    eyebrow="Interfaces"
+    title="One set of tools, three ways in"
+    lead="There is nothing to install: an address and a key are enough. All three run the same operations, so a script and an agent get the same results."
   >
-    <SpecTable
-      caption="Example keys and their scopes"
-      columns={['Key', 'Scopes', 'It can', 'It cannot']}
-      rows={keys}
-      widths={['20%', '24%', '30%', '26%']}
-    />
-    <div class="mt-10 grid gap-8 md:grid-cols-2 lg:gap-14">
-      <div class="grid content-start gap-2">
-        <h3 class="h3">You hand out the keys</h3>
-        <p class="copy">
-          The first key you get is an admin key. It creates the narrower ones with <code>POST /v1/api-keys</code>, lists them
-          and revokes them. Keys expire after 180 days by default, and a revoked key stops working within about 30 seconds.
-        </p>
-      </div>
-      <div class="grid content-start gap-2">
-        <h3 class="h3">You can see which key wrote what</h3>
-        <p class="copy">
-          Records keep <code>createdBy</code> and <code>updatedBy</code> with the id of the key that wrote them, so you can
-          trace an odd write. Rate limits count per tenant, not per key: 600 API requests a minute today.
-        </p>
-      </div>
-    </div>
+    <FeatureList items={waysIn} cols={3} />
   </Section>
 
   <Section
-    id="changes"
     tone="dark"
     glow
-    eyebrow="Changes"
-    title="Follow what changed, on your own schedule"
-    lead="Record changes go into a change log. What monitors and agents notice goes into a signal inbox. A job on your own scheduler reads both over the API."
+    eyebrow="Crawls"
+    title="Read a whole website while your job does something else"
+    lead="Start a crawl, keep the id and come back for the pages. Here, only the changelog and the documentation of a competitor."
   >
-    <div class="grid gap-12 lg:grid-cols-2 lg:gap-8">
-      <div class="grid content-start gap-5">
-        <div class="grid gap-2">
-          <h3 class="h3">Records: read the change log</h3>
-          <p class="copy">
-            <code>GET /v1/changes</code> lists changes, oldest first, up to 31 days per request and 400 days back. Start where
-            your last run stopped. Here, someone just won a deal.
-          </p>
-        </div>
-        <CodeBlock code={changesRequest} title="Request" />
-        <CodeBlock code={changesResponse} lang="json" title="Response, shortened" copy={false} />
-      </div>
-      <div class="grid content-start gap-5">
-        <div class="grid gap-2">
-          <h3 class="h3">Signals: work through the inbox</h3>
-          <p class="copy">
-            <code>list_signals</code> returns what nobody has handled yet. Act on a signal and mark it, and the next run will not
-            see it again. This job starts a play for every strong pricing change.
-          </p>
-        </div>
-        <CodeBlock code={play} lang="ts" title="pricing-play.ts" />
-      </div>
+    <div class="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+      <CodeBlock code={crawlRequest} title="POST /v1/crawls" />
+      <CodeBlock code={crawlResponse} lang="json" title="GET /v1/crawls/{id}, shortened" copy={false} />
     </div>
-    <FeatureList items={changeFacts} cols={3} class="mt-12" />
+    <FeatureList items={crawlFacts} cols={3} class="mt-12" />
   </Section>
 
   <Section tone="light">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
+          <p class="eyebrow">Signals</p>
+          <h2 id="signals-title" class="h2">Pick up what changed, on your own schedule</h2>
+          <p class="copy">
+            Monitors leave what they notice as signals. <code>list_signals</code> returns the ones nobody has handled yet. Act on
+            one, mark it, and the next run will not see it again. This job puts every strong pricing change on the company in the CRM.
+          </p>
+        </div>
+        <FactList items={signalFacts} />
+      </div>
+      <CodeBlock code={play} lang="ts" title="pricing-signals.ts" class="self-start" />
+    </div>
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+      <div class="grid content-start gap-6">
+        <div class="section-head mb-0">
           <p class="eyebrow">Monitors</p>
           <h2 id="monitors-title" class="h2">Monitors you keep in version control</h2>
           <p class="copy">
-            <code>save_monitor</code> matches on kind, config and target. Run the script once and it prints <code>created</code>.
-            Run it again: <code>unchanged</code>. Edit a frequency: <code>updated</code>. So the list of pages you watch can live
-            next to the rest of your code.
+            Run the script once and it prints <code>created</code>. Run it again: <code>unchanged</code>. Edit a frequency: <code
+              >updated</code
+            >. So the list of pages you watch can live next to the rest of your code.
           </p>
         </div>
         <FactList
           items={[
-            { text: 'Due monitors are picked up every 10 minutes, with no agent running.' },
             { text: 'The first run records a baseline. Changes become signals from the second run on.' },
             { text: 'Five failed runs in a row stop a monitor and leave a `monitor_error` signal.' },
             { text: 'Today a tenant holds up to 500 monitors, and all its page fetches share a budget of 10,000 a day.' },
           ]}
         />
       </div>
-      <CodeBlock code={monitors} lang="ts" title="monitors.ts" />
+      <CodeBlock code={monitors} lang="ts" title="monitors.ts" class="self-start" />
     </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Access"
+    title="One key per job, with only the scopes it needs"
+    lead="An agent does not even see the tools outside its key's scopes. A shorter list also gives the model fewer ways to be creative."
+  >
+    <SpecTable
+      caption="Example keys and their scopes"
+      columns={['Key', 'Scopes', 'It can', 'It cannot']}
+      rows={keys}
+      widths={['18%', '24%', '32%', '26%']}
+    />
+    <p class="copy mt-8 max-w-3xl">
+      The first key you get is an admin key. It creates the narrower ones with <code>POST /v1/api-keys</code>, lists them and revokes
+      them. Keys expire after 180 days by default, and a revoked key stops working within about 30 seconds. The limit of 600 API
+      requests a minute counts per tenant, not per key.
+    </p>
   </Section>
 
   <Section tone="muted">
@@ -364,18 +422,19 @@ curl -s "$API_URL/v1/me" \\
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
           <p class="eyebrow">Testing</p>
-          <h2 id="testing-title" class="h2">Test runs that stay out of your records</h2>
+          <h2 id="testing-title" class="h2">Test runs that stay out of your real setup</h2>
           <p class="copy">
-            A tenant is one closed set of records, and a key opens exactly one. <code class="whitespace-nowrap">GET /v1/me</code> says
-            which, so a script can check before it writes.
+            A tenant is your own closed part of {N}: the ICP profiles, monitors, signals and keys. A key opens exactly one, and <code
+              class="whitespace-nowrap">GET /v1/me</code
+            > says which.
           </p>
         </div>
         <FactList
           items={[
-            { label: 'For jobs that only read, a key is enough', text: 'It opens the same records, with fewer scopes and an early expiry date.' },
+            { label: 'To test searches, scrapes and crawls, a key is enough', text: 'Give it an early expiry date, and point your script at a sandbox of your CRM.' },
             {
-              label: 'For jobs that write, use a second tenant',
-              text: 'It has its own records, lists, monitors, keys and limits. We set tenants up during early access, so ask for one with your request.',
+              label: 'To test monitors and signals, use a second tenant',
+              text: 'We set tenants up during early access, so ask for one with your request.',
             },
             { label: 'Going live means swapping the key', text: 'The address, the tools and the prompts stay the same.' },
           ]}
@@ -383,23 +442,23 @@ curl -s "$API_URL/v1/me" \\
       </div>
       <CodeBlock code={testing} title="a key for test runs" class="self-start" />
     </div>
-    {/* STATUS: the whole callout, and above all the last sentence. */}
-    <Callout title="Limits to plan around" class="mt-12">
+    {/* STATUS: the whole callout. */}
+    <Callout title="Plan around this" class="mt-12">
       <p>
-        There are no webhooks and no bulk export endpoint yet, and there is no full-text search. A report that would read more than
-        20,000 items is refused, not truncated. MCP clients that only speak OAuth cannot connect yet: keys travel in a header, and
-        OAuth is planned. {N} is in early access, and some tools are still being finished.
+        {N} is in early access, and some of the calls on this page, such as company search, scraping, crawling and email lookup, are
+        still being finished. There are no webhooks yet. MCP clients that only speak OAuth cannot connect yet: keys travel in a header,
+        and OAuth is planned.
       </p>
     </Callout>
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/get-started/', '/features/signal-monitoring/']} />
+    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/features/web-scraping/', '/integrations/crm/']} />
   </Section>
 
   <CTABand
-    title="Let your agents write, and see what they did"
-    lead={`${N} is in early access. Tell us which agents you run and what they should be allowed to touch.`}
+    title="Leave the web to us, keep the workflow yours"
+    lead={`${N} is in early access. Tell us what you want to build and which CRM it should end up in.`}
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

@@ -1,7 +1,7 @@
 ---
 // Tool and prompt reference. Primary keyword: "MCP tools reference"
 // (src/data/seo/integrations.ts). Names, scopes and hints come from
-// src/data/tools.ts, which follows DESIGN.md 14.3 and 14.6. Each tool's row
+// src/data/tools.ts. Each tool's row
 // has id=<tool name>; ToolChips on other pages link to them.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Badge from '~/components/Badge.astro';
@@ -36,7 +36,7 @@ const scopeRows = [
   ...SCOPES.map((scope) => ({
     head: `<code>${scope.id}</code>`,
     cells: [
-      `${scope.grants}.`,
+      `${scope.grants}.${needing(scope.id) === 0 ? ' No tool needs it: keys are managed over REST.' : ''}`,
       String(needing(scope.id)),
       ...SCOPE_PRESETS.map((p) => (p.scopes.includes(scope.id) ? '<strong>Yes</strong>' : '<span class="muted">No</span>')),
     ],
@@ -51,30 +51,35 @@ const presetNotes: FeatureItem[] = [
   {
     icon: 'agent',
     title: 'agent',
-    body: 'For an agent that sources, enriches, watches and updates. It can archive a record, not delete one.',
+    body: 'For an agent that finds, scrapes, crawls, enriches and watches. It sees every tool, and cannot make or revoke keys.',
   },
   {
     icon: 'search',
     title: 'analyst',
-    body: 'For questions and reports: a dashboard, a chat connector, a nightly summary. It changes nothing.',
+    body: 'For reading signals, crawls and monitors, and for scoring companies: a chat connector, a nightly summary. It changes nothing and never goes out to the web.',
   },
   {
     icon: 'key',
     title: 'operator',
-    body: 'For managing keys and data, like the admin key you start with. It can delete for good, erase a person and make other keys.',
+    body: 'For you, like the admin key you start with. The same tools as an agent, plus the right to make and revoke keys.',
   },
 ];
 
 const notes: FeatureItem[] = [
   {
+    icon: 'database',
+    title: 'None of them touches your CRM',
+    body: `${N} hands its results to your agent. Your agent looks things up in your CRM and adds the good ones, through the CRM's own connector.`,
+  },
+  {
     icon: 'globe',
-    title: 'web_search is not always listed',
-    body: `It is there only while ${N}'s own search is switched on. Without it, agents search with their own tool and pass the addresses to ${N}.`,
+    title: 'Search is not always listed',
+    body: `\`find_companies\` and \`web_search\` are there only while ${N}'s own search is switched on. Without them, agents search with their own tool and pass the addresses to ${N}.`,
   },
   {
     icon: 'braces',
     title: 'Every tool is an HTTP call too',
-    body: '`POST /v1/tools/{name}` takes the same arguments, checks the same scopes and returns the same result.',
+    body: '`POST /v1/tools/{name}` takes the same arguments, checks the same scopes and returns the same result. Scraping, crawling and search have addresses of their own too.',
   },
   {
     icon: 'file',
@@ -88,7 +93,7 @@ const notes: FeatureItem[] = [
   <PageHero
     eyebrow="Tool reference"
     title={h1}
-    lead={`Every ${N} MCP tool on one page: what it is for, which scopes a key needs to see it, and whether it changes anything. The names are the same over MCP and REST.`}
+    lead={`Every ${N} MCP tool on one page: search, scrape, crawl, enrich, score and watch. See what each one is for and which scopes a key needs. The names are the same over MCP and REST.`}
   >
     <Button href="/integrations/" icon="arrow-right">Connect your agent</Button>
     <Button href={SITE.earlyAccessPath} variant="secondary">Get early access</Button>
@@ -104,7 +109,7 @@ const notes: FeatureItem[] = [
   >
     <CompareTable
       caption="API key scopes, how many tools need each one, and which preset includes it"
-      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. web_search is counted, although it is listed only while ${N}'s own search is switched on.`}
+      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. find_companies and web_search are counted, although they are listed only while ${N}'s own search is switched on.`}
       inlineFrom={1}
       columns={['Scope', 'What it allows', 'Tools', ...SCOPE_PRESETS.map((p) => p.name)]}
       rows={scopeRows}
@@ -120,7 +125,7 @@ const notes: FeatureItem[] = [
     <Fragment slot="head">
       <p class="lead">
         A tool with two scopes needs both. The hints are the standard MCP annotations, so a client can warn you before a call that
-        reaches the web or deletes something.
+        reaches the web.
       </p>
     </Fragment>
     <div class="grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14">
@@ -227,11 +232,15 @@ const notes: FeatureItem[] = [
   </Section>
 
   <Section tone="light" eyebrow="Good to know" title="Before you build on a tool name">
-    <FeatureList items={notes} cols={3} />
+    <FeatureList items={notes} cols={2} />
+    <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+      <a href="/integrations/crm/" class="link-arrow">How it works with your CRM <Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/rest-api/" class="link-arrow">The same calls over REST <Icon name="arrow-right" size={16} /></a>
+    </p>
     <RelatedLinks
       class="mt-16"
       title="Read next"
-      paths={['/integrations/', '/integrations/claude-code/', '/integrations/rest-api/', '/how-it-works/']}
+      paths={['/integrations/', '/integrations/claude-code/', '/features/web-scraping/', '/how-it-works/']}
     />
   </Section>
 
@@ -296,7 +305,7 @@ const notes: FeatureItem[] = [
   }
   @media (min-width: 1200px) {
     .legend {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .legend dt {
