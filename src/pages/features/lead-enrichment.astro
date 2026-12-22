@@ -37,8 +37,8 @@ const criteria: Criterion[] = [
 const ways = [
   {
     name: 'enrich_from_website',
-    title: 'Let the server read the site',
-    body: `Point it at an account, a competitor or a lead's company. ${N} analyzes the website, stores the result as an enrichment and rescores accounts and leads.`,
+    title: `Let ${N} read the site`,
+    body: "Point it at an account, a competitor or a lead's company. It analyzes the website, stores the result as an enrichment and rescores accounts and leads.",
   },
   {
     name: 'add_enrichment',
@@ -215,8 +215,8 @@ const session: TerminalLine[] = [
     tone="dark"
     glow
     eyebrow="Website analysis"
-    title="What the server reads from a website"
-    lead={`${N} reads the homepage and a few key pages, then the company's public job board. No browser, no login, and robots.txt is always honored.`}
+    title={`What ${N} reads from a website`}
+    lead="It takes the homepage and a few key pages, then the company's public job board. No browser, no login, and robots.txt is always honored."
   >
     <FeatureList items={reads} cols={3} />
     <p class="mt-10 max-w-prose">
@@ -285,6 +285,6 @@ const session: TerminalLine[] = [
 
   <CTABand
     title="Know where every field came from"
-    lead={`${N} is in early access and runs in your own AWS account. Tell us what you enrich today, and where that data comes from.`}
+    lead={`${N} is in early access: a hosted API that you reach with a key. Tell us what you enrich today, and where that data comes from.`}
   />
 </BaseLayout>

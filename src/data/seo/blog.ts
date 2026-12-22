@@ -14,7 +14,7 @@ export const blogSEO: SEOMap = {
     linkText: 'Blog',
     llms: 'guides and patterns for agent-led prospecting: agent-native CRMs, sourcing B2B leads with Claude and MCP, buying signals worth monitoring, and safe web access for agents, with a question-by-question starting point',
     og: 'Practical notes on AI agents for B2B sales',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/blog/agent-native-crm/': {
     title: 'What is an agent-native CRM? A plain definition',
@@ -27,7 +27,7 @@ export const blogSEO: SEOMap = {
     linkText: 'What is an agent-native CRM?',
     llms: 'defines an agent-native CRM by eight traits (tools instead of screens, fill-only writes with per-item results, a source on every fact, harmless repeats, limited keys, small results, untrusted web content, work without the agent), gives seven tests for evaluating one, and says when a CRM built for people is better',
     og: 'What is an agent-native CRM?',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/blog/source-b2b-leads-with-claude/': {
     title: 'How to source B2B leads with Claude and MCP',
@@ -40,7 +40,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to source B2B leads with Claude and MCP',
     llms: 'a seven-step sourcing loop with Claude over MCP and the prompts for it: ICP profile, candidates, lookup_domains, capture_company, people without guessed emails, a list with evidence per member, monitoring and triage; plus consent and compliance basics and the same loop with a spreadsheet',
     og: 'How to source B2B leads with Claude and MCP',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/blog/buying-signals-to-monitor/': {
     title: "Buying signals worth monitoring on a prospect's site",
@@ -53,7 +53,7 @@ export const blogSEO: SEOMap = {
     linkText: "Buying signals worth monitoring on a prospect's website",
     llms: 'eight pages to watch for buying signals (pricing, careers and job boards, team and leadership, newsroom and funding, changelog, technology, integrations and partners, trust and security), what a change on each can mean and what to do next, how signals combine, and how to monitor without noise',
     og: "Buying signals worth watching on a prospect's website",
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/blog/safe-web-access-for-ai-agents/': {
     title: 'Safe web access for AI agents: SSRF and robots.txt',
@@ -66,6 +66,6 @@ export const blogSEO: SEOMap = {
     linkText: 'Safe web access for AI agents: SSRF, robots.txt and prompt injection',
     llms: 'how a fetch tool is turned against internal networks (cloud metadata, disguised private addresses, DNS rebinding, redirects), what RFC 9309 asks of crawlers, how to contain prompt injection from fetched pages, seven URLs a fetcher should refuse and a twelve-point checklist of defenses',
     og: 'Safe web access for AI agents: a checklist',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
 };

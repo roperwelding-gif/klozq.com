@@ -1,9 +1,12 @@
 ---
-// The deployment at a glance: agents on the left, the stack in your AWS
-// account in the middle, the public web on the right. Plain HTML, so it
-// reflows on phones and reads in order with a screen reader. Facts follow
-// the product design doc (section 2, Architecture).
+// The service at a glance: the reader's agents on the left, the product in
+// the middle (its makers build it and run it in their own AWS account, never
+// in the reader's), the public web on the right. Plain HTML, so it reflows on
+// phones and reads in order with a screen reader. Facts follow the product
+// design doc (section 2, Architecture) and its infrastructure code.
 import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import { SITE } from '~/data/site';
 import type { IconName } from '~/lib/icons';
 
 interface Props {
@@ -11,31 +14,39 @@ interface Props {
   class?: string;
 }
 
-const { caption = 'One CDK stack per stage, in your AWS account. No VPC, no NAT gateway, no idle servers.', class: className } =
-  Astro.props;
+const {
+  caption = `A simplified view. ${SITE.name} runs everything in the middle. Your side is an agent, an address and an API key.`,
+  class: className,
+} = Astro.props;
+
+interface Node {
+  icon: IconName;
+  name: string;
+  note: string;
+}
 
 const agents = ['Claude Code', 'claude.ai and Claude Desktop', 'Claude API (MCP connector)', 'Any agent framework'];
-const core: Array<{ icon: IconName; name: string; note: string }> = [
-  { icon: 'gateway', name: 'API Gateway HTTP API', note: 'One route, throttling, access logs' },
-  { icon: 'bolt', name: 'API Lambda', note: 'API-key auth, REST /v1 and the /mcp server' },
+const core: Node[] = [
+  { icon: 'gateway', name: 'API Gateway', note: 'One entrance for MCP and REST, with a throttle' },
+  { icon: 'bolt', name: 'API Lambda', note: 'Checks the key, then runs the tool' },
 ];
-const data: Array<{ icon: IconName; name: string; note: string }> = [
-  { icon: 'database', name: 'DynamoDB', note: 'One table: records, provenance, change log' },
+const data: Node[] = [
+  { icon: 'database', name: 'DynamoDB', note: 'Records, their sources and the change log' },
   { icon: 'bucket', name: 'S3', note: 'Page snapshots and research' },
-  { icon: 'events', name: 'EventBridge', note: 'Thin events for your own rules' },
-  { icon: 'queue', name: 'SQS and workers', note: 'Jobs and monitor queues' },
+  { icon: 'queue', name: 'SQS', note: 'Queues for jobs and monitor runs' },
+  { icon: 'radar', name: 'Scheduled workers', note: 'Fetch pages, compare them, raise signals' },
 ];
-const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Search (optional)'];
+const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Web search, when switched on'];
 ---
 
 <figure class:list={['arch', className]}>
   <div class="arch-grid">
     <div class="arch-col">
-      <p class="arch-label">Your agent</p>
+      <p class="arch-label">Your agents</p>
       <ul class="arch-list" role="list">
         {agents.map((a) => <li>{a}</li>)}
       </ul>
-      <p class="arch-aside">Each agent sends an API key. The key's scopes decide which tools it sees.</p>
+      <p class="arch-aside">They run where they run today. Each one sends an API key, and the key's scopes decide which tools it sees.</p>
     </div>
 
     <div class="arch-link">
@@ -43,8 +54,12 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Sear
       <Icon name="arrow-right" size={18} class="arch-arrow" />
     </div>
 
-    <div class="arch-col arch-account">
-      <p class="arch-label">Your AWS account</p>
+    <div class="arch-col arch-own">
+      <p class="arch-own-head">
+        <Mark size={22} />
+        <span><strong>{SITE.name}</strong>, on AWS</span>
+        <span class="arch-own-tag">hosted for you</span>
+      </p>
       <ul class="arch-flow" role="list">
         {
           core.map((n) => (
@@ -71,10 +86,16 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Sear
           ))
         }
       </ul>
-      <p class="arch-schedule">
-        <Icon name="clock" size={16} />
-        <span>Every 10 minutes, a schedule queues due monitors for the workers, with or without an agent.</span>
-      </p>
+      <div class="arch-facts">
+        <p>
+          <Icon name="clock" size={16} />
+          <span>Every 10 minutes, a schedule queues the monitors that are due, with or without an agent.</span>
+        </p>
+        <p>
+          <Icon name="fingerprint" size={16} />
+          <span>Every customer is a separate tenant. The API key decides whose data a request can touch.</span>
+        </p>
+      </div>
     </div>
 
     <div class="arch-link">
@@ -83,7 +104,7 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Sear
     </div>
 
     <div class="arch-col">
-      <p class="arch-label">Public web</p>
+      <p class="arch-label">The public web</p>
       <ul class="arch-list" role="list">
         {web.map((w) => <li>{w}</li>)}
       </ul>
@@ -117,15 +138,42 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Sear
     border-radius: var(--radius);
     background: var(--surface);
   }
-  .arch-account {
+  .arch-own {
     border-color: var(--border-strong);
     background: var(--surface-2);
+  }
+  /* One height for the three headings, so the lists under them start level. */
+  .arch-label,
+  .arch-own-head {
+    display: flex;
+    align-items: center;
+    min-height: 1.5rem;
   }
   .arch-label {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .arch-own-head {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--text-body);
+  }
+  .arch-own-head strong {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .arch-own-tag {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
     color: var(--accent-text);
   }
   .arch-list {
@@ -142,9 +190,6 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Sear
     border: 1px solid var(--border);
     border-radius: 0.5rem;
     background: var(--surface-2);
-  }
-  .arch-account .arch-list li {
-    background: var(--surface);
   }
   .arch-flow,
   .arch-data {
@@ -191,16 +236,21 @@ const web = ['Company websites', 'RSS and Atom feeds', 'Job boards', 'Brave Sear
     line-height: 1.5;
     color: var(--text-muted);
   }
-  .arch-schedule {
+  .arch-facts {
+    display: grid;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .arch-facts p {
     display: flex;
     gap: 0.5rem;
     align-items: flex-start;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
   }
-  .arch-schedule :global(svg) {
+  .arch-facts :global(svg) {
     flex: none;
-    margin-top: 0.1875rem;
+    margin-top: 0.125rem;
     color: var(--accent-text);
   }
   .arch-link {

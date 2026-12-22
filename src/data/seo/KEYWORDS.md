@@ -26,7 +26,7 @@ files they are built from `SITE.name`, so a rename carries through.
 |---|---|---|---|
 | `/` | lead intelligence for AI agents | lead intelligence API, MCP server for sales, AI agent CRM, self-hosted CRM on AWS | Understand what the product is and whether it fits |
 | `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, fill-only upserts | Evaluate the mechanism before trying it |
-| `/self-hosting/` | self-hosted lead intelligence | deploy with AWS CDK, serverless CRM on AWS, DynamoDB single table, API Gateway HTTP API | Deploy it, or judge the effort and cost |
+| `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
 | `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, privacy erase | Security review before adoption |
 | `/about/` | about klozq | agent-first software, lead intelligence, early access | Why it exists and where it stands now |
 | `/faq/` | klozq FAQ | self-hosted, MCP clients, AWS cost, data ownership, robots.txt, multi-tenant | Quick answers before committing |

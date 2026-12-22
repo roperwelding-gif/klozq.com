@@ -5,6 +5,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import Icon from '~/components/Icon.astro';
@@ -18,7 +19,7 @@ import Routine from '~/components/usecases/Routine.astro';
 import ScoreCard from '~/components/usecases/ScoreCard.astro';
 import SplitList from '~/components/usecases/SplitList.astro';
 import WeekPlan from '~/components/usecases/WeekPlan.astro';
-import { SITE } from '~/data/site';
+import { ENV_PREFIX, SITE } from '~/data/site';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
@@ -121,10 +122,21 @@ const notes: FeatureItem[] = [
 ];
 
 const setup: Step[] = [
-  { title: 'Deploy one stack', body: 'A `prod` stage in your own AWS account, with the AWS CDK. AWS bills you for what it uses.' },
-  { title: 'Create one key', body: 'Give it `read`, `write` and `web`. Keep `delete` and `admin` for yourself.' },
-  { title: 'Connect Claude', body: 'One `claude mcp add` command in Claude Code, or a custom connector in claude.ai.' },
+  {
+    title: 'Get your first key',
+    body: 'Request early access. When a place opens, you get an admin key and the addresses to connect to. There is nothing to install or host.',
+  },
+  {
+    title: 'Make one for Claude',
+    body: 'One request to `POST /v1/api-keys` makes a second key, with `read`, `write` and `web`. Keep the admin key to yourself.',
+  },
+  {
+    title: 'Connect Claude',
+    body: 'One command in Claude Code, or a custom connector in claude.ai. Then paste the ICP prompt, and Monday can start.',
+  },
 ];
+const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
+  --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`;
 ---
 
 <BaseLayout>
@@ -231,13 +243,22 @@ const setup: Step[] = [
 
   <Section tone="muted" eyebrow="Setup" title="What it takes to start">
     <Steps steps={setup} variant="horizontal" />
-    <ul class="m-0 mt-10 flex list-none flex-wrap gap-x-8 gap-y-3 p-0" role="list">
-      <li><a class="link-arrow" href="/self-hosting/">Read the self-hosting guide <Icon name="arrow-right" size={16} /></a></li>
-      <li><a class="link-arrow" href="/integrations/claude-code/">Connect Claude Code <Icon name="arrow-right" size={16} /></a></li>
-      <li>
-        <a class="link-arrow" href="/blog/source-b2b-leads-with-claude/">Read the sourcing loop in detail <Icon name="arrow-right" size={16} /></a>
-      </li>
-    </ul>
+    <div class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+      <div class="grid gap-4">
+        <CodeBlock code={connect} title="step 3, in Claude Code" />
+        <p class="text-[0.875rem] leading-relaxed text-muted">
+          <code class="text-fg">$MCP_URL</code> is the MCP address you get with your key.
+          <code class="text-fg">{`$${ENV_PREFIX}_API_KEY`}</code> is the key you made for Claude.
+        </p>
+      </div>
+      <ul class="m-0 grid list-none gap-3 p-0" role="list">
+        <li><a class="link-arrow" href="/get-started/">Get started, step by step <Icon name="arrow-right" size={16} /></a></li>
+        <li><a class="link-arrow" href="/integrations/claude-code/">Read the Claude Code guide <Icon name="arrow-right" size={16} /></a></li>
+        <li>
+          <a class="link-arrow" href="/blog/source-b2b-leads-with-claude/">Read the sourcing loop in detail <Icon name="arrow-right" size={16} /></a>
+        </li>
+      </ul>
+    </div>
   </Section>
 
   <Section tone="light" spacing="tight">
@@ -246,7 +267,7 @@ const setup: Step[] = [
 
   <CTABand
     title="Keep selling while you build"
-    lead={`${N} is in early access. Tell us who you sell to and which agent you use, and run it in your own AWS account.`}
+    lead={`${N} is in early access. Tell us who you sell to and which agent you use, and we reply by email when a place opens.`}
     secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
   />
 </BaseLayout>

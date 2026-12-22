@@ -187,8 +187,8 @@ const promptPage: Record<string, string> = {
       <div class="grid content-start gap-4">
         <h2 class="h2">What stays with your agent</h2>
         <p>
-          The thinking. {N} never calls a language model, so your agent reads, judges and decides. It also brings its own web search, unless you
-          configure a Brave Search API key.
+          The thinking. {N} never calls a language model, so your agent reads, judges and decides. It brings its own web search too:
+          <code class="text-[0.9em] text-fg">web_search</code> is listed only while {N}'s own search is switched on.
         </p>
         <p>
           Some things are out of scope on purpose. {N} does not find or verify email addresses, read LinkedIn, run JavaScript on pages or send
@@ -210,7 +210,7 @@ const promptPage: Record<string, string> = {
 
   <CTABand
     title="Pick a job and hand it over"
-    lead={`${N} runs in your own AWS account and is in early access. Tell us what you would hand off first.`}
+    lead={`${N} is in early access. Tell us what you would hand off first, and connect your agent with one API key.`}
   />
 </BaseLayout>
 

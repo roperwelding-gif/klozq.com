@@ -76,7 +76,7 @@ const manual = [
 ];
 ---
 
-<PostLayout slug="source-b2b-leads-with-claude" wordCount={1673}>
+<PostLayout slug="source-b2b-leads-with-claude" wordCount={1702}>
   <p class="lead">
     You can source B2B leads with Claude in one sitting. Doing it every week, without duplicates, guesses or a spreadsheet
     nobody trusts, takes a loop. This guide walks through one in seven steps, with a prompt to paste at each.
@@ -90,14 +90,15 @@ const manual = [
 
   <h2 id="before-you-start">Before you start</h2>
   <p>
-    You need an API key with the <code>read</code>, <code>write</code> and <code>web</code> scopes, and Claude connected to
-    your MCP endpoint. In Claude Code, that is one command:
+    You need a {N} API key with the <code>read</code>, <code>write</code> and <code>web</code> scopes, and the MCP address you get
+    with it. Connecting Claude Code takes one command:
   </p>
   <CodeBlock code={connect} />
   <p>
     There are full guides for <a href="/integrations/claude-code/">Claude Code</a> and for <a
       href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a
-    >. {/* STATUS */}{N} is in early access and some tools are still being finished, so begin by asking Claude which ones it can see. If
+    >, and <a href="/get-started/">Get started with {N}</a> goes from your API key to the first scored lead. {/* STATUS */}{N} is in
+    early access and some tools are still being finished, so begin by asking Claude which ones it can see. If
     <code>capture_company</code> is not among them, <code>analyze_company</code> followed by <code>upsert_accounts</code> does
     most of the same work in two calls.
   </p>
@@ -127,9 +128,9 @@ const manual = [
     text="Find 30 companies that match our ICP. Search from several angles: trade fair exhibitor lists, partner directories, job posts and recent news. For each one, give me the company's own domain and the page where you found it. Do not store anything yet."
   />
   <p>
-    Claude uses its own web search here, or {N}'s <code>web_search</code> if you have configured a Brave Search API key. Ask
-    for several angles, because a single query mostly finds the companies that are good at search engine optimization. Ask
-    for domains, because everything after this step is matched by domain.
+    Claude uses its own web search here, or {N}'s <code>web_search</code> when that is on the tool list. Ask for several
+    angles, because a single query mostly finds the companies that are good at search engine optimization. Ask for domains,
+    because everything after this step is matched by domain.
   </p>
 
   <h2 id="step-3">3. Skip the companies you already have</h2>
@@ -228,7 +229,8 @@ const manual = [
       <strong>Have a lawful basis before you store people.</strong> Under the GDPR this is often <a
         href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests/"
         >legitimate interests</a
-      >, which you have to weigh against the interests of the person. Record it in the <code>lawfulBasis</code> field.
+      >, which you have to weigh against the interests of the person. Record it in the <code>lawfulBasis</code> field. The decision
+      is yours: a tool that stores the record cannot make it for you.
     </li>
     <li>
       <strong>Check the email rules for each country.</strong> In the United States, <a

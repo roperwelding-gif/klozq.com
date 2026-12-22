@@ -2,7 +2,8 @@
 // Claude Code guide. Primary keyword: "Claude Code lead generation"
 // (src/data/seo/integrations.ts). Client facts: code.claude.com/docs/en/mcp,
 // checked with Claude Code 2.1.353 against the product's dev server. Product
-// facts: README "Claude Code" and DESIGN.md sections 4 and 14.
+// facts: README "Claude Code" and DESIGN.md sections 4 and 14. The product is a
+// hosted service: the admin key and both addresses come with early access.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
@@ -22,6 +23,7 @@ import GuideStep from '~/components/integrations/GuideStep.astro';
 import { promptAccess } from '~/components/integrations/prompt-scopes';
 import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
+import { isPending } from '~/data/status';
 import { PROMPTS } from '~/data/tools';
 import { techArticle } from '~/lib/schema';
 import type { IconName } from '~/lib/icons';
@@ -37,23 +39,27 @@ const h1 = 'Claude Code lead generation, from one command';
 const addCommand = `claude mcp add --transport http ${S} "$MCP_URL" \\
   --header "Authorization: Bearer $${KEY}"`;
 
-const createKey = `curl -s "$API_URL/v1/api-keys" \\
+const createKey = `# what you get with early access
+export API_URL="<your API address>"
+export MCP_URL="<your MCP address>"  # ends in /mcp
+export ADMIN_KEY="<your first API key>"
+
+curl -s "$API_URL/v1/api-keys" \\
   -H "Authorization: Bearer $ADMIN_KEY" \\
   -H "content-type: application/json" \\
   -d '{"name":"claude-code","scopes":["read","write","web"]}'
 
 # copy "token" from the response, it is shown once
-export ${KEY}="<token>"
-export MCP_URL="https://<your-api>/mcp"  # the McpUrl output`;
+export ${KEY}="<token>"`;
 
 const listCommand = `claude mcp list
-# ${S}: https://<your-api>/mcp (HTTP) - Connected`;
+# ${S}: <your MCP address> (HTTP) - Connected`;
 
 const mcpJson = `{
   "mcpServers": {
     "${S}": {
       "type": "http",
-      "url": "https://<your-api>/mcp",
+      "url": "<your MCP address>",
       "headers": {
         "Authorization": "Bearer \${${KEY}}"
       }
@@ -128,7 +134,7 @@ const notes: FeatureItem[] = [
   {
     icon: 'radar',
     title: 'The monitors outlive the session',
-    body: 'Close the terminal and they keep running in your AWS account. Run `triage_signals` later to work through what changed.',
+    body: `Close the terminal and they keep running, because ${N} runs the schedule and not your computer. Run \`triage_signals\` later to work through what changed.`,
   },
 ];
 
@@ -166,7 +172,7 @@ const fixes = [
   },
   {
     see: 'There is no web_search tool',
-    body: `<p>It exists only when your deployment has a Brave Search API key. Without one, Claude Code searches with its own tool and hands the results to <code>lookup_domains</code> and <code>capture_company</code>.</p>`,
+    body: `<p>It is listed only while ${N}'s own search is switched on. Without it, Claude Code searches with its own tool and hands the results to <code>lookup_domains</code> and <code>capture_company</code>.</p>`,
   },
 ];
 ---
@@ -182,8 +188,8 @@ const fixes = [
     <div slot="aside" class="grid gap-4">
       <CodeBlock title="connect" code={addCommand} />
       <p class="text-[0.875rem] leading-relaxed text-muted">
-        <code class="text-fg">$MCP_URL</code> is the <code class="text-fg">McpUrl</code> output of your deployment.
-        <code class="text-fg">{`$${KEY}`}</code> is a key you make for Claude Code.
+        <code class="text-fg">$MCP_URL</code> is the MCP address you get with your key.
+        <code class="text-fg">{`$${KEY}`}</code> is a narrower key that you make for Claude Code.
       </p>
     </div>
   </PageHero>
@@ -193,13 +199,15 @@ const fixes = [
     tone="light"
     eyebrow="Setup"
     title="Connect Claude Code in four steps"
-    lead={`You need a ${N} deployment, its admin key and Claude Code. The rest is a handful of commands.`}
+    lead="You need Claude Code and what comes with early access: an admin key and two addresses, one for the API and one for MCP. The rest is a handful of commands."
   >
     <Guide>
-      <GuideStep n={1} title="Make a key just for Claude Code">
+      {/* Other guides link here for the request that makes a key. */}
+      <GuideStep n={1} id="make-a-key" title="Make a key just for Claude Code">
         <p>
-          Use the admin key to create a narrower one. <code>read</code>, <code>write</code> and <code>web</code> are the scopes we
-          suggest for an agent: enough to source, enrich, monitor and update, with no way to delete a record.
+          Your first key is an admin key. Keep it for yourself, and use it to create a narrower one. <code>read</code>,
+          <code>write</code> and <code>web</code> are the scopes we suggest for an agent: enough to source, enrich, monitor and update,
+          with no way to delete a record.
         </p>
         <p>
           Keys expire after 180 days. Set <code>expiresInDays</code> in the same request if you want another date.
@@ -208,12 +216,12 @@ const fixes = [
       </GuideStep>
       <GuideStep n={2} title="Add the server">
         <p>
-          Run this in the project you prospect from. Your shell fills in the URL and the key, and Claude Code saves the finished
+          Run this in the project you prospect from. Your shell fills in the address and the key, and Claude Code saves the finished
           header, key included, in its settings on your machine.
         </p>
         <p>
-          Trying it on your own computer first? <code>npm run dev</code> serves the same endpoint at
-          <code>http://localhost:3000/mcp</code> and prints a key on its first run.
+          That is all there is to set up. {N} is a hosted service, so there is no server to install, update or keep running next to
+          Claude Code.
         </p>
         <CodeBlock slot="aside" code={addCommand} />
       </GuideStep>
@@ -234,6 +242,15 @@ const fixes = [
           It works from your primary ICP profile. No profile yet? Describe your best customers and ask Claude to save one with
           <code>save_icp_profile</code>.
         </p>
+        {/* STATUS: gone by itself once capture_company leaves src/data/status.ts. */}
+        {
+          isPending('capture_company') && (
+            <p>
+              One tool this prompt relies on, <code>capture_company</code>, is still being finished. Until then,{' '}
+              <a href="/get-started/">Get started with {N}</a> shows the same job with the tools that work today.
+            </p>
+          )
+        }
         <CodeBlock slot="aside" lang="text" title="in a Claude Code session" label="Prompt" code={`/mcp__${S}__prospect_for_icp`} />
       </GuideStep>
     </Guide>
@@ -346,8 +363,8 @@ const fixes = [
 
   <CTABand
     title="Give your terminal a pipeline"
-    lead={`${N} is in early access. Bring your ICP and an AWS account, and let Claude Code do the legwork.`}
-    secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }}
+    lead={`${N} is in early access. Bring your ICP. You get a key and an address, and Claude Code does the legwork.`}
+    secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>
 

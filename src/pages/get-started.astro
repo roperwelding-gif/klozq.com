@@ -1,0 +1,617 @@
+---
+// Get started. Primary keyword: "get started with klozq" (src/data/seo/core.ts).
+// The first hour with the hosted service: from the key a new member receives to
+// scored companies, the people behind them and a monitor. The commands, the ICP
+// profile, the Harbor Cargo score and its move to tier A were run against the
+// product's dev server on 2026-12-22; the companies, and the counts in the two
+// sessions, are invented. Never print a concrete address for the service:
+// readers get theirs with their key.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import AccessKit from '~/components/core/AccessKit.astro';
+import GuideStep from '~/components/core/GuideStep.astro';
+import JumpLinks from '~/components/core/JumpLinks.astro';
+import SpecTable from '~/components/core/SpecTable.astro';
+import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
+import FactList from '~/components/usecases/FactList.astro';
+import Prompt from '~/components/usecases/Prompt.astro';
+import { ENV_PREFIX, SITE } from '~/data/site';
+import { getSEO } from '~/data/seo';
+import { PENDING_TOOLS, monitorStatus } from '~/data/status';
+import { PROMPTS, SCOPE_PRESETS } from '~/data/tools';
+import { techArticle } from '~/lib/schema';
+import type { FeatureItem, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const KEY = `$${ENV_PREFIX}_API_KEY`;
+const route = '/get-started/';
+const seo = getSEO(route);
+const h1 = `Get started with ${N}: from an API key to your first scored lead`;
+
+const sections = [
+  { id: 'before', label: 'Before you start' },
+  { id: 'guide', label: 'The first hour' },
+  { id: 'keys', label: 'Keys' },
+  { id: 'prompts', label: 'Shortcuts' },
+  { id: 'today', label: 'Good to know' },
+];
+
+const guide = [
+  { id: 'step-access', n: '1', label: 'Request a place' },
+  { id: 'step-check', n: '2', label: 'Check your key' },
+  { id: 'step-agent-key', n: '3', label: 'Make a key for your agent' },
+  { id: 'step-connect', n: '4', label: 'Connect your agent' },
+  { id: 'step-icp', n: '5', label: 'Describe your ideal customer' },
+  { id: 'step-companies', n: '6', label: 'Score and store companies' },
+  { id: 'step-review', n: '7', label: 'Review, then add people' },
+  { id: 'step-watch', n: '8', label: 'Watch the best ones' },
+];
+
+const check = `export API_URL='<the API address>'
+export ADMIN_KEY='<your first API key>'
+
+curl -s "$API_URL/v1/me" \\
+  -H "Authorization: Bearer $ADMIN_KEY"`;
+
+const checkResponse = `{
+  "tenantId": "acme",
+  "apiKeyId": "key_01MADMYC1GV52N5M5C7PQ9KS71",
+  "scopes": ["read", "write", "web", "delete", "admin"],
+  "defaultOwnerId": null
+}`;
+
+const agentKey = `curl -s "$API_URL/v1/api-keys" \\
+  -H "Authorization: Bearer $ADMIN_KEY" \\
+  -H 'content-type: application/json' \\
+  -d '{
+    "name": "my-agent",
+    "scopes": ["read", "write", "web"],
+    "expiresInDays": 90
+  }'`;
+
+const connect = `export MCP_URL='<the MCP address>'
+export ${ENV_PREFIX}_API_KEY='<the token from step 3>'
+
+claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
+  --header "Authorization: Bearer ${KEY}"`;
+
+const lookup = `curl -s "$API_URL/v1/tools/lookup_domains" \\
+  -H "Authorization: Bearer ${KEY}" \\
+  -H 'content-type: application/json' \\
+  -d '{"domains": ["example.com", "example.org"]}'`;
+
+const icpPrompt =
+  'Save our primary ICP profile. We sell to logistics software companies in Germany, Austria and Switzerland with 50 to 500 people. A product built with React is a plus. We talk to directors and VPs of sales.';
+
+const icp = `{
+  "name": "Logistics software, DACH",
+  "isPrimary": true,
+  "criteria": {
+    "industries": ["Logistics software"],
+    "employeeCount": { "min": 50, "max": 500 },
+    "locations": { "countries": ["DE", "AT", "CH"] },
+    "technologies": { "includeAny": ["React"] },
+    "personas": [
+      { "titleKeywords": ["sales"], "seniorities": ["vp", "director"] }
+    ]
+  }
+}`;
+
+const companiesPrompt =
+  'Find companies that fit our ICP. Skip the ones we already have. Read each website and score the company before you save anything. Store the ones in tier A and B with their sources, and put them on a list with a reason for each.';
+
+const firstSearch: TerminalLine[] = [
+  { kind: 'comment', text: `# it searches the web, then asks ${N}` },
+  { kind: 'call', tool: 'lookup_domains', detail: '8 domains · none stored yet' },
+  { kind: 'call', tool: 'analyze_company ×8', detail: 'technologies, key pages and hiring for each' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '8 scored · tier A 2 · B 3 · C 1 · D 2' },
+  { kind: 'call', tool: 'upsert_accounts', detail: '5 created, each with its sources' },
+  { kind: 'call', tool: 'save_list', detail: '"First shortlist" created' },
+  { kind: 'call', tool: 'update_list_members', detail: '5 added, each with a reason and evidence' },
+  {
+    kind: 'reply',
+    text: 'Five of the eight fit, and all five are on "First shortlist". Acme Freight leads: logistics software, 180 people, Hamburg. Harbor Cargo is a B, because its industry is freight forwarding.',
+  },
+];
+
+// evaluate_icp with view "full" for this company and the profile above.
+const harbor: Criterion[] = [
+  { name: 'Industry', weight: 20, match: 0, reason: '"Freight forwarding" is not a target industry' },
+  { name: 'Size', weight: 15, match: 1, reason: '95 employees, within 50 to 500' },
+  { name: 'Location', weight: 15, match: 1, reason: 'Country AT is targeted' },
+  { name: 'Technology', weight: 15, match: 1, reason: 'Uses "React"' },
+];
+
+const peoplePrompt =
+  'Find who leads sales at Acme Freight and Harbor Cargo, on public pages only. Store them as leads, each with the page where you found them.';
+
+const monitorPrompt = "Check Acme Freight's pricing page every day, and link the monitor to the account.";
+
+const nextSession: TerminalLine[] = [
+  { kind: 'prompt', text: 'Anything new since last week?' },
+  { kind: 'call', tool: 'list_signals', detail: '1 new · "Pricing page changed" · Acme Freight' },
+  { kind: 'reply', text: 'Acme Freight dropped its Starter plan from 5 seats to 3. Shall I note it for your next call?' },
+  { kind: 'prompt', text: 'Yes, and mark it as handled.' },
+  { kind: 'call', tool: 'log_activity', detail: 'note logged on Acme Freight' },
+  { kind: 'call', tool: 'update_signal', detail: '1 updated · actioned' },
+];
+
+const presetUse: Record<string, string> = {
+  agent: 'An agent that sources, enriches, monitors and runs the CRM',
+  analyst: 'Reading records, signals and reports, and nothing else',
+  operator: 'You, for making keys and for permanent deletes',
+};
+const presets = SCOPE_PRESETS.map((p) => [p.name, p.scopes.map((s) => `\`${s}\``).join(' '), presetUse[p.name] ?? '']);
+
+const manageKeys = `# every key in your tenant, newest first
+curl -s "$API_URL/v1/api-keys" \\
+  -H "Authorization: Bearer $ADMIN_KEY"
+
+# stop one of them
+curl -s -X POST "$API_URL/v1/api-keys/<key id>/revoke" \\
+  -H "Authorization: Bearer $ADMIN_KEY"`;
+
+const keyFacts = [
+  { label: 'Scopes are fixed', text: 'To change what a key may do, make a new one and revoke the old one. A revoked key stops working within about 30 seconds.' },
+  { label: 'Keys expire', text: 'After 180 days, or after the `expiresInDays` you give: 1 to 730, or `null` for never.' },
+  { label: 'Your admin key can expire too', text: 'Look at its `expiresAt` in the list, and make the next admin key before that day. Only an admin key can make keys.' },
+];
+
+// The three prompts that match steps 6, 7 and 8, with their own descriptions.
+const promptStep: Record<string, { args: string; step: string }> = {
+  prospect_for_icp: { args: '', step: 'Step 6' },
+  find_people_at_account: { args: ' <account id>', step: 'Step 7, the people' },
+  triage_signals: { args: '', step: 'Step 8, the follow-up' },
+};
+const shortcuts = PROMPTS.filter((p) => promptStep[p.name]).map((p) => [
+  `\`/mcp__${SITE.slug}__${p.name}${promptStep[p.name].args}\``,
+  promptStep[p.name].step,
+  p.description,
+]);
+
+const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+const today: FeatureItem[] = [
+  // STATUS: from src/data/status.ts. Drop the item once the list is empty.
+  ...(PENDING_TOOLS.length > 0
+    ? [
+        {
+          icon: 'wrench',
+          title: 'Some tools are unfinished',
+          body: `Still being finished: ${list.format(PENDING_TOOLS.map((t) => `\`${t}\``))}. Your agent does not see a tool until it works.`,
+        } satisfies FeatureItem,
+      ]
+    : []),
+  {
+    icon: 'grid',
+    title: 'No dashboard yet',
+    body: 'There is no web app, no self-serve sign-up and no billing page. Your agent is the interface, or your own code over REST.',
+  },
+  {
+    icon: 'bell',
+    title: 'Nothing is pushed to you',
+    body: 'There are no webhooks yet. Read `GET /v1/changes` for changed records, up to 31 days per request, and `list_signals` for what the monitors found.',
+  },
+  {
+    icon: 'clock',
+    title: 'Limits you may meet',
+    body: 'Today a tenant gets 600 requests a minute, 10,000 page fetches a day and 500 monitors. Past a limit, the error says which one.',
+  },
+  {
+    icon: 'database',
+    title: 'Where it is stored',
+    body: `In ${N}'s own AWS account, apart per tenant. The people who run ${N} can technically reach what is stored, as with any hosted service.`,
+  },
+  {
+    icon: 'external',
+    title: 'Taking your data out',
+    body: 'You can read your records back through the API, page by page. A bulk export, and deleting a whole tenant in one call, are not there yet.',
+  },
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero
+    eyebrow="Get started"
+    title={h1}
+    lead="There is nothing to install. When your early access place opens, you get an API key and two addresses. Then you connect an agent, describe your ideal customer, and store your first companies and people, each with a score."
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="#guide" variant="secondary">Go to the steps</Button>
+    <JumpLinks slot="meta" links={sections} />
+    <AccessKit slot="aside" />
+  </PageHero>
+
+  <Section id="before" tone="muted" eyebrow="Before you start" title="Four things to have ready">
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+      <ul class="ready" role="list">
+        <li>
+          <Icon name="check-circle" size={22} />
+          <div>
+            <p class="ready-title">A place in early access</p>
+            <p>There is no self-serve sign-up yet. <a href={SITE.earlyAccessPath}>Request a place</a>, and we reply by email when one opens.</p>
+          </div>
+        </li>
+        <li>
+          <Icon name="check-circle" size={22} />
+          <div>
+            <p class="ready-title">An agent</p>
+            <p>Claude Code, claude.ai, Claude Desktop, or your own code over MCP or REST. The model behind it is billed by its own provider.</p>
+          </div>
+        </li>
+        <li>
+          <Icon name="check-circle" size={22} />
+          <div>
+            <p class="ready-title">A picture of your best customers</p>
+            <p>Their industry, size and country, the technologies they use, and the roles you sell to. A few lines will do.</p>
+          </div>
+        </li>
+        <li>
+          <Icon name="check-circle" size={22} />
+          <div>
+            <p class="ready-title">A lawful reason to keep people's data</p>
+            <p>You decide what goes in, and you are responsible for having a lawful reason to hold names and job details.</p>
+          </div>
+        </li>
+      </ul>
+      <div class="card gap-4 p-6 sm:p-7">
+        <h3 class="h3">What you can leave out</h3>
+        <ul class="skip" role="list">
+          <li><Icon name="close" size={18} />An AWS account. {N} runs in its own.</li>
+          <li><Icon name="close" size={18} />Servers, containers or a database to look after.</li>
+          <li><Icon name="close" size={18} />A crawler and a scheduler. Both are part of the service.</li>
+          <li><Icon name="close" size={18} />A search API key. Your agent uses its own search.</li>
+        </ul>
+        <p class="border-t border-line pt-4 text-[0.9375rem] leading-relaxed text-body">
+          There is no dashboard yet, so everything below happens in a terminal or in a chat with your agent.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="guide"
+    tone="light"
+    eyebrow="The guide"
+    title={`Your first hour with ${N}, step by step`}
+    lead="The first steps are a few commands. After that you mostly talk to your agent, and the steps show what happens behind the answers."
+  >
+    <div class="grid gap-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
+      <nav class="hidden lg:block" aria-label="Steps">
+        <ol class="step-index" role="list">
+          {
+            guide.map((g) => (
+              <li>
+                <a href={`#${g.id}`}>
+                  <span aria-hidden="true">{g.n}</span>
+                  {g.label}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <ol class="guide" role="list">
+        <GuideStep id="step-access" n="1" title="Request a place">
+          <p>
+            Tell us what you want your agents to do on the <a href={SITE.earlyAccessPath}>early access page</a>. When a place opens, we set up a tenant for you: a space of your own that no other customer's key can reach. You get its first API key and the two addresses.
+          </p>
+          <Callout title="The first key is an admin key">
+            <p>
+              It can do everything in your tenant, including making other keys. {N} stores only a hash of it and cannot show it to you again, so put it in a password manager or a secrets store right away.
+            </p>
+          </Callout>
+        </GuideStep>
+
+        <GuideStep id="step-check" n="2" title="Check your key">
+          <p>Put the address and the key in your shell, then ask {N} who you are.</p>
+          <CodeBlock code={check} />
+          <CodeBlock lang="json" title="The answer" label="Example" code={checkResponse} copy={false} />
+          <p>
+            Your tenant and five scopes mean that you are in. A <code>401</code> means that the key is mistyped, expired or revoked. The answer does not say which, on purpose.
+          </p>
+        </GuideStep>
+
+        <GuideStep id="step-agent-key" n="3" title="Make a key for your agent">
+          <p>
+            Keep the admin key for yourself and give the agent a narrower one. With <code>read</code>, <code>write</code> and <code>web</code> it can source, score, store and watch. It cannot make keys or delete a record for good.
+          </p>
+          <CodeBlock code={agentKey} />
+          <p>
+            The new key is in the <code>token</code> field of the response, this one time. Leave out <code>expiresInDays</code> and it lasts 180 days.
+          </p>
+        </GuideStep>
+
+        <GuideStep id="step-connect" n="4" title="Connect your agent">
+          <p>In Claude Code this is one command. <code>$MCP_URL</code> is the MCP address you get with your key.</p>
+          <CodeBlock code={connect} />
+          <p>Start Claude Code and type <code>/mcp</code> to see the connection and its tools. Each way to connect has a guide of its own:</p>
+          <ul class="connect-links" role="list">
+            <li><a href="/integrations/claude-code/">Claude Code guide</a></li>
+            <li><a href="/integrations/claude-desktop/">claude.ai and Claude Desktop guide</a></li>
+            <li><a href="/integrations/claude-api/">Claude API guide</a></li>
+            <li><a href="/integrations/rest-api/">REST and OpenAPI guide</a></li>
+          </ul>
+          <p>No MCP client at hand? Every tool also answers over REST. This call asks whether you already have two companies:</p>
+          <CodeBlock code={lookup} />
+          <p>
+            A new tenant is empty, so both come back without an account. Once a company is stored, the answer names it, with its id and its tier.
+          </p>
+        </GuideStep>
+
+        <GuideStep id="step-icp" n="5" title="Describe your ideal customer" tools={['save_icp_profile', 'evaluate_icp']}>
+          <p>
+            Say it in your own words. The agent turns it into an ICP profile, and from then on every company and every person you store gets a score against it.
+          </p>
+          <Prompt text={icpPrompt} label="Say this to your agent" />
+          <p>This is what it saves with <code>save_icp_profile</code>:</p>
+          <CodeBlock lang="json" title="save_icp_profile" code={icp} />
+          <p>
+            The scores on your records always come from the primary profile. You can keep up to ten, and try the others with <code>evaluate_icp</code>, which saves nothing.
+          </p>
+        </GuideStep>
+
+        <GuideStep
+          id="step-companies"
+          n="6"
+          title="Score and store the first companies"
+          tools={['lookup_domains', 'analyze_company', 'evaluate_icp', 'upsert_accounts', 'save_list', 'update_list_members']}
+        >
+          <p>
+            Now ask for some companies. The agent searches with its own tools, {N} reads the websites and does the scoring, and only what fits goes in.
+          </p>
+          <Prompt text={companiesPrompt} label="Say this to your agent" />
+          <Terminal lines={firstSearch} title="the first search" />
+          {/* STATUS: capture_company. Once it is finished, let it do this step. */}
+          <Callout title="One call for all of this is on the way">
+            <p>
+              <code class="text-[0.875em] text-fg">capture_company</code> will read, store, enrich and score a company in one go. It is still being finished. Until it is, the calls above do the job.
+            </p>
+          </Callout>
+        </GuideStep>
+
+        <GuideStep
+          id="step-review"
+          n="7"
+          title="Review the result, then add the people"
+          tools={['evaluate_icp', 'save_icp_profile', 'update_record', 'get_dossier', 'fetch_page', 'upsert_leads']}
+        >
+          <p>Ask why a company scored the way it did. Every score comes with a reason per criterion, so you can disagree with it.</p>
+          <ScoreCard name="Harbor Cargo" domain="harbor.example" criteria={harbor} />
+          <ul class="review" role="list">
+            <li>
+              <strong>The profile is too narrow?</strong> Tell the agent to add freight forwarding to the industries. {N} scores every stored company and person again in the background, and Harbor Cargo moves to tier A.
+            </li>
+            <li>
+              <strong>A fact is wrong?</strong> Have it corrected with <code>update_record</code>. When the agent stores the same company again, it only fills gaps, so your correction stays.
+            </li>
+            <li>
+              <strong>Want the whole picture?</strong> <code>get_dossier</code> returns a company with its people, deals, signals and lists in one call.
+            </li>
+          </ul>
+          <p>Then add the people behind the companies that stay:</p>
+          <Prompt text={peoplePrompt} label="Say this to your agent" />
+          <p>
+            <code>upsert_leads</code> links each person to the company by its domain, and scores them on the company and on their role. That is your first scored lead. Expect names and roles rather than contact details: {N} does no email finding, and LinkedIn is blocked.
+          </p>
+        </GuideStep>
+
+        <GuideStep
+          id="step-watch"
+          n="8"
+          title="Watch the best ones"
+          tools={['save_monitor', 'list_signals', 'log_activity', 'update_signal']}
+        >
+          <p>
+            Pick a page whose changes matter to you, such as pricing or careers. {N} checks it on a schedule, also when no agent is connected.
+          </p>
+          <Prompt text={monitorPrompt} label="Say this to your agent" />
+          <p>
+            The first run only records what the page looks like. The first real change after that becomes a signal, which waits until your agent asks for it.
+          </p>
+          <Terminal lines={nextSession} title="a week later" />
+          {/* STATUS: monitorStatus() is empty once every kind of monitor runs. */}
+          {
+            monitorStatus() && (
+              <Callout title="Which monitors run today">
+                <p>{monitorStatus()} So start with a page.</p>
+              </Callout>
+            )
+          }
+        </GuideStep>
+      </ol>
+    </div>
+  </Section>
+
+  <Section
+    id="keys"
+    tone="muted"
+    eyebrow="Keys"
+    title="One key for each agent"
+    lead="Repeat step 3 for every agent, script and teammate. You can then stop one without stopping the others, and the change log shows which key wrote what."
+  >
+    <SpecTable caption="Suggested key presets" columns={['Preset', 'Scopes', 'For']} rows={presets} layout="short-key" boxed class="presets" />
+    <p class="mt-5 text-[0.9375rem] leading-relaxed text-body">
+      Presets are a suggestion. The request itself lists the scopes. An agent never sees a tool that its key does not cover, and the tool reference explains <a href="/tools/#scopes">what each scope allows</a>.
+    </p>
+    <div class="mt-10 grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+      <FactList items={keyFacts} />
+      <CodeBlock title="List and revoke" code={manageKeys} />
+    </div>
+  </Section>
+
+  <Section
+    id="prompts"
+    tone="light"
+    eyebrow="Shortcuts"
+    title="Three steps, one line each"
+    lead={`${N} comes with prompts that walk an agent through a whole job. In Claude Code they are slash commands, and three of them match the steps above.`}
+  >
+    <SpecTable
+      caption="Prompts that replace steps of this guide"
+      columns={['Type this in Claude Code', 'Instead of', 'What it does']}
+      rows={shortcuts}
+      layout="command-key"
+      boxed
+      class="shortcuts"
+    />
+    {/* STATUS: prospect_for_icp tells the agent to call capture_company. */}
+    <p class="mt-5 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
+      <code class="text-[0.875em] text-fg">prospect_for_icp</code> leans on <code class="text-[0.875em] text-fg">capture_company</code>, which is still being finished. Until it is, use the prompt in <a href="#step-companies">step 6</a>.
+    </p>
+    <p class="mt-6">
+      <a href="/tools/#prompts" class="link-arrow">See all {PROMPTS.length} prompts and their arguments <Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section
+    id="today"
+    tone="dark"
+    glow
+    eyebrow="Good to know"
+    title="What early access looks like today"
+    lead={`${N} is in active development, and no price is published yet. These are the edges you are most likely to notice.`}
+  >
+    <FeatureList items={today} cols={3} />
+    <p class="mt-10">
+      <a href="/security/" class="link-arrow">Read how security works <Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="Read next" paths={['/integrations/', '/how-it-works/', '/tools/', '/blog/source-b2b-leads-with-claude/']} />
+  </Section>
+
+  <CTABand
+    title="Start with a place in early access"
+    lead="Tell us what you want your agents to do. When a place opens, you get an API key and the addresses to connect to."
+    secondary={{ href: '/integrations/', label: 'See how agents connect' }}
+  />
+</BaseLayout>
+
+<style>
+  .ready,
+  .skip {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ready {
+    gap: 1.5rem;
+  }
+  .ready li {
+    display: flex;
+    gap: 0.875rem;
+    line-height: 1.6;
+  }
+  .ready li :global(svg) {
+    flex: none;
+    margin-top: 0.125rem;
+    color: var(--accent-text);
+  }
+  .ready-title {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .skip {
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+  .skip li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .skip :global(svg) {
+    flex: none;
+    margin-top: 0.1875rem;
+    color: var(--text-muted);
+  }
+
+  .guide {
+    display: grid;
+    gap: 3.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step-index {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--border-strong);
+  }
+  .step-index a {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.4375rem 0 0.4375rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--text-body);
+    text-decoration: none;
+  }
+  .step-index a:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+  .step-index a span {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--accent-text);
+  }
+
+  .connect-links a {
+    text-decoration: underline;
+  }
+  .connect-links {
+    display: grid;
+    gap: 0.5rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40rem) {
+    .connect-links {
+      grid-template-columns: repeat(2, max-content);
+    }
+  }
+
+  .review {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .review strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (min-width: 48rem) {
+    :global(.presets thead th:nth-child(2)) {
+      width: 17rem;
+    }
+    :global(.shortcuts thead th:nth-child(2)) {
+      width: 12rem;
+    }
+  }
+</style>

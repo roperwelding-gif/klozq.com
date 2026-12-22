@@ -15,7 +15,7 @@ export const featuresSEO: SEOMap = {
     linkText: 'Features',
     llms: 'the five jobs side by side (lead sourcing, lead enrichment, signal monitoring, competitive intelligence, the agent CRM): what to ask for, what lands on the shared record, the tools behind each, and the five built-in prompts',
     og: 'Five jobs your agent can hand off.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/features/lead-sourcing/': {
     title: 'AI lead sourcing: from a domain to a scored account',
@@ -27,7 +27,7 @@ export const featuresSEO: SEOMap = {
     linkText: 'Lead sourcing',
     llms: 'lookup_domains (skip known companies, up to 100 domains per call), capture_company (analyze, store, enrich, ICP-score and list in one call), upsert_leads (up to 25 people per call, matched by email, LinkedIn URL or name and company, auto-linked to accounts by domain), lists with a reason and evidence per member, and the prospect_for_icp and find_people_at_account prompts',
     og: 'From a domain to a scored account in one call.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/features/lead-enrichment/': {
     title: 'Lead enrichment API with sources and ICP scoring',
@@ -39,7 +39,7 @@ export const featuresSEO: SEOMap = {
     linkText: 'Lead enrichment',
     llms: 'enrich_from_website (technologies, key pages, feeds, job boards, hiring, incumbent competitors), add_enrichment (agent or provider data with sources, confidence and a merge policy: fill, prefer_confident, overwrite or skip), and ICP profiles with explainable scores, coverage and tiers through evaluate_icp',
     og: 'Enrichment that keeps its sources.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/features/signal-monitoring/': {
     title: 'Sales signal monitoring that runs without your agent',
@@ -49,9 +49,9 @@ export const featuresSEO: SEOMap = {
     keywords: ['website change monitoring', 'job board monitoring', 'watch_accounts', 'signal triage'],
     section: 'Signal monitoring',
     linkText: 'Signal monitoring',
-    llms: 'page, feed, job-board, search and website monitors that run daily or weekly, pages and feeds also hourly, without an agent, and which kinds run today; the rules that keep noise down; signal types and strengths; triage with list_signals and update_signal; watch_accounts for up to 10 accounts at a time; default limits',
+    llms: 'page, feed, job-board, search and website monitors that run daily or weekly, pages and feeds also hourly, without an agent, and which kinds run today; the rules that keep noise down; signal types and strengths; triage with list_signals and update_signal, from an agent or from your own job (no alerts or webhooks yet); watch_accounts for up to 10 accounts at a time; default limits',
     og: 'Monitors that keep watching when your agent stops.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/features/competitive-intelligence/': {
     title: 'AI competitive intelligence with sourced battlecards',
@@ -63,7 +63,7 @@ export const featuresSEO: SEOMap = {
     linkText: 'Competitive intelligence',
     llms: 'competitor records with detection rules (detectAs: domain, keyword, technology), incumbent detection on prospect websites, research notes and battlecards with revisions and sources (save_research), the competitor_battlecard prompt and the competitors win/loss report',
     og: 'Know who you are up against before the first call.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/features/agent-crm/': {
     title: 'A CRM for AI agents: accounts, deals and reports',
@@ -73,8 +73,8 @@ export const featuresSEO: SEOMap = {
     keywords: ['convert_lead', 'save_opportunity', 'log_activity', 'get_report', 'pipeline report'],
     section: 'Agent CRM',
     linkText: 'Agent CRM',
-    llms: 'the built-in CRM: accounts, contacts, leads, opportunities with stage rules and stage history, activities and timelines, convert_lead, lists, reports (pipeline, lead_funnel, competitors, pipeline_changes, signal_digest), the change log and EventBridge events, and how writes behave for agents (fill-only, per-item status, idempotency)',
+    llms: 'the built-in CRM: accounts, contacts, leads, opportunities with stage rules and stage history, activities and timelines, convert_lead, lists, reports (pipeline, lead_funnel, competitors, pipeline_changes, signal_digest), the change log you read back with GET /v1/changes, how writes behave for agents (fill-only, per-item status, idempotency), and what is not there (a web app, webhooks, email sending, custom pipelines)',
     og: 'A CRM your agent can actually work in.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
 };

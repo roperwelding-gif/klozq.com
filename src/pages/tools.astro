@@ -61,15 +61,15 @@ const presetNotes: FeatureItem[] = [
   {
     icon: 'key',
     title: 'operator',
-    body: 'For the people who run the deployment. It can delete for good, erase a person and make other keys.',
+    body: 'For managing keys and data, like the admin key you start with. It can delete for good, erase a person and make other keys.',
   },
 ];
 
 const notes: FeatureItem[] = [
   {
     icon: 'globe',
-    title: 'web_search is optional',
-    body: `It exists only when the deployment has a Brave Search API key. Without one, agents search with their own tool and pass the addresses to ${N}.`,
+    title: 'web_search is not always listed',
+    body: `It is there only while ${N}'s own search is switched on. Without it, agents search with their own tool and pass the addresses to ${N}.`,
   },
   {
     icon: 'braces',
@@ -104,7 +104,7 @@ const notes: FeatureItem[] = [
   >
     <CompareTable
       caption="API key scopes, how many tools need each one, and which preset includes it"
-      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. web_search is counted, although it exists only with a Brave Search API key.`}
+      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. web_search is counted, although it is listed only while ${N}'s own search is switched on.`}
       inlineFrom={1}
       columns={['Scope', 'What it allows', 'Tools', ...SCOPE_PRESETS.map((p) => p.name)]}
       rows={scopeRows}
@@ -237,7 +237,7 @@ const notes: FeatureItem[] = [
 
   <CTABand
     title={`${TOOLS.length} tools, waiting for an agent`}
-    lead={`${N} is in early access. Tell us what your agent should do first, and run it in your own AWS account.`}
+    lead={`${N} is in early access. Tell us what your agent should do first. When a place opens, you get an API key and the address to connect to.`}
     secondary={{ href: '/integrations/', label: 'Choose your client' }}
   />
 </BaseLayout>

@@ -1,6 +1,6 @@
 ---
-// A small reference table: settings, outputs, costs, stage differences. Real
-// table markup; on phones each row stacks, with the column name above its value.
+// A small reference table for /get-started/: key presets, prompts to type. Real
+// table markup; on phones each row stacks, with the column name beside its value.
 import { rich } from '~/lib/text';
 
 interface Props {
@@ -9,8 +9,8 @@ interface Props {
   columns: string[];
   /** One array per row; the first cell is the row header. `Backticks` become code. */
   rows: string[][];
-  /** Width of the first column on wide screens: 8rem, 15.5rem or a third. */
-  layout?: 'short-key' | 'key' | 'wide-key';
+  /** Width of the first column on wide screens: 8rem, 15.5rem, a third, or room for a command. */
+  layout?: 'short-key' | 'key' | 'wide-key' | 'command-key';
   /** Draw the table on its own surface (for sections with body text around it). */
   boxed?: boolean;
   class?: string;
@@ -18,7 +18,12 @@ interface Props {
 
 const { caption, columns, rows, layout = 'key', boxed = false, class: className } = Astro.props;
 // Literal class names, so nothing here is built from pieces.
-const LAYOUTS = { 'short-key': 'spec-short-key', key: 'spec-key', 'wide-key': 'spec-wide-key' } as const;
+const LAYOUTS = {
+  'short-key': 'spec-short-key',
+  key: 'spec-key',
+  'wide-key': 'spec-wide-key',
+  'command-key': 'spec-command-key',
+} as const;
 ---
 
 <div class:list={['spec', LAYOUTS[layout], boxed && 'is-boxed', columns.length === 2 && 'is-pair', className]}>
@@ -103,6 +108,9 @@ const LAYOUTS = { 'short-key': 'spec-short-key', key: 'spec-key', 'wide-key': 's
     }
     .spec-wide-key thead th:first-child {
       width: 34%;
+    }
+    .spec-command-key thead th:first-child {
+      width: 41%;
     }
   }
   @media (max-width: 47.99rem) {

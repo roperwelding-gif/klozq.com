@@ -9,18 +9,17 @@ import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import { SITE } from '~/data/site';
 import type { FeatureItem } from '~/lib/types';
 
 const prepare: FeatureItem[] = [
   {
-    icon: 'cloud',
-    title: 'Pick the AWS account',
-    body: `${SITE.name} deploys as one stack per stage. Decide which account and region it goes in, and who can deploy to it.`,
+    icon: 'key',
+    title: 'Decide which agents get a key',
+    body: 'Each agent can have a key of its own, with only the scopes its job needs. For one that prospects, `read`, `write` and `web` are enough.',
   },
   {
     icon: 'agent',
-    title: 'Pick the agent',
+    title: 'Pick the one to connect first',
     body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
   },
   {
@@ -40,10 +39,10 @@ const prepare: FeatureItem[] = [
     <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
     <Button href="/blog/" variant="secondary">Read the blog</Button>
   </PageHero>
-  <Section tone="light" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make the first day shorter.">
+  <Section tone="light" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make your first hour easier.">
     <FeatureList items={prepare} cols={3} />
   </Section>
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="While you wait" paths={['/self-hosting/', '/integrations/', '/security/', '/tools/']} />
+    <RelatedLinks title="While you wait" paths={['/get-started/', '/integrations/', '/security/', '/tools/']} />
   </Section>
 </BaseLayout>

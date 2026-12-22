@@ -1,9 +1,15 @@
 ---
 // Security and privacy. Primary keyword: "klozq security" (src/data/seo/security.ts).
+//
+// klozq is a hosted service: the people who make it run it in their own AWS
+// account, and customers connect with an API key. So the AWS setup is described
+// as what klozq is built on, never as something the reader sets up, and the
+// page keeps saying that the people who run it can technically reach stored data.
+//
 // Every line is checked against the product's design doc and code: AWS claims
-// against the CDK constructs and their tests, limits against the fetcher and
-// key code, and the two outputs are real. Re-check there before editing, and
-// never add a certification claim.
+// against the infrastructure code and its tests, limits against the fetcher and
+// key code, and the two outputs are real. Re-check there before editing. Never
+// add a certification, an access policy, a data location or an uptime figure.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -33,6 +39,7 @@ const h1 = `${N} security, from the API key to the log line`;
 
 const contents = [
   { id: 'tenants', label: 'Tenant isolation' },
+  { id: 'access', label: 'Who can reach your data' },
   { id: 'keys', label: 'API keys' },
   { id: 'fetching', label: 'Web fetching' },
   { id: 'untrusted', label: 'Prompt injection' },
@@ -53,10 +60,14 @@ const stages: Array<{ icon: IconName; name: string; text: string }> = [
 ];
 
 const keyFacts = [
+  [
+    'First key',
+    'Created for you when your place opens, with the `admin` scope. Use it to make the others with `POST /v1/api-keys`, then keep it away from agents',
+  ],
   ['Storage', 'A SHA-256 hash of the secret, compared in constant time'],
   ['Scopes', '`read`, `write`, `web`, `delete` and `admin`. You choose them for every key, and a key cannot grant a scope it does not have'],
   ['Expiry', '180 days unless you pick another term: 1 to 730 days, or never'],
-  ['Revocation', 'Takes effect within about 30 seconds'],
+  ['Revocation', 'You revoke a key with `POST /v1/api-keys/{id}/revoke`. It stops working within about 30 seconds'],
   ['Failed checks', 'All return the same 401, so a caller cannot tell a wrong key from an expired one'],
   ['Visibility', "Tools outside a key's scopes are not listed for it, and calls to them fail"],
 ];
@@ -126,19 +137,19 @@ const privacy: FeatureItem[] = [
   {
     icon: 'mail',
     title: 'No address guessing',
-    body: 'From running text, only role addresses such as sales@ are picked up. Addresses a page publishes as mailto links are read as they are. Nothing is guessed or verified.',
+    body: 'From running text, only role addresses such as sales@ are picked up. Addresses a site publishes as mailto links or in its structured data are read as they are. Nothing is guessed or verified.',
   },
   {
     icon: 'agent',
     title: 'No model in the middle',
-    body: `${N} calls no LLM. Outside calls are page and job-board fetches and, if you turn it on, Brave Search. Data reaches a model when your agent reads it.`,
+    body: `${N} calls no LLM. It contacts the pages, feeds and job boards it reads and, while its own search is switched on, Brave Search. Data reaches a model when your agent reads it.`,
   },
 ];
 
 const retention = [
-  ['Page snapshots', '365 days by default, set when you deploy'],
+  ['Page snapshots', '365 days'],
   ['Change log', '400 days. Ids, field names, and the names of companies, deals and lists. People appear by id only'],
-  ['Table backups', '14 days, so erased data ages out of them too'],
+  ['Table backups', '14 days, so data you delete ages out of them too'],
   ['Function and API logs', '30 days'],
   ['Idempotency records', '24 hours'],
   ['Everything else', 'Until you delete it'],
@@ -163,32 +174,32 @@ const aws: FeatureItem[] = [
   {
     icon: 'bucket',
     title: 'A private bucket',
-    body: 'Block Public Access is on and ACLs are off. Page snapshots expire on schedule.',
+    body: 'Page copies, research notes and monitor baselines sit in one bucket. Block Public Access is on and ACLs are off.',
   },
   {
     icon: 'history',
     title: 'Backups',
-    body: "Point-in-time recovery covers the table's last 14 days. The bucket has no second copy. A `prod` stage adds deletion protection and keeps its data if the stack is deleted.",
+    body: "Point-in-time recovery covers the table's last 14 days, and the production table has deletion protection. The bucket has no second copy.",
   },
   {
     icon: 'queue',
     title: 'Failures are kept',
-    body: 'Jobs and monitor runs that fail every retry wait in dead-letter queues for 14 days. For change events the queue keeps a pointer to the failed batch, not the records.',
+    body: 'Jobs and monitor runs that fail every retry wait 14 days in a queue of their own, so they can be looked into. For change events that queue holds a pointer to the failed batch, not the records.',
   },
   {
     icon: 'bell',
     title: 'Alarms',
-    body: '5xx responses, function errors, throttling, stream lag, stuck queues and anything in a dead-letter queue. By email if you set `alarmEmail`.',
+    body: 'Server errors, failing or throttled functions, a slow change stream, stuck queues and work that failed every retry each set one off.',
   },
   {
     icon: 'check-circle',
-    title: 'Checked on every synth',
-    body: 'cdk-nag applies its AWS Solutions rules. Exceptions need a written reason, and a new finding fails the synth.',
+    title: 'Checked before every release',
+    body: 'The setup is written as code. cdk-nag holds it against its AWS Solutions rules, an exception needs a written reason, and a new finding stops the release.',
   },
   {
     icon: 'database',
     title: 'One stored secret',
-    body: 'The optional Brave Search key sits in Secrets Manager. Only the two functions that search can read it.',
+    body: `The key for ${N}'s own web search, which exists only while that search is switched on. It sits in Secrets Manager, and only the two functions that search can read it.`,
   },
 ];
 ---
@@ -205,9 +216,9 @@ const aws: FeatureItem[] = [
   <PageHero
     eyebrow="Security and privacy"
     title={h1}
-    lead={`${N} security starts from one assumption: agents do what you ask, and sometimes what a web page asks. So the rules that matter are not in the prompt. The server decides whose data a key can see, what it may do, where it may fetch and what gets logged.`}
+    lead={`${N} security starts from one assumption: agents do what you ask, and sometimes what a web page asks. So the rules that matter are not in the prompt. The service decides whose data a key can see, what it may do, where it may fetch and what gets logged.`}
   >
-    <Button href="/self-hosting/" icon="arrow-right">Read the self-hosting guide</Button>
+    <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
     <Button href="#report" variant="secondary">Report a security issue</Button>
     <JumpLinks slot="meta" links={contents} />
     <RequestPath slot="aside" title="What one request goes through" stages={stages} />
@@ -219,8 +230,8 @@ const aws: FeatureItem[] = [
         <p class="eyebrow">Tenant isolation</p>
         <h2 id="tenants-title" class="h2">One key, one tenant, one set of data</h2>
         <p class="copy">
-          The tenant id comes from the verified API key and from nowhere else. No header, path or argument can name a tenant, so
-          a confused agent has nothing to get wrong.
+          Each customer gets a tenant of its own. The tenant id comes from the verified API key and from nowhere else. No header,
+          path or argument can name a tenant, so a confused agent has nothing to get wrong.
         </p>
         <p class="copy">
           Every record key in the table starts with that tenant, and every query is built from it. Ask for another tenant's
@@ -240,7 +251,7 @@ const aws: FeatureItem[] = [
           },
           {
             label: 'Where the wall stands',
-            text: 'Tenants share one table in one AWS account, so the separation is in the code. For a harder line, deploy a second stack or use a second account.',
+            text: 'Tenants share one table, so the separation is in the code, not in separate databases. Automated tests try to get past it with another tenant\'s key, for every kind of record.',
           },
         ]}
       />
@@ -248,8 +259,47 @@ const aws: FeatureItem[] = [
   </Section>
 
   <Section
-    id="keys"
+    id="access"
     tone="muted"
+    eyebrow="Who can reach your data"
+    title="Two ways in: your keys, and the people who run it"
+    lead={`${N} is a hosted service. Your records, page snapshots and logs sit in ${N}'s own AWS account. Part of protecting them is up to you, and part is up to ${N}.`}
+  >
+    <SplitList
+      left={{
+        title: 'Yours to decide',
+        icon: 'check',
+        items: [
+          'Which keys exist, and which person or agent holds each one',
+          'The scopes and the expiry date of every key you create',
+          'What your agents store, and your lawful reason to hold details about people',
+          'What you do with what an agent tells you. Check it before you act on it',
+        ],
+      }}
+      right={{
+        title: `${N}'s to run`,
+        icon: 'cloud',
+        tone: 'quiet',
+        items: [
+          'The AWS account, the code and its updates',
+          'The wall between tenants, and the rules for web fetching',
+          'Logs, backups and alarms',
+          'Setting up your tenant and its first admin key',
+        ],
+      }}
+    />
+    <Callout title="Said plainly" class="mt-6">
+      <p>
+        The people who run {N} can technically reach what is stored in it, as with any hosted service. Tenant isolation keeps
+        other customers out. It does not keep out the operator. If that does not suit the data you have in mind, keep that data
+        somewhere else.
+      </p>
+    </Callout>
+  </Section>
+
+  <Section
+    id="keys"
+    tone="light"
     eyebrow="API keys"
     title="The database never holds a usable key"
     lead="API keys are the only credential. Each one is a random 256-bit secret with a checksum, and you see it once, when it is created."
@@ -318,7 +368,10 @@ const aws: FeatureItem[] = [
             text: 'A key with only `web` can fetch and analyze pages but cannot read accounts, leads or deals. It has little to leak.',
           },
           { label: 'Let upserts do the writing', text: 'From agents they only fill empty fields, so a planted fact does not replace a good one.' },
-          { label: 'Read the change log', text: 'It records what changed, when, and which key wrote it. Deletes are logged without the key, so give `delete` to as few keys as you can.' },
+          {
+            label: 'Read the change log',
+            text: '`GET /v1/changes` returns what changed, when, and which key wrote it, up to 31 days per request. Deletes are logged without the key, so give `delete` to as few keys as you can.',
+          },
         ]}
       />
     </div>
@@ -332,14 +385,15 @@ const aws: FeatureItem[] = [
     lead="The controls for respecting them are part of the data model, so an agent meets them in the normal course of its work."
   >
     <FeatureList items={privacy} cols={3} />
-    <h3 class="h3 mb-5 mt-14">How long things are kept</h3>
+    <h3 class="h3 mt-14">How long things are kept</h3>
+    <p class="copy mb-5 mt-2">{N} sets these periods for every customer. This is what they are today.</p>
     <SpecTable caption="Retention by kind of data" columns={['Data', 'Kept for']} rows={retention} widths={['28%', '72%']} />
-    {/* STATUS: the privacy routes (suppressions, erase, subject access) are not in the product yet. */}
+    {/* STATUS: the privacy routes (suppressions, erase, subject access) and lead conversion are not in the product yet. */}
     <Callout type="warning" title="Tools, not legal advice" class="mt-6">
       <p>
         You decide what you may collect and on what basis. {N} is in early access. The do-not-contact, opt-out and lawful-basis
-        fields work today. Managing the suppression list, erase and subject access are still being finished, so test each one in
-        your build before you rely on it.
+        fields work today. Managing the suppression list, erase, subject access and lead conversion are still being finished, so
+        do not rely on them yet.
       </p>
     </Callout>
   </Section>
@@ -349,7 +403,7 @@ const aws: FeatureItem[] = [
     tone="light"
     eyebrow="Logging"
     title="Logs that leave the sensitive parts out"
-    lead="Logs stay in CloudWatch, in your own account. They are enough to trace a request and not enough to read one."
+    lead={`${N} logs enough to trace a request, and not enough to read one.`}
   >
     <SplitList
       left={{
@@ -357,9 +411,9 @@ const aws: FeatureItem[] = [
         icon: 'check',
         items: [
           'Method and route template, such as `GET /v1/accounts/{id}`',
+          'The name of a tool called over MCP',
           'Status and latency',
-          'Request id',
-          'Tenant id and key id',
+          'Request id, tenant id and key id',
         ],
       }}
       right={{
@@ -380,8 +434,8 @@ const aws: FeatureItem[] = [
     id="aws"
     tone="dark"
     eyebrow="AWS setup"
-    title="What the stack sets up in your account"
-    lead="It is one CDK stack per stage, so you can read all of it before you deploy any of it."
+    title="What sits behind your API key"
+    lead={`${N} is built and run on AWS: API Gateway, Lambda, DynamoDB, S3 and SQS. None of it is yours to set up. This is how ${N} secures its side.`}
   >
     <FeatureList items={aws} cols={3} />
   </Section>
@@ -392,20 +446,22 @@ const aws: FeatureItem[] = [
         <p class="eyebrow">Limits</p>
         <h2 id="limits-title" class="h2">What this page does not claim</h2>
         <p class="copy">
-          There is no certificate and no audit report to show you. There is the code: early-access members get the repository and
-          can check this page against it.
+          There is no certificate and no audit report to show you. What we can do is tell you how {N} works, and where it stops.
         </p>
       </div>
       <FactList
         class="self-start"
         items={[
           {
-            label: 'The endpoint is public',
-            text: 'Everything except the health check and the API descriptions needs a key. API Gateway throttles requests, and browser calls to `/mcp` are refused unless you allow their origin. There is no IP allow list out of the box.',
+            label: 'The address is public',
+            text: 'Everything except the health check and the API descriptions needs a key. Requests are throttled, and calls to `/mcp` from a web page are refused. There is no IP allow list.',
           },
           { label: 'No roles inside a tenant', text: 'Whoever holds a key has its scopes. Give each person and each agent their own.' },
           { label: 'No OAuth yet', text: 'MCP clients send the key in a header. OAuth is planned.' },
-          { label: 'Your side of the line', text: 'AWS credentials, key storage and who may deploy are yours to look after.' },
+          {
+            label: 'No bulk export yet',
+            text: 'You can read records back through the API, page by page. Deleting goes one by one as well: no single call removes a whole tenant yet.',
+          },
         ]}
       />
     </div>
@@ -444,13 +500,13 @@ const aws: FeatureItem[] = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/self-hosting/', '/how-it-works/', '/tools/', '/use-cases/agencies/']} />
+    <RelatedLinks paths={['/how-it-works/', '/get-started/', '/tools/', '/use-cases/agencies/']} />
   </Section>
 
   <CTABand
-    title="Review it before you run it"
-    lead={`${N} is in early access. Ask for the repository, read the code, and deploy it to an AWS account you control.`}
-    secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }}
+    title="Start with one agent and one narrow key"
+    lead={`${N} is in early access. Tell us what you want your agents to do. When a place opens, give each agent only the scopes its job needs.`}
+    secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>
 

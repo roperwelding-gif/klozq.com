@@ -1,8 +1,9 @@
 ---
 // GTM engineering. Primary keyword: "GTM engineering" (src/data/seo/use-cases.ts).
-// Requests, responses and the event below are shaped like real output of the
-// product code; the CDK rule synthesizes as shown. Re-check them there before
-// changing a field name.
+// The product is a hosted API: readers get a key and an address, and build
+// against it. Every request, response and script below was run against the
+// product's own code; a title says so when a response is shortened. Re-check
+// them there before changing a field name.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -23,7 +24,7 @@ import type { FeatureItem } from '~/lib/types';
 const N = SITE.name;
 const route = '/use-cases/gtm-engineering/';
 const seo = getSEO(route);
-const h1 = 'GTM engineering on infrastructure you own';
+const h1 = 'GTM engineering on an API made for agents';
 
 const request = `curl -s "$API_URL/v1/tools/upsert_accounts" \\
   -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
@@ -38,10 +39,10 @@ const request = `curl -s "$API_URL/v1/tools/upsert_accounts" \\
 
 const response = `{ "result": { "results": [
   { "index": 0, "status": "updated",
-    "id": "acct_01MADBV7D6E1Y543BF27FRH0A7",
+    "id": "acct_01MADMGQAV24EHY2YCVWK3AT4W",
     "changedFields": ["description"] },
   { "index": 1, "status": "unchanged",
-    "id": "acct_01MADBV7E9YGTAP8RKWQTPGSSP" },
+    "id": "acct_01MADMGQBA2X4N0K87Q0CBCR8Z" },
   { "index": 2, "status": "needs_key",
     "error": { "code": "NEEDS_KEY" } }
 ] } }`;
@@ -78,64 +79,85 @@ const outcomes = [
 const keys = [
   ['Research agent', '`read` `web`', 'Look up, fetch and analyze companies', 'Change a CRM record'],
   ['Sourcing agent', '`read` `write` `web`', 'Capture, enrich, list and monitor', 'Delete records or manage keys'],
-  ['Reporting job', '`read`', 'Run reports and read dossiers', 'Write, or fetch the web'],
+  ['Reporting job', '`read`', 'Run reports, read dossiers and changes', 'Write, or fetch the web'],
   ['Cleanup script', '`read` `delete`', 'Remove the records you name', 'Create or update anything'],
 ];
 
-const event = `{
-  "detail-type": "Signal Detected",
-  "detail": {
-    "tenantId": "acme",
-    "entityType": "signal",
-    "entityId": "sig_01MADBWYV5J0D94C1PWF5MYQG9",
-    "event": "created",
-    "eventId": "eccfe7ed-bf1f-4300-ab60-ab3fa40cdd95.1",
-    "occurredAt": "2026-12-21T22:35:04.421Z",
-    "actor": "apiKey:key_01MADBTDVJRPCH8K9HS265WCPR",
-    "changedFields": ["detectedAt", "status", "strength",
-      "tags", "target", "title", "type", "url"],
-    "facts": { "type": "pricing_change", "strength": 4 }
-  }
+const changesRequest = `curl -s -G "$API_URL/v1/changes" \\
+  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
+  -d type=opportunity \\
+  -d since=2026-12-22T01:00:00Z`;
+
+const changesResponse = `{ "items": [
+  { "occurredAt": "2026-12-22T01:05:40.921Z",
+    "type": "opportunity",
+    "id": "opp_01MADMGQDFTT3ZB96N5DW32Z3Y",
+    "event": "stage_changed",
+    "changedFields": ["closeDate", "closedAt",
+      "forecastCategory", "probability", "stage",
+      "stageChangedAt", "winReason"],
+    "actor": "apiKey:key_01MADMGQ8GMWFY515J803N9Z0Z",
+    "label": "Example Corp pilot",
+    "facts": { "stage": "closed_won",
+      "prevStage": "proposal",
+      "amountMinor": 2400000, "currency": "EUR" },
+    "eventId": "b081eedf-0e2f-44d5-83be-e05799efeec0" }
+], "nextCursor": null }`;
+// A typo in an example fails the build.
+[response, changesResponse].forEach((json) => JSON.parse(json));
+
+const play = `const API_URL = process.env.${ENV_PREFIX}_API_URL;
+
+async function call(tool: string, args: object) {
+  const res = await fetch(\`\${API_URL}/v1/tools/\${tool}\`, {
+    method: 'POST',
+    headers: {
+      authorization: \`Bearer \${process.env.${ENV_PREFIX}_API_KEY}\`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new Error(\`\${tool}: \${res.status}\`);
+  return (await res.json()).result;
+}
+
+// new signals only, which is the default
+const { items } = await call('list_signals', {
+  type: 'pricing_change',
+  minStrength: 4,
+  limit: 50,
+});
+
+for (const signal of items) {
+  await startPlay(signal); // your code
+  await call('update_signal', {
+    ids: [signal.id],
+    patch: { status: 'actioned' },
+  });
 }`;
 
-const rule = `const bus = events.EventBus.fromEventBusName(
-  this, 'Bus', busName, // the EventBusName output
-);
-
-new events.Rule(this, 'StrongPricingSignals', {
-  eventBus: bus,
-  eventPattern: {
-    detailType: ['Signal Detected'],
-    detail: {
-      tenantId: ['acme'],
-      facts: {
-        type: ['pricing_change'],
-        strength: events.Match.greaterThanOrEqual(4),
-      },
-    },
-  },
-  targets: [new targets.SqsQueue(queue)],
-});`;
-
-const eventFacts: FeatureItem[] = [
+const changeFacts: FeatureItem[] = [
   {
     icon: 'eye-off',
     title: 'Thin on purpose',
-    body: 'Ids, types, changed field names and a few facts. No names, emails or page text. Call the API when you need the record.',
-  },
-  {
-    icon: 'events',
-    title: 'At least once, in any order',
-    body: 'Dedupe on `eventId`. It stays the same when an event is delivered again.',
+    body: "Ids, types, changed field names, the key behind the change and a few facts. People's names, emails and page text stay out. Fetch the record when you need the rest.",
   },
   {
     icon: 'history',
-    title: 'History without a consumer',
-    body: '`GET /v1/changes` reads the change log: 400 days of it, up to 31 days per request.',
+    title: 'Overlap, then dedupe',
+    body: 'An entry can land a moment after its change. Let each run start a few minutes before the last one ended, and skip every `eventId` you have seen.',
+  },
+  // STATUS: rewrite this one, and the limits below, once webhooks exist.
+  {
+    icon: 'clock',
+    title: 'No webhooks yet',
+    body: `${N} does not call your code, so poll at the pace your job needs. Due monitors are picked up every 10 minutes, and their signals come no faster than that.`,
   },
 ];
 
-const monitors = `const monitors = [
+const monitors = `const API_URL = process.env.${ENV_PREFIX}_API_URL;
+
+const monitors = [
   {
     kind: 'page',
     config: { url: 'https://example.com/pricing' },
@@ -163,15 +185,22 @@ for (const monitor of monitors) {
   console.log(result.status, monitor.config.url);
 }`;
 
-const stages = `# the whole API on your machine, no AWS account needed
-npm run dev
+const testing = `# a key for CI that expires in a week
+curl -s "$API_URL/v1/api-keys" \\
+  -H "Authorization: Bearer $TEST_ADMIN_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"ci-tests",
+       "scopes":["read","write","web"],
+       "expiresInDays":7}'
 
-# one stack per stage
-npm run deploy -- -c stage=dev
-npm run deploy -- -c stage=prod
+# before a run: whose records does it open?
+curl -s "$API_URL/v1/me" \\
+  -H "Authorization: Bearer $CI_KEY"
 
-# read the diff before you change either
-npx cdk diff -c stage=prod`;
+# {"tenantId":"acme-test",
+#  "apiKeyId":"key_01MADMJZ5MWTXS5SQGXEWC2WAB",
+#  "scopes":["read","write","web"],
+#  "defaultOwnerId":null}`;
 ---
 
 <BaseLayout
@@ -186,13 +215,16 @@ npx cdk diff -c stage=prod`;
   <PageHero
     eyebrow="Agent workflows"
     title={h1}
-    lead={`GTM engineering with agents has one hard part: trusting them with the CRM. ${N} gives them typed tools, scoped keys and writes that report what they did, then puts record changes on an event bus in your AWS account.`}
+    lead={`GTM engineering with agents has one hard part: trusting them with the CRM. ${N} is a hosted API with typed tools, scoped keys and writes that report what they did. A change log lets your own jobs pick up from there.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
     <div slot="aside" class="grid gap-4">
       <CodeBlock code={request} title="Request" />
       <CodeBlock code={response} lang="json" title="Response, shortened" copy={false} />
+      <p class="text-[0.875rem] leading-relaxed text-muted">
+        <code class="text-fg">$API_URL</code> is the REST address you get with your key.
+      </p>
     </div>
   </PageHero>
 
@@ -200,7 +232,7 @@ npx cdk diff -c stage=prod`;
     tone="light"
     eyebrow="Interfaces"
     title="One set of tools, three ways in"
-    lead="All three run the same operations, so validation, scopes and results match whichever one your stack speaks."
+    lead="There is nothing to install: an address and a key are enough. All three run the same operations, so validation, scopes and results match whichever one your code speaks."
   >
     <FeatureList items={waysIn} cols={3} />
     <p class="mt-10">
@@ -250,25 +282,56 @@ npx cdk diff -c stage=prod`;
       rows={keys}
       widths={['20%', '24%', '30%', '26%']}
     />
-    <p class="copy mt-6 max-w-3xl">
-      Records keep <code>createdBy</code> and <code>updatedBy</code> with the id of the key that wrote them, so you can trace an
-      odd write. A revoked key stops working within about 30 seconds. Rate limits count per tenant, and you set them when you
-      deploy.
-    </p>
+    <div class="mt-10 grid gap-8 md:grid-cols-2 lg:gap-14">
+      <div class="grid content-start gap-2">
+        <h3 class="h3">You hand out the keys</h3>
+        <p class="copy">
+          The first key you get is an admin key. It creates the narrower ones with <code>POST /v1/api-keys</code>, lists them
+          and revokes them. Keys expire after 180 days by default, and a revoked key stops working within about 30 seconds.
+        </p>
+      </div>
+      <div class="grid content-start gap-2">
+        <h3 class="h3">You can see which key wrote what</h3>
+        <p class="copy">
+          Records keep <code>createdBy</code> and <code>updatedBy</code> with the id of the key that wrote them, so you can
+          trace an odd write. Rate limits count per tenant, not per key: 600 API requests a minute by default.
+        </p>
+      </div>
+    </div>
   </Section>
 
   <Section
+    id="changes"
     tone="dark"
     glow
-    eyebrow="Events"
-    title="React to changes instead of polling for them"
-    lead="Record changes land on an EventBridge bus in your account. Add your own rule and send them to a Lambda, a queue or a workflow you already run."
+    eyebrow="Changes"
+    title="Follow what changed, on your own schedule"
+    lead="Record changes go into a change log. What monitors and agents notice goes into a signal inbox. A job on your own scheduler reads both over the API."
   >
-    <div class="grid gap-5 lg:grid-cols-2">
-      <CodeBlock code={event} lang="json" title="What arrives" />
-      <CodeBlock code={rule} lang="ts" title="Your rule, in your own CDK stack" />
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-8">
+      <div class="grid content-start gap-5">
+        <div class="grid gap-2">
+          <h3 class="h3">Records: read the change log</h3>
+          <p class="copy">
+            <code>GET /v1/changes</code> lists changes, oldest first, up to 31 days per request and 400 days back. Start where
+            your last run stopped. Here, someone just won a deal.
+          </p>
+        </div>
+        <CodeBlock code={changesRequest} title="Request" />
+        <CodeBlock code={changesResponse} lang="json" title="Response, shortened" copy={false} />
+      </div>
+      <div class="grid content-start gap-5">
+        <div class="grid gap-2">
+          <h3 class="h3">Signals: work through the inbox</h3>
+          <p class="copy">
+            <code>list_signals</code> returns what nobody has handled yet. Act on a signal and mark it, and the next run will not
+            see it again. This job starts a play for every strong pricing change.
+          </p>
+        </div>
+        <CodeBlock code={play} lang="ts" title="pricing-play.ts" />
+      </div>
     </div>
-    <FeatureList items={eventFacts} cols={3} class="mt-12" />
+    <FeatureList items={changeFacts} cols={3} class="mt-12" />
   </Section>
 
   <Section tone="light">
@@ -276,19 +339,19 @@ npx cdk diff -c stage=prod`;
       <div class="grid content-start gap-6">
         <div class="section-head mb-0">
           <p class="eyebrow">Monitors</p>
-          <h2 id="monitors-title" class="h2">Monitors you apply like infrastructure</h2>
+          <h2 id="monitors-title" class="h2">Monitors you keep in version control</h2>
           <p class="copy">
             <code>save_monitor</code> matches on kind, config and target. Run the script once and it prints <code>created</code>.
             Run it again: <code>unchanged</code>. Edit a frequency: <code>updated</code>. So the list of pages you watch can live
-            in version control.
+            next to the rest of your code.
           </p>
         </div>
         <FactList
           items={[
-            { text: 'Due monitors are picked up every 10 minutes, with no agent running. At most five run at once.' },
+            { text: 'Due monitors are picked up every 10 minutes, with no agent running.' },
             { text: 'The first run records a baseline. Changes become signals from the second run on.' },
             { text: 'Five failed runs in a row stop a monitor and leave a `monitor_error` signal.' },
-            { text: 'A tenant can hold 500 monitors by default. The cap is a deploy setting.' },
+            { text: 'By default a tenant holds up to 500 monitors, and all its page fetches share a budget of 10,000 a day.' },
           ]}
         />
       </div>
@@ -298,35 +361,46 @@ npx cdk diff -c stage=prod`;
 
   <Section tone="muted">
     <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      <div class="section-head mb-0 content-start">
-        <p class="eyebrow">Environments</p>
-        <h2 id="stages-title" class="h2">Separate stacks for dev and prod</h2>
-        <p class="copy">
-          A stage is a CDK stack of its own, with its own table, bucket, queues, event bus and keys. A stage whose name starts
-          with <code>prod</code> gets deletion protection, and its data survives a deleted stack. Moving an agent from one to the
-          other takes a new URL and a new key. The tools and prompts stay the same.
-        </p>
+      <div class="grid content-start gap-6">
+        <div class="section-head mb-0">
+          <p class="eyebrow">Testing</p>
+          <h2 id="testing-title" class="h2">Test runs that stay out of your records</h2>
+          <p class="copy">
+            A tenant is one closed set of records, and a key opens exactly one. <code class="whitespace-nowrap">GET /v1/me</code> says
+            which, so a script can check before it writes.
+          </p>
+        </div>
+        <FactList
+          items={[
+            { label: 'For jobs that only read, a key is enough', text: 'It opens the same records, with fewer scopes and an early expiry date.' },
+            {
+              label: 'For jobs that write, use a second tenant',
+              text: 'It has its own records, lists, monitors, keys and limits. We set tenants up during early access, so ask for one with your request.',
+            },
+            { label: 'Going live means swapping the key', text: 'The address, the tools and the prompts stay the same.' },
+          ]}
+        />
       </div>
-      <CodeBlock code={stages} class="self-start" />
+      <CodeBlock code={testing} title="a key for test runs" class="self-start" />
     </div>
-    {/* STATUS: the last sentence. */}
+    {/* STATUS: the whole callout, and above all the last sentence. */}
     <Callout title="Limits to plan around" class="mt-12">
       <p>
-        There is no bulk export endpoint and no full-text search. A report that would read more than 20,000 items is refused, not
-        truncated. MCP clients that only speak OAuth cannot connect yet: keys travel in a header, and OAuth is planned. {N} is in
-        early access, and some tools are still being finished.
+        There are no webhooks and no bulk export endpoint yet, and there is no full-text search. A report that would read more than
+        20,000 items is refused, not truncated. MCP clients that only speak OAuth cannot connect yet: keys travel in a header, and
+        OAuth is planned. {N} is in early access, and some tools are still being finished.
       </p>
     </Callout>
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/self-hosting/', '/features/signal-monitoring/']} />
+    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/get-started/', '/features/signal-monitoring/']} />
   </Section>
 
   <CTABand
-    title="Put your agents on infrastructure you own"
+    title="Let your agents write, and see what they did"
     lead={`${N} is in early access. Tell us which agents you run and what they should be allowed to touch.`}
-    secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }}
+    secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>
 

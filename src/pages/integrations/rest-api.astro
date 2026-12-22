@@ -2,7 +2,9 @@
 // REST and OpenAPI guide. Primary keyword: "OpenAPI tools for AI agents"
 // (src/data/seo/integrations.ts). Facts: DESIGN.md sections 3, 12, 14.2 and
 // 14.7 and the README. Requests, responses and the loop were run against the
-// product's dev server on 2026-12-21; names and ids are examples.
+// product's dev server on 2026-12-21; names and ids are examples. The product is
+// a hosted service: readers get the API address with their key, and the limits
+// are its current defaults (DESIGN.md section 12).
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -141,7 +143,7 @@ const statuses = [
     head: '404',
     cells: [
       '<code>NOT_FOUND</code>',
-      'There is no such record or tool. <code>web_search</code> answers this until a Brave Search API key is configured.',
+      `There is no such record or tool. <code>web_search</code> answers this while ${N}'s own search is switched off.`,
     ],
   },
   { head: '409', cells: ['<code>DUPLICATE</code>', 'It exists already. Work with the record in <code>details.existingId</code>.'] },
@@ -155,7 +157,7 @@ const statuses = [
   { head: '429', cells: ['<code>RATE_LIMITED</code>', 'Wait as many seconds as <code>Retry-After</code> says, then send the same request again.'] },
 ];
 
-const loop = `const API = process.env.${URL_VAR}!; // the ApiUrl output of your deployment
+const loop = `const API = process.env.${URL_VAR}!; // the API address you get with your key
 const headers = {
   authorization: \`Bearer \${process.env.${KEY_VAR}}\`,
   "content-type": "application/json",
@@ -231,8 +233,8 @@ const details: FeatureItem[] = [
   },
   {
     icon: 'clock',
-    title: 'Rate limits you set',
-    body: '600 requests a minute per tenant by default, with separate budgets for web fetches and searches. All of them are settings of your own deployment.',
+    title: 'Rate limits per tenant',
+    body: 'The current defaults are 600 requests a minute, with separate budgets for web fetches (120 a minute, 10,000 a day) and for searches. Past a limit you get a `429`.',
   },
   {
     icon: 'layers',
@@ -264,8 +266,8 @@ const details: FeatureItem[] = [
   <Section
     tone="light"
     eyebrow="Endpoints"
-    title="Four addresses cover it"
-    lead="Two for working with tools, two that describe them. The base address is the ApiUrl output of your deployment."
+    title="Four calls cover it"
+    lead="Two for working with tools, two that describe them. All four start with the API address you get with your key, written as $API_URL in the examples."
   >
     <CompareTable
       caption={`Endpoints for using ${N} tools over REST`}
@@ -276,14 +278,14 @@ const details: FeatureItem[] = [
     <div class="mt-8 grid gap-4 lg:grid-cols-2">
       <Callout title="Which document do I import?">
         <p>
-          For an agent, <code>openapi-tools.json</code>: each operation is a tool, with a description written for models. It lists what
-          the deployment has, while <code>GET /v1/tools</code> lists what your key may use. Both documents give <code>/</code> as their
-          server, so set the base address if your importer asks.
+          For an agent, <code>openapi-tools.json</code>: each operation is a tool, with a description written for models. It lists every
+          tool {N} offers today, while <code>GET /v1/tools</code> lists what your key may use. Both documents give <code>/</code> as their
+          server, so enter your API address if the importer asks for one.
         </p>
       </Callout>
       <Callout title="Does your framework have an MCP client?">
         <p>
-          Then point it at <code>/mcp</code> instead, with the same key. You get the prompts and the server's own instructions on top, and
+          Then point it at your MCP address instead, with the same key. You get the prompts and the server's own instructions on top, and
           there is less code to look after.
         </p>
       </Callout>
@@ -299,7 +301,7 @@ const details: FeatureItem[] = [
         </p>
         <p>
           Load it when your agent starts, instead of copying names into your code. {N} is in early access, and the list always shows what
-          your build has today.
+          your key can call today.
         </p>
         <Fragment slot="aside">
           <CodeBlock code={listRequest} />
@@ -322,9 +324,11 @@ const details: FeatureItem[] = [
       <GuideStep n={3} title="Hand errors to the model">
         <p>
           Every failure has the same shape: a <code>code</code>, a <code>message</code>, often <code>details</code>, and a
-          <code>requestId</code> that also appears in your logs.
+          <code>requestId</code>. Keep that id in your logs: {N} logs the same one, so a problem can be traced.
         </p>
-        <p>Give it to the model as it is. The details name the field that was wrong, which is what it needs to fix the call.</p>
+        <p>
+          Give the whole error to the model as it is. The details name the field that was wrong, which is what it needs to fix the call.
+        </p>
         <CodeBlock slot="aside" lang="json" title="400" copy={false} code={errorResponse} />
       </GuideStep>
     </Guide>
@@ -387,7 +391,7 @@ const details: FeatureItem[] = [
 
   <CTABand
     title="Bring your own agent"
-    lead={`${N} is in early access. Tell us which framework you use and what your agent should do with it.`}
+    lead={`${N} is in early access. Tell us which framework you use and what your agent should do. When a place opens, you get an API key and the API address.`}
     secondary={{ href: '/how-it-works/', label: 'See how it works' }}
   />
 </BaseLayout>

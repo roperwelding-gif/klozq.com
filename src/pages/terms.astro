@@ -2,10 +2,12 @@
 // Terms of use. Primary keyword: "klozq terms of use"
 // (src/data/seo/company.ts).
 //
-// Plain-language terms for this website and for taking part in early access.
-// Who runs the site and whose law applies come from LEGAL in src/data/site.ts.
-// Only the owner can fill that in, after a legal review; until then the page
-// names no company, address, licence or governing law.
+// Plain-language terms for this website and for taking part in early access to
+// klozq, which is a hosted service. Who runs the site and whose law applies
+// come from LEGAL in src/data/site.ts. Only the owner can fill that in, after a
+// legal review; until then the page names no company, address, licence or
+// governing law. The owner has written no terms of service, data processing
+// agreement or service level for klozq: do not mention or promise one here.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import CTABand from '~/components/CTABand.astro';
 import NumberedRows from '~/components/company/NumberedRows.astro';
@@ -25,32 +27,33 @@ const clauses = [
   {
     id: 'website',
     title: 'What this website is',
-    body: `<p>This website describes ${N}, software for AI agents that you run in your own AWS account. It explains what ${N} does and takes requests for early access. You cannot open an account or buy anything here.</p>${LEGAL.name ? `
+    body: `<p>This website describes ${N}, a hosted service for AI agents. It explains what ${N} does and takes requests for early access. You cannot open an account or buy anything here.</p>${LEGAL.name ? `
       <p>"We" are ${[LEGAL.name, LEGAL.address].filter(Boolean).join(', ')}.</p>` : ''}
       <p>By using the website you accept these terms. If you do not agree with them, please do not use it.</p>`,
   },
   {
     id: 'early-access',
     title: 'What early access means',
-    body: `<p>${N} is software in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
+    body: `<p>${N} is in early access and still in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
       <ul>
         <li>A request does not guarantee a place, and we do not promise dates.</li>
-        <li>The software is provided as is. We do not promise that it will be available, complete or without errors.</li>
-        <li>Any terms that come with the software apply to it, together with this page.</li>
+        <li>The service is provided as is. We do not promise that it will be available, complete or without errors.</li>
+        <li>Keep a copy elsewhere of anything you cannot afford to lose.</li>
       </ul>`,
   },
   {
-    id: 'install',
-    title: 'Your install is yours to run',
-    body: `<p>If you deploy ${N}, it runs in your AWS account, and you pay AWS for what it uses.</p>
-      <p>You decide who can reach it, what you store in it, which websites it visits and whom you contact. You are responsible for those choices, and for following the laws and terms that apply to them.</p>`,
+    id: 'your-use',
+    title: 'What you are responsible for',
+    body: `<p>We host and run ${N}. You connect your agents to it with API keys. Anyone who holds a key can do what its scopes allow, so keep your keys safe.</p>
+      <p>You decide who gets a key, what your agents store, which websites they visit and whom you contact. You are responsible for those choices, and for following the laws and terms that apply to them. If your agents store details about people, you need a lawful reason to hold them.</p>
+      <p>Because we run the service, the people who run it can technically reach what is stored in it. The <a href="/privacy/#service">privacy policy</a> says more about that data.</p>`,
   },
   {
     id: 'fair-use',
-    title: 'Fair use of this website',
-    body: `<p>Read it, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please do not:</p>
+    title: 'Fair use',
+    body: `<p>Read this website, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please do not:</p>
       <ul>
-        <li>try to break into the website, overload it or get around its limits</li>
+        <li>try to break into the website or the service, overload them or get around their limits</li>
         <li>send spam, advertising or anything harmful through the form</li>
         <li>send someone else's details without their permission, or pretend to be someone else</li>
         <li>copy the website and present it as your own</li>
@@ -59,7 +62,7 @@ const clauses = [
   {
     id: 'trademarks',
     title: 'Names and trademarks',
-    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn and the other names on this website belong to their owners. We use them to say what ${N} works with, and what it does not.</p>
+    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn and the other names on this website belong to their owners. We use them to say what ${N} runs on, what it works with and what it leaves alone.</p>
       <p>None of these companies sponsors or endorses ${N}. The ${N} name, and the text and design of this website, are ours.</p>`,
   },
   {
@@ -75,15 +78,15 @@ const clauses = [
   {
     id: 'liability',
     title: 'Limits on our liability',
-    body: `<p>The website, and anything you receive through early access, comes as it is, without warranties of any kind, as far as the law allows.</p>
-      <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and AWS charges.</p>
+    body: `<p>The website, the service and anything else you receive through early access come as they are, without warranties of any kind, as far as the law allows.</p>
+      <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and what other companies charge you, such as the provider of your AI model.</p>
       <p>There are kinds of liability that the law does not let anyone limit. Nothing here tries to.</p>${LEGAL.governingLaw ? `
       <p>The law of ${LEGAL.governingLaw} applies to these terms.</p>` : ''}`,
   },
   {
     id: 'privacy',
     title: 'Your details',
-    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the early access form sends, who handles it and how long we keep it.</p>`,
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the early access form sends, who handles it and how long we keep it. It also says where the data your agents store sits, and who can reach it.</p>`,
   },
   {
     id: 'changes',

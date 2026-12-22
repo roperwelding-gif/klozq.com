@@ -1,7 +1,8 @@
 ---
-// The four ways in at a glance: which client, over what, to which path. Used
-// in the hero of /integrations/. Plain HTML, so it reflows on phones and reads
-// in order with a screen reader.
+// The four ways in at a glance: which client, over what, to which path of the
+// hosted service. Used in the hero of /integrations/. Plain HTML, so it reflows
+// on phones and reads in order with a screen reader. Only paths, no hostname:
+// customers get the address with their key.
 import Icon from '../Icon.astro';
 import type { IconName } from '~/lib/icons';
 
@@ -23,7 +24,7 @@ const ways: Way[] = [
 <figure class="ways">
   <div class="ways-head" aria-hidden="true">
     <span>Your agent</span>
-    <span>Your deployment</span>
+    <span>Hosted endpoint</span>
   </div>
   <ul class="ways-list" role="list">
     {

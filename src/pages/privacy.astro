@@ -9,6 +9,12 @@
 //
 // Who "we" are comes from LEGAL in src/data/site.ts. Only the owner can fill
 // that in; until then the page names nobody.
+//
+// The policy covers the website. klozq itself is a hosted service, and what
+// customers store in it sits in klozq's AWS account: the section "service" says
+// so, and says that the people who run it can technically reach it. Keep both
+// statements. The owner has published no terms or data processing agreement for
+// the service, so never point to one. When they exist, link them there.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import ContentsNav from '~/components/company/ContentsNav.astro';
 import CTABand from '~/components/CTABand.astro';
@@ -56,7 +62,7 @@ const contents = [
   { id: 'time', label: 'How long we keep it' },
   { id: 'rights', label: 'Your choices and rights' },
   { id: 'contact', label: 'How to reach us' },
-  { id: 'install', label: `Data in your own ${N} install` },
+  { id: 'service', label: `Data your agents store in ${N}` },
   { id: 'changes', label: 'Changes to this policy' },
 ];
 ---
@@ -65,13 +71,16 @@ const contents = [
   <PageHero
     eyebrow="Legal"
     title={`${N} privacy policy, in plain words`}
-    lead="You can read every page here without telling us who you are. The one thing we collect is what you send us in the early access form. No cookies, no analytics."
+    lead="This policy covers the website. You can read every page here without telling us who you are. The one thing the site collects is what you send us in the early access form. No cookies, no analytics."
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
 
   <Section tone="muted" title="What this website handles, at a glance" lead="Three kinds of data, and where each one goes.">
     <DataTable caption="Data this website handles, why, who handles it and for how long" columns={columns} rows={rows} />
+    <p class="mt-6 max-w-prose text-body">
+      What your agents store in {N} is a different matter, so it is not in this table. Read <a href="#service">where that data sits and who can reach it</a>.
+    </p>
   </Section>
 
   <Section tone="light">
@@ -155,12 +164,27 @@ const contents = [
             For anything about your data, {LEGAL.email && (<Fragment>write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>, or </Fragment>)}use the <a href="/early-access/#request">early access form</a> and start the message with "Privacy request". Give the same email address as before, so we can find your request. We may write to that address to check that it is really you.
           </p>
 
-          <h2 id="install">Data in your own {N} install</h2>
+          <h2 id="service">Data your agents store in {N}</h2>
           <p>
-            This policy covers the website only. The {N} software runs in your own AWS account. Records, page snapshots and logs stay there. The software does not report back to us, and we have no access to what you store in it.
+            This policy covers the website only. It does not cover the {N} service, which we host and where your agents store data. We have no published terms for the service, so here is how it works today, in plain words.
           </p>
+          <ul>
+            <li>
+              <strong>Where it sits.</strong> Records, page snapshots and logs are stored in {N}'s own AWS account. Each customer has a separate tenant there, and an API key reaches only the tenant it belongs to.
+            </li>
+            <li>
+              <strong>Who can reach it.</strong> We run the service, so the people who run it can technically reach what is stored there, as with any hosted service.
+            </li>
+            <li>
+              <strong>Who decides.</strong> You decide what your agents store. If that includes details about people, you need a lawful reason to hold them, and you are responsible for following the law that applies to you.
+            </li>
+            <li>
+              <strong>What the request logs leave out.</strong> The content of requests and answers, API keys, email addresses and page content.
+            </li>
+          </ul>
+          {/* STATUS: suppression list management, erase and subject access are not in the product yet. */}
           <p>
-            If you store details about people in {N}, you decide what to collect and why, and you are responsible for following the law that applies to you. The <a href="/security/">security page</a> describes the privacy tools designed for that work.
+            {N} has privacy tools for people whose details you store. The do-not-contact, opt-out and lawful-basis fields work today. Managing the suppression list, erasing a person and finding everything stored about someone are still being finished. The <a href="/security/#privacy">security page</a> describes them all, and says how long each kind of data is kept.
           </p>
 
           <h2 id="changes">Changes to this policy</h2>

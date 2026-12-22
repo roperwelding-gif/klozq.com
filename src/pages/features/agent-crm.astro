@@ -91,6 +91,8 @@ const absent = [
   'A web app. Your agent, or your own code, is the interface.',
   'Email sending. It records outreach, it does not send it.',
   'Custom pipelines. The six stages are fixed.',
+  // STATUS: webhooks and bulk export are not built yet.
+  'Webhooks. Your code asks what changed, on its own schedule.',
   'Bulk export, full-text search and roles inside a tenant.',
 ];
 ---
@@ -167,8 +169,8 @@ const absent = [
         <p class="eyebrow">Deals</p>
         <h2 class="h2">Stages that keep themselves straight</h2>
         <p>
-          The stage rules live in the server, so the pipeline adds up no matter which agent touched it. The weighted numbers come from {N}, not from the
-          model.
+          The stage rules live in {N}, not in a prompt, so the pipeline adds up no matter which agent touched it. The weighted numbers are worked out
+          there too, not by the model.
         </p>
         <ul class="rules m-0 list-none p-0" role="list">
           {
@@ -244,12 +246,12 @@ const absent = [
           Records changed by any agent or person are logged with the time, the fields and the key that wrote them. Deletes are logged too, without the key. The log is kept for 400 days.
         </p>
         <p>
-          The same changes go out as EventBridge events in your own AWS account, with ids and field names but no record contents. Add a rule, and a won
-          deal can start whatever should happen next.
+          Your own code can read it with <code class="whitespace-nowrap text-[0.9em] text-fg">GET /v1/changes</code>, up to 31 days per request: ids, field names and a few
+          facts, such as the stage a deal came from. Run a job every so often, and a won deal can start whatever should happen next.
         </p>
         <p>
-          <a href="/use-cases/gtm-engineering/" class="link-arrow">
-            Build on the events <Icon name="arrow-right" size={16} />
+          <a href="/use-cases/gtm-engineering/#changes" class="link-arrow">
+            Follow changes from your own code <Icon name="arrow-right" size={16} />
           </a>
         </p>
       </div>
@@ -273,7 +275,7 @@ const absent = [
 
   <CTABand
     title="Give your agent a CRM it can work in"
-    lead={`${N} is in early access and runs in your own AWS account. Tell us where your pipeline lives today, and what you would hand to an agent.`}
+    lead={`${N} is in early access, and all your agent needs is an API key. Tell us where your pipeline lives today, and what you would hand over.`}
   />
 </BaseLayout>
 

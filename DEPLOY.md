@@ -123,7 +123,7 @@ curl -sI https://www.klozq.com/ | grep -i '^location'
 | Command | What you want to see | If not |
 |---|---|---|
 | 1 and 2 | `HTTP/2 200` | The deploy has not finished, or the domain is not verified yet (step 5). To test before the DNS works, put your onrender.com address in the first line |
-| 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be no rules. A missing page has to answer 404, or search engines list pages that do not exist |
+| 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the two `/self-hosting` rules from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
 | 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies, so correct that page |
 | 5 | `30` | The build is old or incomplete |
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |

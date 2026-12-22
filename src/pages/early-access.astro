@@ -2,8 +2,9 @@
 // Early access. Primary keyword: "klozq early access" (src/data/seo/company.ts).
 //
 // The form comes first, next to the h1; the rest of the page answers what you
-// get, who it suits, what to have ready and what happens next. Promise nothing
-// here about dates, support or price.
+// get, who it suits, what to have ready and what happens next. klozq is a hosted
+// service: a place means a tenant, an admin key and the addresses to connect to.
+// Promise nothing here about dates, support, uptime, price or contract terms.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import CTABand from '~/components/CTABand.astro';
 import EarlyAccessForm from '~/components/EarlyAccessForm.astro';
@@ -21,21 +22,22 @@ const N = SITE.name;
 
 const promises = [
   'Works with Claude, and with any agent that can send an API key over MCP or REST',
-  'Your data stays in your AWS account',
+  'Nothing to install, and no AWS account needed',
   'A reply by email when a place opens, and no newsletter',
 ];
 
 const included: FeatureItem[] = [
   {
-    icon: 'code',
-    title: 'The code and its docs',
-    body: 'Members get access to the repository: the API, the AWS CDK stack that deploys it and the setup guide. It is shared with members, not public.',
+    icon: 'database',
+    title: 'A workspace of your own',
+    body: "We set up a tenant for you, kept apart from every other customer. Your accounts, leads, signals and page snapshots live there, where another customer's key cannot reach them.",
   },
   {
-    icon: 'cloud',
-    title: 'An install of your own',
-    body: 'It runs in your AWS account, under your control. AWS bills you for the usage, and we have no access to what you store.',
+    icon: 'key',
+    title: 'An API key and two addresses',
+    body: 'One address is for MCP, the other for REST. Your first key is an admin key: use it to make a narrower one for each agent, and to revoke any key you no longer trust.',
   },
+  // STATUS
   {
     icon: 'list',
     title: 'A straight answer on what works',
@@ -44,35 +46,28 @@ const included: FeatureItem[] = [
   {
     icon: 'history',
     title: 'Changes along the way',
-    body: 'Tools, fields and defaults can still change. Plan to update your install, and do not hang anything critical on it yet.',
+    body: 'We handle the updates, so there is nothing for you to upgrade. Tools, fields and defaults can still change, so do not hang anything critical on it yet.',
   },
 ];
 
 const goodFit = [
   'You already work with an agent, such as Claude Code, and want its sales research to outlive the session.',
-  'You, or someone on your team, can deploy to AWS from a terminal.',
+  'You, or someone on your team, can add an MCP server to an agent or call an API.',
   'You sell to companies whose public websites tell you something useful.',
-  'You are comfortable with software that still changes.',
+  'You are comfortable with a service that still changes.',
 ];
 
+// The last item is true until the owner has terms for the service. Change it
+// together with the "service" section of /privacy/.
 const betterToWait = [
   `You want a product with a login page. ${N} has no web app: your agent is the interface.`,
   'You need email addresses found or verified, or data from LinkedIn.',
   'Your agent can only sign in with OAuth. That is planned, not built.',
-  'You need guarantees on uptime, support or dates. Early access has none.',
+  `Your data may not leave your own systems. We host ${N}, and there is no version to install yourself.`,
+  'You need guarantees on uptime, support or dates, or a signed contract about data. Early access has none.',
 ];
 
 const haveReady: FeatureItem[] = [
-  {
-    icon: 'cloud',
-    title: 'An AWS account',
-    body: 'With credentials on the machine you deploy from. The stack uses the AWS CDK, so each account and region needs one bootstrap command first.',
-  },
-  {
-    icon: 'terminal',
-    title: 'Node.js 22.12 or newer',
-    body: 'The deploy command and the script that creates your first API key run on it.',
-  },
   {
     icon: 'agent',
     title: 'An agent to connect',
@@ -82,6 +77,16 @@ const haveReady: FeatureItem[] = [
     icon: 'target',
     title: 'Your ideal customer, in a few lines',
     body: `Industries, company size, regions and the roles you sell to. ${N} scores companies against that profile.`,
+  },
+  {
+    icon: 'lock',
+    title: 'A safe place for the key',
+    body: 'A key is shown once, when it is created. Keep it in a password manager or a secret store, not in a chat or a repository.',
+  },
+  {
+    icon: 'user',
+    title: 'Your rules for personal data',
+    body: 'Which details about people your agents may store, and your lawful reason to hold them. That decision is yours.',
   },
 ];
 
@@ -95,12 +100,12 @@ const next: Step[] = [
     body: 'By email, to the address you gave. We cannot promise a date, and we do not add you to a newsletter.',
   },
   {
-    title: 'You get the code and the current status',
-    body: 'Access to the repository, and a plain list of which tools are ready.',
+    title: 'You get a workspace, a key and the current status',
+    body: 'We create your tenant and its first admin key, and tell you the addresses to connect to. You also get a plain list of which tools are ready.',
   },
   {
-    title: 'You deploy it and connect your agent',
-    body: 'One CDK stack in your account, then an API key for each agent, with only the scopes it needs.',
+    title: 'You connect your agent',
+    body: 'Add the MCP address to Claude Code or claude.ai, or call the REST API from your own code. Give each agent a key of its own, with only the scopes it needs.',
   },
 ];
 ---
@@ -109,7 +114,7 @@ const next: Step[] = [
   <PageHero
     eyebrow="Early access"
     title={`Get ${N} early access`}
-    lead={`Tell us what you want your agents to do. When a place opens we reply by email, and you run ${N} in your own AWS account.`}
+    lead="Tell us what you want your agents to do. When a place opens we reply by email, and you get an API key and the addresses your agents connect to."
   >
     <ul slot="meta" class="m-0 grid list-none gap-3 p-0 pt-2 text-[0.9375rem] text-body" role="list">
       {
@@ -155,7 +160,7 @@ const next: Step[] = [
       <div class="grid content-start gap-8">
         <div class="grid gap-3">
           <h2 class="h2">Have these ready</h2>
-          <p class="text-body">You need them to deploy, not to send the form. The <a href="/self-hosting/" class="underline">self-hosting guide</a> covers every step.</p>
+          <p class="text-body">You need them for your first hour with {N}, not to send the form. The <a href="/get-started/" class="whitespace-nowrap underline">get-started guide</a> takes you through it.</p>
         </div>
         <FeatureList items={haveReady} cols={1} />
       </div>
@@ -170,7 +175,7 @@ const next: Step[] = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Before you decide" paths={['/how-it-works/', '/self-hosting/', '/integrations/', '/faq/']} />
+    <RelatedLinks title="Before you decide" paths={['/how-it-works/', '/get-started/', '/integrations/', '/security/']} />
   </Section>
 
   <CTABand

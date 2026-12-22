@@ -84,7 +84,7 @@ const tests = [
 ];
 ---
 
-<PostLayout slug="agent-native-crm" wordCount={1457}>
+<PostLayout slug="agent-native-crm" wordCount={1482}>
   <p class="lead">
     An agent-native CRM is a CRM whose main user is an AI agent. The agent works through typed tools instead of screens,
     every fact carries its source, every write reports what it did, and the rules that keep the data clean live in the
@@ -182,9 +182,11 @@ const tests = [
   <h3>8. Work that goes on without the agent</h3>
   <p>
     A session ends, and companies keep changing. Scheduled monitors should watch accounts in the meantime and leave what
-    they find for the next session. Every change should also go out as an event, so other systems can react without
-    asking. {N} sends these to Amazon EventBridge with ids and the names of the changed fields, never whole records, which
-    suits the kind of workflows we describe for <a href="/use-cases/gtm-engineering/">GTM engineering</a>.
+    they find for the next session. The CRM should also log every change where other systems can read it, so they can catch
+    up without comparing whole records. In {N} that is <code class="whitespace-nowrap">GET /v1/changes</code>: which record changed,
+    when, and the names of the fields, for up to 31 days per request. It suits the kind of workflows we describe for <a
+      href="/use-cases/gtm-engineering/">GTM engineering</a
+    >. Webhooks would save the asking, and {N} does not have them yet.
   </p>
 
   <h2 id="evaluate">How to test one in an afternoon</h2>
@@ -217,8 +219,8 @@ const tests = [
   </ul>
   <p>
     It does not have to be one or the other. Agents can source, enrich and watch accounts in a system made for them, then
-    hand a company to the sales team's CRM when a person should take over. Events are the natural place to build that
-    bridge. With {N}, you would build it yourself.
+    hand a company to the sales team's CRM when a person should take over. The change log is the natural place to build
+    that bridge. With {N}, you would build it yourself.
   </p>
 
   <h2 id="short-version">The short version</h2>

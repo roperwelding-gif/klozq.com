@@ -3,6 +3,9 @@
 // (src/data/seo/integrations.ts). The three examples are the product README's
 // ("Claude Messages API (MCP connector)") with the server and variables
 // renamed. Parameters, beta headers and the model id stay as they are there.
+// The product is a hosted service, so its address is public by itself. The
+// fetch budgets are in DESIGN.md section 12 and the six fetches per website in
+// the product's src/web/analyze.ts.
 // API facts: platform.claude.com/docs/en/agents-and-tools/mcp-connector and
 // .../refusals-and-fallback/server-side-fallback, read on 2026-12-21.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -34,7 +37,7 @@ const twoParts = `{
   "mcp_servers": [
     {
       "type": "url",
-      "url": "https://<your-api>/mcp",
+      "url": "<your MCP address>",
       "name": "${S}",
       "authorization_token": "<your ${N} key>"
     }
@@ -67,7 +70,7 @@ for (let resumes = 0; ; resumes++) {
     mcp_servers: [
       {
         type: "url",
-        url: process.env.${URL_VAR}!, // the McpUrl output
+        url: process.env.${URL_VAR}!, // the MCP address you get with your key
         name: "${S}",
         authorization_token: process.env.${KEY_VAR},
       },
@@ -111,7 +114,7 @@ for resumes in range(6):
         output_config={"effort": "high"},
         mcp_servers=[{
             "type": "url",
-            "url": os.environ["${URL_VAR}"],  # the McpUrl output
+            "url": os.environ["${URL_VAR}"],  # the MCP address you get with your key
             "name": "${S}",
             "authorization_token": os.environ["${KEY_VAR}"],
         }],
@@ -164,7 +167,7 @@ const flow: Step[] = [
   },
   {
     title: 'Anthropic connects',
-    body: 'The connection runs from Anthropic to your `McpUrl`. Claude gets the tools your key can see, and no others.',
+    body: `The connection runs from Anthropic's servers to ${N}, with your key. Claude gets the tools that key can see, and no others.`,
   },
   {
     title: 'Claude calls the tools',
@@ -205,8 +208,8 @@ const limits: FeatureItem[] = [
   },
   {
     icon: 'globe',
-    title: 'A public address',
-    body: "Anthropic's servers have to reach your `McpUrl` over HTTPS. A dev server on `localhost` works for Claude Code, not here.",
+    title: 'A budget for web fetches',
+    body: 'The current defaults are 120 a minute and 10,000 a day per tenant. Analyzing one website normally takes six of them, so spread a large batch over time.',
   },
   {
     icon: 'eye-off',
@@ -269,14 +272,15 @@ const limits: FeatureItem[] = [
         <Icon name="user" size={18} />
         <p>
           <strong>Sign in to the Claude API</strong> with <code>ant auth login</code>, or set <code>ANTHROPIC_API_KEY</code>. The SDKs
-          find either one.
+          find either one, and Anthropic bills the model to that account.
         </p>
       </li>
       <li>
         <Icon name="key" size={18} />
         <p>
-          <strong>Set two variables.</strong> <code>{URL_VAR}</code> is the <code>McpUrl</code> output. <code>{KEY_VAR}</code> is a key
-          with <code>read</code>, <code>write</code> and <code>web</code>.
+          <strong>Set two variables.</strong> <code>{URL_VAR}</code> is the MCP address you get with your key.
+          <code>{KEY_VAR}</code> is <a href="/integrations/claude-code/#make-a-key">a key you make</a> for this job, with
+          <code>read</code>, <code>write</code> and <code>web</code>.
         </p>
       </li>
       <li>
@@ -288,7 +292,7 @@ const limits: FeatureItem[] = [
     </ul>
     {/* STATUS: the example prompt leads to capture_company. */}
     <p class="mb-6 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      {N} is in early access, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">capture_company</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your build has.
+      {N} is in early access, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">capture_company</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
     <CodeTabs tabs={tabs} label="Example language" />
     <p class="mt-6 max-w-3xl text-[0.875rem] leading-relaxed text-muted">
@@ -371,8 +375,8 @@ const limits: FeatureItem[] = [
 
   <CTABand
     title="Put prospecting on a schedule"
-    lead={`${N} is in early access. Tell us what you want to automate, and run it against your own AWS account.`}
-    secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }}
+    lead={`${N} is in early access. Tell us what you want to automate. When a place opens, you get an API key and the MCP address for your request.`}
+    secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>
 

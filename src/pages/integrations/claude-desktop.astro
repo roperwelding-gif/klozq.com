@@ -49,13 +49,13 @@ const chat: TerminalLine[] = [
 const needs: FeatureItem[] = [
   {
     icon: 'globe',
-    title: 'The public MCP URL',
-    body: "It is the `McpUrl` output of your deployment. Claude connects from Anthropic's servers, even when you type in the desktop app, so it cannot reach a server on your own computer.",
+    title: 'Your MCP address',
+    body: "You get it with your API key, and it ends in `/mcp`. Claude connects to it from Anthropic's servers, even when you type in the desktop app, so nothing has to run on your own computer.",
   },
   {
     icon: 'key',
     title: 'A key made for the connector',
-    body: 'Do not reuse the one from your terminal. A separate key can have its own scopes, and you can revoke it without breaking anything else.',
+    body: 'Make one with your admin key and `POST /v1/api-keys`, and do not reuse the one from your terminal. A separate key has its own scopes, and you can revoke it without breaking anything else.',
   },
   {
     icon: 'users',
@@ -102,7 +102,7 @@ const faqs = [
   {
     q: 'The connection fails. What should I check?',
     a: `<p>First the prefix. The header needs the word <code>Bearer</code> exactly once: the dialog adds it, or you type it, never both.</p>
-<p>Then the URL, which must be public and end in <code>/mcp</code>. Then the key itself: ${N} answers <code>401</code> when it is mistyped, expired or revoked.</p>`,
+<p>Then the URL. It has to be your MCP address, with the <code>/mcp</code> at the end, and not your API address. Then the key itself: ${N} answers <code>401</code> when it is mistyped, expired or revoked.</p>`,
   },
   // STATUS
   {
@@ -137,6 +137,10 @@ const faqs = [
 
   <Section tone="light" eyebrow="Before you start" title="Have three things ready">
     <FeatureList items={needs} cols={3} />
+    <p class="mt-10 max-w-3xl text-body">
+      There is no dashboard for keys yet. Making a key is a single request, and you can copy it from
+      <a href="/integrations/claude-code/#make-a-key"><span class="whitespace-nowrap">step 1</span> of the Claude Code guide</a>.
+    </p>
   </Section>
 
   <Section tone="muted" id="steps">
@@ -153,7 +157,7 @@ const faqs = [
             <a href="/integrations/claude-code/">Claude Code</a> or <a href="/integrations/claude-api/">the Claude API</a> meanwhile.
           </p>
         </Callout>
-        {/* STATUS: drop this once the connector has been tested against a real deploy. */}
+        {/* STATUS: drop this once the connector has been tested against the live service. */}
         <Callout type="warning" title="One thing we have not tested" class="mt-2">
           <p>These steps follow Anthropic's documentation. We have not run this connection end to end yet.</p>
         </Callout>
@@ -166,10 +170,10 @@ const faqs = [
           <ClickPath steps={['Organization settings', 'Connectors', 'Add']} />
           <p>Then pick the option that adds a custom connector.</p>
         </GuideStep>
-        <GuideStep n={2} title="Enter the MCP URL">
+        <GuideStep n={2} title="Enter the MCP address">
           <p>
-            Paste the <code>McpUrl</code> output, including the <code>/mcp</code> at the end, and name the connector {N}. If the dialog
-            asks for a type, choose Web. If it shows Continue, go on.
+            Paste the MCP address you got with your key into the URL field, including the <code>/mcp</code> at the end, and name the
+            connector {N}. If the dialog asks for a type, choose Web. If it shows Continue, go on.
           </p>
         </GuideStep>
         <GuideStep n={3} title="Give it the key">
@@ -259,7 +263,7 @@ const faqs = [
 
   <CTABand
     title="Put your pipeline in the chat"
-    lead={`${N} is in early access and runs in your own AWS account. Tell us what your team wants to ask it first.`}
+    lead={`${N} is in early access. Tell us what your team wants to ask it first. When a place opens, you get an API key and the address for the connector.`}
     secondary={{ href: '/tools/', label: 'Browse the tool reference' }}
   />
 </BaseLayout>

@@ -97,11 +97,11 @@ const checklist = [
   ['Send nothing private', 'No cookies and no authorization header, whatever the caller asks for'],
   ['Be a polite visitor', '<code>robots.txt</code> always; at most two requests to a host at once, 250 milliseconds apart'],
   ['Clean and label the text', 'Hidden parts removed, page text wrapped as untrusted'],
-  ['Cap the total', '120 fetches a minute and 10,000 a day per tenant, both adjustable'],
+  ['Cap the total', '120 fetches a minute and 10,000 a day per tenant'],
 ];
 ---
 
-<PostLayout slug="safe-web-access-for-ai-agents" wordCount={1741}>
+<PostLayout slug="safe-web-access-for-ai-agents" wordCount={1782}>
   <p class="lead">
     Safe web access for AI agents comes down to three questions. Where may the agent go? Is it welcome there? And what
     happens to the text it brings back?
@@ -272,14 +272,15 @@ const checklist = [
   </p>
 
   <h2 id="checklist">A checklist for your own fetcher</h2>
-  <p>Twelve defenses, and what {N} does for each. The numbers are its defaults, and a reasonable place to start.</p>
+  <p>Twelve defenses, and what {N} does for each. The numbers are its current defaults, and a reasonable place to start.</p>
   <DataTable caption="Defenses for a fetch tool" columns={['Defense', `In ${N}`]} rows={checklist} />
   <p>
     Two more choices keep the target small. {N} does not run JavaScript, so there is no browser to attack, though some pages
-    come back thin. And its functions run outside any VPC, so there is no private network next to them. The page on <a
+    come back thin. And it is a hosted service that does the fetching on its own side, in functions with no private network
+    next to them. When your agent calls <code>fetch_page</code>, the page is not requested from inside your network. The page on <a
       href="/security/">{N} security</a
-    > covers the rest, and the <a href="/self-hosting/">self-hosting guide</a> shows what runs in your account. {N} is in early access
-    and still being built, so read both before you depend on it.
+    > covers the rest, and <a href="/how-it-works/">how {N} works</a> follows a request from start to finish. {N} is in early
+    access and still being built, so read both before you depend on it.
   </p>
 
   <h2 id="three-things">If you only do three things</h2>

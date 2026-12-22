@@ -1,5 +1,7 @@
 ---
 // Use cases hub. Primary keyword: "AI prospecting use cases" (src/data/seo/use-cases.ts).
+// The product is a hosted service: tenants are set up for customers, and the
+// three setups differ in keys, clients and what starts the work.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
@@ -32,10 +34,10 @@ const detail: Record<string, { you: string; problem: string; answer: string; cta
     leansOn: ['/features/lead-sourcing/', '/features/signal-monitoring/', '/features/agent-crm/'],
   },
   '/use-cases/gtm-engineering/': {
-    you: 'You wire agents into the stack',
+    you: 'You build workflows for agents',
     problem: 'You want agents that write to the CRM on their own, without spending Friday cleaning up after them.',
     answer:
-      'Typed tools over MCP and REST, writes that report a status for every item, scoped keys, and events your own AWS rules can act on.',
+      'Typed tools over MCP and REST, writes that report a status for every item, scoped keys, and a change log your own jobs can follow.',
     cta: 'See the building blocks',
     leansOn: ['/features/lead-enrichment/', '/features/signal-monitoring/', '/integrations/rest-api/'],
   },
@@ -43,7 +45,7 @@ const detail: Record<string, { you: string; problem: string; answer: string; cta
     you: 'You prospect for several clients',
     problem: 'Every client has its own ICP, its own customers to leave alone and its own idea of a good lead.',
     answer:
-      'One tenant per client on a single install. The key decides whose data a session can touch, and list members carry a reason and evidence you can show.',
+      'One tenant per client, set up for you. The key decides whose data a session can touch, and list members carry a reason and evidence you can show.',
     cta: 'See the client setup',
     leansOn: ['/features/lead-sourcing/', '/features/competitive-intelligence/', '/security/'],
   },
@@ -55,11 +57,21 @@ const cases = spokes.map((item) => {
 });
 
 const setups = [
-  ['Tenants', 'One', 'One per workspace whose data must stay apart', 'One per client'],
-  ['Stacks', 'One, in your AWS account', 'One for dev, one for prod', 'One for everybody, plus one for any client who wants their own'],
-  ['Keys', 'One: `read`, `write`, `web`', 'One per agent or job, with the fewest scopes that work', 'Per client: one per agent and a `read` key for reports'],
-  ['What starts the work', 'You, in a Claude session', 'Your code, schedules and EventBridge rules', "A session opened with that client's key"],
-  ['First move', 'Save an ICP, then run `prospect_for_icp`', 'List the tools with `GET /v1/tools`', "Create the client's first key"],
+  ['Tenants', 'One', 'One, plus a second for tests', 'One per client'],
+  [
+    'Keys',
+    'The admin key for you, and one for Claude: `read`, `write`, `web`',
+    'One per agent or job, with the fewest scopes that work',
+    'Per client: one per agent and a `read` key for reports',
+  ],
+  [
+    'How it connects',
+    'One command in Claude Code, or a connector in claude.ai',
+    'MCP, REST tools or an OpenAPI import',
+    'One project folder per client, each with its own key',
+  ],
+  ['What starts the work', 'You, in a Claude session', 'Your code, on your own schedule', "A session opened with that client's key"],
+  ['First move', 'Save an ICP, then run `prospect_for_icp`', 'List the tools with `GET /v1/tools`', 'Ask for a tenant, then make its keys'],
 ];
 ---
 
@@ -74,7 +86,7 @@ const setups = [
   <PageHero
     eyebrow="Use cases"
     title="AI prospecting use cases, from one founder to many clients"
-    lead={`${N} is for people who hand prospecting to an agent and still want to see its work. These AI prospecting use cases share the same tools. What changes is how many tenants you run, who holds the keys and what starts the work.`}
+    lead={`${N} is for people who hand prospecting to an agent and still want to see its work. These AI prospecting use cases share the same tools and the same hosted service. What changes is how many tenants you need, who holds the keys and what starts the work.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/features/" variant="secondary">Browse the features</Button>
@@ -141,7 +153,7 @@ const setups = [
     tone="muted"
     eyebrow="Side by side"
     title="Same tools, three setups"
-    lead="In all three, monitors run without an agent, upserts from agents only fill empty fields, and records keep their sources."
+    lead={`In all three, ${N} runs the service. Monitors run without an agent, upserts from agents only fill empty fields, and records keep their sources.`}
   >
     <SpecTable
       caption="How the setup differs between the three use cases"
@@ -164,7 +176,8 @@ const setups = [
         items: [
           'You already work with Claude, or with another agent that can call tools',
           'You want to see where a fact came from before you act on it',
-          'You are fine running a small serverless stack in your own AWS account',
+          'You want accounts watched after the session ends',
+          'You would rather connect to a service than run one: there is nothing to install or host',
           'Your market leaves traces on the web: pricing, careers, team and news pages',
         ],
       }}
@@ -176,23 +189,27 @@ const setups = [
           `You need email addresses found or verified: ${N} does neither`,
           'You want sequences sent: it logs outreach and sends nothing',
           'You want screens to click through: there is no web interface, only your agent and the API',
+          `Your records may not leave your own systems: ${N} stores them for you, and there is no version to run yourself`,
           "Your prospects' sites need a browser to render: pages are fetched as HTML, without JavaScript",
         ],
       }}
     />
     {/* STATUS */}
     <Callout title="Where it stands today" class="mt-6">
-      <p>{N} is in early access and in active development. Some tools are still being finished, so expect changes.</p>
+      <p>
+        {N} is in early access and in active development. Some tools are still being finished, so expect changes. There is no published
+        price yet.
+      </p>
     </Callout>
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Before you pick" paths={['/features/', '/how-it-works/', '/integrations/', '/self-hosting/']} />
+    <RelatedLinks title="Before you pick" paths={['/features/', '/how-it-works/', '/integrations/', '/get-started/']} />
   </Section>
 
   <CTABand
     title="Tell us which one is you"
-    lead={`${N} is in early access. Say what you want your agents to do, and run it in your own AWS account.`}
+    lead={`${N} is in early access. Say what you want your agents to do, and we reply by email when a place opens.`}
     secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
   />
 </BaseLayout>

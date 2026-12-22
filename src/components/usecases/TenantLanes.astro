@@ -1,6 +1,6 @@
 ---
-// One install, several clients: which key opens which tenant. Plain HTML that
-// reads in order; the arrows are decorative.
+// Several clients in one hosted service: which key opens which tenant. Plain
+// HTML that reads in order; the arrows are decorative.
 import Icon from '~/components/Icon.astro';
 
 interface Lane {
@@ -20,7 +20,7 @@ const { title, lanes, caption } = Astro.props;
 
 <figure class="lanes">
   <p class="lanes-title">
-    <Icon name="cloud" size={18} />
+    <Icon name="briefcase" size={18} />
     <span>{title}</span>
   </p>
   <ul class="lanes-list" role="list">

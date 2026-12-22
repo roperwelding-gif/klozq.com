@@ -8,6 +8,7 @@ import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
@@ -45,7 +46,7 @@ const session: TerminalLine[] = [
 const bundle = [
   { term: 'website', on: true, text: 'Technologies, open roles and new key pages across the site' },
   { term: 'jobs', on: true, text: 'The public job board found on the site' },
-  { term: 'news', on: true, text: 'A search for the company, or its press or news feed when search is not configured' },
+  { term: 'news', on: true, text: `A search for the company, or its press or news feed while ${N}'s own search is switched off` },
   { term: 'blog', on: false, text: 'The first feed on the site' },
   { term: 'pricing', on: false, text: 'The pricing page, for price changes' },
 ];
@@ -92,7 +93,7 @@ const types = [
 
 const limits = [
   { value: '10 min', text: 'The scheduler looks for due monitors every 10 minutes. This is steady watching, not real time.' },
-  { value: '500', text: 'Monitors per tenant by default, 20 of them searches. Both are deploy settings.' },
+  { value: '500', text: 'Monitors per tenant by default, and up to 20 of them can be searches. Paused ones count too.' },
   { value: '5 misses', text: 'Five failed runs in a row stop a monitor and raise a `monitor_error` signal, so it never dies quietly.' },
   { value: 'HTML', text: 'Pages are read without JavaScript. robots.txt is honored, and a bot challenge counts as blocked, not as a change.' },
 ];
@@ -102,7 +103,7 @@ const limits = [
   <PageHero
     eyebrow="Signal monitoring"
     title="Sales signal monitoring on a schedule, not a prompt"
-    lead={`An agent only knows what it looked at last. Sales signal monitoring covers the time in between: ${N} keeps checking from your own AWS account, and leaves a signal when something changes.`}
+    lead={`An agent only knows what it looked at last. Sales signal monitoring covers the time in between: ${N} keeps checking while your agent is offline, and leaves a signal when something changes.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/blog/buying-signals-to-monitor/" variant="secondary">See which signals to watch</Button>
@@ -150,7 +151,7 @@ const limits = [
         ],
         [
           '`search`',
-          'A saved web search. Needs a Brave Search API key',
+          `A saved web search, only while ${N}'s own search is switched on`,
           'Daily by default, or weekly',
           'New results, recognized the same way as feed items',
         ],
@@ -236,6 +237,16 @@ const limits = [
         <span>Adds what your agent noticed on its own, with the source. A dedupe key stops repeats.</span>
       </p>
     </div>
+    {/* STATUS: rewrite once signals can be pushed (alerts or webhooks). */}
+    <p class="mt-10 max-w-prose">
+      Nothing is pushed to you yet: {N} sends no alerts and has no webhooks. Your agent reads the inbox when you ask, or a job on your own schedule
+      does.
+    </p>
+    <p class="mt-5">
+      <a href="/use-cases/gtm-engineering/#changes" class="link-arrow">
+        Read signals from your own code <Icon name="arrow-right" size={16} />
+      </a>
+    </p>
   </Section>
 
   {/* STATUS: the lead names the only kind that runs today. */}
@@ -265,7 +276,7 @@ const limits = [
 
   <CTABand
     title="Stop refreshing their pricing page"
-    lead={`${N} is in early access and runs in your own AWS account. Tell us which accounts you would watch first, and for what.`}
+    lead={`${N} is in early access, and it does the watching for you. Tell us which accounts you would watch first, and for what.`}
   />
 </BaseLayout>
 

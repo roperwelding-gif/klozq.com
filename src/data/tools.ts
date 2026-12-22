@@ -4,6 +4,7 @@
 // the home page read this file. When the product's tool list changes, change
 // it here and nowhere else. Which of them are not finished yet is a separate
 // list, in src/data/status.ts.
+import { SITE } from './site';
 
 export type Scope = 'read' | 'write' | 'web' | 'delete' | 'admin';
 export type Hint = 'readOnly' | 'idempotent' | 'openWorld' | 'destructive';
@@ -24,7 +25,7 @@ export interface Tool {
   hints: Hint[];
   group: ToolGroup;
   purpose: string;
-  /** Set when the tool exists only under a deploy-time setting. */
+  /** Set when the tool is not always listed: when it is, and what to do without it. */
   availability?: string;
 }
 
@@ -53,7 +54,9 @@ export const HINTS: Record<Hint, { label: string; annotation: string; meaning: s
   destructive: { label: 'Destructive', annotation: 'destructiveHint', meaning: 'Permanently removes data' },
 };
 
-const BRAVE = 'Only when a Brave Search API key is configured. Without it, agents use their own search.';
+// The product registers web_search only while a search provider is configured
+// (src/modules/web/tools.ts). Customers cannot switch it on themselves.
+const OWN_SEARCH = `Listed only while ${SITE.name}'s own search is switched on. Without it, agents use their own search.`;
 
 export const TOOLS: readonly Tool[] = [
   // Records and search
@@ -117,7 +120,7 @@ export const TOOLS: readonly Tool[] = [
     hints: ['readOnly', 'openWorld'],
     group: 'Sourcing',
     purpose: 'Search the web. Every search is kept as a snapshot so research can cite it.',
-    availability: BRAVE,
+    availability: OWN_SEARCH,
   },
   {
     name: 'fetch_page',

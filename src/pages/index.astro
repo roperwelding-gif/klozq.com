@@ -1,6 +1,8 @@
 ---
 // Home. Primary keyword: "lead intelligence for AI agents" (src/data/seo/core.ts).
-// Every claim here is backed by the product docs; keep it that way.
+// Every claim here is backed by the product docs and code; keep it that way.
+// The product is a hosted service: its makers run it on AWS, and readers
+// connect with an API key. Nothing here may ask them to install or host it.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import ArchitectureDiagram from '~/components/ArchitectureDiagram.astro';
 import Badge from '~/components/Badge.astro';
@@ -17,6 +19,7 @@ import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
+import SplitList from '~/components/usecases/SplitList.astro';
 import { ENV_PREFIX, SITE } from '~/data/site';
 import { PROMPTS, TOOLS, toolsByScopeSet } from '~/data/tools';
 import { softwareApplication } from '~/lib/schema';
@@ -26,6 +29,7 @@ import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 const N = SITE.name;
 
 const session: TerminalLine[] = [
+  { kind: 'comment', text: '# you get the MCP address with your key' },
   {
     kind: 'command',
     text: `claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`,
@@ -76,7 +80,7 @@ const pillars: FeatureItem[] = [
 const loop: Step[] = [
   {
     title: 'Find candidates',
-    body: 'Your agent searches the web on its own, or with `web_search` when a Brave Search key is configured.',
+    body: `Your agent searches the web with its own tools, or with \`web_search\` while ${N}'s own search is switched on.`,
   },
   {
     title: 'Skip what you have',
@@ -107,7 +111,7 @@ const integrations: Array<{ href: string; title: string; icon: IconName; body: s
     href: '/integrations/claude-desktop/',
     title: 'claude.ai and Claude Desktop',
     icon: 'window',
-    body: 'Add a custom connector with the MCP URL and an <code>Authorization</code> request header.',
+    body: 'Add a custom connector with the MCP address and your key in an <code>Authorization</code> request header.',
   },
   {
     href: '/integrations/claude-api/',
@@ -127,7 +131,7 @@ const security: FeatureItem[] = [
   {
     icon: 'fingerprint',
     title: 'The tenant comes from the key',
-    body: 'Every request runs as the tenant of its verified API key. Nothing in the request can point it at another tenant.',
+    body: 'Every customer is a separate tenant, and every request runs as the tenant of its verified API key. Nothing in the request can point it at another one.',
   },
   {
     icon: 'key',
@@ -137,12 +141,7 @@ const security: FeatureItem[] = [
   {
     icon: 'shield',
     title: 'Fetching stays on the public web',
-    body: 'Public http(s) on standard ports only. DNS is checked against private, loopback, link-local and reserved ranges before every connection and redirect.',
-  },
-  {
-    icon: 'ban',
-    title: 'Polite and bounded',
-    body: 'Every fetch has size and time caps, robots.txt is always honored, LinkedIn is blocked, and nothing behind a login is read.',
+    body: 'Public http(s) only, with DNS checked before every connection and redirect. Every fetch has size and time caps, robots.txt is always honored, and LinkedIn is blocked.',
   },
   {
     icon: 'eye-off',
@@ -153,11 +152,36 @@ const security: FeatureItem[] = [
   {
     icon: 'lock',
     title: 'Privacy fields on every person',
-    body: 'Do-not-contact, email opt-out and lawful basis sit on leads and contacts. The suppression list, `erase_person` and subject-access export are still being finished. Logs never hold bodies, keys, emails or page content.',
+    body: 'Do-not-contact, email opt-out and lawful basis sit on leads and contacts. The suppression list, `erase_person` and subject-access export are still being finished.',
+  },
+  {
+    icon: 'database',
+    title: 'Where your data sits',
+    body: `In ${N}'s own AWS account, apart per tenant. The people who run ${N} can technically reach what is stored, as with any hosted service. Request logs never hold bodies, keys, emails or page content.`,
   },
 ];
 
+// The band about the hosted service. Backups: point-in-time recovery on the
+// table, 14 days (the product's lib/constructs/storage.ts).
+const weRun = [
+  'The API and the MCP server your agents connect to',
+  'Web fetching that checks DNS, honors robots.txt and keeps to its limits',
+  'Storage for records and page snapshots, with 14 days of backups for the records',
+  'The schedule that runs your monitors while your laptop is closed',
+  'The updates: a finished tool shows up for every key that has its scopes',
+];
+const youBring = [
+  'An agent that does the reasoning: Claude, or any other that speaks MCP or REST',
+  'An API key, which you get when your early access place opens',
+  'A few lines about the customers you want',
+  'The say over what goes in, and a lawful reason to keep data about people',
+];
+
 const faqs = [
+  {
+    q: 'What do I need to start?',
+    a: '<p>A place in early access. When one opens, you get an API key and the addresses to connect to. There is nothing to install or host, and you do not need an AWS account.</p><p>The <a href="/get-started/">get-started guide</a> walks through the first hour.</p>',
+  },
   {
     q: 'Do I have to use Claude?',
     a: '<p>No. Claude connects over MCP, and so can any other MCP client. Agents that do not speak MCP call the same tools over REST, described by OpenAPI documents.</p>',
@@ -168,7 +192,11 @@ const faqs = [
   },
   {
     q: 'Where does my data live?',
-    a: '<p>In your own AWS account: one DynamoDB table and one S3 bucket, deployed with the AWS CDK. There is no hosted version and no published price: you pay AWS for what it uses.</p>',
+    a: `<p>In ${N}'s own AWS account: records in DynamoDB, page snapshots and research in S3, kept apart per tenant. We run the service, so the people who run it can technically reach what is stored, as with any hosted service. You decide what goes in.</p>`,
+  },
+  {
+    q: 'What does it cost?',
+    a: '<p>There is no published price yet. The AI model your agent uses is billed by its own provider.</p>',
   },
 ];
 
@@ -193,14 +221,14 @@ const rows = [
 <BaseLayout jsonLd={softwareApplication()}>
   <PageHero
     size="lg"
-    eyebrow={`${SITE.status} · Self-hosted on AWS`}
-    lead={`${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Yours can source, enrich and monitor leads, research competitors, and keep it all in your own AWS account. Claude connects over MCP. Any other agent connects over MCP or REST.`}
+    eyebrow={`${SITE.status} · MCP and REST`}
+    lead={`${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Yours can source, enrich and monitor leads, research competitors, and remember all of it. Claude connects over MCP, and any other agent over MCP or REST, with an API key.`}
   >
     <Fragment slot="title">Lead intelligence <span class="text-violet-300">for AI agents</span></Fragment>
     <Button href={SITE.earlyAccessPath} icon="arrow-right" class="w-full sm:w-auto">Get early access</Button>
     <Button href="/how-it-works/" variant="secondary" class="w-full sm:w-auto">See how it works</Button>
     <ul slot="meta" class="m-0 grid list-none gap-2 p-0 pt-1 text-[0.875rem] text-muted sm:flex sm:flex-wrap sm:gap-x-6" role="list">
-      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Deploys with the AWS CDK</li>
+      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Nothing to install or host</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} MCP tools and {PROMPTS.length} prompts</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />No server-side LLM calls</li>
     </ul>
@@ -321,13 +349,18 @@ const rows = [
 
   <Section
     tone="dark"
-    eyebrow="Self-hosted"
-    title="Runs in your AWS account"
-    lead="Deploy it with the AWS CDK, one stack per stage. Everything is serverless: no VPC, no NAT gateway, no idle servers. You pay AWS for what it uses."
+    eyebrow="Hosted service"
+    title="Nothing to install, nothing to run"
+    lead={`We build ${N} and run it on AWS. The servers, the storage, the schedules and the updates are our job. Your agent needs an address and an API key.`}
   >
-    <ArchitectureDiagram caption="A simplified view of the deployed stack. Every box in the middle runs in your account." />
+    <ArchitectureDiagram caption={`A simplified view. ${N} runs everything in the middle, in its own AWS account. You do not need one.`} />
+    <SplitList
+      class="mt-10"
+      left={{ title: `What ${N} runs`, icon: 'check', items: weRun }}
+      right={{ title: 'What you bring', icon: 'arrow-right', tone: 'quiet', items: youBring }}
+    />
     <div class="mt-8 flex flex-wrap gap-3">
-      <Button href="/self-hosting/" icon="arrow-right">Read the self-hosting guide</Button>
+      <Button href="/get-started/" icon="arrow-right">Read the get-started guide</Button>
       <Button href="/security/" variant="secondary">Security details</Button>
     </div>
   </Section>
@@ -337,7 +370,7 @@ const rows = [
       <div class="section-head mb-0 content-start">
         <p class="eyebrow">FAQ</p>
         <h2 id="faq-title" class="h2">Questions people ask first</h2>
-        <p class="lead">Hosting, agents and data, in short. The FAQ page has the rest.</p>
+        <p class="lead">Access, agents, data and price, in short. The FAQ page has the rest.</p>
         <p class="pt-2">
           <a href="/faq/" class="link-arrow">Read all questions <Icon name="arrow-right" size={16} /></a>
         </p>

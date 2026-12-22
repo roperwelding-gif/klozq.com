@@ -1,7 +1,9 @@
 ---
 // How it works. Primary keyword: "how klozq works" (src/data/seo/core.ts).
 // Every claim follows the product docs and code; the example data was checked
-// against the real tools (see the notes in src/components/core/).
+// against the real tools (see the notes in src/components/core/). The product
+// is a hosted service: this page explains how it is built and run by its
+// makers, never something the reader deploys.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import ArchitectureDiagram from '~/components/ArchitectureDiagram.astro';
 import Button from '~/components/Button.astro';
@@ -40,7 +42,7 @@ const loop = [
   {
     title: 'Find candidates',
     agent: 'Searches the web with its own tools and picks names worth checking.',
-    own: 'Adds a search tool as well, if you configure a Brave Search key.',
+    own: `Lists a search tool as well, while ${N}'s own search is switched on.`,
     tools: ['web_search'],
   },
   {
@@ -84,7 +86,7 @@ const loop = [
 const requestPath: Step[] = [
   {
     title: 'The gateway lets it in',
-    body: 'API Gateway has a single route. By default it admits 50 requests a second, with bursts of up to 100.',
+    body: 'API Gateway has a single route for MCP and REST. A throttle on the whole service keeps a sudden burst from reaching anything else.',
   },
   {
     title: 'The key is checked',
@@ -92,7 +94,7 @@ const requestPath: Step[] = [
   },
   {
     title: 'Limits are counted',
-    body: '600 requests per tenant per minute by default. Page fetches and searches have budgets of their own.',
+    body: 'Each tenant gets 600 requests a minute today. Page fetches and searches have budgets of their own.',
   },
   {
     title: 'The tool runs',
@@ -108,7 +110,7 @@ const memory: FeatureItem[] = [
   {
     icon: 'fingerprint',
     title: 'One table, split by tenant',
-    body: "Every record sits under its tenant's prefix, and the tenant comes only from the verified API key.",
+    body: "Every customer is a separate tenant. Each record sits under its tenant's prefix, and the tenant comes only from the verified API key.",
   },
   {
     icon: 'link',
@@ -128,9 +130,19 @@ const memory: FeatureItem[] = [
   },
   {
     icon: 'events',
-    title: 'Events you can build on',
-    body: 'Changes also go to an EventBridge bus as thin events: ids and changed field names, not the full record.',
+    title: 'Changes your own code can follow',
+    body: 'Read them back with `GET /v1/changes`, up to 31 days per request. There are no webhooks yet, so your code asks when it wants to know.',
   },
+];
+
+// Retention: DESIGN.md sections 6.9, 10.6 and 11. Backups and log groups: the
+// product's lib/constructs (point-in-time recovery 14 days, logs one month).
+const kept = [
+  { what: 'Records', how: 'Until you delete them. Archiving only hides them.' },
+  { what: 'Page snapshots', how: '365 days, then they expire. They are not backed up separately.' },
+  { what: 'Change log', how: '400 days, readable through the API.' },
+  { what: 'Backups', how: 'The table can go back to any moment in the last 14 days. After that, a deleted record is gone from the backups too.' },
+  { what: 'Request logs', how: '30 days. They hold the route, the status and ids, never bodies, keys, emails or page content.' },
 ];
 
 const upsertResult = `{
@@ -162,11 +174,11 @@ const outcomes = [
 const monitoring: Step[] = [
   {
     title: 'A dispatcher wakes every 10 minutes',
-    body: 'An EventBridge schedule starts it. It finds the monitors that are due and claims each one, so two workers never run the same monitor at once.',
+    body: 'It finds the monitors that are due and claims each one, so two workers never run the same monitor at once.',
   },
   {
     title: 'Due monitors join a queue',
-    body: 'One SQS message each. Worker functions take them one at a time, at most five in parallel, inside your fetch budgets.',
+    body: "One SQS message each. Worker functions take them one at a time, inside your tenant's fetch budget.",
   },
   {
     title: 'A worker fetches and compares',
@@ -238,7 +250,7 @@ const limits: FeatureItem[] = [
   {
     icon: 'agent',
     title: 'It does not reason',
-    body: 'There are no LLM calls anywhere in the stack. When something needs judgment, your agent supplies it.',
+    body: `There are no LLM calls anywhere in ${N}. When something needs judgment, your agent supplies it.`,
   },
   {
     icon: 'window',
@@ -256,9 +268,24 @@ const limits: FeatureItem[] = [
     body: 'LinkedIn is blocked, and nothing behind a login is read. robots.txt is always honored.',
   },
   {
+    icon: 'grid',
+    title: 'No dashboard yet',
+    body: 'Your agent is the interface, or your own code over REST. There is no web app, no self-serve sign-up and no billing page yet.',
+  },
+  {
+    icon: 'bell',
+    title: 'No webhooks yet',
+    body: 'Nothing is pushed to you. Ask for new signals with `list_signals`, and for changed records with `GET /v1/changes`.',
+  },
+  {
     icon: 'key',
     title: 'No OAuth yet',
     body: 'MCP clients send an API key in a request header today. OAuth is planned.',
+  },
+  {
+    icon: 'external',
+    title: 'No bulk export yet',
+    body: 'You can read your records back through the API, page by page. Exporting or deleting a whole tenant in one call is not there yet.',
   },
   // STATUS
   {
@@ -283,7 +310,7 @@ const sections = [
   <PageHero
     eyebrow="How it works"
     title={h1}
-    lead={`Your agent picks the market, weighs the fit and chooses the next step. ${N} fetches the pages, keeps the records, scores them and watches for changes, all in your own AWS account.`}
+    lead={`Your agent picks the market, weighs the fit and chooses the next step. ${N} fetches the pages, keeps the records, scores them and watches for changes. It is a hosted service, and your agent connects with an API key.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
@@ -317,9 +344,9 @@ const sections = [
     tone="muted"
     eyebrow="Architecture"
     title="One path for every request"
-    lead="An MCP call and a REST call go through the same gateway, the same function and the same rules, all inside your AWS account."
+    lead={`An MCP call and a REST call go through the same gateway, the same function and the same rules. ${N} builds and runs all of it on AWS. Your side is an address and an API key.`}
   >
-    <ArchitectureDiagram caption="A simplified view of the deployed stack. No model runs anywhere in it." />
+    <ArchitectureDiagram caption={`A simplified view of how ${N} is built. No model runs anywhere in it.`} />
     <Steps steps={requestPath} variant="horizontal" class="mt-12" />
   </Section>
 
@@ -328,12 +355,26 @@ const sections = [
     tone="light"
     eyebrow="Data model"
     title="Records remember where their facts came from"
-    lead="Companies, people, deals, signals and research share one DynamoDB table. Page snapshots and research documents live in S3."
+    lead={`Companies, people, deals, signals and research share one DynamoDB table. Page snapshots and research documents live in S3. Both sit in ${N}'s own AWS account.`}
   >
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <FeatureList items={memory} cols={1} />
       <RecordCard class="self-start lg:sticky lg:top-24" />
     </div>
+    <h3 class="h3 mt-16">What is kept, and for how long</h3>
+    <dl class="facts mt-6">
+      {
+        kept.map((k) => (
+          <div>
+            <dt>{k.what}</dt>
+            <dd>{k.how}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-8 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
+      These are today's defaults. You decide what goes in, and the people who run {N} can technically reach what is stored, as with any hosted service. <a href="/security/">Security at {N}</a> has the details.
+    </p>
   </Section>
 
   <Section
@@ -352,7 +393,7 @@ const sections = [
       </div>
       <CodeBlock lang="json" label="Example, shortened" title="Result" code={upsertResult} copy={false} wrap />
     </div>
-    <dl class="outcomes mt-10">
+    <dl class="facts mt-10">
       {
         outcomes.map((o) => (
           <div>
@@ -375,7 +416,7 @@ const sections = [
     glow
     eyebrow="Monitoring"
     title="The watching carries on without an agent"
-    lead="Monitors run on a schedule in your account, hourly, daily or weekly. Nobody has to be in a chat for them to work."
+    lead="Monitors run on a schedule, hourly, daily or weekly. The schedule is ours, so nobody has to be in a chat for them to work."
   >
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <Steps steps={monitoring} />
@@ -409,48 +450,56 @@ const sections = [
     </div>
   </Section>
 
-  <Section id="limits" tone="muted" eyebrow="Limits" title={`What ${N} leaves out`} lead="Better to know now than after a deploy.">
+  <Section id="limits" tone="muted" eyebrow="Limits" title={`What ${N} leaves out`} lead="Better to know now than halfway through a project.">
     <FeatureList items={limits} cols={3} />
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/features/', '/tools/', '/self-hosting/', '/security/']} />
+    <RelatedLinks paths={['/get-started/', '/features/', '/tools/', '/security/']} />
   </Section>
 
-  <CTABand title="Put your agent to work on a real market" secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }} />
+  <CTABand title="Put your agent to work on a real market" secondary={{ href: '/get-started/', label: 'Read the get-started guide' }} />
 </BaseLayout>
 
 <style>
-  .outcomes {
+  /* Five short facts in a row: write outcomes, and what is kept for how long. */
+  .facts {
     display: grid;
     gap: 1.25rem 2rem;
     margin-bottom: 0;
   }
   @media (min-width: 40rem) {
-    .outcomes {
+    .facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (min-width: 64rem) {
-    .outcomes {
+    .facts {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
-  .outcomes > div {
+  .facts > div {
     padding-top: 0.875rem;
     border-top: 2px solid var(--border-strong);
   }
-  .outcomes dt code {
+  .facts dt {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .facts dt code {
     font-size: 0.875rem;
+    font-weight: 400;
     color: var(--accent-text);
   }
-  .outcomes dd {
+  .facts dd {
     margin: 0.25rem 0 0;
     font-size: 0.875rem;
     line-height: 1.55;
     color: var(--text-body);
   }
-  .outcomes dd :global(code) {
+  .facts dd :global(code) {
     font-size: 0.9286em;
     color: var(--text);
   }

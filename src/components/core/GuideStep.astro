@@ -1,6 +1,8 @@
 ---
 // One numbered step of a guide: a heading, then text, code blocks and tables
 // in the slot. Put GuideSteps inside an <ol role="list">.
+import ToolChip from '~/components/ToolChip.astro';
+
 interface Props {
   /** Anchor id, used by the step index. */
   id: string;
@@ -9,9 +11,11 @@ interface Props {
   title: string;
   /** Small label after the title, e.g. "Optional". */
   tag?: string;
+  /** Tools the step uses, as chips that link to the tool reference. */
+  tools?: string[];
 }
 
-const { id, n, title, tag } = Astro.props;
+const { id, n, title, tag, tools = [] } = Astro.props;
 ---
 
 <li class="guide-step" id={id}>
@@ -22,6 +26,16 @@ const { id, n, title, tag } = Astro.props;
   </div>
   <div class="guide-body">
     <slot />
+    {
+      tools.length > 0 && (
+        <p class="guide-tools">
+          <span>{tools.length === 1 ? 'Tool in this step' : 'Tools in this step'}</span>
+          {tools.map((name) => (
+            <ToolChip name={name} />
+          ))}
+        </p>
+      )
+    }
   </div>
 </li>
 
@@ -67,6 +81,18 @@ const { id, n, title, tag } = Astro.props;
   .guide-body > :global(p),
   .guide-body > :global(ul) {
     line-height: 1.65;
+  }
+  .guide-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding-top: 0.25rem;
+  }
+  .guide-tools > span {
+    margin-right: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
   }
   .guide-body > :global(p > code),
   .guide-body > :global(ul code) {

@@ -1,9 +1,6 @@
 // SEO entries for the Use cases hub and its three pages.
 // Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
-import { SITE } from '../site';
 import type { SEOMap } from './types';
-
-const N = SITE.name;
 
 export const useCasesSEO: SEOMap = {
   '/use-cases/': {
@@ -14,9 +11,9 @@ export const useCasesSEO: SEOMap = {
     keywords: ['AI SDR alternative', 'agent prospecting workflows'],
     section: 'Use cases',
     linkText: 'Use cases',
-    llms: 'who it is for and how the setup differs (tenants, stacks, keys, what starts the work) between founder-led sales, GTM engineering and agencies, plus when to look elsewhere',
+    llms: 'who it is for and how the setup differs (tenants, keys, how it connects, what starts the work) between founder-led sales, GTM engineering and agencies, plus when to look elsewhere',
     og: 'From one founder to many clients: who it is for.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/use-cases/founder-led-sales/': {
     title: 'Founder-led sales with an AI agent and a real CRM',
@@ -26,31 +23,32 @@ export const useCasesSEO: SEOMap = {
     keywords: ['founder prospecting', 'Claude for sales', 'lightweight CRM'],
     section: 'Founder-led sales',
     linkText: 'Founder-led sales',
-    llms: 'a weekly routine for a founder with Claude: save the ICP once, source a batch on Monday, triage signals in ten minutes a day, settle the pipeline on Friday, with the prompts to paste and what stays a human decision',
+    llms: 'a weekly routine for a founder with Claude: save the ICP once, source a batch on Monday, triage signals in ten minutes a day, settle the pipeline on Friday, with the prompts to paste, what stays a human decision, and how to connect with one command',
     og: 'Sell between releases without losing the thread.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
   '/use-cases/gtm-engineering/': {
-    title: 'GTM engineering with agents, MCP and your own data',
+    title: 'GTM engineering with agents over MCP and REST',
     description:
-      'GTM engineering with agents: a status for every written item, idempotent retries, scoped keys, EventBridge events and monitors kept in version control.',
+      'GTM engineering with agents on a hosted API: a status for every written item, safe retries, scoped keys and a change log your own jobs can follow.',
     primaryKeyword: 'GTM engineering',
-    keywords: ['GTM engineer tools', 'EventBridge events', 'agent workflows'],
+    keywords: ['GTM engineer tools', 'agent workflows', 'CRM change log API'],
     section: 'GTM engineering',
     linkText: 'GTM engineering',
-    llms: 'building agent workflows on a self-hosted API: MCP, REST tools and OpenAPI over the same operations, a status for every written item, Idempotency-Key, one scoped key per agent, thin EventBridge events for your own rules, monitors applied from version control, and separate CDK stages for dev and prod',
-    og: 'Agent workflows on infrastructure you own.',
-    updated: '2026-12-21',
+    llms: 'building agent workflows on the hosted API: MCP, REST tools and OpenAPI over the same operations, a status for every written item, Idempotency-Key, one scoped key per agent, following changes with GET /v1/changes and list_signals from your own scheduler (no webhooks yet), monitors applied from version control, and a separate key or tenant for tests',
+    og: 'Agent workflows on an API that reports every write.',
+    updated: '2026-12-22',
   },
   '/use-cases/agencies/': {
     title: 'Lead generation for agencies: one tenant per client',
-    description: `Lead generation for agencies on one ${N} install: a tenant and keys per client, evidence on every lead, and a clean way to offboard a client.`,
+    description:
+      'Lead generation for agencies with a tenant and keys for every client: records kept apart, evidence on every lead, and clear steps when a client leaves.',
     primaryKeyword: 'lead generation for agencies',
     keywords: ['multi-client prospecting', 'tenant per client', 'agency CRM'],
     section: 'Agencies',
     linkText: 'Agencies',
-    llms: 'prospecting for several clients on one install: one tenant per client, keys per client and per agent, shortlists that keep a reason and evidence for each company, offboarding steps, and what to tell clients up front (no roles inside a tenant yet, no email finding, one AWS bill)',
+    llms: 'prospecting for several clients on the hosted service: one tenant per client (set up for you during early access), keys per client and per agent, shortlists that keep a reason and evidence for each company, offboarding steps (no one-call tenant delete yet), and what to tell clients up front (who holds their data, opt-outs per tenant, no email finding, no client login)',
     og: 'Every client in its own tenant.',
-    updated: '2026-12-21',
+    updated: '2026-12-22',
   },
 };

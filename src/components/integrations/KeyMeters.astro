@@ -4,6 +4,7 @@
 // admin), filled when the preset's scopes cover the tool. Everything is
 // counted from src/data/tools.ts.
 import Badge from '../Badge.astro';
+import { SITE } from '~/data/site';
 import { SCOPE_PRESETS, TOOLS, toolsByScopeSet } from '~/data/tools';
 
 interface Props {
@@ -45,8 +46,8 @@ const presets = SCOPE_PRESETS.map((preset) => {
     }
   </ul>
   <figcaption class="meters-note">
-    One mark per tool, filled when the key can see it. The counts include <code>web_search</code>, which exists only with a Brave
-    Search API key.
+    One mark per tool, filled when the key can see it. The counts include <code>web_search</code>, which is listed only while
+    {SITE.name}'s own search is switched on.
   </figcaption>
 </figure>
 

@@ -4,6 +4,9 @@
 // Every answer here is also in the FAQPage JSON-LD, so keep each one true on
 // its own and in step with the rest of the site. In answer HTML, leave a space
 // between block tags: the JSON-LD text is the answer with its tags removed.
+// klozq is a hosted service with no published price, region, uptime figure or
+// contract terms: say so where it matters, and never fill one in. The line about
+// this page in src/data/seo/company.ts gives the number of answers.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CTABand from '~/components/CTABand.astro';
@@ -36,7 +39,7 @@ const topics: Topic[] = [
     items: [
       {
         q: `What is ${N}?`,
-        a: `<p>${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Your agent calls it to find and enrich leads, watch accounts for changes, research competitors and work the pipeline.</p> <p>${N} does the fetching, scoring and storing, and keeps the sources next to the data. Your agent decides what to do with it.</p>`,
+        a: `<p>${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Your agent calls it to find and enrich leads, watch accounts for changes, research competitors and work the pipeline.</p> <p>It is a hosted service. ${N} does the fetching, scoring and storing, and keeps the sources next to the data. Your agent decides what to do with it.</p>`,
       },
       {
         q: `Does ${N} call an LLM?`,
@@ -48,11 +51,35 @@ const topics: Topic[] = [
       },
       {
         q: 'Does it find or verify email addresses?',
-        a: `<p>No. ${N} does not guess addresses, check whether they work or send email. When it analyzes a website, it reads the addresses the site links and picks only role addresses, such as <code>sales@</code>, out of the text. A stored snapshot keeps the page as it was.</p> <p>Addresses you have from elsewhere go in with <code>upsert_leads</code>.</p>`,
+        a: `<p>No. ${N} does not guess addresses, check whether they work or send email. When it analyzes a website, it reads the addresses the site publishes as links or in its structured data. Out of running text it picks only role addresses, such as <code>sales@</code>. A stored snapshot keeps the page as it was.</p> <p>Addresses you have from elsewhere go in with <code>upsert_leads</code>.</p>`,
       },
       {
         q: 'Can it read pages that need JavaScript?',
         a: `<p>Not the parts that appear only after scripts run. ${N} fetches a page as HTML and does not run a browser, so a site built entirely in the browser gives it little to read.</p> <p>If your agent has its own browser, it can read the page there and store the text with <code>save_page</code>. Later research can still cite it.</p>`,
+      },
+    ],
+  },
+  {
+    id: 'hosting',
+    title: 'Hosting and cost',
+    lead: 'We run it. You bring the agent.',
+    link: { href: '/get-started/', label: 'See how to get started' },
+    items: [
+      {
+        q: `Is ${N} hosted?`,
+        a: `<p>Yes. We build ${N} and run it on AWS. Your agents connect over MCP or REST with an API key.</p> <p>There is nothing to install, host or update, and you do not need an AWS account.</p>`,
+      },
+      {
+        q: 'Can I run it in my own AWS account?',
+        a: `<p>No, we do not offer that. ${N} is one service that we run for all customers, each in a tenant of its own.</p> <p>If your data may not leave your own systems, ${N} is not a fit.</p>`,
+      },
+      {
+        q: 'What do I need to start?',
+        a: `<p>An agent that speaks MCP or REST and can send an API key in a header: Claude Code, claude.ai, Claude Desktop, another MCP client or your own code.</p> <p>The key and the addresses to connect to come with early access. The <a href="/get-started/">get-started guide</a> goes from there to your first scored lead.</p>`,
+      },
+      {
+        q: 'What does it cost?',
+        a: `<p>There is no published price yet, so we cannot give you a figure here.</p> <p>The AI model your agent uses is a separate bill, from its own provider.</p>`,
       },
     ],
   },
@@ -76,7 +103,7 @@ const topics: Topic[] = [
       },
       {
         q: `Does ${N} search the web for me?`,
-        a: `<p>Only if you give it a search provider. With a Brave Search API key configured, agents get a <code>web_search</code> tool and you can add search monitors. Those queries go to Brave.</p> <p>Without a key, your agent uses its own search and passes the domains to ${N}. The other web tools still work.</p>`,
+        a: `<p>Only while ${N}'s own search is switched on. Then agents see a <code>web_search</code> tool, and its queries go to Brave Search.</p> <p>While it is off, that tool is not listed. Your agent uses its own search and passes the domains to ${N}. The other web tools work either way.</p>`,
       },
     ],
   },
@@ -87,40 +114,24 @@ const topics: Topic[] = [
     link: { href: '/security/', label: 'Read how security works' },
     items: [
       {
-        q: 'Where does my data live, and who can see it?',
-        a: `<p>In your own AWS account: records in one DynamoDB table, page snapshots in one S3 bucket. We have no access to either.</p> <p>An API key sees only its own tenant, within its scopes. People with access to that AWS account can reach the data directly, so grant it with care. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p>`,
+        q: 'Where is my data, and who can see it?',
+        a: `<p>In ${N}'s own AWS account: records in a DynamoDB table, page snapshots and research notes in an S3 bucket. Each customer has a separate tenant. An API key sees only its own tenant, within its scopes, so another customer's key cannot read your data.</p> <p>We run the service, so the people who run it can technically reach what is stored, as with any hosted service. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p> <p>We have not published which AWS region it runs in. If that matters to you, ask before you store anything.</p>`,
       },
       {
-        q: 'Can several clients or teams share one install?',
-        a: `<p>Yes. Give each one its own tenant. The tenant always comes from the verified API key, never from the request, so a key for one client cannot read another client's records. Rate limits and monitor quotas are counted per tenant.</p> <p>There are no user roles inside a tenant: what a key may do depends on its scopes. For a harder wall, deploy a separate stack in another AWS account. The <a href="/use-cases/agencies/">agencies page</a> shows the setup.</p>`,
+        q: 'Can I keep several clients or teams apart?',
+        a: `<p>Yes, with a tenant for each. We create a tenant and its first admin key, and that key makes the rest. The tenant always comes from the verified API key, never from the request, so a key for one client cannot read another client's records. Rate limits and monitor quotas are counted per tenant.</p> <p>There are no user roles inside a tenant: what a key may do depends on its scopes. The <a href="/use-cases/agencies/">agencies page</a> shows the setup.</p>`,
       },
       {
-        q: 'Does it respect robots.txt?',
-        a: `<p>Always. ${N} checks a site's robots.txt before it fetches a page, and again after every redirect. No setting turns that off.</p> <p>If robots.txt returns a server error or does not load, ${N} does not fetch the page.</p>`,
+        q: 'Can I get my data out, or delete it?',
+        a: `<p>Yes, record by record. A key with the <code>read</code> scope reads records back through the API, page by page. A key with the <code>delete</code> scope deletes them for good, and they are gone from our backups within 14 days.</p> <p>There is no bulk export yet, and no single call that deletes a whole tenant. The <a href="/security/#privacy">security page</a> lists how long each kind of data is kept.</p>`,
       },
       {
         q: 'Can an agent overwrite or delete my data?',
         a: `<p>Not by accident. Agent upserts only fill empty fields, and every item comes back with a status such as <code>updated</code>, <code>unchanged</code> or <code>conflict</code>. Replacing a value takes a deliberate call, such as <code>update_record</code>.</p> <p>Records can be archived and restored. Deleting one for good needs a key with the <code>delete</code> scope, and your agent's key can go without it.</p>`,
       },
-    ],
-  },
-  {
-    id: 'hosting',
-    title: 'Hosting and cost',
-    lead: 'Your account, so your data and your bill.',
-    link: { href: '/self-hosting/', label: 'Read the self-hosting guide' },
-    items: [
       {
-        q: `Is ${N} a hosted service, or do I run it myself?`,
-        a: `<p>You run it. ${N} deploys to your own AWS account with the AWS CDK, one stack per stage, such as dev and prod. There is no hosted version.</p> <p>It is serverless, so there is no machine to keep running, no VPC and no NAT gateway.</p>`,
-      },
-      {
-        q: 'What does it cost to run?',
-        a: `<p>What AWS charges for your usage: Lambda, DynamoDB, S3, queues, events and logs. No server is billed by the hour, so the cost follows what your agents and monitors do. We give no figures, because they depend on your volume.</p> <p>${N} has no published price. Your agent's model usage, and Brave Search if you turn it on, are billed by those providers.</p>`,
-      },
-      {
-        q: 'What do I need to deploy it?',
-        a: `<p>An AWS account, with credentials for it on your machine, and Node.js 22.12 or newer. You prepare the account for the AWS CDK once, run the deploy command and create your first API key.</p> <p>The <a href="/self-hosting/">self-hosting guide</a> covers each step.</p>`,
+        q: 'Does it respect robots.txt?',
+        a: `<p>Always. ${N} checks a site's robots.txt before it fetches a page, and again after every redirect. No setting turns that off.</p> <p>If robots.txt returns a server error or does not load, ${N} does not fetch the page.</p>`,
       },
     ],
   },
@@ -130,14 +141,18 @@ const topics: Topic[] = [
     lead: 'Where things stand today.',
     link: { href: '/early-access/', label: 'Go to the early access form' },
     items: [
+      {
+        q: 'How do I get in?',
+        a: `<p>Send the <a href="/early-access/">early access form</a> and tell us what you want your agents to do. We reply by email when a place opens. We cannot promise a date, and there is no newsletter.</p> <p>Then we set up a tenant for you, and you get an API key and the addresses to connect to. There is no self-serve sign-up yet.</p>`,
+      },
       // STATUS
       {
         q: 'Is everything described here ready today?',
-        a: `<p>No. ${N} is in early access and still being built. This site describes the design we are building to, and some of the tools and monitor types are still being finished.</p> <p>When a place opens for you, we tell you what is ready and what is not, so you can judge before you deploy.</p>`,
+        a: `<p>No. ${N} is in early access and still being built. This site describes the design we are building to, and some of the tools and monitor types are still being finished.</p> <p>When a place opens for you, we tell you what is ready and what is not, so you can judge before you build on it.</p>`,
       },
       {
-        q: 'How do I get access, and can I see the code?',
-        a: `<p>Send the <a href="/early-access/">early access form</a> and tell us what you want your agents to do. We reply by email when a place opens. We cannot promise a date, and there is no newsletter.</p> <p>Early access members get the code. The repository is not public.</p>`,
+        q: 'Do you guarantee uptime or support?',
+        a: `<p>No. The service comes as it is during early access. Tools, fields and limits can change, and it can be down for a while. Do not hang anything critical on it yet.</p>`,
       },
     ],
   },
@@ -146,11 +161,12 @@ const topics: Topic[] = [
 const allQuestions = topics.flatMap((topic) => topic.items);
 
 const shortVersion = [
-  { term: 'Hosting', value: 'Self-hosted, in your own AWS account' },
+  { term: 'Hosting', value: 'We run it on AWS. Nothing to install' },
   { term: 'Agents', value: 'Claude, or any agent that can send an API key over MCP or REST' },
+  { term: 'Your data', value: 'In our AWS account, in a tenant of your own' },
   { term: 'Model calls', value: 'None. Your agent does the thinking' },
   { term: 'Web access', value: 'Public pages only, robots.txt always honored' },
-  { term: 'Running cost', value: 'Your AWS usage. No published price' },
+  { term: 'Price', value: 'Not published yet' },
   { term: 'Status', value: 'Early access, still being built' },
 ];
 ---
@@ -159,7 +175,7 @@ const shortVersion = [
   <PageHero
     eyebrow="FAQ"
     title={`${N} FAQ: short answers, limits included`}
-    lead="Where it runs, which agents it works with, what it costs to run and what it will not do. Pick a topic, or start at the top."
+    lead="Who runs it, who can see your data, which agents it works with and what it will not do. Pick a topic, or start at the top."
   >
     <nav aria-label="FAQ topics" class="flex flex-wrap gap-2">
       {

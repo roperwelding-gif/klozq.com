@@ -1,7 +1,9 @@
 ---
 // Integrations hub. Primary keyword: "MCP server for sales"
 // (src/data/seo/integrations.ts). Facts: product README, "Connect Claude and
-// other agents", and DESIGN.md sections 4 and 14.
+// other agents", and DESIGN.md sections 4 and 14. The product is a hosted
+// service: readers get a key and two addresses, and never set up a server. No
+// hostname is printed anywhere, because it is not final.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -42,7 +44,7 @@ const clients: Array<{ href: string; icon: IconName; title: string; body: string
     href: '/integrations/claude-desktop/',
     icon: 'window',
     title: 'claude.ai and Claude Desktop',
-    body: 'Work from the chat you already have open. A custom connector holds the MCP URL and the key, so there is nothing to install.',
+    body: 'Work from the chat you already have open. One custom connector covers the browser and the desktop app.',
     goodFor: 'people who live in chat, and whole teams behind one connector.',
     cta: 'Read the connector guide',
   },
@@ -93,16 +95,16 @@ const compareRows = [
     ],
   },
   {
-    head: 'Public URL needed',
+    head: 'Calls come from',
     cells: [
-      'No. A local dev server works too',
-      "Yes. Claude connects from Anthropic's servers, not from your computer",
-      'Yes, for the same reason',
-      'Only if your agent runs somewhere else',
+      'Your computer',
+      "Anthropic's servers, also when you type in the desktop app",
+      "Anthropic's servers. Your code sends one request and reads the answer",
+      'Wherever your agent runs',
     ],
   },
   {
-    // STATUS: test the claude.ai connector after the first real deploy, then say so here.
+    // STATUS: test the claude.ai connector against the live service, then say so here.
     head: 'State today',
     cells: [
       'Works with the API key header',
@@ -133,12 +135,12 @@ const keyFacts: FeatureItem[] = [
 
 const ready: Step[] = [
   {
-    title: 'Deploy your stack',
-    body: 'The deployment prints two addresses: `McpUrl` for MCP clients and `ApiUrl` for REST. One deployment serves every agent you connect.',
+    title: 'Get your first key',
+    body: 'Request early access. When a place opens, you get an API key and two addresses: the MCP address, which ends in `/mcp`, and the API address for REST.',
   },
   {
     title: 'Make a key for this agent',
-    body: 'Start from a preset: `read`, `write` and `web` for an agent that prospects, `read` alone for one that only answers questions.',
+    body: 'Your first key is an admin key. Use it to make a narrower one with `POST /v1/api-keys`: `read`, `write` and `web` for an agent that prospects, `read` alone for one that only answers questions.',
   },
   {
     title: 'Ask the key who it is',
@@ -156,8 +158,12 @@ const faqs = [
     a: '<p>They can share one, but then you cannot tell them apart, scope them differently or cut one off alone. Make a key per agent.</p>',
   },
   {
-    q: 'Is there something to install next to my agent?',
-    a: '<p>No. The MCP server is part of the deployed API, at <code>/mcp</code>. Clients reach it over Streamable HTTP, so there is no local process to run or update.</p>',
+    q: 'Do all my agents see the same records?',
+    a: `<p>Yes, when their keys belong to the same tenant. What one agent stores, the next one finds. ${N} keeps the records on AWS, apart from those of other customers. The page on <a href="/security/">${N} security</a> covers how, and who can reach them.</p>`,
+  },
+  {
+    q: 'Is there something to install or host?',
+    a: `<p>No. ${N} runs the MCP server, and clients reach it over Streamable HTTP. There is no local process to run or update, and you do not need an AWS account.</p>`,
   },
 ];
 ---
@@ -173,7 +179,7 @@ const faqs = [
   <PageHero
     eyebrow="Integrations"
     title="One MCP server for sales, four ways to connect"
-    lead={`${N} is an MCP server for sales: your agent finds, scores, watches and works leads through it. Claude connects over MCP, and everything else over MCP or REST. Pick the guide for your agent and give it an API key of its own.`}
+    lead={`${N} is a hosted MCP server for sales: your agent finds, scores, watches and works leads through it. Claude connects over MCP, and everything else over MCP or REST. Pick the guide for your agent and give it an API key of its own.`}
   >
     <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
     <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
@@ -203,7 +209,7 @@ const faqs = [
     </p>
     {/* STATUS */}
     <p class="mt-4 max-w-2xl text-body">
-      {N} is in early access, and some of its tools are still being finished. <code class="text-[0.9em] text-fg">GET /v1/tools</code> shows what your build has today.
+      {N} is in early access, and some of its tools are still being finished. <code class="text-[0.9em] text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
   </Section>
 
@@ -235,7 +241,12 @@ const faqs = [
 
   <Section tone="light" eyebrow="Before you connect" title="Three things to do first">
     <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-      <Steps steps={ready} />
+      <div class="grid gap-8">
+        <Steps steps={ready} />
+        <p>
+          <a href="/integrations/claude-code/#make-a-key" class="link-arrow">Copy the request that makes a key <Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
       <div class="grid min-w-0 gap-4">
         <CodeBlock title="check a key" code={`curl -s "$API_URL/v1/me" \\\n  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
         <CodeBlock
@@ -250,7 +261,8 @@ const faqs = [
 }`}
         />
         <p class="text-[0.875rem] text-muted">
-          A wrong, expired or revoked key gets the same <code class="text-fg">401</code> every time, so nothing leaks about which it was.
+          <code class="text-fg">$API_URL</code> is the API address you get with your key. A wrong, expired or revoked key gets the same
+          <code class="text-fg">401</code> every time, so nothing leaks about which it was.
         </p>
       </div>
     </div>
@@ -267,12 +279,12 @@ const faqs = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="Read next" paths={['/tools/', '/self-hosting/', '/security/', '/how-it-works/']} />
+    <RelatedLinks title="Read next" paths={['/get-started/', '/tools/', '/security/', '/how-it-works/']} />
   </Section>
 
   <CTABand
     title="Your agent is one key away"
-    lead={`${N} is in early access. Tell us which agent you want to connect, and run the whole thing in your own AWS account.`}
+    lead={`${N} is in early access. Tell us which agent you want to connect. When a place opens, you get an API key and the addresses to connect to.`}
     secondary={{ href: '/integrations/claude-code/', label: 'Start with Claude Code' }}
   />
 </BaseLayout>

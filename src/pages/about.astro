@@ -1,9 +1,10 @@
 ---
 // About. Primary keyword: "about klozq" (src/data/seo/company.ts).
 //
-// Why the product exists, the rules behind it and where it stands. No people,
-// team size, funding, location or history: none of that is published. The two
-// sessions are invented and labelled "Example".
+// Why the product exists, the rules behind it and where it stands. It is a
+// hosted service that its makers run on AWS. No people, team size, funding,
+// location or history: none of that is published. The two sessions are invented
+// and labelled "Example".
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
@@ -63,7 +64,7 @@ const gaps: FeatureItem[] = [
 const rules = [
   {
     title: 'Every fact keeps its source',
-    body: '<p>An enrichment carries its sources and a confidence value. A list member carries a reason and evidence. Fetched pages are stored as snapshots, for 365 days by default, so a claim can be checked against the page it came from.</p>',
+    body: '<p>An enrichment carries its sources and a confidence value. A list member carries a reason and evidence. Fetched pages are stored as snapshots for 365 days, so a claim can be checked against the page it came from.</p>',
     tools: ['add_enrichment', 'update_list_members', 'read_snapshot'],
   },
   {
@@ -82,8 +83,9 @@ const rules = [
     tools: ['evaluate_icp'],
   },
   {
-    title: 'Your data stays with you',
-    body: `<p>${N} deploys to your AWS account. We host no copy and have no access to what you store. Switch to another model, or to another agent, and the records are still there.</p>`,
+    title: 'The memory is not tied to one model',
+    body: `<p>Records, sources and history live in ${N}, not in a chat. Switch to another model, or to another agent, and they are still there. Any agent with a key of yours can pick up where the last one stopped.</p>`,
+    tools: ['find_records', 'get_dossier'],
   },
 ];
 
@@ -93,6 +95,7 @@ const leftOut = [
   'LinkedIn, and anything else behind a login',
   'Model calls on the server',
   'OAuth sign-in for MCP clients, which is planned',
+  'A version to install yourself',
 ];
 ---
 
@@ -100,7 +103,7 @@ const leftOut = [
   <PageHero
     eyebrow="About"
     title={`About ${N}: hands and a memory for AI agents`}
-    lead={`AI agents have good judgment. They also lose most of what they learned when a session ends, and the open web is a risky place to send them. ${N} takes care of both for sales work, in an AWS account you own.`}
+    lead={`AI agents have good judgment. They also lose most of what they learned when a session ends, and the open web is a risky place to send them. ${N} takes care of both for sales work, as a hosted service your agent reaches with an API key.`}
   >
     <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
     <Button href="/faq/" variant="secondary">Read the FAQ</Button>
@@ -180,7 +183,7 @@ const leftOut = [
             This site describes the whole design: {TOOLS.length} tools, {PROMPTS.length} prompts, the monitors, the CRM and the safety rules around them. Some of the tools and monitor types are still being finished. When a place opens for you, we tell you which ones are ready.
           </p>
           <p>
-            It is software you run, not a service you sign in to. There is no hosted version and no published price. AWS bills you for the usage of your own install.
+            It is a hosted service. We build it and run it on AWS, and your agents connect with an API key, so there is nothing to install. There is no self-serve sign-up, no web dashboard and no published price yet.
           </p>
         </div>
         <p class="pt-1">
@@ -207,7 +210,7 @@ const leftOut = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/features/', '/security/', '/self-hosting/']} />
+    <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/features/', '/get-started/', '/security/']} />
   </Section>
 
   <CTABand title="Have a job in mind for your agent?" />
