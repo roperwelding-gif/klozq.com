@@ -94,7 +94,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
 ### BaseLayout (`src/layouts/BaseLayout.astro`)
 
-The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. Loads analytics only when `PUBLIC_GTM_ID` is set.
+The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. With `PUBLIC_GTM_ID` set it also asks about cookies (`CookieConsent.astro`), and `Footer` shows "Cookie settings".
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

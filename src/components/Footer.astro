@@ -6,7 +6,7 @@
 // src/data/nav.ts; the header lists every page, the footer the main ones.
 // #footer-nav is also the no-JavaScript target of the header's "Menu" link.
 import { FOOTER_COLUMNS, menuLabel, type FooterColumn } from '~/data/nav';
-import { LEGAL, SITE } from '~/data/site';
+import { GTM_ID, LEGAL, SITE } from '~/data/site';
 import Badge from './Badge.astro';
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
@@ -91,7 +91,8 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
         <p>
           &copy; {year} {SITE.name} &middot; Runs on AWS{LEGAL.email && (
             <Fragment> &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></Fragment>
-          )}
+          )}{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
+          {GTM_ID && <button type="button" class="foot-cookies" data-consent-open hidden>Cookie settings</button>}
           <span class="foot-trademark">{SITE.trademark}</span>
         </p>
         <Badge tone="accent" dot>{SITE.status}</Badge>
@@ -259,9 +260,39 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
     font-size: 0.8125rem;
     line-height: 1.5;
   }
-  .foot-base a {
+  .foot-base a,
+  .foot-cookies {
     color: var(--text);
     font-weight: 600;
+  }
+  .foot-cookies {
+    min-height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    line-height: inherit;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .foot-cookies::before {
+    content: '\00b7';
+    display: inline-block;
+    margin-right: 0.28em;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .foot-cookies:hover {
+    text-decoration-line: underline;
+  }
+  /* On phones it gets a line of its own, so no dot in front of it. */
+  @media (max-width: 47.99rem) {
+    .foot-cookies {
+      display: block;
+    }
+    .foot-cookies::before {
+      content: none;
+    }
   }
   .foot-trademark {
     display: block;

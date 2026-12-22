@@ -53,28 +53,37 @@ services:
       - key: SITE_URL
         value: "https://klozq.com"
 
-      # Optional, all empty by default. See README.md before setting
-      # PUBLIC_GTM_ID: the Content-Security-Policy below must change first.
+      # Google Tag Manager container. The site loads it only after a visitor
+      # accepts cookies (src/scripts/consent.ts). Public by design. Read
+      # README.md, "Analytics", before adding a tag that is not Google
+      # Analytics, and before switching this off with "".
+      - key: PUBLIC_GTM_ID
+        value: "GTM-TX46QNJT"
+
+      # Optional, empty by default.
       # - key: PUBLIC_GOOGLE_SITE_VERIFICATION
       #   value: ""
       # - key: PUBLIC_BING_SITE_VERIFICATION
-      #   value: ""
-      # - key: PUBLIC_GTM_ID
       #   value: ""
 
     headers:
       # Security headers on every response.
       #
-      # The CSP allows only this origin, plus the Web3Forms API for the
-      # early-access form (fetch POST, and form-action for completeness). The
-      # site ships no inline scripts (JSON-LD data blocks are not executed),
+      # The CSP allows only this origin, plus:
+      # - the Web3Forms API, for the early-access form (fetch POST, and
+      #   form-action for completeness). src/scripts/consent.ts names it too
+      # - Google Tag Manager and Google Analytics, which the site loads only
+      #   after a visitor accepts cookies. tagmanager.google.com, the two
+      #   gstatic.com hosts and the Google Fonts hosts are for the preview mode
+      #   of Tag Manager. Every other tag is blocked here: README.md,
+      #   "Analytics", says what else has to change before you add one.
+      # The site ships no inline scripts (JSON-LD data blocks are not executed),
       # so script-src needs no 'unsafe-inline'. style-src keeps
       # 'unsafe-inline' for style attributes and for the small page stylesheets
-      # that the build puts in the HTML. Adding analytics (PUBLIC_GTM_ID) needs
-      # extra hosts here first: see README.md, "Analytics".
+      # that the build puts in the HTML.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.web3forms.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
       - path: /*
         name: Strict-Transport-Security
         value: "max-age=31536000"

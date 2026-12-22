@@ -2,7 +2,7 @@
 
 The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects early access requests.
 
-The site is static (Astro): no server, no cookies, and only small first-party scripts (menus, copy buttons, the form). It deploys to Render as a static site from `render.yaml`.
+The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the form, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
 **Status:** all 33 pages are written (31 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
@@ -18,7 +18,7 @@ The site is static (Astro): no server, no cookies, and only small first-party sc
 - **Share cards:** rendered at build time with `@resvg/resvg-wasm`
 - **Forms:** [Web3Forms](https://web3forms.com), posted from the browser (no backend)
 - **Hosting:** Render static site (`render.yaml`), Node 22
-- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/copy-code.ts` (copy buttons) and, on `/early-access/` only, `src/scripts/early-access.ts`. Everything works without them except sending the form.
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons) and, on `/early-access/` only, `src/scripts/early-access.ts`. Everything works without them except sending the form.
 
 `npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
 
@@ -54,7 +54,7 @@ klozq-site/
 ├── tailwind.config.mjs     # colors, fonts and widths (mirrors the CSS tokens)
 ├── COMPONENTS.md           # component reference and the page workflow
 ├── DEPLOY.md               # how to put the site online, for the owner
-├── public/                 # favicons, logo.png, js/gtm-loader.js, IndexNow key file
+├── public/                 # favicons, logo.png, IndexNow key file
 ├── scripts/
 │   ├── check-seo.mjs       # postbuild guard (see "SEO plumbing")
 │   ├── normalize-sitemap.mjs
@@ -90,7 +90,7 @@ Astro bakes `PUBLIC_*` values into the HTML at build time, so a change needs a r
 | `PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for the early access form. Public by design: it ships in the page. Set in `render.yaml`. | Empty: the form renders disabled with a note that requests open soon |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console ownership meta tag | Empty: no tag |
 | `PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster Tools ownership meta tag | Empty: no tag |
-| `PUBLIC_GTM_ID` | Google Tag Manager container id (`GTM-XXXXXXX`). Read "Analytics" first. | Empty: no third-party script at all |
+| `PUBLIC_GTM_ID` | Google Tag Manager container id (`GTM-XXXXXXX`), loaded only after a visitor accepts cookies. Set in `render.yaml`. Read "Analytics" before changing it. | Empty: no question about cookies and nothing from Google. Anything else than a container id stops the build |
 | `NODE_VERSION` | Node major version on Render | `22` (in `render.yaml`) |
 | `STRICT`, `CI`, `RENDER` | `STRICT=1`, `CI=true` or `RENDER=true` (Render sets it) make the build strict | Not strict locally |
 
@@ -171,24 +171,32 @@ When one of these exists, change the places that say it does not: the section "W
 
 ## Security headers
 
-`render.yaml` sets a strict Content-Security-Policy (only this origin, plus `https://api.web3forms.com` for the form), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
+`render.yaml` sets a strict Content-Security-Policy (only this origin, plus `https://api.web3forms.com` for the form and Google's addresses for Tag Manager and Analytics), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
 
 Render reads `render.yaml` only for services created from it as a Blueprint. If the service is created by hand, copy the headers into the dashboard (Settings, Headers) as well.
 
 ## Analytics
 
-None by default: no analytics, no third-party scripts, no cookies, so there is no cookie banner.
+Google Tag Manager, container `GTM-TX46QNJT`, and only after the visitor says yes. `PUBLIC_GTM_ID` in `render.yaml` switches it on. DEPLOY.md, step 12, says how the owner sets up Google Analytics in it.
 
-There is one hook. When `PUBLIC_GTM_ID` is set at build time, `BaseLayout` renders `<meta name="gtm-id">` and loads `public/js/gtm-loader.js`, a small file that injects Google Tag Manager. It is a file rather than the usual inline snippet, so the CSP still needs no `'unsafe-inline'` for scripts. Before you set the variable:
+How it works:
 
-1. Widen the Content-Security-Policy in `render.yaml` for the tags you use. For GTM with Google Analytics 4 that is at least:
-   - `script-src 'self' https://www.googletagmanager.com`
-   - `img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com`
-   - `connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com`
+- `src/components/CookieConsent.astro` asks. `src/scripts/consent.ts` acts on the answer. Until "Accept", the page requests nothing from Google and sets no cookies.
+- After a yes, the script sets Google's consent mode (statistics allowed; ad storage, ad user data and ad personalization denied), gives the start signal of Google's own install code (`gtag('js', new Date())`), and loads the container.
+- The answer is in `localStorage` (`klozq-analytics`), for six months. "Cookie settings" in the footer (`data-consent-open`) asks again.
+- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again, because that would wipe a half-filled form. That second policy names the form service too: when it changes in `render.yaml`, change it there as well.
+- A browser that blocks storage counts as a no. Without JavaScript nothing is asked and nothing loads.
+- The two buttons look the same on purpose: refusing has to be as easy as accepting.
 
-   GTM preview mode and other vendors need more hosts; follow Google's guide to using Tag Manager with a Content Security Policy. Avoid Custom HTML tags: they need `'unsafe-inline'`.
-2. Decide on consent. Analytics tags that set cookies may need a consent banner in some jurisdictions; this site has none because it sets no cookies today.
-3. Rebuild and redeploy. The built HTML stays free of third-party scripts (the loader adds GTM at runtime), so `check-seo` needs no change.
+`/privacy/#cookies` describes all of this and what Google gets, so it changes in the same commit. It is true as long as Tag Manager holds nothing but Google Analytics, and in Google Analytics:
+
+- Google signals, links to Google Ads and the collection of user-provided data stay off
+- in the account's data sharing settings, "Google products & services" stays off
+- data retention is 2 or 14 months, the two settings a standard property has
+
+Another tag (Google Ads, Meta, LinkedIn) needs four changes in one go: the question, the consent settings in `consent.ts`, the privacy policy, and its addresses in the Content-Security-Policy in `render.yaml`, which blocks it until then. Custom HTML tags and custom JavaScript variables stay blocked: they would need `'unsafe-inline'` or `'unsafe-eval'`.
+
+To switch analytics off, set `PUBLIC_GTM_ID` to `""` and take the parts about Google out of the privacy policy, its SEO entry (`src/data/seo/company.ts`) and the Content-Security-Policy.
 
 ## Accessibility and performance notes
 

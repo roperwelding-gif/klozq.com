@@ -1,0 +1,184 @@
+// Google Tag Manager, but only after a yes. The question is in
+// src/components/CookieConsent.astro, and /privacy/#cookies tells visitors how
+// this works, so the three change together.
+//
+// Until the visitor presses Accept, nothing is requested from Google and no
+// cookie is set. The answer itself is kept in localStorage, not in a cookie.
+// After a later no, the browser refuses every request to Google on this page,
+// the cookies go, and the next page starts without Google. The page is not
+// loaded again, because that would wipe a form someone is filling in.
+
+type Answer = 'yes' | 'no';
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+  }
+}
+
+const STORAGE_KEY = 'klozq-analytics';
+/** Ask again after six months. */
+const VALID_MS = 182 * 24 * 60 * 60 * 1000;
+
+const question = document.querySelector<HTMLElement>('[data-consent]');
+const openers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-consent-open]'));
+
+/** The answer given on this page: all there is when the browser blocks storage. */
+let given: Answer | null = null;
+
+/** The answer that counts now, or null when the visitor has to be asked. */
+function currentAnswer(): Answer | null {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // The browser blocks storage, so an answer does not last and the question
+    // would come back on every page. Take it as a no.
+    return given ?? 'no';
+  }
+  try {
+    const { answer, at } = JSON.parse(raw ?? '{}') as { answer?: unknown; at?: unknown };
+    const age = typeof at === 'number' ? Date.now() - at : -1;
+    return (answer === 'yes' || answer === 'no') && age >= 0 && age < VALID_MS ? answer : null;
+  } catch {
+    return null;
+  }
+}
+
+function keepAnswer(answer: Answer) {
+  given = answer;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answer, at: Date.now() }));
+  } catch {
+    // Nothing to do: the answer then holds for this page only.
+  }
+}
+
+/** Tag Manager reads commands from the arguments object, not from an array. */
+function gtag(..._command: unknown[]) {
+  window.dataLayer = window.dataLayer ?? [];
+  window.dataLayer.push(arguments);
+}
+
+const NOTHING_ALLOWED = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+
+/** A page where Google is blocked stays that way until the next page. */
+let google: 'absent' | 'loading' | 'running' | 'blocked' = 'absent';
+
+function loadTagManager(id: string) {
+  if (google !== 'absent') return;
+  google = 'loading';
+  // The visitor said yes to statistics and to nothing else.
+  gtag('consent', 'default', NOTHING_ALLOWED);
+  gtag('consent', 'update', { analytics_storage: 'granted' });
+  // The start signal in Google's install code since autumn 2026. It takes the
+  // place of the older { event: 'gtm.js' }, so never send both.
+  gtag('js', new Date());
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  script.addEventListener('load', () => {
+    if (google === 'loading') google = 'running';
+  });
+  document.head.append(script);
+}
+
+/**
+ * A script that has run cannot be unloaded, and Google Analytics sends a last
+ * message when a page closes. So let the browser refuse all of it, with a second
+ * Content-Security-Policy on top of the one in render.yaml. It names what the
+ * site itself needs: when the form service changes there, change it here too.
+ */
+function blockTagManager() {
+  if (google !== 'loading' && google !== 'running') return;
+  // A script that is still on its way runs when it arrives. Leave it only the no.
+  if (google === 'loading') window.dataLayer = [];
+  google = 'blocked';
+  const policy = document.createElement('meta');
+  policy.httpEquiv = 'Content-Security-Policy';
+  policy.content = "script-src 'self'; connect-src 'self' https://api.web3forms.com; img-src 'self' data:; frame-src 'none'";
+  document.head.append(policy);
+  gtag('consent', 'update', NOTHING_ALLOWED);
+}
+
+/** Google Analytics sets _ga and _ga_<id> on the widest domain it can. */
+function removeAnalyticsCookies() {
+  const names = document.cookie
+    .split('; ')
+    .map((pair) => pair.split('=')[0] ?? '')
+    .filter((name) => name === '_ga' || name.startsWith('_ga_'));
+  const parts = location.hostname.split('.');
+  const domains = parts.map((_, i) => `; domain=.${parts.slice(i).join('.')}`);
+  for (const name of names) {
+    for (const domain of ['', ...domains]) document.cookie = `${name}=; path=/; max-age=0${domain}`;
+  }
+}
+
+if (question) {
+  const id = question.dataset.gtmId ?? '';
+  const now = question.querySelector<HTMLElement>('[data-consent-now]');
+  let opener: HTMLElement | null = null;
+
+  const close = () => {
+    question.hidden = true;
+    opener?.focus();
+    opener = null;
+  };
+
+  const act = (answer: Answer | null) => {
+    if (answer === 'yes') {
+      loadTagManager(id);
+      return;
+    }
+    blockTagManager();
+    removeAnalyticsCookies();
+  };
+
+  /** Bring the page in line with the answer, also one from another tab. */
+  const sync = () => {
+    const answer = currentAnswer();
+    question.hidden = answer !== null;
+    act(answer);
+  };
+
+  for (const button of question.querySelectorAll<HTMLButtonElement>('[data-consent-answer]')) {
+    button.addEventListener('click', () => {
+      const answer = button.dataset.consentAnswer === 'yes' ? 'yes' : 'no';
+      keepAnswer(answer);
+      close();
+      act(answer);
+    });
+  }
+
+  for (const button of openers) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      opener = button;
+      const answer = currentAnswer();
+      if (now) {
+        now.hidden = answer === null;
+        // Also the description of the question, so empty when there is no answer.
+        now.textContent = answer === null ? '' : `Now: Google Analytics is ${answer === 'yes' ? 'on' : 'off'}.`;
+      }
+      question.hidden = false;
+      question.focus();
+    });
+  }
+
+  // Opened again by the visitor: Escape leaves the answer as it was.
+  question.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && currentAnswer() !== null) close();
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) sync();
+  });
+  // Going back can restore a page as it was before the answer.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) sync();
+  });
+
+  sync();
+}
+
+export {};

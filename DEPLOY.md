@@ -15,7 +15,7 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 9. [Change the site later](#9-change-the-site-later)
 10. [Email on klozq.com](#10-email-on-klozqcom)
 11. [What the Render plan allows](#11-what-the-render-plan-allows)
-12. [Analytics, later](#12-analytics-later)
+12. [Count visitors](#12-count-visitors)
 
 ## 1. Before you start
 
@@ -125,7 +125,7 @@ curl -sI $SITE/self-hosting/ | grep -i '^location'
 |---|---|---|
 | 1 and 2 | `HTTP/2 200` | The deploy has not finished, or the domain is not verified yet (step 5). To test before the DNS works, put your onrender.com address in the first line |
 | 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the two `/self-hosting` rules from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
-| 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies, so correct that page |
+| 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies until a visitor accepts them, so correct that page |
 | 5 | `30` | The build is old or incomplete |
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |
 | 8 | `HTTP/2 200` | As for 1 and 2 |
@@ -197,10 +197,28 @@ At the time of writing:
 
 Current numbers are on [render.com/pricing](https://render.com/pricing).
 
-## 12. Analytics, later
+## 12. Count visitors
 
-The site has no analytics, no cookies and no cookie banner. Before you change that:
+The site has Google Tag Manager (`GTM-TX46QNJT`). It asks every visitor about cookies first, and loads it only after a yes, so the numbers cover the people who accept.
 
-1. Update the privacy policy (`src/pages/privacy.astro`). It says that there are no cookies and no analytics.
-2. Follow [README.md](README.md), "Analytics". Setting `PUBLIC_GTM_ID` alone does nothing useful: the security policy in `render.yaml` blocks Google Tag Manager until you allow its addresses there.
-3. Find out whether you need a consent banner. In many countries, cookies for statistics need consent first.
+Tag Manager counts nothing by itself. Connect Google Analytics to it once. Google changes these screens now and then, so a name can differ a little:
+
+1. In [Google Analytics](https://analytics.google.com), create an account and a property for klozq. When it asks about data sharing, untick **Google products & services**.
+2. Add a **Web** data stream for `https://klozq.com` and copy its **Measurement ID**. It starts with `G-`. To find it later, open **Admin > Data collection and modification > Data streams** and click the stream.
+3. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-TX46QNJT` and add a tag. Choose **Google Analytics**, then **Google Analytics** again, and paste the measurement ID as the **Tag ID**. If you do not see that choice, take **Google Tag** and paste the same ID. Add one of the two, not both, or every visit can count twice.
+4. Give the tag the trigger **Initialization - All Pages**, and save it.
+5. Click **Submit**, then **Publish**. Nothing is live before that.
+6. Check it: open https://klozq.com in a private window without an ad blocker, press **Accept**, and look at **Realtime** in Google Analytics. You are the visitor. In the preview mode of Tag Manager, also press **Accept** first.
+
+**The site seems to have no Tag Manager?** Tools that look for it, such as the browser extension Wappalyzer, see it only after you press **Accept**. **Test your website** in Tag Manager will probably say that it cannot find the tag, because it does not press **Accept**. That is expected. Do not paste Google's code into the site to fix it: that would load Google before the question.
+
+A request for early access ends on the page `/thanks/`, so the visits to that page are the requests.
+
+**Keep the privacy policy true.** It says that the site counts visits, and that this is not for ads:
+
+- In Google Analytics, leave Google signals, links to Google Ads and the collection of user-provided data off.
+- Under **Admin > Account details**, leave **Google products & services** off in the data sharing settings. With it on, Google may use the visits for its own purposes, such as improving its ads tools.
+- In Tag Manager, open **Admin**, then **Account Settings**. If Google asks you there to review its data processing terms, accept them. Do the same in Google Analytics, under **Admin > Account details**.
+- The site blocks other tags, such as those of Meta or LinkedIn. [README.md](README.md), "Analytics", says what has to change before you add one.
+
+**If a visitor asks you to delete their visits** and sends you the value of their `_ga` cookie: in Google Analytics, open **Explore**, then **User explorer**. Find the visitor by the last two numbers of that value, with the dot between them (`1234567890.1766400000`), open it and choose **Delete user**.

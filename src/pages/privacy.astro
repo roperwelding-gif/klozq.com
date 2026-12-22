@@ -5,7 +5,8 @@
 // It must match what the code does. Change it in the same commit when any of
 // these change: the fields or fixed values in src/components/EarlyAccessForm.astro
 // and src/scripts/early-access.ts, the form service, the host, or analytics
-// (README "Analytics": this page changes before PUBLIC_GTM_ID is ever set).
+// (src/scripts/consent.ts, src/components/CookieConsent.astro, the tags in
+// Google Tag Manager and the settings in Google Analytics: README "Analytics").
 //
 // Who "we" are comes from LEGAL in src/data/site.ts. Only the owner can fill
 // that in; until then the page names nobody.
@@ -54,6 +55,12 @@ const rows = [
     'Render, the company that hosts this site',
     'Render decides. It gives us no visitor logs for this site',
   ],
+  [
+    'Only if you accept cookies: the pages you open, what you do there, how you found us, your browser and device, and roughly where you are',
+    'To see which pages people read, so that we can make them better',
+    'Google, through Google Tag Manager and Google Analytics',
+    'The cookies: up to two years after your last visit. Details of visits: up to 14 months after it. Totals: longer',
+  ],
 ];
 
 const contents = [
@@ -73,12 +80,12 @@ const contents = [
   <PageHero
     eyebrow="Legal"
     title={`${N} privacy policy, in plain words`}
-    lead="This policy covers the website. You can read every page here without telling us who you are. The one thing the site collects is what you send us in the early access form. No cookies, no analytics."
+    lead="This policy covers the website. You can read every page here without telling us who you are. The site collects what you send us in the early access form and, only if you accept cookies, which pages you read."
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
 
-  <Section tone="muted" title="What this website handles, at a glance" lead="Three kinds of data, and where each one goes.">
+  <Section tone="muted" title="What this website handles, at a glance" lead="Four kinds of data, and where each one goes.">
     <DataTable caption="Data this website handles, why, who handles it and for how long" columns={columns} rows={rows} />
     <p class="mt-6 max-w-prose text-body">
       The {N} service is a different matter, so it is not in this table. In short: the companies, people and emails it finds go to your agent and are not stored. Read <a href="#service">what the service keeps and who can reach it</a>.
@@ -113,13 +120,16 @@ const contents = [
           <p>Sending the form is your choice. Every other page works without it.</p>
 
           <h2 id="who">Who else handles it</h2>
-          <p>Two companies do work for this website:</p>
+          <p>Three companies do work for this website:</p>
           <ul>
             <li>
               <strong>Web3Forms</strong> receives the form and emails it to our inbox. It may check your IP address and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
             </li>
             <li>
               <strong>Render</strong> hosts the site. Its servers need your IP address and the address of the page to send that page to you. Read the <a href="https://render.com/privacy">Render privacy policy</a>.
+            </li>
+            <li>
+              <strong>Google</strong> counts visits, and only if you accept cookies. The next section says what it gets then.
             </li>
           </ul>
           <p>
@@ -128,9 +138,32 @@ const contents = [
 
           <h2 id="cookies">Cookies and analytics</h2>
           <p>
-            There are none. The site sets no cookies, keeps nothing in your browser's storage and runs no analytics or ads. Its fonts, images and scripts come from this site, not from other companies.
+            The site asks first. Until you press "Accept", it loads nothing from Google and sets no cookies. If you press "No thanks", it stays that way. Everything on the site works the same.
           </p>
-          <p>If we ever want to add analytics, we will change this page first.</p>
+          <p>
+            If you accept, your browser loads Google Tag Manager and Google Analytics from Google. They show us which pages people read and how they found us:
+          </p>
+          <ul>
+            <li>
+              <strong>What Google gets.</strong> The pages you open, what you do there (such as scrolling down, or clicking a link to another site), the page you came from, your browser, device and language, and your IP address. From the IP address it works out roughly where you are.
+            </li>
+            <li>
+              <strong>The cookies.</strong> Their names start with <code>_ga</code>. They hold a random number, so that two visits with the same browser count as one visitor, and they keep track of the visit you are on. They last up to two years after your last visit.
+            </li>
+            <li>
+              <strong>How long.</strong> Google keeps the details of your visits for up to 14 months after the last one. Totals, such as the number of visits to a page, stay longer.
+            </li>
+            <li>
+              <strong>Where.</strong> Google may process the data in countries other than yours, such as the United States. It explains the rules it follows for that on <a href="https://policies.google.com/privacy/frameworks">its page about data transfers</a>. Read also <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a> and the <a href="https://policies.google.com/privacy">Google privacy policy</a>.
+            </li>
+          </ul>
+          <p>We use this to count visits, not for ads, and only with your consent. What you type into the early access form does not go to Google.</p>
+          <p>
+            <strong>To change your answer</strong>, press "Cookie settings" at the bottom of any page. If you then choose "No thanks", we delete the cookies and stop counting. The visits we counted before that stay until the times above are over. If you want those deleted too, read <a href="#rights">Your choices and rights</a> before you press "No thanks".
+          </p>
+          <p>
+            Your answer stays in your browser's storage and does not come to us. We ask again after six months. Fonts, images and everything else on the site come from this site, not from other companies.
+          </p>
 
           <h2 id="time">How long we keep it</h2>
           <p>
@@ -139,6 +172,7 @@ const contents = [
           <p>
             Web3Forms keeps a copy of its own. Its policy says for up to three years, unless it is deleted sooner. When you ask us to delete your request, we ask Web3Forms to delete that copy too.
           </p>
+          <p>For visits, if you accept cookies, the times are under <a href="#cookies">Cookies and analytics</a>.</p>
 
           <h2 id="rights">Your choices and rights</h2>
           <p>You can ask us to:</p>
@@ -148,6 +182,10 @@ const contents = [
             <li>delete it and drop your request</li>
             <li>stop using it while we look into a concern you have</li>
           </ul>
+          <p>You can also take back a yes to cookies at any time, with "Cookie settings" at the bottom of any page.</p>
+          <p>
+            The visits we count do not carry your name or email address, so we cannot find yours by those. To have them deleted, send us the value of the cookie called <code>_ga</code> from your browser, before you turn cookies off. With it we can find the details of your visits in Google Analytics and delete them. Totals stay.
+          </p>
           <p>
             Depending on where you live, the law may give you these rights and others, such as the right to complain to your data protection authority.
           </p>

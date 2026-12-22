@@ -75,5 +75,15 @@ export const VERIFICATION = {
   bing: (import.meta.env?.PUBLIC_BING_SITE_VERIFICATION as string | undefined) || null,
 } as const;
 
+/**
+ * Google Tag Manager container (README, "Analytics"). Empty: no question about
+ * cookies and nothing from Google. A typo stops the build, because the site
+ * would otherwise look fine and count nothing.
+ */
+export const GTM_ID = ((import.meta.env?.PUBLIC_GTM_ID as string | undefined) ?? '').trim();
+if (GTM_ID && !/^GTM-[A-Z0-9]+$/.test(GTM_ID)) {
+  throw new Error(`PUBLIC_GTM_ID has to look like GTM-ABC1234, not "${GTM_ID}"`);
+}
+
 /** Environment-variable prefix used in examples, e.g. KLOZQ_API_KEY. */
 export const ENV_PREFIX = SITE.slug.toUpperCase().replace(/[^A-Z0-9]+/g, '_');

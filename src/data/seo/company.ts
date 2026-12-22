@@ -44,11 +44,11 @@ export const companySEO: SEOMap = {
   '/privacy/': {
     title: `${N} privacy policy: what this website collects and why`,
     description:
-      'What this website collects, in plain words: the early access form, who handles it, how long it is kept, and your choices. No cookies and no analytics.',
+      'What this website collects, in plain words: the early access form, visit counts if you accept cookies, who handles it, how long, and your choices.',
     primaryKeyword: `${N} privacy policy`,
     section: 'Legal',
     linkText: 'Privacy policy',
-    llms: `what this website collects (what you type into the early access form, and the request data needed to deliver it and to serve pages), who handles it (Web3Forms and Render), how long it is kept and your choices; no cookies, no analytics. The policy covers the website only. One section says how the hosted service treats data: the companies, people and emails it finds go to the agent and are not kept; ICP profiles, monitors, signals and page copies are, for a limited time; which other companies are involved; and customers are responsible for having a lawful reason to use personal data`,
+    llms: `what this website collects (what you type into the early access form, the request data needed to deliver it and to serve pages, and Google Analytics only after a visitor accepts cookies), who handles it (Web3Forms, Render and Google), how long it is kept and your choices. The policy covers the website only. One section says how the hosted service treats data: the companies, people and emails it finds go to the agent and are not kept; ICP profiles, monitors, signals and page copies are, for a limited time; which other companies are involved; and customers are responsible for having a lawful reason to use personal data`,
     og: 'What this website collects, and what it does not.',
     updated: '2026-12-22',
   },

@@ -8,7 +8,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_GOOGLE_SITE_VERIFICATION?: string;
   /** Bing Webmaster Tools verification code (msvalidate.01). */
   readonly PUBLIC_BING_SITE_VERIFICATION?: string;
-  /** Google Tag Manager container id. Empty: no analytics at all. */
+  /** Google Tag Manager container id, loaded after a yes. Empty: no question and no analytics. */
   readonly PUBLIC_GTM_ID?: string;
 }
 

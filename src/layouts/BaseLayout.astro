@@ -6,9 +6,9 @@
 //   <BaseLayout seo={{ og: '...' }}>   per-page overrides of the SEO entry
 //
 // It renders <head> (SEO.astro, font preloads, icons, manifest), the skip
-// link, the header, <main id="main"> with the breadcrumb strip, and the
-// footer. Pages put sections straight into the default slot and never add
-// their own <main>.
+// link, the question about cookies (only with PUBLIC_GTM_ID), the header,
+// <main id="main"> with the breadcrumb strip, and the footer. Pages put
+// sections straight into the default slot and never add their own <main>.
 import '@fontsource/space-grotesk/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '~/styles/global.css';
@@ -16,12 +16,13 @@ import '~/styles/global.css';
 import displayFont from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 import monoFont from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import CookieConsent from '~/components/CookieConsent.astro';
 import Footer from '~/components/Footer.astro';
 import Nav from '~/components/Nav.astro';
 import SEO from '~/components/SEO.astro';
 import { crumbsFor, type Crumb } from '~/data/nav';
 import { getSEO, routeFromPath, type PageSEO } from '~/data/seo';
-import { SITE } from '~/data/site';
+import { GTM_ID, SITE } from '~/data/site';
 import { breadcrumbList, type JsonLd } from '~/lib/schema';
 
 interface Props {
@@ -63,8 +64,6 @@ const pageLd: JsonLd[] = [
 // Literal class names, so Tailwind's content scan keeps them in the CSS.
 const CRUMB_TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark' } as const;
 
-// Analytics hook (README "Analytics"): off unless PUBLIC_GTM_ID is set at build.
-const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
 ---
 
 <!doctype html>
@@ -80,11 +79,10 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {gtmId && <meta name="gtm-id" content={gtmId} />}
-    {gtmId && <script is:inline src="/js/gtm-loader.js" defer></script>}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    {GTM_ID && <CookieConsent />}
     <Nav route={route} />
     <main id="main">
       {
