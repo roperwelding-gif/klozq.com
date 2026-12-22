@@ -154,7 +154,7 @@ The early access form (`src/components/EarlyAccessForm.astro`, used on `/early-a
 
 The key in `render.yaml` sends requests to the owner's existing Web3Forms inbox. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To keep the form closed, set the value to `""`.
 
-**Before the form opens**, fill in `LEGAL` in `src/data/site.ts` (setting `email` also shows it in the footer, on `/security/`, in `llms.txt` and in the search data): the legal name, address and email address of whoever runs the site, the legal basis for handling requests, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
+**Before the form opens**, fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set, and shows in the footer, on `/privacy/`, `/terms/`, `/security/`, `/bot/` and the REST guide, in `llms.txt` and in the search data): the legal name and address of whoever runs the site, the legal basis for handling requests, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
 
 `/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
 
@@ -164,7 +164,6 @@ klozq does not store the companies, people and emails it finds. It does keep ICP
 
 - terms for the service, beyond the early access part of `/terms/`
 - a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for work emails, and Firecrawl for scraping, mapping, crawling and pages that need a browser; its activity logs keep the page content unless Zero Data Retention, part of its Enterprise plan, is on, and `/privacy/`, `/security/` and `src/data/llms.ts` say so)
-- a contact address (`LEGAL.email`), also for security reports
 - the AWS region
 - what happens to the data when a customer leaves
 

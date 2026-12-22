@@ -18,7 +18,7 @@ import CompareTable from '~/components/integrations/CompareTable.astro';
 import Guide from '~/components/integrations/Guide.astro';
 import GuideStep from '~/components/integrations/GuideStep.astro';
 import { getSEO } from '~/data/seo';
-import { ENV_PREFIX, SITE } from '~/data/site';
+import { ENV_PREFIX, LEGAL, SITE } from '~/data/site';
 import { TOOLS } from '~/data/tools';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
@@ -191,7 +191,7 @@ const statuses = [
     head: '403',
     cells: [
       '<code>INSUFFICIENT_SCOPE</code>, <code>ACCOUNT_PAUSED</code>',
-      'Use a key with the scope named in <code>details.required</code>. Or your account is on hold: get in touch.',
+      `Use a key with the scope named in <code>details.required</code>. Or your account is on hold: ${LEGAL.email ? `write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>` : 'get in touch'}.`,
     ],
   },
   {

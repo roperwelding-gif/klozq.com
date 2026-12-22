@@ -62,7 +62,7 @@ export const LEGAL = {
    * /privacy/, /terms/ and /security/, in the footer, in /llms.txt and in the
    * Organization data for search engines. Set it only when the mailbox works.
    */
-  email: null as string | null,
+  email: 'hello@klozq.com' as string | null,
   /** One sentence on the legal basis for handling requests, from your legal review. */
   legalBasis: null as string | null,
   /** Whose law applies to the terms, e.g. 'the Netherlands'. */

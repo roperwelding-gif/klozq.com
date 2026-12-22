@@ -13,7 +13,7 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 7. [Where early access requests go](#7-where-early-access-requests-go)
 8. [Tell the search engines](#8-tell-the-search-engines)
 9. [Change the site later](#9-change-the-site-later)
-10. [Email on klozq.com, later](#10-email-on-klozqcom-later)
+10. [Email on klozq.com](#10-email-on-klozqcom)
 11. [What the Render plan allows](#11-what-the-render-plan-allows)
 12. [Analytics, later](#12-analytics-later)
 
@@ -98,7 +98,7 @@ Do it in this order. If the DNS points at Render before the domain is on your si
 4. Back in Render, click **Verify** next to each domain. It can take from a few minutes to a few hours. The certificate for https follows by itself.
 5. Optional, once klozq.com works with https: switch off the onrender.com address in the same place, so that the site has one address. It then answers 404 there. You can switch it back on.
 
-Leave **Email Forwarding** in Namecheap off if you plan to use Google Workspace (step 10).
+The mail for klozq.com has records of its own on the same page (step 10). They and the two above do not affect each other.
 
 ## 6. Check the result
 
@@ -173,16 +173,18 @@ Change settings in `render.yaml`, not in the Render dashboard. The file wins at 
 
 When a part of klozq is finished, update what the site says about it: [README.md](README.md), "Keeping the status notes true". How to write pages: [COMPONENTS.md](COMPONENTS.md).
 
-## 10. Email on klozq.com, later
+## 10. Email on klozq.com
 
-The site has no email address yet: people reach you through the early access form. When Google Workspace is ready:
+`hello@klozq.com` is a mailbox at iCloud Mail (a custom email domain, part of iCloud+). Its records are in Namecheap, on the same **Advanced DNS** page as the site's two records from step 5:
 
-1. During its setup, Google shows the DNS records to add (MX records for mail, and TXT records). Add them in Namecheap, **Advanced DNS**, next to the site's two records from step 5. Do not change those two. The `www` record and the mail records do not affect each other.
-2. If Namecheap's **Email Forwarding** is on under **Mail Settings**, turn it off first. It sets mail records of its own.
-3. Send a message to the new address from another account and check that it arrives.
-4. In `src/data/site.ts`, find `LEGAL` and set `email` to the address in quotes, for example `'hello@klozq.com'`. Push. The address then appears in the footer, on the privacy, terms and security pages, in `llms.txt` and in the data search engines read.
+- under **Mail Settings**, set to **Custom MX**: the two MX records, `mx01.mail.icloud.com.` and `mx02.mail.icloud.com.`, both with Host `@` and priority 10. Leave the setting on Custom MX: another choice there replaces them, and mail stops arriving.
+- under **Host Records**: the TXT and CNAME records Apple lists. They prove that the domain is yours and help keep your mail out of spam folders.
 
-To send early access requests to the new mailbox too, see step 7.
+The site shows the address in the footer, on the privacy, terms, security and bot pages, in the REST guide, in `llms.txt` and in the data search engines read. It is in one place: `email` under `LEGAL` in `src/data/site.ts`. Change it there and push.
+
+**To move the mail to another company later**, replace the mail records with the ones that company gives you. The address stays the same, and the site needs no change.
+
+To send early access requests to this mailbox too, see step 7.
 
 ## 11. What the Render plan allows
 
