@@ -1,6 +1,6 @@
 # klozq-site
 
-The marketing site for **klozq**, a lead-intelligence API for AI agents that works next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects early access requests.
+The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects early access requests.
 
 The site is static (Astro): no server, no cookies, and only small first-party scripts (menus, copy buttons, the form). It deploys to Render as a static site from `render.yaml`.
 

@@ -24,7 +24,7 @@ files they are built from `SITE.name`, so a rename carries through.
 
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
-| `/` | lead intelligence for AI agents | lead intelligence API, MCP server for sales, web scraping for AI agents, leads into your CRM | Understand what the product is and whether it fits |
+| `/` | lead intelligence for AI agents | GTM sales software, lead intelligence API, MCP server for sales, web scraping for AI agents | Understand what the product is and whether it fits |
 | `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it |
 | `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
 | `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption |

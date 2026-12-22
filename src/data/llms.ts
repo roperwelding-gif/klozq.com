@@ -17,7 +17,7 @@ const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const unfinished = PENDING_TOOLS.length > 0 || PENDING_MONITORS.length > 0;
 
 export const LLMS = {
-  summary: `${N} is a lead-intelligence API for AI agents that works next to the CRM you already use. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
+  summary: `${N} is GTM sales software for AI agents: a lead-intelligence API and an MCP server in one, which works next to any CRM. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
 
   principle: `Your agent does the thinking. ${N} works the web: it searches, scrapes, crawls, enriches, scores and watches. Your CRM keeps the leads: the agent carries them there, so ${N} does not store them.`,
 

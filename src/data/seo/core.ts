@@ -9,13 +9,14 @@ const N = SITE.name;
 
 export const coreSEO: SEOMap = {
   '/': {
-    title: 'Lead intelligence for AI agents, into your own CRM',
-    description: 'Lead intelligence for AI agents: find leads, scrape and crawl the web, enrich and watch them, and let Claude put the good ones into the CRM you use.',
+    title: 'Lead intelligence for AI agents: a GTM API and MCP',
+    description:
+      'Lead intelligence for AI agents: GTM sales software as an API and an MCP server. Find, scrape, enrich, score and watch leads from Claude or any agent.',
     primaryKeyword: 'lead intelligence for AI agents',
-    keywords: ['lead intelligence API', 'MCP server for sales', 'web scraping for AI agents', 'leads into your CRM'],
+    keywords: ['GTM sales software', 'lead intelligence API', 'MCP server for sales', 'web scraping for AI agents'],
     section: 'Lead intelligence API',
     linkText: 'Home',
-    llms: `what ${N} is: a lead-intelligence API for AI agents that works next to the CRM you already use; the five jobs it does, how the agent carries the results into the CRM, what ${N} keeps and what it does not, the security model, and what the hosted service runs for you`,
+    llms: `what ${N} is: GTM sales software for AI agents, an API and an MCP server in one; the five jobs it does, how it works next to the CRM you already use, what ${N} keeps and what it does not, the security model, and what the hosted service runs for you`,
     og: 'Lead intelligence for AI agents',
     updated: '2026-12-22',
   },
