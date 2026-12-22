@@ -1,79 +1,55 @@
 ---
 // Use cases hub. Primary keyword: "AI prospecting use cases" (src/data/seo/use-cases.ts).
-// The product is a hosted service: tenants are set up for customers, and the
-// three setups differ in keys, clients and what starts the work.
+// One card per page below it, how the setups differ, and what isn't offered.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import Callout from '~/components/Callout.astro';
+import Card from '~/components/Card.astro';
 import CTABand from '~/components/CTABand.astro';
-import Icon from '~/components/Icon.astro';
+import Grid from '~/components/Grid.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
+import FactList from '~/components/usecases/FactList.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
-import SplitList from '~/components/usecases/SplitList.astro';
-import { navItem, spokesOf } from '~/data/nav';
+import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
 import { collectionPage, itemList } from '~/lib/schema';
 
 const N = SITE.name;
 const route = '/use-cases/';
 const seo = getSEO(route);
 const spokes = spokesOf(route);
+const toolNote = stillBeingFinished();
 
-// What each page adds to its entry in nav.ts. Keys must match the spokes.
-const detail: Record<string, { you: string; problem: string; answer: string; cta: string; leansOn: string[] }> = {
-  '/use-cases/founder-led-sales/': {
-    you: 'You sell between product work',
-    problem:
-      'Prospecting gets an hour on Monday and ten minutes on Thursday. There is no time to look up companies you already know.',
-    answer:
-      'Claude checks your CRM, finds the companies that are not in it, scores them and adds the best with a reason and a source. Monitors watch them while you build.',
-    cta: 'See a week of prompts',
-    leansOn: ['/features/lead-sourcing/', '/features/signal-monitoring/', '/integrations/crm/'],
-  },
-  '/use-cases/gtm-engineering/': {
-    you: 'You build workflows for agents',
-    problem: 'You want web data in your workflows, without looking after scrapers and crawlers yourself.',
-    answer:
-      'Search, scraping, crawling and enrichment as typed tools over MCP and REST. Your code or your agent gets clean JSON with a source, and writes it to the CRM.',
-    cta: 'See the building blocks',
-    leansOn: ['/features/web-scraping/', '/features/lead-enrichment/', '/integrations/rest-api/'],
-  },
-  '/use-cases/agencies/': {
-    you: 'You prospect for several clients',
-    problem: 'Every client has its own ICP, its own customers to leave alone and its own idea of a good lead.',
-    answer:
-      'One workspace and one agent per client, connected to their CRM. Every lead goes in with a reason and a source you can show.',
-    cta: 'See the client setup',
-    leansOn: ['/integrations/crm/', '/features/competitive-intelligence/', '/security/'],
-  },
+// One text per page below this one. A page without a text fails the build.
+const texts: Record<string, string> = {
+  '/use-cases/founder-led-sales/': 'A weekly routine for founders who do their own sales, with a prompt for each step.',
+  '/use-cases/gtm-engineering/': 'REST calls and three scripts for people who build their own sales workflows.',
+  '/use-cases/agencies/': 'A separate workspace for each client, with an example of a weekly report.',
 };
 const cases = spokes.map((item) => {
-  const d = detail[item.path];
-  if (!d) throw new Error(`[use-cases] no detail for ${item.path}`);
-  return { ...item, ...d, leansOn: d.leansOn.map(navItem) };
+  const text = texts[item.path];
+  if (!text) throw new Error(`[use-cases] no text for ${item.path}`);
+  return { ...item, text };
 });
 
+// One row per use case, so a reader can stop at their own.
 const setups = [
-  ['Tenants', 'One', 'One, plus a second for tests', 'One per client'],
-  [
-    'Keys',
-    'The admin key for you, and one for Claude: `read`, `write`, `web`',
-    'One per agent or job, with the fewest scopes that work',
-    'One per agent, for each client',
-  ],
-  [
-    'How it connects',
-    'One command in Claude Code, or a connector in claude.ai',
-    'MCP, REST tools or an OpenAPI import',
-    'One project folder per client, each with its own key',
-  ],
-  ['Where the leads go', 'Your CRM, after you approve', 'Your CRM, from your code or your agent', "Each client's own CRM"],
-  ['What starts the work', 'You, in a Claude session', 'Your code, on your own schedule', "A session opened with that client's key"],
-  ['First move', 'Save an ICP, then run `prospect_for_icp`', 'List the tools with `GET /v1/tools`', 'Ask for a tenant, then make its keys'],
+  ['Founder-led sales', 'One', 'Your admin key, and one for your agent', 'You, in a chat with your agent'],
+  ['GTM engineering', 'One, and a second for tests', 'One per script', 'Your code, on a schedule'],
+  ['Agencies', 'One per client', 'One per agent and client', "You, in the client's project folder"],
+];
+
+const notOffered = [
+  { label: 'A CRM', text: `${N} works next to the CRM you have.` },
+  { label: 'Sending emails', text: `${N} looks up work emails, but it doesn't send any.` },
+  { label: 'A dashboard for leads', text: 'You see leads in your agent, and you keep them in your CRM.' },
+  { label: 'A contact database', text: `${N} searches the web when you ask.` },
+  { label: 'LinkedIn data', text: `${N} never opens LinkedIn or anything behind a login.` },
+  { label: 'Self-hosting', text: `${N} is a hosted service only.` },
 ];
 ---
 
@@ -86,123 +62,40 @@ const setups = [
   })}
 >
   <PageHero
-    title="AI prospecting use cases, from one founder to many clients"
-    lead={`These AI prospecting use cases share one idea: your agent finds new companies with ${N} and puts the good ones in the CRM you already have. What changes is who holds the keys, what starts the work and how many CRMs are waiting for the results.`}
+    title="AI prospecting use cases"
+    lead={`${N} gives your AI agent tools to find and research leads on the web. Read how to set it up as a founder, a GTM engineer or an agency.`}
   >
     <WaitlistButton />
-    <Button href="/features/" variant="secondary">Browse the features</Button>
-    <nav slot="aside" class="picker" aria-label="Find your use case">
-      <p class="picker-title">Which one sounds like you?</p>
-      <ul role="list">
-        {
-          cases.map((c) => (
-            <li>
-              {c.icon && (
-                <span class="icon-tile">
-                  <Icon name={c.icon} size={22} />
-                </span>
-              )}
-              <span class="picker-text">
-                <span class="picker-you">{c.you}</span>
-                <a href={c.path}>{c.label}</a>
-              </span>
-              <Icon name="arrow-right" size={18} class="picker-arrow" />
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+    <Button href="/features/" variant="secondary">See the features</Button>
   </PageHero>
 
-  <Section tone="light" title="Three situations, and what each one leans on">
-    <ul class="cases" role="list">
+  <Section tone="light" title={`Three ways to use ${N}`}>
+    <Grid cols={3} as="ul">
       {
         cases.map((c) => (
-          <li class="case">
-            <div class="case-who">
-              <h3 class="case-title">
-                <a href={c.path}>{c.label}</a>
-              </h3>
-              <p>{c.problem}</p>
-            </div>
-            <div class="case-how">
-              <p class="case-label">What {N} does about it</p>
-              <p>{c.answer}</p>
-              <p class="mt-3">
-                <a href={c.path} class="link-arrow" aria-label={`${c.cta}: ${c.label}`}>
-                  {c.cta}&nbsp;<Icon name="arrow-right" size={16} />
-                </a>
-              </p>
-            </div>
-            <div class="case-leans">
-              <p class="case-label">Leans on</p>
-              <ul role="list">
-                {c.leansOn.map((f) => (
-                  <li>
-                    <a href={f.path}>{f.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </li>
+          <Card as="li" href={c.path} icon={c.icon} title={c.label}>
+            <p>{c.text}</p>
+          </Card>
         ))
       }
-    </ul>
+    </Grid>
+    {toolNote && <p class="fine-print mt-8">{toolNote}</p>}
   </Section>
 
-  <Section
-    tone="muted"
-    title="Same tools, three setups"
-    lead={`In all three, the agent leaves out who is already in the CRM, every result comes with its source, and ${N} does not keep the leads. A tenant is a closed workspace in ${N}, with its own ICP, monitors and keys.`}
-  >
+  <Section tone="muted" title="How the setups differ">
     <SpecTable
-      caption="How the setup differs between the three use cases"
-      columns={['Setup', ...cases.map((c) => c.label)]}
+      caption="Setup by use case"
+      columns={['Use case', 'Workspaces', 'API keys', 'What starts the work']}
       rows={setups}
-      widths={['16%', '26%', '29%', '29%']}
+      widths={['22%', '24%', '28%', '26%']}
     />
   </Section>
 
-  <Section
-    tone="light"
-    title="When it fits, and when to look elsewhere"
-    lead={`${N} is not an AI SDR in a box. It gives the agent you already use the tools to prospect, and leaves the talking to you.`}
-  >
-    <SplitList
-      left={{
-        title: 'A good fit if',
-        icon: 'check',
-        items: [
-                    'You already work with Claude, or with another agent that can call tools',
-          'You have a CRM and want new companies in it, without duplicates',
-          'You want to see where a fact came from before you act on it',
-          'You need data from pages, lists and whole websites, also when they load in the browser',
-          'You want companies watched after the session ends',
-          'You would rather connect to a service than run one: there is nothing to install or host',
-          
-        ],
-      }}
-      right={{
-        title: 'Look elsewhere if',
-        icon: 'close',
-        tone: 'quiet',
-        items: [
-                    `You need a CRM: ${N} works next to one and does not replace it`,
-          'You want emails and sequences sent: it finds work addresses, and sends nothing',
-          'You want screens to click through: there is no web interface, only your agent and the API',
-          'You want a ready-made database of contacts to export: it searches the web when you ask',
-          'You need LinkedIn, or pages behind a login: it reads neither',
-          'You want to run it on your own servers: it is a hosted service only',
-        ],
-      }}
-    />
-    {/* STATUS */}
-    <Callout title="Where it stands today" class="mt-6">
-      <p>
-        {SITE.stage}, and it is in active development. Some tools are still being finished, so expect changes. There is no published
-        price yet.
-      </p>
-    </Callout>
+  <Section tone="light">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-16">
+      <h2 class="h2">What {N} doesn't offer</h2>
+      <FactList items={notOffered} />
+    </div>
   </Section>
 
   <Section tone="muted" spacing="tight">
@@ -211,128 +104,3 @@ const setups = [
 
   <CTABand />
 </BaseLayout>
-
-<style>
-  /* Hero: pick a use case by situation. */
-  .picker {
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow-pop);
-    overflow: hidden;
-  }
-  .picker-title {
-    padding: 1.125rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.0625rem;
-    color: var(--text);
-  }
-  .picker ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .picker li {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    transition: background-color 0.15s ease;
-  }
-  .picker li + li {
-    border-top: 1px solid var(--border);
-  }
-  .picker li:hover {
-    background: var(--surface-2);
-  }
-  .picker-text {
-    display: grid;
-    gap: 0.125rem;
-  }
-  .picker-you {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-  }
-  .picker a {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.1875rem;
-    letter-spacing: -0.012em;
-    color: var(--text);
-  }
-  .picker a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .picker a:focus-visible {
-    outline: none;
-  }
-  .picker a:focus-visible::after {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-  }
-  .picker :global(.picker-arrow) {
-    color: var(--accent-text);
-  }
-
-  /* The three situations as a ruled list. */
-  .cases {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-bottom: 1px solid var(--border);
-  }
-  .case {
-    display: grid;
-    gap: 1.5rem;
-    padding: 2rem 0;
-    border-top: 1px solid var(--border);
-  }
-  .case-title {
-    margin-bottom: 0.625rem;
-    font-size: 1.5rem;
-    line-height: 1.2;
-  }
-  .case-title a {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    transition: text-decoration-color 0.15s ease;
-  }
-  .case-title a:hover {
-    text-decoration-color: var(--violet-500);
-  }
-  .case-label {
-    margin-bottom: 0.375rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--accent-text);
-  }
-  .case-leans ul {
-    display: grid;
-    gap: 0.375rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .case-leans a {
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-  }
-  .case-leans a:hover {
-    text-decoration-color: currentColor;
-  }
-  @media (min-width: 64rem) {
-    .case {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 13rem;
-      gap: 3rem;
-      padding: 2.5rem 0;
-    }
-  }
-</style>

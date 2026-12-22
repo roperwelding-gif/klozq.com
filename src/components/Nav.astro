@@ -1,6 +1,6 @@
 ---
-// Site header: logo, three dropdown menus, plain links and the waitlist
-// button. Menus come from MENUS and TOP_LINKS in src/data/nav.ts.
+// Site header: logo, three dropdown menus, plain links, "Sign in" and the
+// waitlist button. Menus come from MENUS and TOP_LINKS in src/data/nav.ts.
 //
 // Without JavaScript: dropdowns open on hover and keyboard focus (CSS), and
 // on small screens "Menu" is a link to the footer navigation. With
@@ -11,6 +11,7 @@
 // time, and the waitlist button stays in view at the bottom.
 import { MENUS, TOP_LINKS, isCurrent, menuLabel, navItem } from '~/data/nav';
 import { SITE } from '~/data/site';
+import { CREATE_ACCOUNT_PATH, SIGN_IN, SIGN_IN_PATH } from '~/lib/app';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import WaitlistButton from './WaitlistButton.astro';
@@ -23,7 +24,7 @@ const { route } = Astro.props;
 const current = (path: string) => (route === path ? 'page' : undefined);
 // No button next to the form itself, nor for someone who has just joined. In the
 // header it keeps its room, or the menus would move from page to page.
-const askToJoin = route !== SITE.waitlistPath && route !== '/thanks/';
+const askToJoin = ![SITE.waitlistPath, CREATE_ACCOUNT_PATH, '/thanks/'].includes(route);
 const inMenu = (menu: (typeof MENUS)[number]) =>
   menu.columns.some((c) => c.paths.some((p) => isCurrent(route, p))) || (menu.hub ? isCurrent(route, menu.hub) : false);
 ---
@@ -106,6 +107,7 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     </nav>
 
     <div class="flex items-center gap-2">
+      <a href={SIGN_IN} class="nav-trigger sign-in" aria-current={current(SIGN_IN_PATH)}>Sign in</a>
       <WaitlistButton size="sm" class={askToJoin ? 'hidden sm:inline-flex' : 'invisible hidden sm:inline-flex'} />
       <a href="#footer-nav" class="menu-toggle lg:hidden" data-mobile-fallback>
         <Icon name="menu" size={20} />
@@ -157,6 +159,9 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
             </li>
           ))
         }
+        <li>
+          <a href={SIGN_IN} class="mobile-row" aria-current={current(SIGN_IN_PATH)}>Sign in</a>
+        </li>
       </ul>
       {
         askToJoin && (
@@ -206,6 +211,16 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
+  }
+  /* On a phone it is a row in the menu. */
+  .sign-in {
+    display: none;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .sign-in {
+      display: inline-flex;
+    }
   }
   .nav-trigger:hover,
   .nav-trigger[aria-expanded='true'] {

@@ -66,7 +66,7 @@ export const BETA = {
   /** What to do about it: the line under the heading of the closing band. */
   join: "Leave your email, and we'll invite you when more spots open.",
   /** The footer block, and any card that links to /beta/. No full stop. */
-  next: 'Get in line for the next spots',
+  next: 'Leave your email for the next spots',
 } as const;
 
 /**

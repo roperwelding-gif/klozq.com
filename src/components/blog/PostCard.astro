@@ -1,23 +1,15 @@
 ---
-// One post on the blog index: icon, category, title, excerpt, date and
-// reading time, all from src/data/posts.ts. The title is the link and the
-// whole card is clickable (.card-title in global.css).
-import Badge from '~/components/Badge.astro';
-import Icon from '~/components/Icon.astro';
+// One post on the blog index: title, excerpt, date and reading time, all from
+// src/data/posts.ts. The title is the link and the whole card is clickable
+// (.card-title in global.css). It is an h2, because the cards follow the h1
+// directly.
 import { postPath, type Post } from '~/data/posts';
-import type { IconName } from '~/lib/icons';
 
 interface Props {
   post: Post;
 }
 
 const { post } = Astro.props;
-const ICON: Record<Post['category'], IconName> = {
-  Concepts: 'database',
-  Guides: 'target',
-  Playbooks: 'radar',
-  Security: 'shield',
-};
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const date = fmt.format(new Date(`${post.date}T00:00:00Z`));
 // Keep hyphenated words such as "AI-sourced" on one line.
@@ -25,17 +17,9 @@ const words = post.title.split(/(\S+-\S+)/);
 ---
 
 <li class="card is-link gap-4 p-6 sm:p-7">
-  <p class="flex items-center gap-3">
-    <span class="icon-tile"><Icon name={ICON[post.category]} size={22} /></span>
-    <Badge tone="accent">{post.category}</Badge>
-  </p>
-  <h3 class="card-title text-[1.375rem] leading-snug">
+  <h2 class="card-title text-[1.375rem] leading-snug">
     <a href={postPath(post.slug)}>{words.map((w, i) => (i % 2 ? <span class="whitespace-nowrap">{w}</span> : w))}</a>
-  </h3>
+  </h2>
   <p class="leading-relaxed text-body">{post.excerpt}</p>
-  <p class="mt-auto flex flex-wrap gap-x-2 pt-1 text-[0.875rem] text-muted">
-    <time datetime={post.date}>{date}</time>
-    <span aria-hidden="true">·</span>
-    <span>{post.readMinutes} min read</span>
-  </p>
+  <p class="mt-auto pt-1 text-[0.875rem] text-muted"><time datetime={post.date}>{date}</time>, {post.readMinutes} min read</p>
 </li>

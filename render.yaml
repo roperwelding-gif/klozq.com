@@ -60,6 +60,13 @@ services:
       - key: PUBLIC_GTM_ID
         value: "GTM-TX46QNJT"
 
+      # The app, where people sign in, make their API keys and see their usage.
+      # Empty while it is not open: "Sign in" then leads to a page that says so.
+      # On the day it opens this becomes "https://app.klozq.com". Read
+      # README.md, "The app", first.
+      - key: PUBLIC_APP_URL
+        value: ""
+
       # Optional, empty by default.
       # - key: PUBLIC_GOOGLE_SITE_VERIFICATION
       #   value: ""

@@ -1,112 +1,61 @@
 ---
 // Features hub. Primary keyword: "lead intelligence platform" (src/data/seo/features.ts).
-// Tool and prompt facts come from src/data/tools.ts; the rest is backed by the
-// product's plan (docs/BUILD-PLAN.md in the product repository).
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import Callout from '~/components/Callout.astro';
+import Card from '~/components/Card.astro';
 import CTABand from '~/components/CTABand.astro';
-import FeatureList from '~/components/FeatureList.astro';
+import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
-import CompanyCard from '~/components/features/CompanyCard.astro';
-import JobRows, { type Job } from '~/components/features/JobRows.astro';
-import { navItem, spokesOf } from '~/data/nav';
+import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
-import { PROMPTS, TOOLS } from '~/data/tools';
+import { stillBeingFinished } from '~/data/status';
+import { TOOLS } from '~/data/tools';
 import { collectionPage, itemList } from '~/lib/schema';
-import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 const route = '/features/';
 const seo = getSEO(route);
 const spokes = spokesOf(route);
+const toolNote = stillBeingFinished();
 
-// Not a job but what the jobs are built on, so it has a section of its own
-// above the rows instead of a row.
-const foundation = navItem('/features/live-web-intelligence/');
-
-// Every other page under /features/ is a job and needs a row; a missing one
-// fails the build.
-const jobFacts: Record<string, Omit<Job, 'page'>> = {
+// One sentence and one example question for every page under /features/. A
+// missing one fails the build.
+const texts: Record<string, { text: string; ask: string }> = {
+  '/features/live-web-intelligence/': {
+    text: 'Your agent gets the text of a web page or a profile of a company, read at the moment it asks.',
+    ask: "What's new at Fernlight Freight since our last call?",
+  },
   '/features/lead-sourcing/': {
-    ask: 'Find logistics software companies in Germany that are not in our CRM yet.',
-    back: 'New companies only, each with its website, a short description and the page it came from.',
-    tools: ['find_companies', 'web_search'],
+    text: `${N} finds companies through a web search, on trade fair lists and in directories.`,
+    ask: "Find logistics software companies in Germany that we don't have yet.",
   },
   '/features/web-scraping/': {
-    ask: 'Turn this exhibitor list into rows, or read a whole website before a call.',
-    back: 'Clean text, rows of data, links, contact details or a screenshot. PDF and Office files too.',
-    tools: ['scrape_page', 'crawl_site', 'map_site'],
+    text: 'You get clean text, a table or a screenshot from one page, or the text of a whole website.',
+    ask: 'Turn this exhibitor list into a table with names and websites.',
   },
   '/features/lead-enrichment/': {
-    ask: 'Fill in what we do not know, then say how well each company fits.',
-    back: 'A company profile, work emails marked as verified or not, and a score with its reasons.',
-    tools: ['analyze_company', 'find_emails', 'evaluate_icp'],
+    text: 'You get company details and work emails, and a score that shows how well a lead fits your ideal customer profile.',
+    ask: 'Which of these 20 companies fit us best?',
   },
   '/features/signal-monitoring/': {
-    ask: 'Keep an eye on ten companies, or on one pricing page.',
-    back: 'Signals with a date, a type, a strength and a link to what changed.',
-    tools: ['watch_companies', 'save_monitor', 'list_signals'],
+    text: `${N} checks websites, job boards and news feeds on a schedule. Your agent can ask what changed.`,
+    ask: "What's new at the companies we watch?",
   },
   '/features/competitive-intelligence/': {
-    ask: 'Find out who a prospect already uses, and build the battlecard.',
-    back: "The competitors a prospect's website gives away, and what those competitors publish, with a source for each point.",
-    tools: ['save_icp_profile', 'analyze_company', 'crawl_site'],
+    text: "You see which of your competitors a company uses, if its website shows it. Your agent can also read a competitor's prices and release notes.",
+    ask: 'Build a battlecard for our competitor Quillroute.',
   },
 };
-const jobPages = spokes.filter((page) => page.path !== foundation.path);
-const jobs: Job[] = jobPages.map((page) => {
-  const facts = jobFacts[page.path];
-  if (!facts) throw new Error(`[features] add a row for ${page.path} in src/pages/features/index.astro`);
-  return { page, ...facts };
+const features = spokes.map((page) => {
+  const entry = texts[page.path];
+  if (!entry) throw new Error(`[features] add a text for ${page.path} in src/pages/features/index.astro`);
+  return { page, ...entry };
 });
-
-const handoffs: FeatureItem[] = [
-  {
-    icon: 'database',
-    title: 'It starts in your CRM',
-    body: `Your agent looks up who is already there. ${N} leaves those companies out of the search.`,
-  },
-  {
-    icon: 'globe',
-    title: 'Scraping turns lists into leads',
-    body: 'An exhibitor list or a directory becomes rows with a name and a website, ready to score.',
-  },
-  {
-    icon: 'layers',
-    title: 'Enrichment finds what to watch',
-    body: 'The analysis picks up the job board, the feeds and the pricing page. `watch_companies` turns them into monitors.',
-  },
-  {
-    icon: 'compass',
-    title: 'It spots who they use, too',
-    body: 'The same analysis says which of your competitors the company already works with, when its website gives that away.',
-  },
-  {
-    icon: 'radar',
-    title: 'Signals say when to call',
-    body: 'Your agent reads what changed, and puts what matters on the company in your CRM as a note or a task.',
-  },
-  {
-    icon: 'check-circle',
-    title: 'The good ones go in',
-    body: 'Into your CRM, with the score, the reason and the source link. Claude asks before it writes, unless you allowed it.',
-  },
-];
-
-// Where each prompt's workflow is explained.
-const promptPage: Record<string, string> = {
-  prospect_for_icp: '/features/lead-sourcing/',
-  find_people_at_company: '/features/lead-sourcing/',
-  company_deep_dive: foundation.path,
-  competitor_battlecard: '/features/competitive-intelligence/',
-  triage_signals: '/features/signal-monitoring/',
-};
 ---
 
 <BaseLayout
@@ -118,139 +67,42 @@ const promptPage: Record<string, string> = {
   })}
 >
   <PageHero
-    title="One lead intelligence platform, five jobs for your agent"
-    lead={`${N} is a lead intelligence platform with your agent at the controls. It finds companies, scrapes and crawls websites, fills in the details, watches for changes and sizes up the competition. The results go into the CRM you already have.`}
+    title="Lead intelligence platform features"
+    lead={`${N} is GTM sales software for AI agents. Each feature below has an example of what you can ask your agent.`}
   >
     <WaitlistButton />
-    <Button href="/tools/" variant="secondary">{`Browse all ${TOOLS.length} tools`}</Button>
-    <CompanyCard
-      slot="aside"
-      name="Brindlecart"
-      domain="brindlecart.example"
-      badges={['new', 'tier B']}
-      rows={[
-        { job: 'Sourcing', icon: 'target', text: 'Not in your CRM yet. Found on a trade fair website.' },
-        { job: 'Scraping', icon: 'globe', text: 'Exhibitor in hall 7. The list came back as 38 rows.' },
-        { job: 'Enrichment', icon: 'layers', text: '11 technologies, 6 open roles. ICP score 74, with a reason for every criterion.' },
-        { job: 'Monitoring', icon: 'radar', text: '3 monitors. Newest signal: pricing page changed.' },
-        { job: 'Competitors', icon: 'compass', text: 'Uses Quillroute. Evidence: a link on the homepage.' },
-        { job: 'Your CRM', icon: 'database', text: 'Company added by your agent, with the score, the reason and the source.' },
-      ]}
-      caption="An invented company. The point is the shape: five jobs, one good lead in your CRM."
-    />
+    <Button href="/tools/" variant="secondary">{`See all ${TOOLS.length} tools`}</Button>
   </PageHero>
 
-  <Section tone="muted" spacing="tight">
-    <div class="grid gap-3.5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-16">
-      <div class="section-head mb-0 content-start">
-        <h2 class="h2">All five jobs run on live web intelligence and context</h2>
-      </div>
-      <div class="grid content-end gap-3.5">
-        <p class="lead">
-          {N} reads the web when your agent asks, and in between it checks the companies you pick. So your agent has what the web says in front of it,
-          next to what is in your CRM. The five jobs are what it does with that.
-        </p>
-        <p>
-          <a href={foundation.path} class="link-arrow">How live web intelligence works&nbsp;<Icon name="arrow-right" size={16} /></a>
-        </p>
-      </div>
-    </div>
-  </Section>
-
-  <Section
-    tone="light"
-    title="Five jobs, side by side"
-    lead="Each job is a small set of tools with a page of its own. Start with the one that costs you the most time."
-  >
-    <JobRows jobs={jobs} />
-  </Section>
-
-  <Section
-    tone="muted"
-    title="From a search to your CRM"
-    lead={`Your agent carries the results from one job to the next, and the good ones into your CRM. ${N} never touches the CRM and does not keep your leads.`}
-  >
-    <p slot="head">
-      <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
-    <FeatureList items={handoffs} cols={3} />
-  </Section>
-
-  <Section
-    tone="dark"
-    glow
-    title="Not sure where to start? Start with a prompt"
-    lead="Five prompts walk an agent through a whole job, step by step. In Claude Code they show up as slash commands."
-  >
-    <ul class="prompt-list m-0 list-none p-0" role="list">
+  <Section tone="light" title={`What you can do with ${N}`}>
+    <Grid cols={3} as="ul">
       {
-        PROMPTS.map((p) => {
-          const page = navItem(promptPage[p.name] ?? '/tools/');
-          return (
-            <li>
-              <h3 class="font-mono text-[0.9375rem] font-medium tracking-normal text-violet-300">{p.name}</h3>
-              <p class="text-[0.9375rem] leading-relaxed text-body">{p.description}</p>
-              <p class="text-[0.875rem]">
-                <a href={page.path} class="link-arrow">
-                  {page.label}&nbsp;<Icon name="arrow-right" size={14} />
-                </a>
-              </p>
-            </li>
-          );
-        })
+        features.map(({ page, text, ask }) => (
+          <Card as="li" href={page.path} title={page.label}>
+            <p>{text}</p>
+            <p class="border-t border-line pt-3 text-fg">"{ask}"</p>
+          </Card>
+        ))
       }
-    </ul>
-    <p class="mt-10">
-      <a href="/tools/" class="link-arrow">Look up every tool and prompt&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
+    </Grid>
+    {toolNote && <p class="fine-print mt-8">{toolNote}</p>}
   </Section>
 
-  <Section tone="light">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-      <div class="grid content-start gap-4">
-        <h2 class="h2">What stays with your agent</h2>
+  <Section tone="muted">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
+      <h2 class="h2">Prompts</h2>
+      <div class="grid gap-5">
+        <p class="lead">{N} comes with five prompts for longer tasks, such as researching a company before a call.</p>
         <p>
-          The thinking. {N} never calls a language model, so your agent reads, judges and decides. It can bring its own web search too:
-          <code class="text-[0.9em] text-fg">find_companies</code> and <code class="text-[0.9em] text-fg">web_search</code> are listed only while
-          {N}'s own search is switched on.
-        </p>
-        <p>
-          Some things are out of scope on purpose. {N} does not guess email addresses, read LinkedIn, get around a site that says no, or send
-          messages. Each feature page says where its job stops.
+          <a href="/tools/#prompts" class="link-arrow">See what each prompt does&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
-      {/* STATUS: drop this callout once src/data/status.ts lists nothing. */}
-      <Callout title={`${SITE.status}, in active development`} class="self-start">
-        <p>
-          Some of the tools behind these jobs are still being finished. The <a href="/tools/#tools">tool reference</a> marks which ones.
-        </p>
-      </Callout>
     </div>
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/integrations/crm/', '/how-it-works/', '/tools/', '/use-cases/']} />
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/use-cases/']} />
   </Section>
 
   <CTABand />
 </BaseLayout>
-
-<style>
-  .prompt-list {
-    display: grid;
-    gap: 1.5rem;
-  }
-  .prompt-list li {
-    display: grid;
-    gap: 0.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border-strong);
-  }
-  @media (min-width: 48rem) {
-    .prompt-list li {
-      grid-template-columns: 15rem minmax(0, 1fr) auto;
-      align-items: baseline;
-      gap: 2rem;
-    }
-  }
-</style>

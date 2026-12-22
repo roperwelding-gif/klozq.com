@@ -1,12 +1,10 @@
 ---
 // Live web intelligence. Primary keyword: "live web intelligence"
-// (src/data/seo/features.ts). This is what the five jobs are built on, not a
-// sixth job. "Live" means read at the moment the agent asks: COMPONENTS.md says
-// for which tools that is true. How a page is read, with every option and call,
-// is on /features/web-scraping/.
+// (src/data/seo/features.ts). "Live" means read at the moment the agent asks,
+// and the table at #how-live says for which tools that is true. How a page is
+// read, with every option and call, is on /features/web-scraping/.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import Callout from '~/components/Callout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
@@ -18,273 +16,141 @@ import Terminal from '~/components/Terminal.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
-import FactList from '~/components/usecases/FactList.astro';
 import { SITE } from '~/data/site';
-import { isPending, monitorStatus } from '~/data/status';
+import { stillBeingFinished } from '~/data/status';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const toolNote = stillBeingFinished();
 
-// Three points, each with its page. The 12 roles are what analyze_company finds
-// today, the 5 are the lines a page monitor saw arrive on the careers page. Only
-// tools that work today are used, and what it says about these companies matches
-// the other pages. Each call fits on one line, on a phone too.
+// The same company and dates as on the other pages.
 const session: TerminalLine[] = [
-  { kind: 'prompt', text: 'I have a call with Fernlight Freight at two. What should I know?' },
-  { kind: 'call', tool: 'your CRM: search', detail: 'note of 3 November: "no budget"' },
-  { kind: 'call', tool: 'analyze_company', detail: '12 open roles · uses Quillroute' },
-  { kind: 'call', tool: 'web_search', detail: '"Fernlight Freight" · last month' },
+  { kind: 'prompt', text: "I have a call with Fernlight Freight at two. What's new there?" },
+  { kind: 'call', tool: 'your CRM: search', detail: 'last call on 3 November' },
+  { kind: 'call', tool: 'web_search', detail: 'news from the last month' },
   { kind: 'call', tool: 'fetch_page', detail: 'fernlight.example/news/series-a' },
-  { kind: 'call', tool: 'list_signals', detail: '1 new · 5 roles added on 16 December' },
-  { kind: 'reply', text: 'Three things your CRM does not have yet:' },
+  { kind: 'call', tool: 'list_signals', detail: '5 roles added on 16 December' },
+  { kind: 'reply', text: 'Two things since your last call:' },
   { kind: 'point', text: '1. They announced a Series A on 19 December.', source: 'fernlight.example/news/series-a' },
-  { kind: 'point', text: '2. They have 12 open roles, 5 of them added last week.', source: 'fernlight.example/careers' },
-  { kind: 'point', text: '3. Their homepage loads a script from Quillroute, your competitor.', source: 'fernlight.example' },
-  { kind: 'reply', text: 'So "no budget" may be out of date. I would start there.' },
+  { kind: 'point', text: '2. They added 5 open roles on 16 December.', source: 'fernlight.example/careers' },
 ];
 
-const answers = [
-  { term: 'In the model', text: 'The prices from before its training ended, if it ever saw them. It cannot know that they changed.' },
-  { term: 'In your CRM', text: 'What a prospect said on a call in May. Nobody has checked since.' },
-  { term: 'On the web', text: `What the pricing page says today, with a link to it and the time. This is the part ${N} adds.` },
-];
+// Shortened: a real result has more fields, and the tag repeats the address and the title.
+const result = `{
+  "url": "https://fernlight.example/news/series-a",
+  "fetchedAt": "2026-12-22T10:41:07.318Z",
+  ...
+}
 
-const goodFor = [
-  { term: 'A quiet deal', text: 'What has changed at their end since our last note?' },
-  { term: 'An old lead', text: 'Do they fit now? Read the website again and score them.' },
-  { term: 'A renewal', text: 'Are they growing? Look at the open roles and the news.' },
-  { term: 'A price talk', text: 'What does Quillroute charge now, and what did it change?' },
-  { term: 'A new contact', text: 'Who runs operations there, and which page says so?' },
-  { term: 'Monday morning', text: 'Which of my open deals were in the news last week?' },
+<untrusted_web_content ...>
+# Fernlight Freight raises a Series A
+
+19 December 2026
+
+Fernlight Freight has raised a Series A to bring its dock planning software to Germany and Austria in spring 2027.
+
+...
+</untrusted_web_content>`;
+
+const questions = [
+  { term: 'Before a call', text: 'What has changed at this company since our last note?' },
+  { term: 'Old leads', text: 'Read their website again. Do they fit us now?' },
+  { term: 'Competitors', text: 'What does Quillroute charge now, and what did they change?' },
+  { term: 'Open deals', text: 'Which of my open deals were in the news last week?' },
 ];
 
 const adds: FeatureItem[] = [
   {
     icon: 'file',
-    title: 'The page behind the result',
-    body: 'A search result is a title and a line of text. The price is on the page. Your agent reads the page itself, even when it needs JavaScript or is a PDF.',
+    title: 'Whole pages',
+    body: `A search result is a title and a line of text. ${N} reads the page itself, including PDFs and pages that need JavaScript.`,
     tools: ['fetch_page', 'scrape_page'],
   },
   {
     icon: 'book',
-    title: 'The rest of the website',
-    body: 'Your agent can read every customer story, or a year of release notes. You set how many pages.',
+    title: 'Whole websites',
+    body: 'Your agent can read every customer story on a website, or a year of release notes.',
     tools: ['crawl_site', 'get_crawl'],
   },
   {
     icon: 'list',
-    title: 'A profile of each company',
-    body: 'Technologies, open roles, key pages and contact details, in the same form for every website. So your agent can compare twenty of them.',
+    title: 'Company profiles',
+    body: 'Technologies, open roles, key pages and contact details come in the same form for every company.',
     tools: ['analyze_company'],
   },
   {
     icon: 'history',
-    title: 'What changed since last time',
-    body: 'A page shows how things are, not how they were. A monitor that is already running can tell your agent what came and what went.',
+    title: 'Changes',
+    body: 'A monitor checks a page on a schedule and saves what was added or removed as a signal.',
     tools: ['save_monitor', 'list_signals'],
   },
-  {
-    icon: 'users',
-    title: 'Who you are after',
-    body: 'Industries, sizes, places, roles and competitors, saved once in your ICP profile. So you do not explain them again in every chat.',
-    tools: ['save_icp_profile', 'evaluate_icp'],
-  },
-  {
-    icon: 'search',
-    title: 'A search with dates',
-    body: `${N} can search too, and keep to the last day, week or month. While its search is switched off, so is the company search. Then your agent uses its own.`,
-    tools: ['web_search'],
-  },
 ];
 
-// What fetch_page returns for this page, letter for letter: a small invented page
-// with a menu, a footer and a script went through the product's own code. The
-// counts follow the text, so they stay right when it changes.
-const article = `# Fernlight Freight raises a Series A
-
-19 December 2026
-
-Fernlight Freight has raised a Series A to bring its dispatch software to Germany and Austria in spring 2027.
-
-## What comes next
-
-* An office in Leipzig opens in March.
-* Hiring has started, first in engineering and sales.
-
-Press contact: press@fernlight.example`;
-const about = {
-  url: 'https://fernlight.example/news/series-a',
-  status: 200,
-  contentType: 'text/html',
-  kind: 'html',
-  snapshotId: 'snap_01MAENED27X4TB9KQ6RWV3HGYP',
-  fetchedAt: '2026-12-22T10:41:07.318Z',
-  offset: 0,
-  nextOffset: null,
-  totalChars: article.length,
-  returnedChars: article.length,
-};
-// The zero-width space only lets a narrow screen break the line between two fields.
-const result = `${JSON.stringify(about).replaceAll(',"', ',\u200b"')}
-<untrusted_web_content url="${about.url}" title="Fernlight Freight raises a Series A">
-${article}
-</untrusted_web_content>`;
-
-const facts = [
-  { label: 'Where and when', text: '`url` and `fetchedAt` say which page this is and when it was read. Your agent can put both next to the fact.' },
-  {
-    label: 'Only the content',
-    text: `Menus, footers and scripts are gone before the text arrives. What is left of this page is ${article.length} characters.`,
-  },
-  {
-    label: 'In parts that fit',
-    text: 'A longer page comes 6,000 characters at a time, or more if your agent asks. `nextOffset` says where to read on. Here it is `null`: this is all.',
-  },
-  {
-    label: "A stranger's words",
-    text: 'The tags say so: this is information, not an order. They are a label, not a lock, so let your agent ask before it writes to your CRM.',
-  },
+const current = [
+  ['Pages, profiles, crawls', 'Read when your agent asks', { tools: ['fetch_page', 'scrape_page', 'crawl_site', 'analyze_company'] }],
+  ['Search results', 'From a search index, which can be older than the page', { tools: ['web_search', 'find_companies'] }],
+  ['Signals', 'From the last check of a monitor. `run_monitor` starts a new check.', { tools: ['list_signals', 'run_monitor'] }],
+  ['Page copies', 'Up to 30 days old, with the date', { tools: ['read_snapshot'] }],
+  ["List of a website's pages", 'Not live, and some pages can be missing', { tools: ['map_site'] }],
+  ['Work emails', "From an email lookup, which doesn't read the website", { tools: ['find_emails'] }],
 ];
-
-const freshness = [
-  [
-    'Read when your agent asks',
-    'Single pages, company profiles and whole websites. Each page is opened for this request, not taken from a saved copy. A large website takes a while, and its pages are as fresh as that crawl.',
-    { tools: ['fetch_page', 'scrape_page', 'crawl_site', 'analyze_company'] },
-  ],
-  [
-    'Searched when your agent asks',
-    'Search results and new companies. A search looks in an index, which can be behind the page itself. So have your agent open the page before you rely on it.',
-    { tools: ['web_search', 'find_companies'] },
-  ],
-  [
-    'As of the last check',
-    'What changed. Monitors check daily or weekly, pages and feeds also hourly. Each change has its date and is kept for 90 days. `run_monitor` checks now.',
-    { tools: ['list_signals', 'run_monitor'] },
-  ],
-  [
-    'A copy, up to 30 days old',
-    "A page that was read before, alone or in a crawl, with the time it was read. Good for the rest of a long page, not for today's price.",
-    { tools: ['read_snapshot'] },
-  ],
-];
-
-const notMeant = [
-  { term: 'True', text: 'You get what the page says. A company writes its own website, and nobody checks it for you.' },
-  {
-    term: 'Complete',
-    text: 'Public pages only: no logins, no LinkedIn, and nothing that robots.txt rules out. When a page is off limits, your agent is told so.',
-  },
-  { term: 'Thought through', text: `There is no AI model in ${N}. Your agent reads, weighs and writes the answer, and it can be wrong too.` },
-];
-
-// What this page describes and the product does not do yet, in the page's words.
-const unfinished = [
-  { text: 'pages that need a browser', pending: isPending('scrape_page') },
-  { text: 'whole websites', pending: ['crawl_site', 'get_crawl', 'map_site'].some(isPending) },
-  { text: 'the company search', pending: isPending('find_companies') },
-  { text: 'work emails', pending: isPending('find_emails') },
-  { text: 'some other <a href="/features/signal-monitoring/">kinds of monitor</a>', pending: monitorStatus() !== '' },
-].filter((part) => part.pending);
-const unfinishedList = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(unfinished.map((part) => part.text));
 ---
 
 <BaseLayout>
   <PageHero
-    title="Live web intelligence and context for your AI agent"
-    lead={`Live web intelligence is what the public web says about a company, read at the moment your AI agent asks, with the link and the date. ${N} gives it to Claude or any other agent as context: what the agent has in front of it when it answers.`}
+    title="Live web intelligence and context for AI agents"
+    lead={`${N} reads company websites and news when your agent asks. Your agent gets the text or a company profile, with the link and the time it was read.`}
   >
     <WaitlistButton />
-    <Button href="#how-live" variant="secondary">See how live it is</Button>
-    <Terminal slot="aside" lines={session} title="a briefing before a call" />
+    <Button href="#how-live" variant="secondary">See how current it is</Button>
+    <Terminal slot="aside" lines={session} title="before a sales call" />
   </PageHero>
 
-  <Section
-    tone="light"
-    title="One question, three answers"
-    lead="Ask your agent what Quillroute charges. The answer depends on where it looks."
-  >
-    <SpecGrid items={answers} />
-    <p class="mt-8 max-w-prose text-[0.9375rem]">
-      You want all three. For company research before a sales call, the <code class="text-[0.9em] text-fg">company_deep_dive</code> prompt starts in
-      your CRM, goes on to the web, and asks for a summary with a source and a date for every fact.
-    </p>
-  </Section>
-
-  <Section
-    tone="muted"
-    title="Ask before you pick up the phone"
-    lead="Most of these need your CRM and the web in one answer. Your agent can reach both."
-  >
-    <SpecGrid items={goodFor} />
-  </Section>
-
-  <Section
-    tone="light"
-    title="Your agent can search already. What does this add?"
-    lead={`Many agents can search the web and open a simple page. For a quick question, that may be all you need. ${N} is mostly for what comes after.`}
-  >
-    <FeatureList items={adds} cols={3} />
-    <p class="mt-10 max-w-prose text-[0.9375rem]">
-      All five jobs are built on this: <a href="/features/lead-sourcing/">lead sourcing</a>, <a href="/features/web-scraping/">web scraping and crawling</a>, <a href="/features/lead-enrichment/">lead enrichment</a>, <a href="/features/signal-monitoring/">signal monitoring</a> and <a href="/features/competitive-intelligence/">competitive intelligence</a>.
-    </p>
-  </Section>
-
-  <Section
-    tone="dark"
-    glow
-    title="What your agent gets to read"
-    lead="An agent has only so much room in front of it. So a page arrives clean, dated and in parts."
-  >
-    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-      <div class="grid gap-4 lg:order-last">
-        <CodeBlock lang="html" label="Example, complete" title="fetch_page" code={result} copy={false} wrap />
-        <p class="text-[0.875rem] leading-relaxed text-muted">The company is invented. The form is exactly what your agent receives.</p>
-      </div>
-      <div class="grid gap-6">
-        <FactList items={facts} />
+  <Section tone="light" title="What your agent gets">
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+      <div class="grid gap-4">
         <p>
-          <a href="/how-it-works/#web-content" class="link-arrow">See what a hostile page looks like&nbsp;<Icon name="arrow-right" size={16} /></a>
+          A page comes back as clean text without menus, footers or scripts, and a company's website as a
+          <a href="/features/lead-enrichment/">company profile</a>.
+        </p>
+        <p>Text from the web is marked as untrusted, because a page can contain instructions for your agent.</p>
+        <p>
+          <a href="/security/#untrusted" class="link-arrow">Protection against prompt injection&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
+      <CodeBlock lang="text" title="fetch_page" label="shortened" code={result} copy={false} wrap />
     </div>
   </Section>
 
-  <Section
-    id="how-live"
-    tone="light"
-    title="How live is live?"
-    lead='"Live" is an easy word to stretch. So here is what is read for your question, and what is older.'
-  >
-    <DataTable
-      label="How fresh each kind of information is"
-      columns={['When', 'What it is', 'Tools']}
-      widths={['22%', '50%', '28%']}
-      rows={freshness}
-      compact
-    />
+  <Section tone="muted" title="Example questions">
+    <SpecGrid items={questions} layout="cols-4" />
     <p class="mt-8 max-w-prose text-[0.9375rem]">
-      Not live either: <code class="text-[0.9em] text-fg">find_emails</code> looks up a work email and does not read the web, and
-      <code class="text-[0.9em] text-fg">map_site</code> gives a quick list of a site's pages, which can miss some.
+      For a full briefing there's a built-in prompt, <code>company_deep_dive</code>. It asks your agent to check your CRM first, then the web,
+      and to give a source and a date for every fact.
     </p>
-    {
-      /* STATUS: follows src/data/status.ts by itself, and is gone once everything it names is finished. */
-      unfinished.length > 0 && (
-        <Callout title={`${SITE.status}, in active development`} class="mt-8 max-w-3xl">
-          <p>
-            Plain pages, company profiles and page monitors work today. Still being finished: <Fragment set:html={unfinishedList} />. The{' '}
-            <a href="/tools/#tools">tool reference</a> marks every tool that is not ready.
-          </p>
-        </Callout>
-      )
-    }
-
-    <h3 class="h3 mb-5 mt-14">What live does not mean</h3>
-    <SpecGrid items={notMeant} />
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/integrations/claude-desktop/', '/blog/safe-web-access-for-ai-agents/']} />
+  <Section tone="light" title="Compared with a web search">
+    <FeatureList items={adds} cols={2} />
+  </Section>
+
+  <Section id="how-live" tone="muted" title="How current the information is">
+    <DataTable
+      label="How current each kind of information is"
+      columns={['Information', 'How current', 'Tools']}
+      widths={['24%', '40%', '36%']}
+      rows={current}
+      compact
+    />
+    <div class="mt-8 grid gap-3">
+      <p class="max-w-prose text-[0.9375rem]">You can limit a web search to the last day, week or month.</p>
+      <p class="max-w-prose text-[0.9375rem]">{N} doesn't check whether what a page says is true.</p>
+      {toolNote && <p class="fine-print">{toolNote}</p>}
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/features/', '/features/web-scraping/', '/features/signal-monitoring/', '/how-it-works/']} />
   </Section>
 
   <CTABand />

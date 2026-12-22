@@ -9,13 +9,11 @@ import Section from '~/components/Section.astro';
 ---
 
 <BaseLayout route="/404">
-  <PageHero
-    title="Page not found"
-    lead="That address is not on this site. The page may have moved, or the link may have a typo. You can pick up the trail from any of these."
-  >
-    <Button href="/" icon="arrow-right">Go to the home page</Button>
+  <PageHero title="Page not found" lead="This page doesn't exist or has moved. Try one of these links.">
+    <Button href="/">Go to the home page</Button>
     <Button href="/how-it-works/" variant="secondary">See how it works</Button>
   </PageHero>
+
   <Section tone="light" spacing="tight">
     <RelatedLinks paths={['/features/', '/integrations/', '/faq/', '/blog/']} />
   </Section>

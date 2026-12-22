@@ -4,7 +4,7 @@ The marketing site for **klozq**, GTM sales software for AI agents: an API and a
 
 The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the form, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 35 pages are written (33 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself opens as an invite-only beta and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 37 pages are written (33 indexed pages, `/sign-in/`, `/create-account/`, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself opens as an invite-only beta and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -113,7 +113,7 @@ The mark (a white lightning bolt) is defined once in `src/lib/mark.mjs`. It stan
 
 The site describes the whole design of klozq and says which parts are not finished. When a tool or a kind of monitor ships in the product:
 
-1. Take it off `PENDING_TOOLS` or `PENDING_MONITORS` in `src/data/status.ts`. The "Still being finished" marks in the tool reference, the sentences on the pages that come from `stillBeingFinished()` and `monitorStatus()`, and the status line in `/llms.txt` follow by themselves.
+1. Take it off `PENDING_TOOLS` or `PENDING_MONITORS` in `src/data/status.ts`. The "Not ready yet" marks in the tool reference, the sentences on the pages that come from `stillBeingFinished()` and `monitorStatus()`, and the status line in `/llms.txt` follow by themselves.
 2. Run `grep -rn "STATUS" src`. Every sentence that describes the state in its own words has a comment starting with `STATUS`. Change the ones that are out of date.
 3. Give the changed pages a new `updated` date in `src/data/seo/`.
 
@@ -124,7 +124,7 @@ Check a claim against the product's code, not only its documents, before you put
 - Every page is a folder with an `index.html` (`build.format: 'directory'`) and is served and linked **with a trailing slash**: `/features/lead-sourcing/`. Static hosts, Render included, serve a folder's `index.html` for that URL, so this form needs no rewrites.
 - Internal links are root-relative and end with `/` (`/how-it-works/`), or with a fragment after the slash (`/tools/#scrape_page`). Never link `.html` files or relative paths. `check-seo` fails the build otherwise.
 - Canonical URL = `SITE_URL` + route; the home page is `SITE_URL/`.
-- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/thanks/` carries `noindex`.
+- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/sign-in/`, `/create-account/` and `/thanks/` carry `noindex`.
 - A new route needs three things in the same change: an entry in `src/data/nav.ts`, an SEO entry in the right `src/data/seo/<group>.ts`, and the `.astro` file. The build fails if they disagree.
 - Never rename a published URL without a redirect in `render.yaml` (`routes:`).
 
@@ -148,11 +148,17 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 | Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse or claims ratings or offers; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from; `llms.txt` and `robots.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and an open waitlist form while `LEGAL` is empty. |
 | IndexNow | `npm run indexnow` after a deploy (`scripts/indexnow.mjs`, key file in `public/`) | Tells Bing, Yandex, Naver, Seznam and Yep that the sitemap changed. Google reads the sitemap instead. |
 
+## The app
+
+People will sign in, make their API keys and see their usage in an app at `app.klozq.com`. It is part of the product's code (the GTM-API repository), not of this site. `src/lib/app.ts` reads its address from `PUBLIC_APP_URL`, which is empty while the app is not open: `/sign-in/` says so, and `/create-account/` takes the address for the waitlist.
+
+**On the day it opens**, first bring the texts up to date: the privacy policy (klozq then keeps email addresses, sets a sign-in cookie and sends emails through Resend), the terms, and every place that says there is no app yet or that a key comes with the invite (search `src` for "isn't open yet", "no dashboard", "first key" and "first API key"). Then set `PUBLIC_APP_URL` in `render.yaml` to `https://app.klozq.com` and push. The "Sign in" link and both pages then lead to the app.
+
 ## Forms
 
 The waitlist form (`src/components/WaitlistForm.astro`) has one field, the email address. It is at the top of `/beta/` and in the closing band (`CTABand.astro`) of nearly every other page. It posts JSON from `src/scripts/waitlist.ts` to `https://api.web3forms.com/submit`, then sends the visitor to `/thanks/`. Errors show inline in a live region. The access key reaches the page only through `import.meta.env.PUBLIC_WEB3FORMS_KEY` at build time; no source file contains it. Without a key the form renders disabled, so local builds never send anything. Without JavaScript the submit button stays disabled. In both cases a note says how to join by email. A hidden honeypot field catches simple bots.
 
-**When more spots open**, change `BETA` in `src/data/site.ts`, and in `src/pages/beta.astro` the headline and the line under it. The closing band, the footer and the share card follow. Then search `src` for "more spots" and "next spots", in upper and lower case: `/beta/` (its search title and description too), `/thanks/`, `/get-started/`, the FAQ, the terms and `/llms.txt` also say that the invite comes later. Change what is no longer right. The build stops if the headline of `/beta/` loses the words "klozq beta", if `BETA.headline` is longer than 40 characters, or if that search title is not 50 to 60 characters or its description not 140 to 155.
+**When more spots open**, change `BETA` in `src/data/site.ts`, and in `src/pages/beta.astro` the headline and the line under it. The closing band, the footer and the share card follow. Then search `src` for "more spots" and "next spots", in upper and lower case: `/beta/` (its search title and description too), `/thanks/`, the FAQ, the terms and `/llms.txt` also say that the invite comes later. Change what is no longer right. The build stops if the headline of `/beta/` loses the words "klozq beta", if `BETA.headline` is longer than 40 characters, or if that search title is not 50 to 60 characters or its description not 140 to 155.
 
 The key in `render.yaml` sends sign-ups to `hello@klozq.com`. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To switch the form off, set the value to `""`.
 
@@ -169,7 +175,7 @@ klozq does not store the companies, people and emails it finds. It does keep ICP
 - the AWS region
 - what happens to the data when a customer leaves
 
-When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/beta/`, and the answers "Where is my data, and who can see it?" and "Do you guarantee uptime or support?" on `/faq/`. The comment at the top of each file names what to keep.
+When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/beta/`, and the answers "Where is my data, and who can see it?" and "Is everything ready today?" on `/faq/`. The comment at the top of each file names what to keep.
 
 ## Security headers
 

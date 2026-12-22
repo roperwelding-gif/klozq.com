@@ -100,7 +100,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-waitlis
       link.href = `mailto:${contact}?subject=${encodeURIComponent(subject)}`;
       link.textContent = contact;
       setSending(false);
-      setStatus('error', 'That did not work. Try again in a minute, or write to ', link, ' to join.');
+      setStatus('error', "That didn't work. Try again in a minute, or write to ", link, ' to join.');
       status.scrollIntoView({ block: 'nearest' }); // clear of the question about cookies
     } finally {
       window.clearTimeout(timer);

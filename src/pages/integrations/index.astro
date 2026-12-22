@@ -1,191 +1,114 @@
 ---
-// Integrations hub: four ways to connect an agent, and the CRM next to it. Primary keyword: "MCP server for sales"
-// (src/data/seo/integrations.ts). Facts: product README, "Connect Claude and
-// other agents", and DESIGN.md sections 4 and 14. The product is a hosted
-// service: readers get a key and two addresses, and never set up a server. No
-// hostname is printed anywhere, because it is not final.
+// Integrations hub: the four ways to connect an agent, and API keys. Primary
+// keyword: "MCP server for sales" (src/data/seo/integrations.ts). Facts:
+// product README, "Connect Claude and other agents", and src/modules/apikeys.
+// No hostname is printed anywhere: readers get their addresses with the invite.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
-import FAQ from '~/components/FAQ.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import Steps from '~/components/Steps.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
-import ConnectMap from '~/components/integrations/ConnectMap.astro';
-import KeyMeters from '~/components/integrations/KeyMeters.astro';
 import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
-import { ENV_PREFIX, SITE } from '~/data/site';
+import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { TOOLS } from '~/data/tools';
 import { collectionPage, itemList } from '~/lib/schema';
 import type { IconName } from '~/lib/icons';
-import type { FeatureItem, Step } from '~/lib/types';
+import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 const route = '/integrations/';
 const seo = getSEO(route);
+const toolNote = stillBeingFinished();
 
-const clients: Array<{ href: string; icon: IconName; title: string; body: string; goodFor: string; cta: string }> = [
+const clients: Array<{ href: string; icon: IconName; title: string; body: string }> = [
   {
     href: '/integrations/claude-code/',
     icon: 'terminal',
     title: 'Claude Code',
-    body: 'Prospect from your terminal. One <code>claude mcp add</code> command connects it, and the five prompts turn into slash commands.',
-    goodFor: `trying ${N}, daily prospecting, and teams that already share a repository.`,
-    cta: 'Read the Claude Code guide',
+    body: `One command adds ${N}, and its prompts become slash commands.`,
   },
   {
     href: '/integrations/claude-desktop/',
     icon: 'window',
     title: 'claude.ai and Claude Desktop',
-    body: 'Work from the chat you already have open. One custom connector covers the browser and the desktop app.',
-    goodFor: 'people who live in chat, and whole teams behind one connector.',
-    cta: 'Read the connector guide',
+    body: `Add ${N} once as a custom connector, for both the browser and the desktop app.`,
   },
   {
     href: '/integrations/claude-api/',
     icon: 'code',
     title: 'Claude API',
-    body: `Put Claude to work in your own code. Name ${N} in a Messages API request, and Anthropic's servers make the tool calls for you.`,
-    goodFor: 'nightly jobs, queue workers and internal tools.',
-    cta: 'Read the Claude API guide',
+    body: `Let Claude use ${N} in your own code, through Anthropic's MCP connector.`,
   },
   {
     href: '/integrations/rest-api/',
     icon: 'braces',
     title: 'REST and OpenAPI',
-    body: 'Bring any agent framework, with any model. List the tools, call one with JSON, or import one OpenAPI operation per tool.',
-    goodFor: 'frameworks without MCP, and plain scripts.',
-    cta: 'Read the REST guide',
+    body: "Call each tool with one HTTP request, from a script or an agent framework that doesn't use MCP.",
   },
 ];
 
-// Names as plain text, never logos. The full story is on /integrations/crm/.
-const crmFacts: FeatureItem[] = [
+const compare = [
   {
-    icon: 'search',
-    title: 'It checks your CRM first',
-    body: 'Companies that are already in there are left out of the search.',
-  },
-  {
-    icon: 'check-circle',
-    title: 'It adds the good ones',
-    body: 'With a score, the reason and the page each one came from. Claude asks before it writes.',
-  },
-  {
-    icon: 'eye-off',
-    title: `${N} never touches it`,
-    body: `The CRM and ${N} never talk to each other. ${N} does not see your login and does not keep your leads.`,
-  },
-];
-
-const compareRows = [
-  {
-    head: 'Connects with',
-    cells: [
-      '<code>claude mcp add</code>, or a shared <code>.mcp.json</code>',
-      'A custom connector',
-      'The MCP connector in the Messages API, in beta at Anthropic',
-      'Your own MCP client, or plain HTTPS',
-    ],
-  },
-  {
-    head: 'Where the key lives',
-    cells: [
-      "On your machine, or in each developer's environment",
-      'In the connector. On Team and Enterprise plans everyone who uses it shares the key',
-      "In your code's environment",
-      "In your agent's environment",
-    ],
-  },
-  {
-    head: 'The five prompts',
-    cells: [
-      'Yes, as slash commands',
-      'Served to the app, which decides how to show them',
-      'No. The connector uses tools only',
-      'Over MCP, if the client supports prompts. Not over REST',
-    ],
-  },
-  {
-    head: 'Calls come from',
-    cells: [
-      'Your computer',
-      "Anthropic's servers, also when you type in the desktop app",
-      "Anthropic's servers. Your code sends one request and reads the answer",
-      'Wherever your agent runs',
-    ],
+    head: 'Claude Code',
+    cells: ['On your computer', 'As slash commands', 'Your computer', 'Works with an API key'],
   },
   {
     // STATUS: test the claude.ai connector against the live service, then say so here.
-    head: 'State today',
-    cells: [
-      'Works with the API key header',
-      'Uses the API key header. We have not run it end to end yet',
-      `A beta at Anthropic. Using a ${N} key as its token is untested`,
-      'Works with the API key header',
-    ],
+    head: 'claude.ai and Claude Desktop',
+    cells: ['In the connector', 'Depends on the app', "Anthropic's servers", 'Not tested end to end yet'],
+  },
+  {
+    head: 'Claude API',
+    cells: ["In your code's environment", 'Not available', "Anthropic's servers", `In beta at Anthropic, and not tested with a ${N} key yet`],
+  },
+  {
+    head: 'REST and OpenAPI',
+    cells: ["In your code's environment", 'Not available', 'Wherever your agent runs', 'Works with an API key'],
   },
 ];
 
-const keyFacts: FeatureItem[] = [
+const keys: FeatureItem[] = [
+  {
+    icon: 'key',
+    title: 'One key per agent',
+    body: 'You can then revoke one key without affecting the other agents. They all share your ideal customer profiles, monitors and signals.',
+  },
+  {
+    icon: 'shield',
+    title: 'Scopes',
+    body: 'A key with `read`, `write` and `web` can find, research and monitor companies. For an agent that only checks what changed, `read` is enough.',
+  },
   {
     icon: 'eye-off',
-    title: 'Out of scope means out of sight',
-    body: "Tools a key's scopes do not cover are left out of the list, and they fail if a client calls them anyway. The agent never plans around a tool it cannot use.",
+    title: 'Shown once',
+    body: 'You see a key only once, when you make it. If you lose it, make a new one and revoke the old one.',
   },
   {
-    icon: 'fingerprint',
-    title: 'You see it once',
-    body: `${N} shows a new key one time and keeps only a hash of it. Lost it? Make another one and revoke the old.`,
-  },
-  {
-    icon: 'ban',
-    title: 'You can take a key back',
-    body: 'Keys expire after 180 days unless you choose otherwise. Revoke one early and it stops working within about 30 seconds, without touching the rest.',
+    icon: 'clock',
+    title: 'Expires after 180 days',
+    body: 'This includes your first key. You can choose another number of days with `expiresInDays` when you make a key.',
   },
 ];
 
-const ready: Step[] = [
-  {
-    title: 'Get your first key',
-    body: 'It comes with your invite to the beta, together with two addresses: the MCP address, which ends in `/mcp`, and the API address for REST.',
-  },
-  {
-    title: 'Make a key for this agent',
-    body: 'Your first key is an admin key. Use it to make a narrower one with `POST /v1/api-keys`: `read`, `write` and `web` for an agent that prospects, `read` alone for one that only reads signals.',
-  },
-  {
-    title: 'Ask the key who it is',
-    body: '`GET /v1/me` returns the tenant, the key id and the scopes. If that answers, your client will connect too.',
-  },
+const keyCalls = [
+  { head: '<code>POST /v1/api-keys</code>', cells: ['Make a key'] },
+  { head: '<code>GET /v1/api-keys</code>', cells: ['List your keys with their ids and expiry dates'] },
+  { head: '<code>POST /v1/api-keys/{id}/revoke</code>', cells: ['Revoke a key. It stops working within about 30 seconds.'] },
+  { head: '<code>GET /v1/me</code>', cells: ['Test a key and see its scopes'] },
 ];
 
-const faqs = [
-  {
-    q: 'Can I connect a client that only supports OAuth?',
-    a: '<p>Not yet. OAuth for MCP clients is planned. Until then a client has to send the API key in a request header, which Claude Code and claude.ai connectors both do.</p>',
-  },
-  {
-    q: 'Do two agents need two keys?',
-    a: '<p>They can share one, but then you cannot tell them apart, scope them differently or cut one off alone. Make a key per agent.</p>',
-  },
-  {
-    q: 'Do all my agents share one setup?',
-    a: `<p>Yes, when their keys belong to the same tenant. They share your ICP profiles, monitors and signals, apart from those of other tenants. The leads themselves are in your CRM, where your team already works. The page on <a href="/security/">${N} security</a> says what is kept and who can reach it.</p>`,
-  },
-  {
-    q: 'Is there something to install or host?',
-    a: `<p>No. ${N} runs the MCP server, and clients reach it over Streamable HTTP. There is no local process to run or update, and you do not need an AWS account.</p>`,
-  },
-];
+const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revoke" \\
+  -H "Authorization: Bearer <your first API key>"`;
 ---
 
 <BaseLayout
@@ -197,121 +120,65 @@ const faqs = [
   })}
 >
   <PageHero
-    title="One MCP server for sales, four ways to connect"
-    lead={`${N} is a hosted MCP server for sales: your agent uses it to find companies, scrape and crawl the web, enrich, score and watch. The good ones go into the CRM you already have. Claude connects over MCP, everything else over MCP or REST.`}
+    title="MCP server for sales"
+    lead={`${N} is an MCP server that finds, researches and monitors companies. MCP is a standard for adding tools to an AI agent. Claude and other agents connect with an API key.`}
   >
     <WaitlistButton />
-    <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
-    <ConnectMap slot="aside" />
+    <Button href="/tools/" variant="secondary">See all {TOOLS.length} tools</Button>
   </PageHero>
 
-  <Section
-    tone="light"
-    title="Start where your agent already works"
-    lead="All four reach the same tools with the same kind of key. What changes is where the agent runs and who holds the key."
-  >
+  <Section tone="light" title="Choose how to connect">
     <Grid cols={2} as="ul">
       {
         clients.map((c) => (
-          <Card as="li" href={c.href} icon={c.icon} title={c.title} cta={c.cta}>
-            <p set:html={c.body} />
-            <p class="text-[0.875rem] text-muted">
-              <strong class="font-semibold text-fg">Good for</strong> {c.goodFor}
-            </p>
+          <Card as="li" href={c.href} icon={c.icon} title={c.title}>
+            <p>{c.body}</p>
           </Card>
         ))
       }
     </Grid>
-    <p class="mt-8 max-w-2xl text-body">
-      Not sure? Start with Claude Code. It is one command, and it tells you right away whether the connection works.
-    </p>
-    {/* STATUS */}
-    <p class="mt-4 max-w-2xl text-body">
-      {SITE.stage}, and some of its tools are still being finished. <code class="text-[0.9em] text-fg">GET /v1/tools</code> shows what your key can call today.
-    </p>
-  </Section>
-
-  <Section tone="muted">
-    <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
-      <div class="section-head mb-0">
-        <h2 class="h2">Any CRM, through the same agent</h2>
-        <p class="lead">
-          Connect your CRM to the agent too, and it carries the leads across. Nothing to sync, and nothing to set up in {N}.
-        </p>
-        <p class="text-body">
-          HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com have a connector for Claude. Zapier and Make reach most
-          others.
-        </p>
-        <p><a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a></p>
-      </div>
-      <FeatureList items={crmFacts} cols={1} />
+    <div class="mt-8 grid max-w-prose gap-3">
+      <p>If you're not sure, start with Claude Code. You'll see right away whether the connection works.</p>
+      <p>Other MCP clients work too if they can send your API key in a request header. Signing in with OAuth is planned.</p>
+      {toolNote && <p class="fine-print">{toolNote}</p>}
     </div>
   </Section>
 
-  <Section tone="light" title="What each client can and cannot do">
+  <Section tone="muted" title="Compare the four ways">
     <CompareTable
-      caption={`How Claude Code, claude.ai, the Claude API and other agents connect to ${N}`}
-      columns={['At a glance', 'Claude Code', 'claude.ai and Desktop', 'Claude API', 'Any other agent']}
-      rows={compareRows}
-      headWidth="15%"
+      caption={`How each client connects to ${N}`}
+      columns={['Client', 'Where the key is', 'Built-in prompts', 'Requests come from', 'Status']}
+      rows={compare}
+      headWidth="22%"
     />
   </Section>
 
-  <Section
-    tone="dark"
-    glow
-    title="One key per agent, and the key decides the rest"
-    lead={`${N} takes the tenant and the scopes from the key, never from the request. Here is what each of the three suggested presets can see.`}
-  >
-    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
-      <KeyMeters />
-      <FeatureList items={keyFacts} cols={1} />
+  <Section id="api-keys" tone="light" title="API keys" lead="Your first API key comes with your beta invite. It can make and revoke other keys, so keep it for yourself.">
+    <FeatureList items={keys} cols={2} />
+    <CompareTable caption="Calls for managing API keys" columns={['Call', 'What it does']} rows={keyCalls} headWidth="40%" class="mt-12" />
+    {/* Other pages link here for the request that revokes a key. */}
+    <div id="revoke-a-key" class="mt-8 grid max-w-3xl gap-4">
+      <p>To revoke a key, look up its id in the list of your keys, then run this.</p>
+      <CodeBlock code={revokeKey} />
     </div>
-    <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/tools/#scopes" class="link-arrow">What each scope allows&nbsp;<Icon name="arrow-right" size={16} /></a>
-      <a href="/security/" class="link-arrow">How keys are stored and checked&nbsp;<Icon name="arrow-right" size={16} /></a>
+    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      <a href="/integrations/claude-code/#make-a-key" class="link-arrow">Copy the request that makes a key&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/tools/#scopes" class="link-arrow">See what each scope allows&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
-  <Section tone="light" title="Three things to do first">
-    <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-      <div class="grid gap-8">
-        <Steps steps={ready} />
-        <p>
-          <a href="/integrations/claude-code/#make-a-key" class="link-arrow">Copy the request that makes a key&nbsp;<Icon name="arrow-right" size={16} /></a>
-        </p>
-      </div>
-      <div class="grid min-w-0 gap-4">
-        <CodeBlock title="check a key" code={`curl -s "$API_URL/v1/me" \\\n  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
-        <CodeBlock
-          lang="json"
-          title="response"
-          copy={false}
-          code={`{
-  "tenantId": "acme",
-  "apiKeyId": "key_01JFAB3D5E7G9HJKMNPQRSTVWX",
-  "scopes": ["read", "write", "web"]
-}`}
-        />
-        <p class="text-[0.875rem] text-muted">
-          <code class="text-fg">$API_URL</code> is the API address you get with your key. A wrong, expired or revoked key gets the same
-          <code class="text-fg">401</code> every time, so nothing leaks about which it was.
-        </p>
-      </div>
-    </div>
-  </Section>
-
-  <Section tone="muted">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-      <div class="section-head mb-0 content-start">
-        <h2 class="h2">Questions about MCP clients and keys</h2>
-      </div>
-      <FAQ items={faqs} open={0} />
-    </div>
+  <Section
+    tone="muted"
+    title="Your CRM"
+    lead="Connect your CRM to the same agent. It then leaves out the companies you already have and adds the new ones you pick."
+  >
+    <p>
+      <a href="/integrations/crm/" class="link-arrow">How it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/integrations/crm/', '/get-started/', '/tools/', '/security/']} />
+    <RelatedLinks paths={['/get-started/', '/tools/', '/security/']} />
   </Section>
 
   <CTABand />

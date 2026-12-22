@@ -11,7 +11,7 @@ interface Props {
   lang?: string;
   /** Label in the header; defaults to a readable name for `lang`. */
   label?: string;
-  /** Optional file name or context, shown before the label. */
+  /** File name or context. It takes the place of the language, or stands before a `label`. */
   title?: string;
   copy?: boolean;
   /** Wrap long lines instead of scrolling: for prose and long single lines. */
@@ -35,8 +35,9 @@ const LABELS: Record<string, string> = {
   text: 'Text',
 };
 
-const { code, lang = 'bash', label, title, copy = true, wrap = false, class: className } = Astro.props;
+const { code, lang = 'bash', label, title, copy = true, wrap = !copy, class: className } = Astro.props;
 const langLabel = label ?? LABELS[lang] ?? lang;
+const heading = title ? [title, label].filter(Boolean).join(', ') : langLabel;
 // Read after "Copy" by screen readers, so the buttons on a page can be told
 // apart: the title, or the first line of code that is not a comment.
 const firstLine = code.trim().split('\n').find((line) => line.trim() && !/^\s*(#|\/\/)/.test(line)) ?? '';
@@ -45,10 +46,7 @@ const copyHint = title ?? `${langLabel}: ${firstLine.trim().slice(0, 40)}`;
 
 <div class:list={['code-block', wrap && 'is-wrapping', className]} data-code-block>
   <div class="code-head">
-    <span>
-      {title && <span class="text-ink-200">{title} · </span>}
-      {langLabel}
-    </span>
+    <span>{heading}</span>
     {
       copy && (
         <button type="button" class="copy-btn" data-copy hidden>

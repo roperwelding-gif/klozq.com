@@ -6,11 +6,11 @@ export interface Post {
   slug: string;
   /** The h1 and the BlogPosting headline. */
   title: string;
-  /** One or two sentences for the blog index cards. */
+  /** One sentence for the card on the blog index. */
   excerpt: string;
-  /** The standfirst under the h1 in the post hero. */
+  /** The text under the h1 in the post hero: what the reader will be able to do. */
   standfirst: string;
-  category: 'Concepts' | 'Guides' | 'Playbooks' | 'Security';
+  category: 'Guides' | 'Security';
   /** First publication, YYYY-MM-DD. A promise to the reader: real dates only. */
   date: string;
   /** Last meaningful content change, YYYY-MM-DD. */
@@ -25,53 +25,49 @@ export const POSTS: readonly Post[] = [
   {
     slug: 'ai-leads-to-crm',
     title: 'How to push AI-sourced leads into your CRM cleanly',
-    excerpt:
-      'An agent can fill a CRM faster than anyone can clean it. Seven rules that keep out duplicates, overwritten fields and names nobody can explain.',
+    excerpt: 'Seven rules against duplicates and overwritten fields, with a prompt to copy.',
     standfirst:
-      'Seven rules, the prompts that go with them and a field map: how to let an agent add leads to the CRM your team already trusts, and still trust it on Friday.',
+      'Use these seven rules to let an AI agent add leads to your CRM without duplicates or overwritten fields. You can copy all of them as one prompt.',
     category: 'Guides',
     date: '2026-12-22',
     updated: '2026-12-22',
-    readMinutes: 7,
+    readMinutes: 4,
     related: ['source-b2b-leads-with-claude', 'buying-signals-to-monitor'],
   },
   {
     slug: 'source-b2b-leads-with-claude',
     title: 'How to source B2B leads with Claude and MCP',
-    excerpt:
-      'A weekly loop in seven steps, with the prompts to paste: write down the ICP, find companies, skip the ones you have, score the rest and keep the evidence.',
+    excerpt: 'Seven steps from an ideal customer profile to scored leads, each with a prompt.',
     standfirst:
-      'Seven steps and the prompts to go with them: from an ideal customer profile to a scored shortlist, with a reason and a source for every company on it.',
+      'Follow these seven steps to find companies that fit your business, score them and add the good ones to your CRM. Every step has a prompt to copy.',
     category: 'Guides',
     date: '2026-12-21',
     updated: '2026-12-22',
-    readMinutes: 7,
+    readMinutes: 5,
     related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
   },
   {
     slug: 'buying-signals-to-monitor',
     title: "Buying signals worth monitoring on a prospect's website",
-    excerpt:
-      "Eight pages to watch on a prospect's website, what a change on each can mean, and how to keep watching without drowning in alerts.",
+    excerpt: 'Eight pages to watch, what a change can mean and what to do next.',
     standfirst:
-      'Eight pages to watch, what a change on each can mean, which changes to ignore, and how to turn a signal into a message worth answering.',
-    category: 'Playbooks',
+      "Use this guide to choose which pages of a prospect's website to watch, which changes to ignore and how to act on a signal.",
+    category: 'Guides',
     date: '2026-12-21',
     updated: '2026-12-22',
-    readMinutes: 7,
+    readMinutes: 4,
     related: ['source-b2b-leads-with-claude', 'ai-leads-to-crm'],
   },
   {
     slug: 'safe-web-access-for-ai-agents',
     title: 'Safe web access for AI agents: SSRF, robots.txt and prompt injection',
-    excerpt:
-      'Letting an agent fetch URLs is letting it reach your network. How to check every hop, respect robots.txt and contain a page that gives orders.',
+    excerpt: 'Keep a fetch tool out of your internal network and limit prompt injection.',
     standfirst:
-      'How a fetch tool gets pointed at your internal network, what robots.txt asks of you, and how to contain a web page that gives orders. With a test list and a checklist.',
+      'Build a fetch tool that stays out of your internal network, follows robots.txt and limits what a hostile page can do.',
     category: 'Security',
     date: '2026-12-21',
     updated: '2026-12-22',
-    readMinutes: 8,
+    readMinutes: 5,
     related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
   },
 ];

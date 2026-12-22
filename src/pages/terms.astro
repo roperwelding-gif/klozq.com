@@ -1,15 +1,13 @@
 ---
-// Terms of use. Primary keyword: "klozq terms of use"
-// (src/data/seo/company.ts).
+// Terms of use for this website and for taking part in the beta. Primary
+// keyword: "klozq terms of use" (src/data/seo/company.ts).
 //
-// Plain-language terms for this website and for taking part in the beta of
-// klozq, which is a hosted service. Who runs the site and whose law applies
-// come from LEGAL in src/data/site.ts. Only the owner can fill that in, after a
-// legal review; until then the page names no company, address, licence or
-// governing law. The owner has written no terms of service, data processing
-// agreement or service level for klozq: do not mention or promise one here.
+// Who runs the site and whose law applies come from LEGAL in src/data/site.ts.
+// Only the owner can fill that in, after a legal review. Until then the page
+// names no company, address, licence or governing law.
+// The owner has written no terms of service, data processing agreement or
+// service level for klozq, so never mention or promise one here.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import CTABand from '~/components/CTABand.astro';
 import NumberedRows from '~/components/company/NumberedRows.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
@@ -26,32 +24,32 @@ const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'l
 const clauses = [
   {
     id: 'website',
-    title: 'What this website is',
-    body: `<p>This website describes ${N}, a hosted service for AI agents. It explains what ${N} does and lets you join the waitlist for the beta. You cannot open an account or buy anything here.</p>
+    title: 'This website',
+    body: `<p>This website describes ${N}, a hosted service for AI agents, and lets you join the waitlist for the beta. You can't open an account or buy anything here yet.</p>
       <p>"We" are ${LEGAL.name ? [LEGAL.name, LEGAL.address].filter(Boolean).join(', ') : `the people who run ${N} and this website`}.</p>
-      <p>By using the website you accept these terms. If you do not agree with them, please do not use it.</p>`,
+      <p>By using the website you accept these terms. If you don't agree with them, please don't use it.</p>`,
   },
   {
     id: 'beta',
-    title: 'What the beta means',
-    body: `<p>${SITE.stage}, and it is still in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
+    title: 'The beta',
+    body: `<p>${SITE.stage}, and it's still in development. This website describes how it's designed to work. Parts of it may be missing, may change or may be dropped.</p>
       <ul>
-        <li>${BETA.now} You can join the waitlist, and we invite people by email when more spots open. Being on the list gives you no right to a spot, and we do not promise dates.</li>
-        <li>The service is provided as is. We do not promise that it will be available, complete or without errors.</li>
-        <li>Keep a copy elsewhere of anything you cannot afford to lose.</li>
+        <li>${BETA.now} You can join the waitlist, and we invite people by email when more spots open. Being on the list gives you no right to a spot, and we don't promise dates.</li>
+        <li>The service is provided as is. We don't promise that it will be available, complete or without errors.</li>
+        <li>Keep a copy elsewhere of anything you can't afford to lose.</li>
       </ul>`,
   },
   {
     id: 'your-use',
-    title: 'What you are responsible for',
-    body: `<p>We host and run ${N}. You connect your agents to it with API keys. Anyone who holds a key can do what its scopes allow, so keep your keys safe.</p>
-      <p>You decide who gets a key, which websites your agents read, what goes into your CRM and whom you contact. You are responsible for those choices, and for following the laws and terms that apply to them. If your agents collect details about people, you need a lawful reason to use them.</p>
-      <p>${N} does not store the leads it finds. It does keep some data so that it can work, such as your ICP profiles, and the people who run the service can technically reach that. The <a href="/privacy/#service">privacy policy</a> says more.</p>`,
+    title: 'Your responsibilities',
+    body: `<p>We host and run ${N}, and you connect your agents to it with API keys. Anyone who holds a key can do what its scopes allow, so keep your keys safe.</p>
+      <p>You decide who gets a key, which websites your agents read, what goes into your CRM and whom you contact. You're responsible for those choices, and for following the laws and terms that apply to them. If your agents collect details about people, you need a lawful reason to use them.</p>
+      <p>${N} doesn't store the leads it finds. It does keep some data it needs to work, such as your ideal customer profiles (ICP). The people who run the service can technically reach that data.</p>`,
   },
   {
     id: 'fair-use',
     title: 'Fair use',
-    body: `<p>Read this website, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please do not:</p>
+    body: `<p>You can read this website, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please don't:</p>
       <ul>
         <li>try to break into the website or the service, overload them or get around their limits</li>
         <li>send spam, advertising or anything harmful through the form or to our email address</li>
@@ -62,45 +60,45 @@ const clauses = [
   {
     id: 'trademarks',
     title: 'Names and trademarks',
-    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn, the names of CRMs and the other names on this website belong to their owners. We use them to say what ${N} runs on, what it works with and what it leaves alone.</p>
+    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn, the names of CRMs and the other names on this website belong to their owners. We use them to say what ${N} runs on, works with or doesn't open.</p>
       <p>None of these companies sponsors or endorses ${N}. The ${N} name, and the text and design of this website, are ours.</p>`,
   },
   {
     id: 'examples',
     title: 'Examples and mistakes',
-    body: `<p>The sessions and companies in our examples are invented. We work to keep every page accurate and correct mistakes when we find them, but we cannot promise that every detail is up to date.</p>`,
+    body: `<p>The sessions and companies in our examples are invented. We work to keep every page accurate and correct mistakes when we find them, but we can't promise that every detail is up to date.</p>`,
   },
   {
     id: 'links',
     title: 'Links to other websites',
-    body: `<p>Some pages link to websites we do not run. We do not control them, and we are not responsible for what they say or how they handle your data.</p>`,
+    body: `<p>Some pages link to websites we don't run or control. We aren't responsible for what they say or how they handle your data.</p>`,
   },
   {
     id: 'liability',
     title: 'Limits on our liability',
-    body: `<p>The website, the service and anything else you receive through the beta come as they are, without warranties of any kind, as far as the law allows.</p>
-      <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and what other companies charge you, such as the providers of your AI model and your CRM.</p>
-      <p>There are kinds of liability that the law does not let anyone limit. Nothing here tries to.</p>${LEGAL.governingLaw ? `
+    body: `<p>The website, the service and anything else you get through the beta come as they are. As far as the law allows, we give no warranties of any kind.</p>
+      <p>We also aren't liable, as far as the law allows, for losses that come from using them or from not being able to use them. That includes lost data, lost business and what other companies charge you, such as the providers of your AI model and your CRM.</p>
+      <p>Where the law doesn't let us limit our liability, these terms don't limit it.</p>${LEGAL.governingLaw ? `
       <p>The law of ${LEGAL.governingLaw} applies to these terms.</p>` : ''}`,
   },
   {
     id: 'privacy',
-    title: 'Your details',
-    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the waitlist form sends, who handles it and how long we keep it. It also says what the ${N} service keeps, what it does not, and who can reach it.</p>`,
+    title: 'Your data',
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the waitlist form sends, who handles it and how long we keep it. It also says <a href="/privacy/#service">what the ${N} service keeps</a>, what it doesn't keep and who can reach it.</p>`,
   },
   {
     id: 'changes',
     title: 'Changes and questions',
     body: `<p>We may change these terms. The date at the top shows the current version, which applies from the day we publish it.</p>
-      <p>Have a question? Write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
+      <p>If you have a question, write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
   },
 ];
 ---
 
 <BaseLayout>
   <PageHero
-    title={`${N} terms of use, kept short`}
-    lead="The terms for using this website and for taking part in the beta. They are written to be read, so please do."
+    title={`${N} terms of use`}
+    lead="These terms apply when you use this website or take part in the beta."
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
@@ -110,8 +108,6 @@ const clauses = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/privacy/', '/about/', '/faq/', '/security/']} />
+    <RelatedLinks paths={['/privacy/', '/security/', '/faq/']} />
   </Section>
-
-  <CTABand />
 </BaseLayout>

@@ -29,7 +29,7 @@ files they are built from `SITE.name`, so a rename carries through.
 | `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
 | `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption |
 | `/about/` | about klozq | agent-first software, lead intelligence, invite-only beta | Why it exists and where it stands now |
-| `/faq/` | klozq FAQ | hosted service, MCP clients, data access, pricing, robots.txt, multi-tenant | Quick answers before committing |
+| `/faq/` | klozq FAQ | hosted service, MCP clients, data access, pricing, robots.txt | Quick answers before committing |
 | `/beta/` | klozq beta | beta waitlist, invite-only beta, join the waitlist | Get on the waitlist, or see whether the beta suits |
 | `/privacy/` | klozq privacy policy | (none) | Legal reference |
 | `/terms/` | klozq terms of use | (none) | Legal reference |
@@ -68,7 +68,7 @@ files they are built from `SITE.name`, so a rename carries through.
 | `/use-cases/` | AI prospecting use cases | AI SDR alternative, agent prospecting workflows | See who it is for |
 | `/use-cases/founder-led-sales/` | founder-led sales | founder prospecting, Claude for sales, AI prospecting for founders | Sell while building |
 | `/use-cases/gtm-engineering/` | GTM engineering | GTM engineer tools, agent workflows, web data API for sales | Build agent workflows over the API and MCP |
-| `/use-cases/agencies/` | lead generation for agencies | multi-client prospecting, tenant per client, agency prospecting with Claude | Prospect for several clients safely |
+| `/use-cases/agencies/` | lead generation for agencies | multi-client prospecting, workspace per client, agency prospecting with Claude | Prospect for several clients safely |
 
 ## Blog
 
@@ -82,10 +82,9 @@ files they are built from `SITE.name`, so a rename carries through.
 
 ## Overlaps to keep apart
 
-- `/features/live-web-intelligence/` (live web intelligence, what the five jobs
-  are built on) and `/features/web-scraping/` (web scraping and crawling, one of
-  the jobs): the first says what an agent can know and how fresh it is; the
-  second says how a page is read. Keep formats, options and REST calls off the
+- `/features/live-web-intelligence/` (live web intelligence) and
+  `/features/web-scraping/` (web scraping and crawling): the first says what an
+  agent can look up and how current it is; the second says how a page is read. Keep formats, options and REST calls off the
   first.
 - `/features/live-web-intelligence/` and `/` (lead intelligence for AI agents):
   the home page says what the product is and has one section on this. Keep "lead
@@ -105,8 +104,8 @@ files they are built from `SITE.name`, so a rename carries through.
 - `/integrations/` (MCP server for sales) versus the four guides: the hub
   compares the options; each guide owns its client name.
 - `/` (lead intelligence for AI agents) and `/features/` (lead intelligence
-  platform): the home page says what the product is; the hub compares the five
-  jobs. Keep "for AI agents" out of the hub's title.
+  platform): the home page says what the product is; the hub lists the
+  features. Keep "for AI agents" out of the hub's title.
 - `/integrations/claude-code/` (Claude Code lead generation, setup) and
   `/blog/source-b2b-leads-with-claude/` (source B2B leads with Claude, how-to):
   the guide connects the client, the post teaches the loop.

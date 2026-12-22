@@ -44,7 +44,7 @@ const centered = align === 'center' && !hasAside;
       {lead && <p class="lead max-w-2xl">{lead}</p>}
       {
         hasActions && (
-          <div class:list={['flex flex-wrap gap-3 pt-1', centered && 'justify-center']}>
+          <div class:list={['grid gap-3 pt-1 sm:flex sm:flex-wrap', centered && 'justify-center']}>
             <slot />
           </div>
         )

@@ -1,185 +1,107 @@
 ---
 // FAQ. Primary keyword: "klozq FAQ" (src/data/seo/company.ts).
 //
-// Every answer here is also in the FAQPage JSON-LD, so keep each one true on
-// its own and in step with the rest of the site. In answer HTML, leave a space
-// between block tags: the JSON-LD text is the answer with its tags removed.
-// klozq is a hosted service with no published price, region, uptime figure or
-// contract terms: say so where it matters, and never fill one in. It has no CRM
-// and stores no leads: the answers under "Your CRM and your leads" matter most.
-// Do not name the company that loads pages in a browser here (only on /security/
-// and /privacy/). The line about this page in src/data/seo/company.ts gives the
-// number of answers, and a check below keeps it true.
+// Every answer is also in the FAQPage JSON-LD, so each one has to be true on
+// its own. The JSON-LD text is the answer with its tags removed: leave a space
+// between block tags. The line about this page in src/data/seo/company.ts gives
+// the number of questions, and a check below keeps it true.
+// There is no published price, region or uptime figure, and there are no terms
+// for the service: never fill one in. Do not name the company that opens pages
+// in a browser here.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Button from '~/components/Button.astro';
 import CTABand from '~/components/CTABand.astro';
-import FactSheet from '~/components/company/FactSheet.astro';
 import FaqTopic from '~/components/company/FaqTopic.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import { BETA, LEGAL, SITE } from '~/data/site';
+import { LEGAL, SITE } from '~/data/site';
 import { faqPage } from '~/lib/schema';
 import type { FAQItem } from '~/lib/types';
 
 const N = SITE.name;
 const route = '/faq/';
 
-interface Topic {
-  id: string;
-  title: string;
-  lead: string;
-  link: { href: string; label: string };
-  items: FAQItem[];
-}
-
-const topics: Topic[] = [
+const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
   {
     id: 'product',
-    title: 'The product',
-    lead: `What ${N} does for your agent, and where it stops.`,
-    link: { href: '/features/', label: 'See what it does, job by job' },
+    title: `What ${N} does`,
     items: [
       {
         q: `What is ${N}?`,
-        a: `<p>${N} works the web for your AI agent. It finds companies, scrapes and crawls websites, enriches and scores what it finds, and watches companies for changes. Your agent puts the good ones in the CRM you already have.</p> <p>It is a hosted service. Claude or any other agent reaches it over MCP or REST, with an API key.</p>`,
+        a: `<p>${N} is GTM sales software with an API and an MCP server. Claude or another AI agent uses it to find companies and people on the web, research and score them, and watch companies for changes. Your agent then adds the leads you want to your CRM.</p>`,
       },
       {
         q: 'Do I need a list of companies to start?',
-        a: `<p>No. Say who you are looking for, for example "logistics software companies in Germany with 50 to 500 people". ${N} finds them, reads their websites and scores them against your ideal customer. Your agent leaves out the ones you already have.</p> <p>Got a list already, from a trade show or a spreadsheet? Paste it in, or give your agent the page it is on. That works too.</p>`,
+        a: `<p>No. Tell your agent what you want, such as "logistics software companies in Germany", and ${N} searches the web for them. If you do have a list, paste it in or give your agent the page it's on.</p>`,
       },
       {
-        q: 'Can it scrape pages that need JavaScript, or a whole website?',
-        a: `<p>Yes, both. For one page, <code>scrape_page</code> uses a real browser, so JavaScript runs. It can click, type, scroll and wait before it reads. You get clean text, links, a screenshot, or a list on the page as rows of data. PDF and Office files work too.</p> <p>For a whole website, <code>crawl_site</code> reads it in the background. You set how many pages, how deep, and which parts to skip. The <a href="/features/web-scraping/">scraping and crawling page</a> has every option.</p>`,
-      },
-      {
-        q: 'How fresh is the information?',
-        a: `<p>A page is read when your agent asks for it, and ${N} says when that was.</p> <p>Some things can be older. Search results come from an index, which can be behind the page. Signals are from the last check of a monitor. A saved copy is up to 30 days old, with its date on it. And a work email is looked up, not read from a page. The page on <a href="/features/live-web-intelligence/#how-live">live web intelligence</a> has the full list.</p>`,
-      },
-      {
-        q: 'Does it find or verify email addresses?',
-        a: `<p>Yes, both. Give a person's name and company, and <code>find_emails</code> looks up the work email and says whether it was verified. It can also check an address you already have. The lookup runs through Findymail.</p> <p>It never guesses an address, and it never sends email. Your agent checks do-not-contact in your CRM first.</p>`,
-      },
-      {
-        q: `Does ${N} call an LLM?`,
-        a: `<p>No. Your agent does the thinking, with the model you already use. Scraping returns the page itself, not a summary of it.</p> <p>Scoring is plain arithmetic: the same data gives the same score, and <code>evaluate_icp</code> gives the reason for each criterion.</p>`,
+        q: 'Can it scrape pages that need JavaScript?',
+        a: `<p>Yes. These pages are opened in a real browser, which can click, type, scroll and wait before the page is read. ${N} can also crawl a whole website in the background. The page about <a href="/features/web-scraping/">web scraping and crawling</a> lists every option.</p>`,
       },
       {
         q: 'Can it get data from LinkedIn?',
-        a: `<p>No. LinkedIn is blocked by name, even when another site redirects there.</p> <p>Nothing else behind a login either. ${N} never signs in to a website: no passwords, no cookies.</p>`,
-      },
-    ],
-  },
-  {
-    id: 'crm',
-    title: 'Your CRM and your leads',
-    lead: 'You keep the CRM you have. The leads go there, not to us.',
-    link: { href: '/integrations/crm/', label: 'See how it works with your CRM' },
-    items: [
-      {
-        q: `Is ${N} a CRM?`,
-        a: `<p>No. You keep the CRM you have, and ${N} works next to it.</p> <p>Your agent checks who is already in your CRM. ${N} finds the ones who are not. Your agent adds the good ones, each with a score, a reason and a link to the source.</p>`,
+        a: `<p>No. ${N} never opens LinkedIn or anything behind a login, and it follows the robots.txt of every website.</p>`,
       },
       {
-        q: 'Which CRMs does it work with?',
-        a: `<p>Any CRM your agent can reach. Claude has connectors for HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com. Zapier and Make have connectors too, and reach most others.</p> <p>Your own code can write to any CRM that has an API. And your agent can always hand you a CSV file, which every CRM imports.</p>`,
+        q: 'Does it find email addresses?',
+        a: `<p>Yes. Give your agent a person's name and company, and ${N} looks up the work email and says whether it was verified. It can also check an address you already have. It never guesses an address, and it doesn't send emails.</p>`,
       },
       {
-        q: 'Do you store my leads?',
-        a: `<p>No. The companies, people, emails and scores go to your agent, and from there into your CRM. We keep no list of them.</p> <p>${N} does keep what it needs to work: your ICP profiles, your monitors, signals for 90 days and copies of the pages it read for 30 days. If a page names people, its copy does too, until it is deleted, and so can a signal or a monitor about that page. The <a href="/security/#data">security page</a> has the full list.</p>`,
-      },
-      {
-        q: 'Can it leave out companies that are already in my CRM?',
-        a: `<p>Yes. Your agent looks in your CRM first and tells ${N} which domains to leave out. That list is used for that one search and not kept. With a very large CRM it works the other way around: ${N} finds companies, and your agent checks each one in your CRM.</p> <p>You decide who counts: everyone in the CRM, or only customers and open deals.</p>`,
-      },
-      {
-        q: `Can ${N} change or delete anything in my CRM?`,
-        a: `<p>No. ${N} never connects to your CRM and never sees its login. Your agent does the writing, through the CRM's own connector. Claude asks before it writes, unless you allowed it.</p> <p>What the agent may do is set in your CRM and in Claude. ${N} gives it clear instructions for the handoff: check first, match on domain and email, fill empty fields only, add the source and respect do-not-contact.</p>`,
-      },
-    ],
-  },
-  {
-    id: 'hosting',
-    title: 'Hosting and cost',
-    lead: 'We run it. You bring the agent.',
-    link: { href: '/get-started/', label: 'See how to get started' },
-    items: [
-      {
-        q: `Is ${N} hosted, or can I run it myself?`,
-        a: `<p>It is hosted. We build ${N} and run it on AWS. There is nothing to install or update, and you do not need an AWS account.</p> <p>We do not offer a version for your own AWS account. It is one shared service, and you get a workspace of your own in it.</p>`,
-      },
-      {
-        q: 'What do I need to start?',
-        a: `<p>An agent that can send an API key in a header: Claude Code, claude.ai, Claude Desktop, another MCP client or your own code. Connect your CRM to the same agent, or ask for a CSV file instead.</p> <p>The API key and the addresses to connect to come with your invite to the beta. The <a href="/get-started/">get-started guide</a> goes on from there.</p>`,
-      },
-      {
-        q: 'What does it cost?',
-        a: `<p>There is no published price yet, so we cannot give you a figure here.</p> <p>The AI model your agent uses is a separate bill, from its own provider. So is your CRM.</p>`,
-      },
-    ],
-  },
-  {
-    id: 'agents',
-    title: 'Agents and integrations',
-    lead: 'Bring the agent you already use.',
-    link: { href: '/integrations/', label: 'Compare the ways to connect' },
-    items: [
-      {
-        q: 'Which agents does it work with? Do I need Claude?',
-        a: `<p>You do not need Claude. Any agent that can send an API key, over MCP or REST, gets the same tools:</p> <ul><li><a href="/integrations/claude-code/">Claude Code</a>, <a href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a>, over MCP.</li> <li>Other MCP clients that can reach a remote server over HTTP and send your key in a header.</li> <li>Your own code, through the <a href="/integrations/claude-api/">MCP connector in the Claude API</a>. The connector itself is a beta at Anthropic, and we have not tested it with a ${N} key yet.</li> <li>Any framework that can call <a href="/integrations/rest-api/">REST endpoints</a>. An OpenAPI document describes every tool.</li></ul> <p>Clients that can only sign in with OAuth do not work yet. OAuth is planned.</p>`,
-      },
-      {
-        q: 'Is there a web app or a dashboard?',
-        a: `<p>No. Your agent is the interface: you ask, it calls the tools and answers. The results end up where your team already looks, in your CRM.</p> <p>If you want screens of your own, you can build them on the REST API.</p>`,
-      },
-      {
-        q: `Does ${N} search the web for me?`,
-        a: `<p>Yes, while ${N}'s own search is switched on. Then your agent sees <code>find_companies</code> and <code>web_search</code>, and the queries go to Brave Search.</p> <p>While it is off, those two tools are not listed, and monitors that repeat a search do not run. Your agent uses its own search, and everything else works the same.</p>`,
+        q: 'How current is the information?',
+        a: `<p>Web pages are read when your agent asks, and you see the date and time. Search results come from an index, so they can be older. Monitors check for changes every hour, day or week. <a href="/features/live-web-intelligence/#how-live">See how current each source is</a>.</p>`,
       },
     ],
   },
   {
     id: 'data',
-    title: 'Data and security',
-    lead: 'Where things sit, and who can see them.',
-    link: { href: '/security/', label: 'Read how security works' },
+    title: 'Your CRM and your data',
     items: [
       {
+        q: 'Which CRMs does it work with?',
+        a: `<p>Any CRM your agent can reach. Claude has connectors for HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com, and Zapier and Make reach most others. Without a connector, your agent can give you a CSV file. ${N} isn't a CRM itself, and it never connects to yours.</p>`,
+      },
+      {
+        q: 'Can it leave out companies that are already in my CRM?',
+        a: `<p>Yes. Your agent looks in your CRM first and tells ${N} which companies to skip. ${N} uses that list for one search and doesn't keep it. <a href="/integrations/crm/">See how it works with your CRM</a>.</p>`,
+      },
+      {
+        q: 'Do you store my leads?',
+        a: `<p>No. The companies, people and emails it finds go to your agent. ${N} keeps your profiles and monitors, their signals for 90 days, and copies of the pages it read for 30 days. If a page names people, its copy does too. The <a href="/security/#data">security page</a> has the full list.</p>`,
+      },
+      {
         q: 'Where is my data, and who can see it?',
-        a: `<p>Your leads are in your CRM. What ${N} keeps, such as ICP profiles, monitors, signals and page copies, sits in our own AWS account. You get a separate workspace, and an API key sees only its own.</p> <p>We run the service, so the people who run it can technically reach what is stored, as with any hosted service. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p> <p>We have not published which AWS region it runs in. If that matters to you, write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a> before you start.</p>`,
-      },
-      {
-        q: 'Can I keep several clients or teams apart?',
-        a: `<p>Yes, with a workspace for each. The API key decides which one a request can reach, so a key for one client cannot read another client's profiles, monitors or signals. Then connect each client's agent to that client's CRM only.</p> <p>There are no user roles inside a workspace: what a key may do depends on its scopes. The <a href="/use-cases/agencies/">agencies page</a> shows the setup.</p>`,
-      },
-      {
-        q: `Can I delete what ${N} keeps?`,
-        a: `<p>Most of it goes by itself: signals after 90 days, page copies after 30. You can remove a monitor at any time. What is deleted is gone from our backups within 14 days.</p> <p>There is no single call that empties a whole workspace yet. Your leads are in your CRM, so that is where you delete them.</p>`,
-      },
-      {
-        q: 'Does it respect robots.txt?',
-        a: `<p>Always, for a single page and for every page of a crawl. No setting turns that off. If a site's robots.txt returns a server error or does not load, ${N} does not read the site.</p> <p>A page that answers with a bot check counts as a no as well. ${N} does not try to get around it.</p>`,
+        a: `<p>Your profiles, monitors, signals and page copies are in our AWS account. You get a separate workspace, and an API key only opens its own. The people who run ${N} can technically reach what's stored. If you need to know the AWS region, ask us at <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
       },
     ],
   },
   {
-    id: 'beta',
-    title: 'The beta',
-    lead: 'Where things stand today.',
-    link: { href: '/beta/', label: 'See what an invite gets you' },
+    id: 'start',
+    title: 'Setup, price and the beta',
     items: [
       {
         q: 'How do I get in?',
-        a: `<p>By invitation. ${BETA.now} <a href="/beta/">Join the waitlist</a> with your email, and we invite you when more spots open. We cannot promise a spot or a date, and there is no newsletter.</p> <p>With your invite, we set up your workspace, and you get an API key and the addresses to connect to. There is no self-serve sign-up yet.</p>`,
+        a: `<p><a href="/beta/">Join the waitlist</a> with your email, and we'll invite you when more spots open. The first beta group is full, and we can't promise a spot or a date. There's no other way to sign up yet.</p>`,
+      },
+      {
+        q: 'What do I need to start?',
+        a: '<p>A beta invite and an AI agent that can send an API key, such as Claude Code or claude.ai. Your invite comes with the key and the addresses. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
+      },
+      {
+        q: 'Do I have to use Claude?',
+        a: '<p>No. Any agent that can send an API key works, over MCP or over REST. Apps that only support signing in with OAuth can\'t connect yet. <a href="/integrations/">Compare the ways to connect</a>.</p>',
+      },
+      {
+        q: 'Is there an app or a dashboard?',
+        a: `<p>You use ${N} through your agent. We're building an app where you sign in, make your API keys and see your usage, but it isn't open yet. ${N} is a hosted service that runs on AWS, so there's nothing to install. We don't offer a version to run yourself.</p>`,
+      },
+      {
+        q: 'What does it cost?',
+        a: "<p>We haven't published prices yet. The AI model your agent uses is billed by its own provider.</p>",
       },
       // STATUS: the one place on this page that names what is unfinished (src/data/status.ts).
       {
-        q: 'Is everything described here ready today?',
-        a: `<p>No. ${SITE.stage}, and it is still being built. The company search, scraping in a browser, crawling, the email lookup and most kinds of monitors are still being finished.</p> <p>With your invite, we tell you what is ready and what is not, so you can judge before you build on it.</p>`,
-      },
-      {
-        q: 'Do you guarantee uptime or support?',
-        a: `<p>No. The service comes as it is during the beta. Tools, fields and limits can change, and it can be down for a while. Do not hang anything critical on it yet.</p>`,
+        q: 'Is everything ready today?',
+        a: "<p>No. Company search, scraping in a browser, crawling, email lookup and most monitors are still being finished. During the beta, tools and limits can change and the service can be down for a while. We don't guarantee uptime or support, so don't build anything critical on it yet.</p>",
       },
     ],
   },
@@ -187,39 +109,19 @@ const topics: Topic[] = [
 
 const allQuestions = topics.flatMap((topic) => topic.items);
 // The /llms.txt line in src/data/seo/company.ts says how many there are.
-if (allQuestions.length !== 25) throw new Error(`[faq] expected 25 questions, found ${allQuestions.length}`);
-
-const shortVersion = [
-  { term: 'Your CRM', value: 'You keep it. Works with any CRM your agent can reach' },
-  { term: 'Your leads', value: 'Go to your agent and your CRM. We do not store them' },
-  { term: 'Agents', value: 'Claude, or any agent that can send an API key over MCP or REST' },
-  { term: 'The web', value: 'Public pages only, robots.txt always honored' },
-  { term: 'Hosting', value: 'We run it on AWS. Nothing to install' },
-  { term: 'Price', value: 'Not published yet' },
-  { term: 'Status', value: `${SITE.status}, by invitation. Some tools are still being finished` },
-];
+if (allQuestions.length !== 16) throw new Error(`[faq] expected 16 questions, found ${allQuestions.length}`);
 ---
 
 <BaseLayout jsonLd={faqPage(allQuestions, route)}>
-  <PageHero
-    title={`${N} FAQ: short answers, limits included`}
-    lead="Is it a CRM? Which CRMs does it work with? Do you store my leads? Pick a topic, or start at the top."
-  >
-    <nav aria-label="FAQ topics" class="flex flex-wrap gap-2">
-      {
-        topics.map((topic) => (
-          <Button href={`#${topic.id}`} variant="secondary" size="sm">
-            {topic.title}
-          </Button>
-        ))
-      }
-    </nav>
-    <FactSheet slot="aside" title="The short version" rows={shortVersion} />
+  <PageHero title={`${N} FAQ`}>
+    <p slot="meta">
+      If your question isn't here, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
+    </p>
   </PageHero>
 
-  {topics.map((topic, i) => <FaqTopic {...topic} tone={i % 2 === 0 ? 'light' : 'muted'} open={i < 2 ? 0 : undefined} />)}
+  {topics.map((topic, i) => <FaqTopic {...topic} tone={i % 2 === 0 ? 'light' : 'muted'} open={i === 0 ? 0 : undefined} />)}
 
-  <Section tone="light" spacing="tight">
+  <Section tone="muted" spacing="tight">
     <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/use-cases/', '/about/']} />
   </Section>
 

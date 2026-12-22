@@ -1,267 +1,148 @@
 ---
 // Founder-led sales. Primary keyword: "founder-led sales" (src/data/seo/use-cases.ts).
-// The ICP scores come from a real run of evaluate_icp on invented companies;
-// change the prompt, the profile and the card together or not at all.
+// A weekly routine with one prompt per step. The companies are invented, and
+// the numbers in the example add up.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import Callout from '~/components/Callout.astro';
-import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
-import FeatureList from '~/components/FeatureList.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
+import FactList from '~/components/usecases/FactList.astro';
 import Prompt from '~/components/usecases/Prompt.astro';
-import Routine from '~/components/usecases/Routine.astro';
-import ScoreCard from '~/components/usecases/ScoreCard.astro';
-import SplitList from '~/components/usecases/SplitList.astro';
-import WeekPlan from '~/components/usecases/WeekPlan.astro';
-import { ENV_PREFIX, SITE } from '~/data/site';
-import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import type { TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const toolNote = stillBeingFinished();
 
-const week = [
-  { day: 'Mon', what: 'Ten new companies, the best five in your CRM', how: 'prospect_for_icp, watch_companies', time: '45 min' },
-  { day: 'Tue', what: 'Triage what changed overnight', how: 'triage_signals', time: '10 min' },
-  { day: 'Wed', what: 'Triage, then find the right people', how: 'find_people_at_company', time: '30 min' },
-  { day: 'Thu', what: 'Triage', how: 'triage_signals', time: '10 min' },
-  { day: 'Fri', what: 'Log the calls, tidy up the CRM', how: 'the connector of your CRM', time: '20 min' },
-];
-
-const icpPrompt =
-  'Save this as our primary ICP: software companies with 20 to 200 people in Denmark, Finland, Norway or Sweden that are hiring engineers. Keywords: status page, incident, on-call. We talk to whoever runs platform or engineering.';
-
-const parts = [
-  { label: 'Industry', match: 1, reason: 'Payments software matches software' },
-  { label: 'Size', match: 1, reason: '90 people, inside 20 to 200' },
-  { label: 'Location', match: 1, reason: 'Denmark is on the list' },
-  { label: 'Hiring', match: 1, reason: '3 open jobs, engineering among them' },
-  { label: 'Keywords', match: 0.6667, reason: '2 of 3 found: status page, incident' },
-];
-const others = [
-  { name: 'Example Books', score: 'Score 68.', tier: 'Tier B', reason: 'Right industry and country, but 340 people and no engineering openings.' },
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: 'What changed since yesterday? Strongest first.' },
+  { kind: 'call', tool: 'list_signals', detail: '6 new signals' },
+  { kind: 'call', tool: 'your CRM: search', detail: 'Example Pay, tier A, added Monday' },
   {
-    name: 'Example Labs',
-    score: '',
-    tier: 'insufficient_data',
-    tierTone: 'warning' as const,
-    reason: 'Too little is known to judge the fit. A gap to fill, not a verdict.',
+    kind: 'reply',
+    text: 'Example Pay has three new open roles, one of them Head of Platform. Example Books added a team plan to its pricing page. The other four are routine news.',
   },
+  { kind: 'prompt', text: "I'll write to Example Pay today. Dismiss the four news items." },
+  { kind: 'call', tool: 'update_signal', detail: '4 dismissed' },
 ];
+
+const profilePrompt =
+  'Save this as our primary ICP: software companies with 20 to 200 people in Denmark, Finland, Norway or Sweden that are hiring engineers. Keywords: status page, incident, on-call. We talk to whoever runs platform or engineering.';
 
 const routine = [
   {
-    when: 'Monday',
-    time: '45 minutes',
-    title: 'Source a batch, keep the best',
-    say: 'Find 10 companies that fit our ICP and are not in our CRM yet. Score them and show me the reasons. Add the best five to the CRM with the reason, the source link and the tag "this week". Then watch those five, pricing pages included.',
-    runs: 'Claude looks in your CRM first. `find_companies` leaves those companies out, `analyze_company` reads each new site and `evaluate_icp` scores it. Claude adds the five you approve, and `watch_companies` starts watching them.',
-    decide: 'Which five get your week. Read the reasons first and the websites second.',
+    title: 'Find ten companies on Monday',
+    body: `Your agent leaves out the companies in your CRM and adds the five you pick. From then on ${N} watches those five.`,
+    prompt:
+      "Find 10 companies that fit our ICP and aren't in our CRM yet. Score them and show me the reasons. I'll pick five. Add those to the CRM with the reason and the source link, and watch them for changes, including their pricing pages.",
   },
   {
-    when: 'Tuesday to Thursday',
-    time: '10 minutes a day',
-    title: 'Triage signals',
-    say: 'What changed since yesterday? Strongest first. Check our history with each company in the CRM, tell me which ones are worth a message today, and leave a note with the link on those.',
-    runs: '`list_signals` reads what changed. Claude adds the history from your CRM and leaves a note on the companies that matter. `update_signal` marks the rest as reviewed or dismissed.',
-    decide: 'Whether a change is a reason to write, or just news.',
+    title: 'Check for changes every day',
+    body: 'A new open role or a new price can be a reason to write. Each change has a strength from 1 to 5, and your agent shows the strongest first.',
+    prompt:
+      'What changed since yesterday? Strongest first. Check our history with each company in the CRM, tell me which ones are worth a message today, and leave a note with the link on those.',
   },
   {
-    when: 'Wednesday',
-    time: '20 minutes',
-    title: 'Find the person',
-    say: 'Who runs platform or engineering at Example Pay? Check their team, press and news pages, and look up a work email. Add the person to the company in our CRM, with the source and whether the email was verified.',
-    runs: '`fetch_page` reads plain pages, and `scrape_page` the ones that load in the browser. Claude checks the CRM for a do-not-contact mark, `find_emails` looks up the address, and the person goes in.',
-    decide: 'Who to contact, where, and what to say. You press send.',
+    title: 'Find the right person on Wednesday',
+    body: `Your agent looks on public team, press and news pages, because ${N} never opens LinkedIn.`,
+    prompt:
+      'Who runs platform or engineering at Example Pay? Check their team, press and news pages. Check our CRM for do-not-contact, then look up a work email. Add the person to the company in our CRM, with the source and whether the email was verified.',
   },
   {
-    when: 'Friday',
-    time: '20 minutes',
-    title: 'Tidy up the CRM',
-    say: 'I spoke with two of them, notes below. Log both calls in our CRM, open a deal for the one that wants a pilot, and set next steps. Then list the companies from this week that have no next step.',
-    runs: `This one is between Claude and your CRM, through the CRM's own connector. ${N} has no part in it and never sees your deals.`,
-    decide: 'The stage, the amount and the date. A deal moves when you say it does.',
+    title: 'Update your CRM on Friday',
+    body: `This step is between your agent and your CRM. ${N} never sees your deals.`,
+    prompt:
+      'I spoke with two of them, notes below. Log both calls in our CRM, open a deal for the one that wants a pilot, and set next steps. Then list the companies from this week that have no next step.',
   },
 ];
-
-const session: TerminalLine[] = [
-  { kind: 'comment', text: '# Claude Code, Tuesday, 08:40' },
-  { kind: 'prompt', text: 'What changed since yesterday? Strongest first.' },
-  { kind: 'call', tool: 'list_signals', detail: '6 new · one at strength 4, one at 3, four at 2' },
-  { kind: 'call', tool: 'your CRM: search', detail: 'Example Pay · tier A · added Monday · no contact yet' },
-  {
-    kind: 'reply',
-    text: 'Example Pay posted 3 new jobs, one of them Head of Platform. Example Books changed its pricing page: there is a new team plan. The other four are routine news.',
-  },
-  { kind: 'prompt', text: 'I will write to Example Pay today. Keep the pricing one for Friday. Dismiss the rest.' },
-  { kind: 'call', tool: 'update_signal ×3', detail: '1 actioned · 1 reviewed · 4 dismissed' },
-  { kind: 'call', tool: 'your CRM: create', detail: 'task on Example Pay · due today' },
-  { kind: 'reply', text: 'Done. The task is in your CRM, with a link to the job posting. Want a draft to edit?' },
-];
-
-const notes: FeatureItem[] = [
-  {
-    icon: 'radar',
-    title: 'The checking was already done',
-    body: 'Monitors ran on schedule. Claude reads what they found instead of visiting five websites again.',
-  },
-  {
-    icon: 'bell',
-    title: 'Noise leaves in one call',
-    body: 'Dismissed signals do not come back tomorrow.',
-  },
-  {
-    icon: 'calendar',
-    title: 'The follow-up has a home',
-    body: "The task is in your own CRM, next to the company, so you see it even when Claude is closed.",
-  },
-];
-
-const setup: Step[] = [
-  {
-    title: 'Get your first key',
-    body: 'It comes with your invite to the beta: an admin key, plus the addresses to connect to. There is nothing to install or host.',
-  },
-  {
-    title: 'Make one for Claude',
-    body: 'One request to `POST /v1/api-keys` makes a second key, with `read`, `write` and `web`. Keep the admin key to yourself.',
-  },
-  {
-    title: 'Connect Claude to both',
-    body: `Add ${N} with one command in Claude Code, or as a custom connector in claude.ai. Add your CRM's own connector next to it. Then paste the ICP prompt, and Monday can start.`,
-  },
-];
-const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
-  --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`;
 ---
 
 <BaseLayout>
   <PageHero
-    title="Founder-led sales with an AI agent and your own CRM"
-    lead={`Founder-led sales tends to lose to shipping. Let Claude find new companies with ${N}, score them and put the best in the CRM you already use. You keep the two things that close deals: your judgment and your conversations.`}
+    title="Founder-led sales with an AI agent"
+    lead={`This is a weekly routine for founders who do their own sales. Your agent finds, scores and watches companies with ${N}, and you pick the ones to contact. Each step has a prompt to copy.`}
   >
     <WaitlistButton />
-    <Button href="#routine" variant="secondary">See the weekly routine</Button>
-    <WeekPlan
-      slot="aside"
-      days={week}
-      caption="The dashed line is your monitors. They run all week, with or without an open session. The times are suggestions."
-    />
+    <Button href="/get-started/" variant="secondary">See how to get started</Button>
+    <Terminal slot="aside" lines={session} title="Claude" />
   </PageHero>
 
+  <Section tone="light" title="Start with your ideal customer">
+    <div class="step">
+      <p>
+        Describe who you sell to. Your agent saves it as an ideal customer profile (ICP), and {N} scores every company against it.
+      </p>
+      <Prompt text={profilePrompt} />
+    </div>
+  </Section>
+
+  <Section tone="muted" title="The weekly routine">
+    <ol class="m-0 grid list-none gap-12 p-0" role="list">
+      {
+        routine.map((item) => (
+          <li class="step">
+            <div class="grid content-start gap-2">
+              <h3 class="h3">{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+            <Prompt text={item.prompt} />
+          </li>
+        ))
+      }
+    </ol>
+    {toolNote && <p class="fine-print mt-10">{toolNote}</p>}
+  </Section>
+
   <Section tone="light">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+    <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
       <div class="grid content-start gap-6">
-        <div class="section-head mb-0">
-          <h2 id="icp-title" class="h2">Say who you sell to, once</h2>
-          <p class="lead">
-            Describe your best customers in plain words. Claude turns them into an ICP profile with
-            <code class="text-[0.9em] text-fg">save_icp_profile</code>.
-          </p>
-        </div>
-        <Prompt text={icpPrompt} />
-        <p class="text-body">
-          From then on, <code class="text-[0.9em] text-fg">evaluate_icp</code> gives every company a score from 0 to 100, a tier from A to
-          D and the reason behind each part. When too little is known, it says
-          <code class="text-[0.9em] text-fg">insufficient_data</code> instead of guessing. It is plain arithmetic, so the same facts
-          always give the same score.
+        <h2 class="h2">What you do yourself</h2>
+        <FactList
+          items={[
+            { text: 'Choosing which companies to contact' },
+            { text: `Editing and sending every message, because ${N} doesn't send emails` },
+            { text: 'Calls and meetings' },
+            { text: 'Setting the price, the deal stage and the close date' },
+          ]}
+        />
+      </div>
+      <div class="grid content-start gap-6">
+        <h2 class="h2">Set it up</h2>
+        <p>
+          An API key comes with your beta invite. Connect {N} and your CRM to the same agent, then paste the prompt for your ideal
+          customer.
+        </p>
+        <p>
+          <a class="link-arrow" href="/get-started/">Follow the setup steps&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
-      <ScoreCard name="Example Pay" meta="Payments software, Denmark" score={97} tier="A" parts={parts} others={others} />
     </div>
   </Section>
 
-  <Section id="routine" tone="muted">
-    <div class="section-head">
-      <h2 id="routine-title" class="h2">
-        One week of <span class="whitespace-nowrap">founder-led sales,</span> prompt by prompt
-      </h2>
-      <p class="lead">
-        Paste the prompts as they are, then make them yours. {N} also comes with prompts of its own, which show up in Claude Code as
-        slash commands.
-      </p>
-    </div>
-    <Routine items={routine} />
-  </Section>
-
-  <Section tone="dark" glow title="Tuesday, before the first coffee is gone">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
-      <Terminal lines={session} title="claude code" />
-      <FeatureList items={notes} cols={1} />
-    </div>
-  </Section>
-
-  <Section
-    tone="light"
-    title="What you hand over, and what stays yours"
-    lead={`Claude does the thinking, ${N} works the web and your CRM keeps the leads. None of them talks to your buyers.`}
-  >
-    <SplitList
-      left={{
-        title: `Claude and ${N}`,
-        icon: 'check',
-        items: [
-                    'Check who is already in your CRM',
-          'Search, scrape and read the web for new companies',
-          'Score the fit and show the reasons',
-          'Watch companies while you are heads down',
-          'Put companies, people and tasks in your CRM, after you approve',
-        ],
-      }}
-      right={{
-        title: 'You',
-        icon: 'user',
-        items: [
-          'Decide what a good customer looks like',
-          'Pick the five that get your week',
-          'Edit and send every message',
-          'Have every conversation',
-          'Set the price, the stage and the promise',
-        ],
-      }}
-    />
-    {/* STATUS: the second paragraph names what this routine is waiting for. */}
-    <Callout title="Worth knowing before you start" class="mt-6">
-      <p>
-        {N} does not send anything: writing to people stays with you. LinkedIn is blocked, so people come from public team, press and
-        news pages. {N} never touches your CRM and does not keep your leads. <a href="/integrations/crm/">See how it works with your CRM</a>.
-      </p>
-      <p>
-        {SITE.stage}. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">find_companies</code>,
-        <code class="text-[0.9em] text-fg">find_emails</code>, <code class="text-[0.9em] text-fg">watch_companies</code> and job-board
-        monitors, is still being finished.
-      </p>
-    </Callout>
-  </Section>
-
-  <Section tone="muted" title="What it takes to start">
-    <Steps steps={setup} variant="horizontal" />
-    <div class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
-      <div class="grid gap-4">
-        <CodeBlock code={connect} title="step 3, in Claude Code" />
-        <p class="text-[0.875rem] leading-relaxed text-muted">
-          <code class="text-fg">$MCP_URL</code> is the MCP address you get with your key.
-          <code class="text-fg">{`$${ENV_PREFIX}_API_KEY`}</code> is the key you made for Claude.
-        </p>
-      </div>
-      <ul class="m-0 grid list-none gap-3 p-0" role="list">
-        <li><a class="link-arrow" href="/get-started/">Get started, step by step&nbsp;<Icon name="arrow-right" size={16} /></a></li>
-        <li><a class="link-arrow" href="/integrations/claude-code/">Read the Claude Code guide&nbsp;<Icon name="arrow-right" size={16} /></a></li>
-        <li>
-          <a class="link-arrow" href="/blog/source-b2b-leads-with-claude/">Read the sourcing loop in detail&nbsp;<Icon name="arrow-right" size={16} /></a>
-        </li>
-      </ul>
-    </div>
-  </Section>
-
-  <Section tone="light" spacing="tight">
+  <Section tone="muted" spacing="tight">
     <RelatedLinks paths={['/use-cases/', '/integrations/crm/', '/features/lead-sourcing/', '/features/signal-monitoring/']} />
   </Section>
 
   <CTABand />
 </BaseLayout>
+
+<style>
+  /* The text of a step next to its prompt on wide screens, above it on small ones. */
+  .step {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .step {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 4rem;
+    }
+  }
+</style>

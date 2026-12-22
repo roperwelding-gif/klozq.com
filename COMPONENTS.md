@@ -345,14 +345,14 @@ A boxed aside.
 
 ### CodeBlock
 
-Highlighted code (Astro `<Code>`, themed by CSS variables) with a language label and a copy button that appears only where the Clipboard API works.
+Highlighted code (Astro `<Code>`, themed by CSS variables) with a file name or language and a copy button that appears only where the Clipboard API works.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `code` | `string` | required | Trimmed before rendering |
 | `lang` | `string` | `'bash'` | Shiki id: `bash`, `json`, `ts`, `http`, `yaml`, `python`, `text` |
 | `label` | `string` | readable name of `lang` | |
-| `title` | `string` | none | File name or context before the label |
+| `title` | `string` | none | File name or context. It takes the place of the language, or stands before a `label` |
 | `copy` | `boolean` | `true` | `false` for output that nobody pastes |
 | `wrap` | `boolean` | `false` | Wrap long lines instead of scrolling. For prose such as system prompts, not for code |
 | `class` | `string` | none | |
@@ -393,19 +393,6 @@ An illustrative terminal or agent session, always labelled "Example". Lines are 
 
 Sessions must be believable and match the real tools and limits in `src/data/tools.ts`. The terminal keeps its dark colors on light and muted sections, so it can sit in any tone.
 
-### ArchitectureDiagram
-
-The service at a glance, in plain HTML (reflows on phones, reads in order): the reader's agents and CRM, MCP or REST, klozq on AWS (API Gateway, API Lambda, DynamoDB, S3, SQS, scheduled workers, the 10-minute monitor schedule, one tenant per customer), the public web. Used on `/how-it-works/` only.
-
-| Prop | Type | Default |
-|---|---|---|
-| `caption` | `string` | "A simplified view. klozq takes care of everything in the middle. Your agent and your CRM stay yours." |
-| `class` | `string` | none |
-
-```astro
-<ArchitectureDiagram />
-```
-
 ## Tools
 
 ### ToolChip
@@ -424,7 +411,7 @@ A tool name as a chip linking to its row in the tool reference (`/tools/#<name>`
 
 ### ToolTable
 
-The tool reference table from `src/data/tools.ts`: name, purpose, scopes and hints. Each row has `id=<tool name>`, which is what ToolChip links land on. Tools listed in `src/data/status.ts` carry a "Still being finished" mark. Columns keep the same widths from one group to the next; rows stack into blocks on phones.
+The tool reference table from `src/data/tools.ts`: name, purpose, scopes and hints. Each row has `id=<tool name>`, which is what ToolChip links land on. Tools listed in `src/data/status.ts` carry a "Not ready yet" mark. Columns keep the same widths from one group to the next; rows stack into blocks on phones.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -534,7 +521,7 @@ The waitlist form: one field, the email address, and a honeypot. Client-side val
 ## Site chrome (used by the layouts)
 
 - **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Blog, FAQ), the waitlist button (not on `/beta/` and `/thanks/`), active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the panel lists the menus as collapsed groups, one open at a time, with the waitlist button fixed at the bottom. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer** (`route`): one white card on the light background: brand and one-liner, the Product and Company columns, the waitlist button with two lines from `BETA` (only on pages without a closing band: `/beta/`, `/bot/` and the 404 page), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Footer** (`route`): one white card on the light background: brand and one-liner, the Product and Company columns, the waitlist button with two lines from `BETA` (only on pages without a closing band: `/beta/`, `/privacy/`, `/terms/`, `/bot/` and the 404 page), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -542,7 +529,7 @@ The waitlist form: one field, the email address, and a honeypot. Client-side val
 
 Each folder belongs to one group of pages. Use a component from another folder when it fits, and move it up to `src/components/` once three groups share it. The comment and the `Props` at the top of each file are the reference; these tables say what is there.
 
-**Pick a table.** Six of them grew side by side, one per group. They look alike and all stack into labelled blocks on phones. For a new page:
+**Pick a table.** Five of them grew side by side, one per group. They look alike and all stack into labelled blocks on phones. For a new page:
 
 | You need | Use |
 |---|---|
@@ -552,17 +539,15 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | A table inside a blog post | `blog/DataTable` |
 | The tool reference | `ToolTable` |
 
-`core/SpecTable` and `company/DataTable` serve `/get-started/` and `/privacy/`. Do not add new uses.
+`core/SpecTable` serves `/tools/` only. Do not add new uses.
 
-**`core/`: how it works, get started, security**
+**`core/`: how it works, get started, tools**
 
 | Component | What it is for |
 |---|---|
 | `JumpLinks` | "On this page" links in the `meta` slot of a `PageHero` |
-| `GuideStep` | One numbered step of the get-started guide, with free content and optional tool chips |
-| `SpecTable` | The get-started tables |
-| `LoopLanes`, `RoleSplit` | The three parties (the agent, klozq and the reader's CRM), step by step or at a glance |
-| `AccessKit` | What comes with an invite: two addresses and a first API key (hero of `/get-started/`) |
+| `GuideStep` | One numbered step of the get-started guide |
+| `SpecTable` | The key and scope tables on `/tools/` |
 
 **`features/`: the feature pages**
 
@@ -570,11 +555,9 @@ Each folder belongs to one group of pages. Use a component from another folder w
 |---|---|
 | `ExampleCard` | The frame around invented data. It always carries the "Example" badge; build new illustrations on it |
 | `DataTable`, `SpecGrid` | Reference table with ToolChips (`compact` puts the cells of a row side by side on phones, without labels); short term and definition pairs |
-| `CallPanels`, `EvidenceList` | Steps in order, with the tools or the CRM that do them; a shortlist with reasons and evidence |
-| `ScoreCard`, `SignalInbox`, `Battlecard`, `IncumbentMatches`, `CompanyCard` | One illustration each: ICP score, signals, battlecard, competitors in use, one company through the five jobs |
-| `JobRows` | The five jobs on `/features/`. What they are built on, live web intelligence, is not a row: it has a section above them |
+| `ScoreCard`, `Battlecard` | One example each: a fit score, a battlecard |
 
-**`integrations/`: the guides and the tool reference**
+**`integrations/`: the guides**
 
 | Component | What it is for |
 |---|---|
@@ -583,34 +566,30 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `CompareTable` | Comparison and reference tables |
 | `Fixes` | Troubleshooting: what you see, and what to do |
 | `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector |
-| `ConnectMap`, `KeyMeters`, `ToolDirectory` | The ways to connect, what each key preset can see, the tool groups |
 
-**`usecases/`: the use-case pages, also used on home, get started and security**
+**`usecases/`: the use-case pages, also used elsewhere**
 
 | Component | What it is for |
 |---|---|
 | `SpecTable` | The default table |
-| `FactList`, `CheckList`, `SplitList` | Facts with hairlines; numbered checks; two short lists side by side |
+| `FactList`, `SplitList` | Facts with hairlines; two short lists side by side |
 | `Prompt` | A prompt to copy (in a post, use `blog/Prompt`) |
-| `RequestPath`, `TenantLanes`, `WeekPlan`, `Routine`, `ScoreCard`, `EvidenceCard` | One illustration each: a request, tenants and keys, a week, prompts by day, ICP scores, what a lead carries into the CRM |
 
 **`blog/`: posts and the index**
 
 | Component | What it is for |
 |---|---|
-| `Toc` | "On this page"; give each `h2` the matching `id` |
 | `Prompt`, `DataTable` | A prompt to copy; a table that may be wider than the text |
-| `FetchPath`, `SignalStacks`, `MessagePair` | One figure each |
+| `MessagePair` | A message before and after, side by side |
 | `PostCard` | A post on `/blog/` |
 
-**`company/`: FAQ, about, the beta waitlist, legal**
+**`company/`: FAQ, about, legal**
 
 | Component | What it is for |
 |---|---|
 | `NumberedRows` | Numbered clauses or rules: heading on the left, text on the right |
-| `PairList` | Two lists that belong together (`usecases/SplitList` does the same job) |
-| `FaqTopic`, `FactSheet` | One topic on `/faq/`; short answers in its hero |
-| `ContentsNav`, `DataTable` | Contents and table of `/privacy/` |
+| `FaqTopic` | One topic on `/faq/` |
+| `ContentsNav` | "On this page" on `/privacy/` |
 
 ## Data modules
 
@@ -620,7 +599,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
-| `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor`, `toolsByScopeSet` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
+| `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
 | `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
 | `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
 

@@ -6,58 +6,34 @@
 // that writing to us moves anyone up the list: it does not.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { LEGAL, SITE } from '~/data/site';
-import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 
-// The three questions are already in the email, so there is only filling in to do.
+// The three questions are already in the email.
 const questions = ['My agent: ', 'My CRM: ', 'What it should do first: '].join('\r\n');
-const tellUs = `mailto:${LEGAL.email}?subject=${encodeURIComponent(`${N} beta: my agent`)}&body=${encodeURIComponent(questions)}`;
-
-const prepare: FeatureItem[] = [
-  {
-    icon: 'agent',
-    title: 'Pick the agent to connect first',
-    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
-  },
-  {
-    icon: 'database',
-    title: 'Connect your CRM to that agent',
-    body: 'Claude has connectors for the well-known CRMs. Then your agent can check who is already in there, and add the new ones.',
-  },
-  {
-    icon: 'target',
-    title: 'Describe your ideal customer',
-    body: 'Industries, company size, regions and roles. Your agent turns a few lines into a scoring profile with `save_icp_profile`.',
-  },
-];
+const tellUs = `mailto:${LEGAL.email}?subject=${encodeURIComponent(`${N} beta`)}&body=${encodeURIComponent(questions)}`;
 ---
 
 <BaseLayout route="/thanks/">
   <PageHero
     title="You're on the waitlist"
-    lead="This page is your confirmation. When more spots open, we'll invite you by email. We cannot promise a spot or a date, and there is no newsletter."
+    lead="We'll invite you by email when more spots open. We can't promise a spot or a date. You won't get a confirmation email."
   />
+
   <Section
     tone="light"
     spacing="tight"
-    title="Want to tell us more?"
-    lead={`Which agent do you use, which CRM, and what should it do first? A few words are plenty. The people who build ${N} read them.`}
+    title="Tell us more"
+    lead="If you like, write to us about your agent, your CRM and what you want to do first. You're on the waitlist either way."
   >
-    <div class="grid justify-items-start gap-4">
-      <Button href={tellUs} iconStart="mail">Tell us by email</Button>
-      <p class="text-[0.875rem] text-muted">Only if you like. You are on the waitlist either way.</p>
-    </div>
+    <Button href={tellUs} iconStart="mail">Write to {LEGAL.email}</Button>
   </Section>
-  <Section tone="muted" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make your first hour easier.">
-    <FeatureList items={prepare} cols={3} />
-  </Section>
-  <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/how-it-works/', '/get-started/', '/integrations/crm/', '/security/']} />
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/how-it-works/', '/get-started/', '/integrations/crm/']} />
   </Section>
 </BaseLayout>

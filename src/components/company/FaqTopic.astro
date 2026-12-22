@@ -1,51 +1,29 @@
 ---
-// One topic on /faq/: heading, a line and a link to the page with the detail
-// on the left, the questions on the right. The page emits one FAQPage for all
-// topics together (faqPage() in src/lib/schema.ts), so the FAQ component runs
-// without `schema` here.
+// One topic on /faq/: the heading on the left, the questions on the right. The
+// page emits one FAQPage for all topics together (faqPage() in
+// src/lib/schema.ts), so the FAQ component runs without `schema` here.
 import FAQ from '~/components/FAQ.astro';
-import Icon from '~/components/Icon.astro';
 import type { FAQItem } from '~/lib/types';
 import './rich-copy.css';
 
 interface Props {
-  /** Anchor id: the target of the topic links in the hero. */
+  /** Anchor id of the topic. */
   id: string;
   title: string;
-  lead: string;
-  /** The page that covers this topic in full. */
-  link: { href: string; label: string };
   items: FAQItem[];
   tone?: 'light' | 'muted';
   /** Index of a question to render open. */
   open?: number;
 }
 
-const { id, title, lead, link, items, tone = 'light', open } = Astro.props;
+const { id, title, items, tone = 'light', open } = Astro.props;
 // Literal class names, so Tailwind's content scan keeps them in the CSS.
 const TONES = { light: 'tone-light', muted: 'tone-muted' } as const;
 ---
 
 <section id={id} class:list={[TONES[tone], 'section-tight']} aria-labelledby={`${id}-title`}>
-  <div class="wrap grid gap-7 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
-    <div class="topic grid content-start gap-3">
-      <h2 id={`${id}-title`} class="h2">{title}</h2>
-      <p class="max-w-prose text-body">{lead}</p>
-      <p class="pt-1">
-        <a href={link.href} class="link-arrow">{link.label}&nbsp;<Icon name="arrow-right" size={16} /></a>
-      </p>
-    </div>
+  <div class="wrap grid gap-6 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-16">
+    <h2 id={`${id}-title`} class="h2">{title}</h2>
     <FAQ items={items} open={open} class="rich-copy" />
   </div>
 </section>
-
-<style>
-  /* Keep the topic in view while a long answer is open beside it. */
-  @media (min-width: 1024px) {
-    .topic {
-      position: sticky;
-      top: calc(var(--header-h) + 2rem);
-      align-self: start;
-    }
-  }
-</style>

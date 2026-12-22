@@ -2,94 +2,63 @@
 // Privacy policy for this website. Primary keyword: "klozq privacy policy"
 // (src/data/seo/company.ts).
 //
-// It must match what the code does. Change it in the same commit when any of
-// these change: the fields or fixed values in src/components/WaitlistForm.astro
-// and src/scripts/waitlist.ts, the form service, the host, or analytics
-// (src/scripts/consent.ts, src/components/CookieConsent.astro, the tags in
-// Google Tag Manager and the settings in Google Analytics: README "Analytics").
-//
-// Who "we" are comes from LEGAL in src/data/site.ts. Only the owner can fill
-// that in; until then the page names nobody.
-//
-// The policy covers the website. klozq itself is a hosted service. It does not
-// store the leads it finds; the little it keeps sits in klozq's AWS account. The
-// section "service" says both, and says that the people who run it can
-// technically reach what is kept. Keep these statements in step with
-// /security/#data and /security/#companies. /terms/ covers the beta, but the owner has published no data
-// processing agreement and no other contract about that data, so never point to
-// one. When they exist, link them there.
+// What has to follow reality, in the same commit:
+// - The waitlist form: src/components/WaitlistForm.astro, src/scripts/waitlist.ts
+//   and the form service.
+// - The host.
+// - Cookies and analytics: src/scripts/consent.ts, src/components/CookieConsent.astro,
+//   the tags in Google Tag Manager and the settings in Google Analytics
+//   (README, "Analytics").
+// - Who "we" are and the legal basis: LEGAL in src/data/site.ts. Only the owner
+//   can fill that in. Until then the page names nobody.
+// - The section "service": the same as /security/#data and
+//   /security/#companies. The policy itself covers the website only.
+// The owner has published no data processing agreement and no other contract
+// about data in the service, so never point to one. Link them in "service" once
+// they exist.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import ContentsNav from '~/components/company/ContentsNav.astro';
-import CTABand from '~/components/CTABand.astro';
-import DataTable from '~/components/company/DataTable.astro';
 import PageHero from '~/components/PageHero.astro';
 import Prose from '~/components/Prose.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
 
 const N = SITE.name;
 const updated = getSEO('/privacy/').updated!;
 const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${updated}T00:00:00Z`),
 );
-
-const columns = ['What', 'Why', 'Who handles it', 'How long'];
-const rows = [
-  [
-    'The email address you type into the waitlist form',
-    'To invite you to the beta, and to write to you about it',
-    'We do, through Web3Forms, which emails it to our inbox',
-    'Until you ask us to take you off the list, or until the beta is over and we no longer need the list. Web3Forms keeps a copy for up to three years. Ask us, and we delete ours and ask them to delete theirs',
-  ],
-  [
-    'Technical details that travel with the form, such as your IP address, browser and the time',
-    'To deliver the form and filter out spam',
-    'Web3Forms and the spam filters it uses',
-    'As long as the copy Web3Forms keeps',
-  ],
-  [
-    'The request your browser makes for each page: IP address, page address and browser type',
-    'To send you the page and keep the site safe from abuse',
-    'Render, the company that hosts this site',
-    'Render decides. It gives us no visitor logs for this site',
-  ],
-  [
-    'Only if you accept cookies: the pages you open, what you do there, how you found us, your browser and device, and roughly where you are',
-    'To see which pages people read, so that we can make them better',
-    'Google, through Google Tag Manager and Google Analytics',
-    'The cookies: up to two years after your last visit. Details of visits: up to 14 months after it. Totals: longer',
-  ],
-];
+const toolNote = stillBeingFinished('Opening pages in a browser, crawling and the email lookup are', [
+  'scrape_page',
+  'map_site',
+  'crawl_site',
+  'get_crawl',
+  'find_emails',
+]);
 
 const contents = [
-  { id: 'form', label: 'What the form sends' },
-  { id: 'use', label: 'What we use it for' },
-  { id: 'who', label: 'Who else handles it' },
-  { id: 'cookies', label: 'Cookies and analytics' },
-  { id: 'time', label: 'How long we keep it' },
-  { id: 'rights', label: 'Your choices and rights' },
-  { id: 'contact', label: 'How to reach us' },
-  { id: 'service', label: `What the ${N} service keeps` },
-  { id: 'changes', label: 'Changes to this policy' },
+  { id: 'form', label: 'The form' },
+  { id: 'use', label: 'How we use it' },
+  { id: 'who', label: 'Who handles it' },
+  { id: 'cookies', label: 'Cookies' },
+  { id: 'time', label: 'How long' },
+  { id: 'rights', label: 'Your rights' },
+  { id: 'contact', label: 'Contact' },
+  { id: 'service', label: `The ${N} service` },
+  { id: 'changes', label: 'Changes' },
 ];
 ---
 
 <BaseLayout>
   <PageHero
-    title={`${N} privacy policy, in plain words`}
-    lead="This policy covers the website. You can read every page here without telling us who you are. The site collects the email address you send us in the waitlist form and, only if you accept cookies, which pages you read."
+    title={`${N} privacy policy`}
+    lead="This policy covers the website. You can read every page without saying who you are. We collect your email address if you join the waitlist. If you accept cookies, we also record which pages you read."
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
-
-  <Section tone="muted" title="What this website handles, at a glance" lead="Four kinds of data, and where each one goes.">
-    <DataTable caption="Data this website handles, why, who handles it and for how long" columns={columns} rows={rows} />
-    <p class="mt-6 max-w-prose text-body">
-      The {N} service is a different matter, so it is not in this table. In short: the companies, people and emails it finds go to your agent and are not stored. Read <a href="#service">what the service keeps and who can reach it</a>.
-    </p>
-  </Section>
 
   <Section tone="light">
     <div class="grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-20">
@@ -98,90 +67,85 @@ const contents = [
         <Prose>
           <h2 id="form">What the form sends</h2>
           <p>
-            The form to join the waitlist is on the <a href="/beta/">beta page</a> and at the end of most other pages. Nothing you type leaves your browser until you press "Join the waitlist". Then your browser sends the following to Web3Forms, over an encrypted connection:
+            The waitlist form is on the <a href="/beta/">beta page</a> and at the end of most other pages. What you type stays in your browser until you press "Join the waitlist". Then it sends this to Web3Forms over an encrypted connection:
           </p>
           <ul>
             <li>your email address</li>
-            <li>three fixed values that are the same for everyone: the key that identifies our form, a subject line and "{N}" as the sender name</li>
+            <li>three values that are the same for everyone: the key of our form, a subject line and "{N}" as the sender name</li>
           </ul>
           <p>
-            As with any web request, your browser also passes on technical details, such as your IP address, browser type and the address of this site. Web3Forms may store those with your email address, along with the time you sent it.
+            Your browser also passes on technical details, such as your IP address, browser type and the address of this site. Web3Forms may store those with your email address and the time you sent it.
           </p>
-          <p>A hidden checkbox helps us spot bots. If it is ticked, the form sends nothing.</p>
+          <p>A hidden checkbox helps us spot bots. If it's ticked, the form sends nothing.</p>
 
-          <h2 id="use">What we use it for</h2>
+          <h2 id="use">What we use your data for</h2>
           <p>
-            One thing: the beta. We use your email address to invite you and to write to you about the beta, and for nothing else. We do not add you to a newsletter, sell your address or use it for advertising.
+            We use your email address to invite you to the beta and to write to you about it, and for nothing else. We don't add you to a newsletter, sell your address or use it for advertising. The technical details are used to deliver the form and filter out spam.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
-          <p>Sending the form is your choice. Every page works without it.</p>
+          <p>Sending the form is your choice.</p>
 
-          <h2 id="who">Who else handles it</h2>
-          <p>Three companies do work for this website:</p>
+          <h2 id="who">Who else handles your data</h2>
+          <p>Three companies work for this website:</p>
           <ul>
             <li>
-              <strong>Web3Forms</strong> receives the form and emails it to our inbox. It may check your IP address and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
+              <strong>Web3Forms</strong> receives the form and emails it to our inbox. It may check your IP and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
             </li>
             <li>
-              <strong>Render</strong> hosts the site. Its servers need your IP address and the address of the page to send that page to you. Read the <a href="https://render.com/privacy">Render privacy policy</a>.
+              <strong>Render</strong> hosts the site. It gets your IP address, the page address and your browser type, to send you the page and protect the site from abuse. Render decides how long it keeps them and gives us no visitor logs. Read the <a href="https://render.com/privacy">Render privacy policy</a>.
             </li>
-            <li>
-              <strong>Google</strong> counts visits, and only if you accept cookies. The next section says what it gets then.
-            </li>
+            <li><strong>Google</strong> counts visits, but only if you accept cookies.</li>
           </ul>
           <p>
-            Your email address then sits in our email inbox, so our email provider stores it for us. These companies may process data in countries other than yours.
+            Our email provider stores what arrives in our inbox, including your email address. These companies may process data in countries other than yours.
           </p>
 
           <h2 id="cookies">Cookies and analytics</h2>
           <p>
-            The site asks first. Until you press "Accept", it loads nothing from Google and sets no cookies. If you press "No thanks", it stays that way. Everything on the site works the same.
+            The site loads nothing from Google and sets no cookies until you press "Accept". If you press "No thanks", everything works the same.
           </p>
           <p>
-            If you accept, your browser loads Google Tag Manager and Google Analytics from Google. They show us which pages people read and how they found us:
+            If you accept, your browser loads Google Tag Manager and Google Analytics. They count visits and show us which pages people read and how they found us, so we can improve the site. We use them only with your consent, and not for ads.
           </p>
           <ul>
             <li>
-              <strong>What Google gets.</strong> The pages you open, what you do there (such as scrolling down, or clicking a link to another site), the page you came from, your browser, device and language, and your IP address. From the IP address it works out roughly where you are.
+              <strong>What Google gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are. It doesn't get what you type into the waitlist form.
             </li>
             <li>
-              <strong>The cookies.</strong> Their names start with <code>_ga</code>. They hold a random number, so that two visits with the same browser count as one visitor, and they keep track of the visit you are on. They last up to two years after your last visit.
+              <strong>The cookies.</strong> Their names start with <code>_ga</code>. They hold a random number that shows which visits come from the same browser, and they keep track of your current visit. They last up to two years after your last visit.
             </li>
             <li>
-              <strong>How long.</strong> Google keeps the details of your visits for up to 14 months after the last one. Totals, such as the number of visits to a page, stay longer.
+              <strong>How long.</strong> Google keeps the details of your visits for up to 14 months after the last one. Totals, such as visits per page, stay longer.
             </li>
             <li>
-              <strong>Where.</strong> Google may process the data in countries other than yours, such as the United States. It explains the rules it follows for that on <a href="https://policies.google.com/privacy/frameworks">its page about data transfers</a>. Read also <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a> and the <a href="https://policies.google.com/privacy">Google privacy policy</a>.
+              <strong>Where.</strong> Google may process the data in other countries, such as the United States. Read its <a href="https://policies.google.com/privacy/frameworks">rules for data transfers</a>, <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites like this</a> and the <a href="https://policies.google.com/privacy">Google privacy policy</a>.
             </li>
           </ul>
-          <p>We use this to count visits, not for ads, and only with your consent. What you type into the waitlist form does not go to Google.</p>
           <p>
-            <strong>To change your answer</strong>, press "Cookie settings" at the bottom of any page. If you then choose "No thanks", we delete the cookies and stop counting. The visits we counted before that stay until the times above are over. If you want those deleted too, read <a href="#rights">Your choices and rights</a> before you press "No thanks".
+            You can change your answer at any time with "Cookie settings" at the bottom of every page. If you choose "No thanks", we delete the cookies and stop counting. Visits already counted stay for the times above. To have those deleted too, read <a href="#rights">Your choices and rights</a> before you turn cookies off.
           </p>
           <p>
-            Your answer stays in your browser's storage and does not come to us. We ask again after six months. Fonts, images and everything else on the site come from this site, not from other companies.
+            Your answer stays in your browser and doesn't come to us. We ask again after six months. The site loads nothing else from other companies, such as fonts or images.
           </p>
 
-          <h2 id="time">How long we keep it</h2>
+          <h2 id="time">How long we keep your data</h2>
           <p>
-            We keep your email address until you ask us to take you off the list, or until the beta is over and we no longer need the list. Then we delete it. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough to get off the list.
+            We keep your email address until you ask us to take you off the list. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough. We also delete it when the beta is over and we no longer need the list.
           </p>
           <p>
-            Web3Forms keeps a copy of its own. Its policy says for up to three years, unless it is deleted sooner. When you ask us to take you off the list, we ask Web3Forms to delete that copy too.
+            Web3Forms keeps its own copy, with the technical details. Its policy says for up to three years. When you leave the list, we ask Web3Forms to delete that copy too.
           </p>
-          <p>For visits, if you accept cookies, the times are under <a href="#cookies">Cookies and analytics</a>.</p>
 
           <h2 id="rights">Your choices and rights</h2>
           <p>You can ask us to:</p>
           <ul>
-            <li>tell you what we hold about you, and send you a copy</li>
+            <li>tell you what we hold about you and send you a copy</li>
             <li>correct it</li>
             <li>delete it and take you off the list</li>
-            <li>stop using it while we look into a concern you have</li>
+            <li>stop using it while we look into a concern of yours</li>
           </ul>
-          <p>You can also take back a yes to cookies at any time, with "Cookie settings" at the bottom of any page.</p>
           <p>
-            The visits we count do not carry your name or email address, so we cannot find yours by those. To have them deleted, send us the value of the cookie called <code>_ga</code> from your browser, before you turn cookies off. With it we can find the details of your visits in Google Analytics and delete them. Totals stay.
+            The visits we count don't carry your name or email address. To have yours deleted, send us the value of the <code>_ga</code> cookie in your browser before you turn cookies off. On a computer, you'll find it in your browser's developer tools, under Cookies. With that value we can find your visits in Google Analytics and delete the details. Totals stay.
           </p>
           <p>
             Depending on where you live, the law may give you these rights and others, such as the right to complain to your data protection authority.
@@ -198,48 +162,46 @@ const contents = [
             )
           }
           <p>
-            For anything about your data, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Give the email address you joined with, so we can find it. We may write to that address to check that it is really you.
+            For anything about your data, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> and give the email address you joined with. We may write to that address to check that it's you.
           </p>
           <p>
-            If you email us, your message sits in our mailbox, so our email provider stores it for us. We use it to answer you, or for the beta if that is what you write about, and for nothing else. Ask us, and we delete it.
+            If you email us, we use your message only to answer you, or for the beta if you write about that. We delete it if you ask us to.
           </p>
 
           <h2 id="service">What the {N} service keeps</h2>
           <p>
-            This policy covers the website only. It does not cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to the beta, but there is no separate policy or agreement about its data. So here is how it works, in plain words.
+            This policy doesn't cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to the beta, but there is no separate policy or agreement about its data.
           </p>
           <ul>
             <li>
-              <strong>What it does not keep.</strong> The companies, people and email addresses it finds, the scores, and the lists of who to leave out. They go to your agent. {N} never connects to your CRM.
+              <strong>Not kept.</strong> The companies, people, email addresses and scores it gives your agent, and the lists of who to leave out. {N} never connects to your CRM.
             </li>
             <li>
-              <strong>What it keeps.</strong> Your ICP profiles, your monitors, signals for 90 days, copies of the pages it read for 30 days, and your API keys as hashes. If a page names people, its copy does too, until it is deleted. So can a signal about a change on that page, and the last version of a page you monitor. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
+              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors and a fingerprint of each API key, signals for 90 days and page copies for 30 days. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. You get a separate workspace there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
+              <strong>Who can reach it.</strong> {N} keeps the data in its own AWS account. You get a separate workspace, and an API key reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
             </li>
             <li>
-              <strong>What the request logs hold.</strong> The method, the route, the status and the ids of the key and the workspace, for 30 days. Not the content of requests and answers, API keys, email addresses or page text.
+              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key and workspace. They don't hold request or answer content, API keys, email addresses or page text.
             </li>
             <li>
-              <strong>Who decides.</strong> You do. If your agents collect details about people, you need a lawful reason for it, and you are responsible for following the law that applies to you.
+              <strong>Your responsibility.</strong> You decide what your agents collect about people. You need a lawful reason and are responsible for following the law that applies to you.
             </li>
           </ul>
           <p>Four other companies do part of the work:</p>
-          {/* STATUS: find_emails, scraping in a browser and crawling are not finished; the last sentence under the list says so. */}
           <ul>
             <li><strong>Amazon Web Services</strong> hosts the service.</li>
-            <li><strong>Brave Search</strong> gets the search queries, while {N}'s own search is switched on.</li>
+            <li><strong>Brave Search</strong> gets the search queries when {N} searches the web.</li>
             <li>
-              <strong>Findymail</strong> gets a person's name and their company's domain, or the address to check, when your agent looks up or checks a work email.
+              <strong>Findymail</strong> gets a person's name and company domain, or an address to check, when your agent looks up or checks a work email.
             </li>
             <li>
-              <strong>Firecrawl</strong>, a company in the United States, gets the address and the options when your agent scrapes, maps or crawls, or when a page has to be opened in a browser. It loads the page, sends the content back and keeps a record that can include that content.
+              <strong>Firecrawl</strong>, a company in the United States, scrapes, maps and crawls websites and opens pages in a browser. It gets the address and options, and keeps a record that can include the content.
             </li>
           </ul>
-          <p>
-            The email lookup, scraping in a browser and crawling are still being finished. Your agent and your CRM are your own, so what they do with your data is between you and their makers.
-          </p>
+          <p>What your agent and your CRM do with your data is between you and their makers.</p>
+          {toolNote && <p class="fine-print">{toolNote}</p>}
 
           <h2 id="changes">Changes to this policy</h2>
           <p>When this policy changes, the date at the top changes with it.</p>
@@ -249,10 +211,8 @@ const contents = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/terms/', '/security/', '/faq/', '/about/']} />
+    <RelatedLinks paths={['/terms/', '/security/', '/faq/']} />
   </Section>
-
-  <CTABand />
 </BaseLayout>
 
 <style>

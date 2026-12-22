@@ -13,7 +13,7 @@ interface Tab {
   code: string;
   /** Shiki language id, e.g. 'ts', 'python', 'bash'. */
   lang: string;
-  /** File name shown in the code header. */
+  /** File name shown in the code header, in place of the language. */
   title?: string;
   /** One line above the code; `backticks` become code. */
   note?: string;
@@ -54,7 +54,7 @@ const Heading = `h${headingLevel}` as 'h3' | 'h4';
       <div class="tab-panel" id={t.id} data-tab-panel>
         <Heading class="h3 tab-heading">{t.label}</Heading>
         {t.note && <p class="tab-note" set:html={rich(t.note)} />}
-        <CodeBlock code={t.code} lang={t.lang} title={t.title} />
+        <CodeBlock code={t.code} lang={t.lang} label={t.title} />
       </div>
     ))
   }

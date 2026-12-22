@@ -1,275 +1,160 @@
 ---
 // Post: which website changes are buying signals, how to watch them without
-// noise and how to act on one. Primary keyword: "buying signals"
-// (src/data/seo/blog.ts). No conversion statistics: none are known, and the
-// post says so. The monitor below is valid input for save_monitor.
+// false alarms and how to act on one. Primary keyword: "buying signals"
+// (src/data/seo/blog.ts). No conversion statistics: none are known. The kinds
+// of monitors and how they work live on /features/signal-monitoring/.
 import PostLayout from '~/layouts/PostLayout.astro';
-import Callout from '~/components/Callout.astro';
-import CodeBlock from '~/components/CodeBlock.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import MessagePair from '~/components/blog/MessagePair.astro';
-import SignalStacks from '~/components/blog/SignalStacks.astro';
-import Toc from '~/components/blog/Toc.astro';
+import Prompt from '~/components/blog/Prompt.astro';
 import { SITE } from '~/data/site';
-import { monitorStatus } from '~/data/status';
+import { stillBeingFinished } from '~/data/status';
 
 const N = SITE.name;
+const note = stillBeingFinished();
 
-const toc = [
-  { id: 'the-signals', label: 'Eight pages, and what a change on each can mean' },
-  { id: 'together', label: 'Read signals together' },
-  { id: 'without-noise', label: 'How to watch without drowning' },
-  { id: 'acting', label: 'How to act on a signal well' },
-  { id: 'limits', label: 'What signals cannot tell you' },
-  { id: 'start', label: 'Start with ten companies' },
-];
-
-const signals = [
+const pages = [
   [
     'Pricing',
-    'A new plan, a moved limit, or "contact sales" where a price used to be',
-    'They are repackaging, or moving to larger or smaller customers',
-    'Compare the old and new text. Ask what the change means for their own customers.',
+    'A new plan, a changed limit, or "contact sales" where a price used to be',
+    'They may be moving to larger or smaller customers. Compare the old and the new text, then ask what it changes for their customers.',
   ],
   [
     'Careers and job board',
     'Several roles in one team, or the first role of its kind',
-    'The budget is approved, and someone has described the problem in writing',
-    'Read the job description. It often names the tools, the goals and the pain.',
+    'The budget is probably approved. Read the job description, because it often names the tools and the goals.',
   ],
   [
     'Team and leadership',
-    'A new executive, or one who is gone',
-    'New leaders often review what they inherited, suppliers included',
-    'Let them settle in, then ask about their first priorities.',
+    'An executive who joined or left',
+    'New leaders often review their suppliers. Give them time to settle in, then ask about their first priorities.',
   ],
   [
-    'Newsroom and funding',
-    'A funding round, an acquisition or a new office',
-    'There is money with a plan attached',
-    'Skip the congratulations. Ask about the plan they announced.',
+    'Newsroom',
+    'Funding, an acquisition or a new office',
+    'They may have a budget for new projects. Ask what they plan to do first.',
   ],
   [
     'Changelog and product',
-    'A new product line, or features for bigger customers such as single sign-on',
-    'You can see who they want to sell to next',
-    'Tie your offer to those next customers, not to the current ones.',
+    'A new product line, or features for bigger customers such as single <span class="whitespace-nowrap">sign-on</span>',
+    'It shows who they may want to sell to next. Explain how you help with those customers.',
   ],
   [
     'Technology on the site',
     'A tool added or removed',
-    'A project with a budget is under way, or has just ended',
-    'If a rival of yours vanished, ask what replaced it. If one appeared, note it and wait.',
+    'A project may have started or just ended. If one of your competitors is gone, ask what replaced it.',
   ],
   [
     'Integrations and partners',
-    'A new kind of partner, or a new marketplace',
-    'It shows where they expect growth to come from',
-    'Look for a partner you share, or offer the integration that is missing.',
+    'A new kind of partner or a new marketplace',
+    'They may expect growth from there. Look for a partner you share, or offer an integration they lack.',
   ],
   [
     'Trust and security',
-    'A new page, a new certification, or a longer list of subprocessors',
-    'Larger buyers have started to ask them hard questions',
-    'If you make those reviews easier, this is your opening.',
+    'A new page, a new certification or a longer list of subprocessors',
+    'Larger buyers may be asking about security. Write to them if you make security reviews easier.',
   ],
-];
-
-const stacks = [
-  {
-    title: 'Moving up-market',
-    signals: ['Prices replaced by "contact sales"', 'First enterprise sales role', 'New trust page'],
-    reading:
-      'Longer contracts and tougher questionnaires are coming their way. If you help with either, this is the week to say so.',
-  },
-  {
-    title: 'Entering a market',
-    signals: ['New regional page', 'Local job posts', 'Press release about an office'],
-    reading: 'They need local partners, local hires and first customers. Offer what a newcomer does not have yet.',
-  },
-  {
-    title: 'Not now',
-    signals: ['Names missing from the leadership page', 'Job posts withdrawn', 'Changelog gone quiet'],
-    reading: 'Something is probably being cut or reorganized. Leave them in peace, and set a reminder for next quarter.',
-  },
-];
-
-const monitor = `{
-  "kind": "page",
-  "config": {
-    "url": "https://acme.example/pricing",
-    "selector": "main"
-  },
-  "purpose": "pricing",
-  "frequency": "daily",
-  "keywords": [
-    "enterprise",
-    "contact sales"
-  ]
-}`;
-
-const kinds = [
-  ['<code>page</code>', 'One page, or the part of it you select', 'Hourly, daily or weekly'],
-  ['<code>feed</code>', 'An RSS or Atom feed: a blog, a newsroom, a changelog', 'Hourly, daily or weekly'],
-  ['<code>jobs</code>', 'A public job board on Greenhouse, Lever, Ashby, Workable or SmartRecruiters', 'Daily or weekly'],
-  ['<code>search</code>', 'New results for a web search, such as a company name', 'Daily or weekly'],
-  ['<code>website</code>', 'Technology changes, new key pages and jumps in open roles', 'Daily or weekly'],
 ];
 ---
 
-<PostLayout slug="buying-signals-to-monitor" wordCount={1604}>
-  <p class="lead">
-    Buying signals are changes that make a company more likely to need what you sell today than it did last month. Many of
-    them appear on the company's own website, in public, before anyone fills in a form. The work is knowing which pages to
-    watch, and which changes to ignore.
-  </p>
+<PostLayout slug="buying-signals-to-monitor" wordCount={911}>
   <p>
-    One rule first: a signal is a change, not a state. "They are hiring" is a state. "They opened four sales roles in a
-    country where they had none" is a change, and it gives you something to talk about.
-  </p>
-  <p>
-    Some tools call these intent signals. That term usually means what people search for and read elsewhere, which is harder
-    to see and harder to check. This post stays with what a company publishes about itself.
+    A buying signal is a change that makes a company more likely to need what you sell. "They're hiring" says very little.
+    Opening four sales roles in a country where they had none is a signal, and it gives you something to write about.
   </p>
 
-  <Toc items={toc} />
-
-  <h2 id="the-signals">Eight pages, and what a change on each can mean</h2>
-  <p>You do not need all eight. Start with the pages closest to the problem you solve.</p>
+  <h2 id="pages">Eight pages to watch</h2>
+  <p>Start with the pages closest to the problem you solve. A change can also be a typo, so read the page before you write.</p>
   <DataTable
     wide
-    caption="Where the signals are, and a sensible next step"
-    columns={['Page', 'The change', 'What it can mean', 'What to do next']}
-    rows={signals}
+    caption="Where to look and what to do"
+    columns={['Page', 'Change', 'What to do']}
+    rows={pages}
   />
-  <p>
-    "Can mean" matters in that table. A price change may be a strategy or a typo. That is why the next step is nearly always
-    to read before you write.
-  </p>
 
-  <h2 id="together">Read signals together</h2>
-  <p>One change is a hint. Two or three that point the same way are a reason to act, or to stay away.</p>
-  <SignalStacks stacks={stacks} />
+  <h2 id="together">Signals that belong together</h2>
+  <p>Two or three changes in the same direction tell you more than a single one.</p>
+  <ul>
+    <li>
+      <strong>Moving to larger customers.</strong> "Contact sales" replaces the prices, the first enterprise sales role is open and
+      there's a new trust page. If you help with long contracts or security questionnaires, write to them this week.
+    </li>
+    <li>
+      <strong>Entering a new market.</strong> There's a page for the region, local job posts and a press release about an office. They
+      need local partners, staff and first customers.
+    </li>
+    <li>
+      <strong>Cutting back or reorganizing.</strong> Names are missing from the leadership page, job posts are gone and the changelog
+      has stopped. Wait and check again next quarter.
+    </li>
+  </ul>
 
-  <h2 id="without-noise">How to watch without drowning</h2>
-  <p>
-    You can check ten websites by hand. At fifty you will stop doing it, so let software watch and keep your attention for
-    the decisions. These rules hold whatever tool you use.
-  </p>
-
-  <h3>Give each monitor one job</h3>
-  <p>
-    A monitor that watches "the website" will tell you that the website changed. Point each one at a single page, and say
-    what it is there for. {N}'s page monitors take a purpose, such as pricing, leadership or careers, and label the signal with
-    it. This one checks a pricing page every day:
-  </p>
-  <CodeBlock lang="json" title="save_monitor" code={monitor} />
-  <p>
-    The selector limits the comparison to the main content, so a new menu item does not count. The keywords do not filter
-    anything here: they mark a change that mentions them as a stronger signal.
-  </p>
-
-  <h3>Match the watcher to the page</h3>
-  <p>
-    Hiring signals show why this matters: a careers page is hard to compare, and the job board behind it is easy. A newsroom
-    often has a feed. Pick the cleanest source, then a pace that suits it: daily for pricing and jobs, weekly for team and
-    trust pages.
-  </p>
-  <DataTable
-    caption={`The five kinds of monitor in ${N}`}
-    columns={['Kind', 'What it watches', 'How often']}
-    rows={kinds}
-  />
-  {/* STATUS: once search monitors run, say here that they need the service's own search to be switched on. */}
-  {monitorStatus() && <p>{monitorStatus()}</p>}
-
-  <h3>Ignore what always changes</h3>
-  <p>
-    Pages change all day without saying anything: clocks, "updated 3 days ago", copyright years, rotating quotes, A/B tests.
-    Compare each visit with a saved baseline, strip the parts that always move, and set a minimum size for a change to
-    count.
-  </p>
-  <p>
-    {N} does this before it raises a page signal. It removes clock times, relative dates and copyright years, and it ignores
-    differences under 50 characters unless you set another limit. Small edits are not forgotten: they add up against the same
-    baseline until they matter, and a changed price on a pricing page counts right away. And when a page flips back to a version it showed recently, which is what an A/B test looks
-    like from outside, nothing is raised.
-  </p>
-
-  <h3>Accept a closed door</h3>
-  <p>
-    Some sites disallow crawlers in <code>robots.txt</code>, or answer with a bot challenge. Treat that as an answer, not as a
-    puzzle. {N} records such a visit as blocked. After five failed runs in a row it switches the monitor off and leaves a signal
-    that says so, because silence and "no changes" should never look the same.
-  </p>
-
-  <h3>Prune once a month</h3>
-  <p>
-    Look for monitors whose signals you always dismiss, and delete them. Ten that you read are worth more than a hundred
-    that you scroll past.
-  </p>
-
-  <h2 id="acting">How to act on a signal well</h2>
+  <h2 id="monitoring">Set up monitoring</h2>
+  <p>You can check a few websites by hand. For more, use a tool that visits the pages on a schedule.</p>
   <ol>
+    <li><strong>Start with ten companies.</strong> Watch pricing, jobs and news for each.</li>
+    <li><strong>Watch single pages.</strong> Most changes on a whole website don't matter to you.</li>
     <li>
-      <strong>Open the page.</strong> Read what was added and what was removed. Software can label a change. You decide what it
-      means.
+      <strong>Pick the source that's easiest to compare.</strong> A job board is better than a careers page. Newsrooms often have a
+      feed.
+    </li>
+    <li><strong>Choose how often.</strong> Check pricing and jobs daily, and team and trust pages weekly.</li>
+    <li>
+      <strong>Ignore what always changes.</strong> That includes clocks, "updated 3 days ago", copyright years, rotating quotes and
+      A/B tests. Set a minimum size for a change.
+    </li>
+    <li><strong>Respect a block.</strong> If <code>robots.txt</code> or a bot check stops the visit, stop watching that page.</li>
+    <li>
+      <strong>Clean up every month.</strong> Keep the monitors that led to a conversation and delete the ones you always dismiss.
+    </li>
+  </ol>
+
+  <h2 id="acting">Act on a signal</h2>
+  <ol>
+    <li><strong>Open the page.</strong> Read what was added and what was removed.</li>
+    <li><strong>Decide once a week.</strong> Act on the signal, keep it for later or dismiss it.</li>
+    <li>
+      <strong>Pick one person.</strong> Write to the head of sales about sales hiring, or to the security lead about a trust page. Check
+      your CRM first for people who asked not to be contacted.
     </li>
     <li>
-      <strong>Decide once.</strong> Act on it, keep it or dismiss it. A signal that has been "new" for a month is a dismissed
-      signal with extra steps.
+      <strong>Write about their situation.</strong> Mention the public fact, and leave out that a tool told you about it.
     </li>
     <li>
-      <strong>Write about their situation, not your software.</strong> The public fact is a fair opening. The moment your software
-      noticed it is not.
-    </li>
-    <li>
-      <strong>Send one message to one person</strong>, chosen for the change: the head of sales for sales hiring, the security
-      lead for a trust page. Leave out anyone who asked not to be contacted, and check your CRM for that first.
-    </li>
-    <li>
-      <strong>Log what happened in your CRM.</strong> Put the signal on the company as a note with its link, and the reply next
-      to it. A few months of replies and silences will teach you more about your signals than any list, this one included.
+      <strong>Save the signal in your CRM.</strong> Add a note with the link, and add the reply later. After a few months you'll see which
+      signals get answers.
     </li>
   </ol>
   <MessagePair
     weak="I noticed that your pricing page changed on Tuesday. Do you have 15 minutes this week?"
-    better="You now have an Enterprise plan with single sign-on. Who answers the security questionnaires that come with it? That is the part we take over."
-    caption="Two openings for the same signal, written for this post."
+    better="You now have an Enterprise plan with single sign-on. Who answers the security questionnaires that come with it? We can take those over."
+    caption="Two example messages about the same change"
   />
 
-  <h2 id="limits">What signals cannot tell you</h2>
-  <p>
-    A signal is a reason to look, not proof that someone wants to buy. You will not find a conversion rate in this post. It
-    would depend on your market, your offer and your timing, and a number from someone else's pipeline would mislead you.
-  </p>
+  <h2 id="limits">What signals can't tell you</h2>
   <ul>
-    <li><strong>Websites lag.</strong> The new executive may have started long before the page was updated.</li>
+    <li>A signal doesn't prove that a company wants to buy.</li>
+    <li>Websites are often updated late. A new executive may have started long before the page changed.</li>
+    <li>When every page changes in the same week, it's probably a redesign.</li>
     <li>
-      <strong>A redesign moves everything.</strong> When every page changes in the same week, it is a new site, not eight signals.
+      Some pages are empty until JavaScript runs, so a simple tool never sees a change. Check that the first saved version has the
+      text you see.
     </li>
-    <li>
-      <strong>Some pages look empty to a simple reader.</strong> When a page is built in the browser, a tool that only reads
-      the HTML sees no change, because it sees nothing. Check what your first baseline contains.
-    </li>
-    <li><strong>The rest is private.</strong> Anything behind a login is out of bounds, and should be.</li>
   </ul>
 
-  <h2 id="start">Start with ten companies</h2>
-  <Callout type="success" title="Keep the first month small">
-    <p>
-      Pick ten companies. Watch three things on each: pricing, jobs and news. Triage once a week. At the end of the month, keep
-      what started a conversation and delete the rest.
-    </p>
-  </Callout>
+  <h2 id="product">Monitoring with {N}</h2>
   <p>
-    In {N}, <a href="/tools/#watch_companies"><code>watch_companies</code></a> sets that up for ten companies in one call, and our
-    page on <a href="/features/signal-monitoring/">sales signal monitoring</a> explains how the runs, the signals and the triage
-    fit together. {/* STATUS */}Until <code>watch_companies</code> is finished, <code>save_monitor</code> sets up one page monitor at a
-    time. To watch rivals instead of prospects, read about <a href="/features/competitive-intelligence/"
-      >AI competitive intelligence</a
-    >. And if you have no list to watch yet, <a href="/blog/source-b2b-leads-with-claude/"
-      >source your first B2B leads with Claude</a
-    >.
+    {N} is our sales software for AI agents. It checks pages, job boards and news on a schedule and saves changes as signals that
+    your agent can read. Tell your agent what to watch:
   </p>
+  <Prompt
+    text={'Check https://acme.example/pricing every day for changes to the plans or prices. Mark a change as strong when it mentions "enterprise" or "contact sales".'}
+  />
+  <p>
+    You can also watch up to ten companies in one call. The page on <a href="/features/signal-monitoring/">sales signal monitoring</a
+    > explains what it checks and how it avoids false alarms. You can follow <a href="/features/competitive-intelligence/"
+      >your competitors' websites</a
+    > the same way.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
 </PostLayout>

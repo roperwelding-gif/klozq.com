@@ -2,7 +2,7 @@
 // The tool reference table, straight from src/data/tools.ts. Each row has
 // id=<tool name>, so ToolChip links (/tools/#scrape_page) land on it.
 // Render one group, a list of names, or (default) every group with headings.
-// Tools listed in src/data/status.ts are marked as still being finished.
+// Tools listed in src/data/status.ts are marked "Not ready yet".
 import Badge from './Badge.astro';
 import { isPending } from '~/data/status';
 import { HINTS, TOOL_GROUPS, TOOLS, tool, toolAnchor, toolsInGroup, type Tool, type ToolGroup } from '~/data/tools';
@@ -55,10 +55,9 @@ const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool
                 </th>
                 <td role="cell" class="is-purpose">
                   {t.purpose}
-                  {t.availability && <span class="mt-1 block text-[0.8125rem] text-muted">{t.availability}</span>}
                   {isPending(t.name) && (
                     <span class="mt-1.5 block">
-                      <Badge tone="warning">Still being finished</Badge>
+                      <Badge tone="warning">Not ready yet</Badge>
                     </span>
                   )}
                 </td>

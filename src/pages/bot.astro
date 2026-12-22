@@ -3,13 +3,17 @@
 // "klozqBot/1.0 (+https://klozq.com/bot/)" as its user agent, so the address
 // must keep working. Written for website owners who found it in their logs.
 // Primary keyword: "klozqBot" (src/data/seo/company.ts).
-// Sources of truth: src/web/robots.ts, src/web/safe-fetch.ts and
-// src/core/config.ts in the product repository.
+// Sources of truth in the product repository: src/web/robots.ts,
+// src/web/safe-fetch.ts, src/core/config.ts, and docs/DESIGN.md §6.6 for the
+// browser and crawls.
+//
+// STATUS: pages opened in a browser and crawls are not live yet. The service
+// checks robots.txt for klozqBot at the address where a crawl starts, and
+// Firecrawl checks every page it finds for FirecrawlAgent, so the examples name
+// both. When requests carry our own signing key, FirecrawlAgent goes.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import FeatureList from '~/components/FeatureList.astro';
-import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
@@ -18,96 +22,101 @@ import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 const BOT = 'klozqBot';
+const BROWSER_BOT = 'FirecrawlAgent';
 
-const block = `User-agent: ${BOT}
+const names = `User-agent: ${BOT}
+User-agent: ${BROWSER_BOT}`;
+
+const blockAll = `${names}
 Disallow: /`;
 
-const blockPart = `User-agent: ${BOT}
+const blockPart = `${names}
 Disallow: /team/
 Disallow: /customers/`;
 
-const manners: FeatureItem[] = [
+const visits: FeatureItem[] = [
   {
-    icon: 'file',
-    title: 'It reads robots.txt first',
-    body: `Before every page. Rules for \`${BOT}\` count, and without any, the rules for everyone (\`*\`) do. If your robots.txt gives a server error, it stays away.`,
+    title: 'robots.txt',
+    body: `Before every page it checks the rules for \`${BOT}\`, or the rules for everyone (\`*\`) if there are none. If the file gives a server error, it opens nothing.`,
   },
   {
-    icon: 'clock',
-    title: 'It takes its time',
-    body: 'Each running function sends a site at most two requests at once, a quarter of a second apart. If your server says "too many requests", it stops.',
+    title: 'Speed',
+    body: 'Each running copy of the crawler sends a site at most two requests at once, a quarter of a second apart. If your server says "too many requests", it stops.',
   },
   {
-    icon: 'lock',
-    title: 'It stays in public',
-    body: 'It does not sign in, sends no cookies and fills in no passwords.',
+    title: 'Logins',
+    body: "It doesn't sign in, send cookies or fill in passwords.",
   },
   {
-    icon: 'ban',
-    title: 'It takes no for an answer',
-    body: 'A page that answers with a bot check counts as a no. It does not try to get around it or pretend to be someone else.',
+    title: 'Bot checks',
+    body: "If a page answers with a bot check, it stops. It doesn't try to get around the check or pretend to be someone else.",
   },
 ];
 ---
 
 <BaseLayout>
   <PageHero
-    title={`${BOT}: who it is, and how to stop it`}
-    lead={`Found ${BOT} in your logs? It is the crawler of ${N}. It opens a public page when somebody asks ${N} about a company, or to see whether a page they follow has changed.`}
-  >
-    <Button href="#stop">Keep it out</Button>
-    <Button href="/security/" variant="secondary">How we fetch pages</Button>
-  </PageHero>
+    title={`The ${BOT} web crawler`}
+    lead={`${BOT} is the crawler of ${N}, sales software for AI agents. It opens a public page when someone asks ${N} about a company, or to check whether a page they follow has changed.`}
+  />
 
-  <Section
-    id="stop"
-    tone="light"
-    title="Two lines keep it out"
-    lead="Add them to the robots.txt of your site. The change counts within about ten minutes."
-  >
+  <Section id="stop" tone="light" title={`Block ${BOT}`} lead={`Add these lines to your robots.txt. ${BOT} follows the change within about ten minutes.`}>
     <div class="grid gap-6 lg:grid-cols-2">
       <div class="grid content-start gap-3">
         <h3 class="h3">The whole site</h3>
-        <CodeBlock code={block} lang="text" title="robots.txt" />
+        <CodeBlock code={blockAll} lang="text" title="robots.txt" />
       </div>
       <div class="grid content-start gap-3">
-        <h3 class="h3">Or just a part</h3>
+        <h3 class="h3">Part of the site</h3>
         <CodeBlock code={blockPart} lang="text" title="robots.txt" />
       </div>
     </div>
-    <p class="mt-8 max-w-prose">
-      It introduces itself as <code class="break-words text-[0.9em] text-fg">{`${BOT}/1.0 (+${SITE.url}/bot/)`}</code>. A visitor that uses the name but
-      ignores your robots.txt is not ours.
-    </p>
+    <div class="mt-8 grid max-w-prose gap-4">
+      <p>
+        {N} uses another company, Firecrawl, to open pages that need a browser and to crawl whole websites. Its crawler follows the rules for
+        <code>{BROWSER_BOT}</code>, so name both. The second name can also keep out other companies that use Firecrawl.
+      </p>
+      <p>
+        In your logs, {BOT} shows up as <code>{`${BOT}/1.0 (+${SITE.url}/bot/)`}</code>. A visitor that uses the name but ignores your robots.txt
+        isn't ours.
+      </p>
+    </div>
   </Section>
 
-  <Section tone="muted" title="How it behaves">
-    <FeatureList items={manners} cols={2} />
+  <Section tone="muted" title={`How ${BOT} visits a site`}>
+    <FeatureList items={visits} cols={2} />
   </Section>
 
-  <Section tone="light" width="narrow">
-    <div class="grid gap-5">
-      <h2 class="h2">What happens to your page</h2>
-      <p>
-        The text goes to the person who asked, or to their AI agent. {N} keeps a copy for 30 days, so that a long page can be read in parts. For a
-        page somebody follows, it keeps the last version to compare with. {N} does not build a public search index and does not train AI models.
-      </p>
-      {/* STATUS: pages opened in a browser are not live yet. When requests carry our own signing key, FirecrawlAgent goes. */}
-      <p>
-        Some pages only work in a browser. Those are opened for us by Firecrawl, which goes by the name
-        <code class="text-[0.9em] text-fg">FirecrawlAgent</code> in robots.txt. A rule against either name keeps us out.
-      </p>
-      <p>
-        {SITE.stage}, so you may not see the crawler yet. Is it doing something it should not? Write to
-        <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with the address of your site and a line from your log.
-      </p>
-      <p>
-        <a href="/blog/safe-web-access-for-ai-agents/" class="link-arrow">Why we built it this way&nbsp;<Icon name="arrow-right" size={16} /></a>
-      </p>
+  <Section tone="light">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <div class="grid content-start gap-4">
+        <h2 class="h2">What happens to your page</h2>
+        <p>
+          The text goes to the person who asked, or to their AI agent. {N} keeps a copy for 30 days to read long pages in parts. If
+          someone follows the page, {N} keeps the last version to compare it with the next one.
+        </p>
+        <p>{N} doesn't build a public search index and doesn't train AI models.</p>
+      </div>
+      <div class="grid content-start gap-4">
+        <h2 class="h2">Contact</h2>
+        <p>
+          If {BOT} does something it shouldn't, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with the address of your site and a line
+          from your log.
+        </p>
+        <p>{SITE.stage}, so you may not see {BOT} yet.</p>
+      </div>
     </div>
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/security/', '/privacy/', '/features/web-scraping/']} />
+    <RelatedLinks paths={['/security/', '/privacy/', '/features/web-scraping/', '/blog/safe-web-access-for-ai-agents/']} />
   </Section>
 </BaseLayout>
+
+<style>
+  p code {
+    font-size: 0.9em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+</style>

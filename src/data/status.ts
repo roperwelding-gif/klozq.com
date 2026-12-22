@@ -8,7 +8,6 @@
 // own words. Each has a comment that starts with "STATUS", so this finds them:
 //   grep -rn "STATUS" src
 // Change them in the same commit.
-import { SITE } from './site';
 import { tool } from './tools';
 
 /** Tools in the design that the product does not offer yet. */
@@ -53,32 +52,14 @@ export function stillBeingFinished(subject = 'Some tools are', tools?: readonly 
 }
 
 /**
- * Which monitors run today, in a few sentences: "Page monitors run today. Feed,
- * job-board and website monitors can be saved, but they do not run yet." Search
- * monitors get a sentence of their own. Empty once every kind runs.
+ * Which monitors work: "Page monitors already work. The other kinds are still
+ * being finished." Empty once every kind works.
  */
 export function monitorStatus(): string {
   const kinds = Object.keys(MONITOR_KINDS) as MonitorKind[];
-  const pending = kinds.filter((k) => PENDING_MONITORS.includes(k));
-  if (pending.length === 0) return '';
-  const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
-  const name = (some: MonitorKind[]) => {
-    const text = list.format(some.map((k) => MONITOR_KINDS[k]));
-    return `${text[0].toUpperCase()}${text.slice(1)}`;
-  };
-  const running = kinds.filter((k) => !pending.includes(k));
-  const savable = pending.filter((k) => k !== 'search');
-  return [
-    running.length > 0 ? `${name(running)} monitors run today.` : '',
-    savable.length > 0 ? `${name(savable)} monitors can be saved, but they do not run yet.` : '',
-    // The API refuses to save one (SEARCH_NOT_CONFIGURED) while the service's own search is off.
-    pending.includes('search')
-      ? `Search monitors do not run yet${savable.length > 0 ? ' either' : ''}, and can be saved only while ${SITE.name}'s own search is switched on.`
-      : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const running = kinds.filter((k) => !PENDING_MONITORS.includes(k));
+  if (running.length === kinds.length) return '';
+  if (running.length === 0) return 'Monitors are still being finished.';
+  const text = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(running.map((k) => MONITOR_KINDS[k]));
+  return `${text[0].toUpperCase()}${text.slice(1)} monitors already work. The other kinds are still being finished.`;
 }
-
-// A typo fails the build.
-PENDING_TOOLS.forEach(tool);

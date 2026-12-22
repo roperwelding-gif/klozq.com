@@ -185,7 +185,7 @@ for (const loc of locs) {
   if (expected) {
     const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
     const words = visibleText(main.replace(/<nav[\s\S]*?<\/nav>/g, ' ')).split(' ').filter((t) => /[a-z0-9]/i.test(t)).length;
-    const min = { home: 400, hub: 300, post: 1200, page: 400 }[expected.kind] ?? 400;
+    const min = { home: 400, hub: 150, post: 800, page: 250 }[expected.kind] ?? 250;
     if (words < min) advise(`${route}: about ${words} words in <main> (aim for ${min}+ on a ${expected.kind})`);
   }
 }

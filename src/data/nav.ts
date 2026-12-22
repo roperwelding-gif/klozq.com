@@ -56,7 +56,7 @@ export const NAV: readonly NavItem[] = [
     path: '/how-it-works/',
     label: 'How it works',
     group: 'Product',
-    blurb: 'From your question to a lead in your CRM',
+    blurb: `How your agent, ${SITE.name} and your CRM work together`,
     icon: 'loop',
   },
   {
@@ -204,7 +204,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Founder-led sales',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'Find customers while you build the product',
+    blurb: 'A weekly routine with prompts to copy',
     icon: 'user',
   },
   {
@@ -234,7 +234,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/ai-leads-to-crm/',
-    label: 'How to push AI-sourced leads into your CRM cleanly',
+    label: 'Adding leads to your CRM',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'Avoid duplicates and overwritten fields',
@@ -242,7 +242,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/source-b2b-leads-with-claude/',
-    label: 'How to source B2B leads with Claude and MCP',
+    label: 'B2B leads with Claude',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'A step-by-step guide',
@@ -250,7 +250,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/buying-signals-to-monitor/',
-    label: "Buying signals worth monitoring on a prospect's website",
+    label: 'Buying signals to monitor',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'Eight pages to watch, and what a change can mean',
@@ -277,7 +277,7 @@ export const NAV: readonly NavItem[] = [
     path: '/about/',
     label: 'About',
     group: 'Company',
-    blurb: `Why we are building ${SITE.name}`,
+    blurb: `Why we're building ${SITE.name}`,
     icon: 'info',
   },
   {
@@ -293,7 +293,9 @@ export const NAV: readonly NavItem[] = [
   { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and the beta', icon: 'file' },
   { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'How to keep klozqBot off your website', icon: 'globe' },
 
-  // Utility (noindex, never linked from menus)
+  // Utility (noindex). The header links to /sign-in/ by itself (Nav.astro).
+  { path: '/sign-in/', label: 'Sign in', group: 'Utility' },
+  { path: '/create-account/', label: 'Create an account', group: 'Utility' },
   { path: '/thanks/', label: 'Thanks', group: 'Utility' },
   { path: '/404', label: 'Page not found', group: 'Utility' },
 ];

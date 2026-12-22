@@ -32,7 +32,7 @@ const toolNote = stillBeingFinished();
 const session: TerminalLine[] = [
   {
     kind: 'prompt',
-    text: 'Find logistics software companies in Germany that fit our ICP. Leave out everyone who is already in HubSpot.',
+    text: 'Find logistics software companies in Germany that fit our ideal customer profile. Leave out everyone who is already in HubSpot.',
   },
   { kind: 'call', tool: 'your CRM: search', detail: '41 logistics companies found' },
   { kind: 'call', tool: 'find_companies', detail: '16 new, 9 already in your CRM' },
@@ -55,7 +55,7 @@ const features: Array<{ href: string; title: string; icon: IconName; body: strin
     href: '/features/lead-sourcing/',
     title: 'Lead sourcing',
     icon: 'target',
-    body: 'Describe the companies you want and get new ones back, without the ones already in your CRM.',
+    body: `${N} finds companies that fit your description and aren't in your CRM yet.`,
   },
   {
     href: '/features/web-scraping/',
@@ -73,13 +73,13 @@ const features: Array<{ href: string; title: string; icon: IconName; body: strin
     href: '/features/signal-monitoring/',
     title: 'Signal monitoring',
     icon: 'radar',
-    body: 'Watch pricing pages, job boards and news on a schedule for funding, hiring and product launches.',
+    body: `${N} checks pricing pages, job boards and news on a schedule and saves what changed.`,
   },
   {
     href: '/features/competitive-intelligence/',
     title: 'Competitive intelligence',
     icon: 'compass',
-    body: 'See which competitor a prospect already uses, and follow what your rivals change.',
+    body: 'See which of your competitors a prospect already uses, and watch their websites for changes.',
   },
 ];
 
@@ -88,11 +88,11 @@ const crms = ['HubSpot', 'Salesforce', 'Pipedrive', 'Zoho CRM', 'Attio', 'Close'
 const steps: Step[] = [
   {
     title: 'Describe who you want',
-    body: "Tell your agent what kind of companies you're after, or save your ideal customer once as a profile.",
+    body: 'Tell your agent who your ideal customer is, and it saves that as a profile.',
   },
   {
     title: 'Find new companies',
-    body: `${N} searches the web and scrapes lists and directories. Companies already in your CRM are left out.`,
+    body: `${N} searches the web and scrapes lists and directories.`,
   },
   {
     title: 'Research and score them',
@@ -145,7 +145,7 @@ const security: FeatureItem[] = [
   {
     icon: 'lock',
     title: 'Your own workspace',
-    body: "Your profiles and monitors are kept apart from everyone else's, and API keys are stored only as hashes.",
+    body: "Your profiles and monitors are kept apart from everyone else's.",
   },
 ];
 
@@ -156,7 +156,7 @@ const faqs = [
   },
   {
     q: 'Do I have to use Claude?',
-    a: "<p>No. Any agent that supports MCP can connect. Agents that don't can use the REST API.</p>",
+    a: '<p>No. Any agent that can send an API key works, over REST or over MCP, a standard for adding tools to an AI agent.</p>',
   },
   {
     q: `Does ${N} keep my leads?`,
@@ -173,7 +173,7 @@ const faqs = [
   <PageHero
     size="lg"
     eyebrow={SITE.status}
-    lead={`${N} is GTM sales software with an API and an MCP server. Connect Claude or any other AI agent and tell it who you're looking for. ${N} searches, scrapes and crawls the web to find companies and people that fit, enriches and scores them, and watches them for buying signals.`}
+    lead={`${N} is GTM (go-to-market) sales software with an API and an MCP server. Your AI agent uses it to search, scrape and crawl the web for companies and people that fit, score them, and watch them for buying signals.`}
   >
     <Fragment slot="title">Lead intelligence <span class="text-violet-300">for AI agents</span></Fragment>
     <WaitlistButton class="w-full sm:w-auto" />
@@ -183,14 +183,7 @@ const faqs = [
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Nothing to install</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} tools and {PROMPTS.length} prompts</li>
     </ul>
-    <div slot="aside" class="hero-aside">
-      <svg class="hero-rings" viewBox="0 0 900 900" fill="none" aria-hidden="true" focusable="false">
-        <circle cx="450" cy="450" r="250" stroke-opacity="0.16" />
-        <circle cx="450" cy="450" r="340" stroke-opacity="0.11" />
-        <circle cx="450" cy="450" r="430" stroke-opacity="0.07" />
-      </svg>
-      <Terminal lines={session} title={`Claude, with ${N} and a CRM`} />
-    </div>
+    <Terminal slot="aside" lines={session} title={`Claude, with ${N} and a CRM`} />
   </PageHero>
 
   <Section
@@ -217,7 +210,7 @@ const faqs = [
           Connect {N} and your CRM to the same agent. It checks who's already in your CRM, asks {N} for companies that aren't, and adds the
           ones you want with a score and a source.
         </p>
-        <p class="text-body">{N} never connects to your CRM itself, and it doesn't store your leads.</p>
+        <p class="text-body">{N} never connects to your CRM itself.</p>
         <p>
           <a href="/integrations/crm/" class="link-arrow">How it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
@@ -231,7 +224,7 @@ const faqs = [
           }
         </ul>
         <p class="text-[0.9375rem] leading-relaxed text-body">
-          Claude has a connector for each of these. Zapier and Make reach most other CRMs, and a CSV file works everywhere.
+          Claude has a connector for each of these. Zapier and Make reach most others, and most CRMs can import a CSV file.
         </p>
         <p class="fine-print">CRM names are trademarks of their owners. {N} isn't affiliated with them.</p>
       </div>
@@ -245,12 +238,7 @@ const faqs = [
     </p>
   </Section>
 
-  <Section
-    tone="dark"
-    glow
-    title="Connect your agent"
-    lead="There's nothing to install. You connect with an API key, which comes with your beta invite."
-  >
+  <Section tone="dark" glow title="Connect your agent">
     <Grid cols={4} as="ul">
       {
         integrations.map((item) => (
@@ -289,23 +277,3 @@ const faqs = [
 
   <CTABand />
 </BaseLayout>
-
-<style>
-  .hero-aside {
-    position: relative;
-    isolation: isolate;
-  }
-  .hero-rings {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: -1;
-    width: 900px;
-    height: 900px;
-    max-width: none;
-    transform: translate(-50%, -50%);
-    stroke: var(--violet-500);
-    stroke-width: 1.25;
-    pointer-events: none;
-  }
-</style>

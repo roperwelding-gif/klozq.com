@@ -1,318 +1,169 @@
 ---
 // Lead enrichment. Primary keyword: "lead enrichment API" (src/data/seo/features.ts).
-// Tool facts come from src/data/tools.ts; the rest is backed by the product's
-// plan (docs/BUILD-PLAN.md in the product repository). The example score follows
-// the product's scoring rules, and the JSON shapes are the product's own.
+// This page owns how the fit score works. The facts follow src/web/analyze.ts
+// and src/modules/{icp,emails} in the product repository.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
-import FeatureList from '~/components/FeatureList.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
-import ToolChip from '~/components/ToolChip.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
+import DataTable from '~/components/features/DataTable.astro';
 import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
-import { tool } from '~/data/tools';
-import type { FeatureItem, TerminalLine } from '~/lib/types';
+import { stillBeingFinished } from '~/data/status';
+import type { TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const toolNote = stillBeingFinished('The email lookup is', ['find_emails']);
 
-// Default weights; matches and reasons as the scoring code computes them.
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: "Ten companies in HubSpot have no phone number or headcount. Fill in what's missing." },
+  { kind: 'call', tool: 'your CRM: search', detail: '10 companies with empty fields' },
+  { kind: 'call', tool: 'analyze_company ×10', detail: '9 company profiles, 1 website blocks crawlers' },
+  { kind: 'call', tool: 'your CRM: update', detail: '9 companies, 13 fields' },
+  {
+    kind: 'reply',
+    text: "All nine have a phone number now, and four have a headcount. The other five don't publish theirs.",
+  },
+];
+
+const calls = [
+  ['A website', 'A company profile', { tools: ['analyze_company'] }, '`POST /v1/web/analyze`'],
+  ['A name and a company', 'A work email, marked as verified or not', { tools: ['find_emails'] }, '`POST /v1/web/emails`'],
+  ['Up to 25 companies or people', 'A fit score with reasons', { tools: ['evaluate_icp'] }, '`POST /v1/icp-profiles/{id}/evaluate`'],
+];
+
+const profile = [
+  { term: 'Basics', text: 'Name, description and social media pages' },
+  { term: 'Contact', text: 'Address, phone numbers and the email addresses on the website' },
+  { term: 'Size and age', text: 'Number of employees and founding year, if the website states them' },
+  { term: 'Technologies', text: 'Analytics, CRM, marketing and chat tools, CMS and frameworks' },
+  { term: 'Open roles', text: 'How many per department, with sample job titles' },
+  { term: 'Job board', text: 'Greenhouse, Lever, Ashby, Workable or SmartRecruiters' },
+  { term: 'Key pages', text: 'Links to pricing, careers, customers, docs, changelog and more' },
+  { term: 'Feeds', text: 'RSS and Atom feeds' },
+  { term: 'Competitors', text: 'Which of your competitors the company uses, if its website shows it' },
+];
+
+// Default weights. The matches are what the scoring code gives for these facts.
 const criteria: Criterion[] = [
   { name: 'Industry', weight: 20, match: 1, reason: 'Logistics software matches logistics' },
   { name: 'Size', weight: 15, match: 0.8448, reason: '620 employees, target 50 to 500' },
   { name: 'Location', weight: 15, match: 1, reason: 'Germany is targeted' },
-  { name: 'Funding', weight: 10, match: null, reason: 'Funding stage not known yet' },
-  { name: 'Hiring', weight: 10, match: 0.6, reason: '6 open jobs, target 10' },
+  { name: 'Funding', weight: 10, match: null, reason: 'No funding stage found' },
+  { name: 'Hiring', weight: 10, match: 0.6, reason: '6 open roles, target 10' },
   { name: 'Technology', weight: 15, match: 0, reason: 'Uses none of the target technologies' },
   { name: 'Keywords', weight: 5, match: 0.5, reason: '1 of 2 found: warehouse' },
 ];
 
-const ways = [
-  {
-    name: 'analyze_company',
-    title: 'From a website to a profile',
-    body: 'Give it a website. You get what the company does, how to reach it, how big it is, what it uses and who it is hiring.',
-  },
-  {
-    name: 'find_emails',
-    title: 'From a name to a work email',
-    body: 'Give it a person and their company. You get a work email and whether it was verified. It also checks an address you already have.',
-  },
-  {
-    name: 'evaluate_icp',
-    title: 'From a profile to a score',
-    body: 'Give it up to 25 companies or people. Each one gets a score from 0 to 100, a tier, and a reason for every criterion.',
-  },
-];
-
-const reads: FeatureItem[] = [
-  {
-    icon: 'info',
-    title: 'The basics',
-    body: 'Name, description and links to social profiles.',
-  },
-  {
-    icon: 'mail',
-    title: 'How to reach them',
-    body: 'The address, phone numbers and the email addresses the site publishes.',
-  },
-  {
-    icon: 'users',
-    title: 'Age and size',
-    body: 'Founding year and headcount, when the site states them.',
-  },
-  {
-    icon: 'code',
-    title: 'Technologies',
-    body: 'Analytics, CRM and marketing tools, chat, CMS and frameworks, recognized from the page itself.',
-  },
-  {
-    icon: 'file',
-    title: 'Key pages',
-    body: 'Pricing, careers, customers, docs, changelog and other pages worth coming back to.',
-  },
-  {
-    icon: 'bell',
-    title: 'Feeds',
-    body: 'RSS and Atom feeds, ready for a feed monitor.',
-  },
-  {
-    icon: 'grid',
-    title: 'Job board',
-    body: 'Public boards on Greenhouse, Lever, Ashby, Workable and SmartRecruiters. Workday is recognized but not read.',
-  },
-  {
-    icon: 'briefcase',
-    title: 'Open roles',
-    body: 'Counted by department, with sample titles.',
-  },
-  {
-    icon: 'compass',
-    title: 'Competitors in use',
-    body: 'Which of your competitors the company already works with, when the site gives it away.',
-  },
-];
-
-const fillSession: TerminalLine[] = [
-  {
-    kind: 'prompt',
-    text: 'Ten companies in HubSpot have no phone number or headcount. Fill in what is missing, and leave the rest alone.',
-  },
-  { kind: 'call', tool: 'your CRM: search', detail: '10 companies with gaps' },
-  { kind: 'call', tool: 'analyze_company ×10', detail: '9 profiles · 1 ruled out by robots.txt' },
-  { kind: 'call', tool: 'your CRM: update', detail: '9 companies · 13 empty fields filled' },
-  { kind: 'call', tool: 'your CRM: note', detail: '9 notes · where each value came from' },
-  {
-    kind: 'reply',
-    text: 'All nine have a phone number now, and four have a headcount. The other five do not publish theirs. One site does not allow crawlers, so that company still has its gaps.',
-  },
-];
-
-// Hand-formatted to stay short; JSON.parse fails the build if one goes wrong.
-const emailRequest = `{
-  "people": [
-    { "name": "Mira Jansen", "domain": "fernlight.example" }
-  ]
+// Hand-formatted to stay short. JSON.parse fails the build if one goes wrong.
+const request = `{
+  "domain": "fernlight.example"
 }`;
-const emailResponse = `{
-  "results": [
+const response = `{
+  "name": "Fernlight Freight",
+  "description": "Dock planning software for mid-size carriers",
+  "employeeCountHint": 85,
+  "technologies": [
+    { "name": "HubSpot", "category": "marketing_automation" }
+  ],
+  "hiring": {
+    "openJobs": 12,
+    "departments": { "Engineering": 7, "Sales": 5 }
+  },
+  "incumbents": [
     {
-      "name": "Mira Jansen",
-      "email": "mira@fernlight.example",
-      "verified": true
+      "name": "Quillroute",
+      "evidence": "loads resources from quillroute.example"
     }
   ],
-  "source": "klozq email lookup",
-  "retrievedAt": "2027-01-14T09:30:00Z"
-}`;
-const scoreRequest = `{
-  "companies": [
+  "sources": [
     {
-      "name": "Fernlight Freight",
-      "domain": "fernlight.example",
-      "industry": "Logistics software",
-      "employeeCount": 85,
-      "country": "NL"
+      "url": "https://fernlight.example/",
+      "retrievedAt": "2026-12-22T10:41:07.318Z"
     }
   ]
 }`;
-const scoreResponse = `{
-  "results": [
-    {
-      "domain": "fernlight.example",
-      "score": 86,
-      "tier": "A",
-      "coverage": 0.8,
-      "criteria": [
-        {
-          "name": "size",
-          "match": 1,
-          "reason": "85 employees, inside 20 to 200"
-        }
-      ]
-    }
-  ]
-}`;
-[emailRequest, emailResponse, scoreRequest, scoreResponse].forEach((json) => JSON.parse(json));
-
-const session: TerminalLine[] = [
-  { kind: 'prompt', text: 'Why is Brindlecart only a B? Fill in what is missing.' },
-  { kind: 'call', tool: 'evaluate_icp', detail: 'tier B · score 70 · coverage 89% · funding unknown' },
-  { kind: 'call', tool: 'fetch_page', detail: 'press page · Series A announced' },
-  { kind: 'call', tool: 'evaluate_icp', detail: 'tier B · score 74 · coverage 100%' },
-  {
-    kind: 'reply',
-    text: 'Still a B, now at 74 with nothing missing. It is larger than our range and uses none of our target technologies. The funding stage comes from its own press page.',
-  },
-];
+[request, response].forEach((json) => JSON.parse(json));
 ---
 
 <BaseLayout>
   <PageHero
-    title="A lead enrichment API that shows its sources"
-    lead={`Give this lead enrichment API a website and get a company profile. Give it a person and their company, and get a work email. Every result comes with its source and the date, and every score with its reasons.`}
+    title="Lead enrichment API for companies and people"
+    lead={`${N} turns a website into a company profile and looks up a person's work email. It can also score how well a lead fits you.`}
   >
     <WaitlistButton />
-    <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
-    <ScoreCard
-      slot="aside"
-      name="Brindlecart"
-      domain="brindlecart.example"
-      criteria={criteria}
-      caption="Scored with the default weights. The missing funding stage lowers coverage, not the score."
-    />
+    <Button href="/integrations/rest-api/" variant="secondary">REST API guide</Button>
+    <Terminal slot="aside" lines={session} title="filling gaps in a CRM" />
   </PageHero>
 
-  <Section
-    tone="light"
-    title="What do they do, who do I call, and do they fit?"
-    lead="Three questions about every lead, and a tool for each one."
-  >
-    <ul class="m-0 grid list-none gap-5 p-0 md:grid-cols-3" role="list">
-      {
-        ways.map((w) => (
-          <li class="card gap-4">
-            <p class="flex flex-wrap items-center gap-2">
-              <ToolChip name={w.name} />
-              {tool(w.name).scopes.map((s) => (
-                <Badge tone="accent" mono>
-                  {s}
-                </Badge>
-              ))}
-            </p>
-            <h3 class="h3">{w.title}</h3>
-            <p class="text-[0.9375rem] leading-relaxed text-body">{w.body}</p>
-          </li>
-        ))
-      }
-    </ul>
+  <Section tone="light" title="What you get">
+    <DataTable
+      label="What you send and what you get"
+      columns={['You send', 'You get', 'MCP tool', 'REST endpoint']}
+      widths={['22%', '28%', '18%', '32%']}
+      rows={calls}
+      compact
+    />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      {N} doesn't have a contact database and looks everything up when you ask. Company profiles, emails and scores aren't stored. The email lookup
+      can also check an address you already have.
+    </p>
+    {toolNote && <p class="fine-print mt-4">{toolNote}</p>}
   </Section>
 
-  <Section
-    tone="dark"
-    glow
-    title={`What ${N} reads from a website`}
-    lead="It takes the homepage and a few key pages, then the company's public job board. Nothing behind a login, and robots.txt is always honored."
-  >
-    <FeatureList items={reads} cols={3} />
-    <p class="mt-10 max-w-prose">
-      Got a call tomorrow? The <code class="text-[0.9em] text-fg">company_deep_dive</code> prompt researches one company in depth: its website, people,
-      hiring, news and what changed. <a href="/features/live-web-intelligence/">See an example briefing</a>.
-    </p>
-    <p class="mt-5">
-      <a href="/features/competitive-intelligence/" class="link-arrow">
-        How it spots the competitors they use&nbsp;<Icon name="arrow-right" size={16} />
-      </a>
+  <Section tone="muted" title="Company profile">
+    <SpecGrid items={profile} />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      {N} reads the homepage, up to six key pages and the public job board. The profile lists each page it read, with the time.
     </p>
   </Section>
 
   <Section tone="light">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-      <div class="grid content-start gap-5">
-        <h2 class="h2">Fill the gaps in the CRM you already have</h2>
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <div class="grid content-start gap-4">
+        <h2 class="h2 mb-2">Fit score</h2>
         <p>
-          Enrichment is not only for new leads. Your agent looks for empty fields in your CRM, {N} reads the websites, and the agent fills in what it
-          found.
+          First you save an ideal customer profile (ICP). {N} then scores companies and people from 0 to 100 and gives a reason for each criterion.
         </p>
         <p>
-          The advice {N} gives your agent is to fill empty fields only, so what your team typed in stays as it is. And to note where each value came
-          from.
+          The criteria are industry, size, revenue, location, funding, hiring, technologies and keywords, plus job titles for people.
         </p>
+        <p>Tier A starts at 80, B at 60 and C at 40. You can change these limits and the weight of each criterion.</p>
         <p>
-          <a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
+          Coverage shows how much of the needed information is known. Missing information lowers the coverage, but not the score. Under 50% the tier is
+          <code>insufficient_data</code>.
         </p>
+        <p>The score is a calculation and doesn't use an AI model.</p>
       </div>
-      <Terminal lines={fillSession} title="agent session" class="self-start" />
+      <ScoreCard
+        name="Brindlecart"
+        domain="brindlecart.example"
+        criteria={criteria}
+        caption="The funding stage is missing, so the coverage is 89%."
+        class="self-start"
+      />
     </div>
   </Section>
 
-  <Section tone="muted">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-      <div class="grid content-start gap-5">
-        <h2 class="h2">A score you can argue with</h2>
-        <p>
-          Your ICP profile sets the criteria and their weights: industry, headcount, revenue, location, funding, hiring, technologies and keywords, plus
-          personas for people. Each one comes back with a match and a reason. It is plain arithmetic, with no AI model in it.
-        </p>
-        <p>
-          Missing data is not a zero. It lowers coverage, and under 50 percent the tier is
-          <code class="text-[0.9em] text-fg">insufficient_data</code> instead of a guess. Otherwise A starts at 80, B at 60 and C at 40.
-        </p>
-        <p>
-          The score goes into your CRM with its reasons, so nobody has to ask where the number came from.
-        </p>
-      </div>
-      <Terminal lines={session} title="agent session" class="self-start" />
+  <Section tone="muted" title="API example">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <CodeBlock lang="json" title="POST /v1/web/analyze" code={request} class="self-start" />
+      <CodeBlock lang="json" title="200 OK" label="shortened" code={response} copy={false} wrap class="self-start" />
     </div>
-  </Section>
-
-  <Section
-    tone="light"
-    title="Plain JSON in, plain JSON out"
-    lead="Your agent uses these as tools. Your own code can call the same thing over REST."
-  >
-    <h3 class="h3 mb-6">Look up a work email</h3>
-    <div class="grid gap-5 lg:grid-cols-2">
-      <CodeBlock lang="json" title="POST /v1/web/emails" label="Request" code={emailRequest} class="self-start" />
-      <CodeBlock lang="json" title="200 OK" label="Response" code={emailResponse} copy={false} class="self-start" />
-    </div>
-    <h3 class="h3 mb-6 mt-12">Score a company</h3>
-    <div class="grid gap-5 lg:grid-cols-2">
-      <CodeBlock lang="json" title="POST /v1/icp-profiles/{id}/evaluate" label="Request" code={scoreRequest} class="self-start" />
-      <CodeBlock lang="json" title="200 OK" label="Response, shortened" code={scoreResponse} copy={false} class="self-start" />
-    </div>
-    <p class="mt-6 max-w-prose text-[0.9375rem]">
-      The person and the company are invented. The <a href="/integrations/rest-api/">REST guide</a> covers keys, errors and the other calls.
+    <p class="mt-8">
+      <a href="/features/competitive-intelligence/" class="link-arrow">How {N} finds the competitors a company uses&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
-  <Section tone="muted" title="What it is not">
-    <div class="grid gap-x-12 gap-y-6 md:grid-cols-3">
-      <p>
-        <strong class="block text-fg">Not a contact database</strong>
-        There is no list of people inside to buy from. {N} looks things up when your agent asks, hands over the answer and does not keep it.
-      </p>
-      <p>
-        <strong class="block text-fg">Not a guess</strong>
-        A work email comes from a lookup and says whether it was verified. {N} never builds one from a pattern, and it does not read LinkedIn.
-      </p>
-      {/* STATUS: drop this once find_emails works. */}
-      <p>
-        <strong class="block text-fg">Not finished</strong>
-        {SITE.stage}, and the email lookup is still being finished. With your invite, we tell you whether it is ready.
-      </p>
-    </div>
-  </Section>
-
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/integrations/crm/', '/features/lead-sourcing/', '/features/web-scraping/', '/features/signal-monitoring/']} />
+    <RelatedLinks paths={['/features/', '/features/lead-sourcing/', '/features/signal-monitoring/', '/integrations/crm/']} />
   </Section>
 
   <CTABand />

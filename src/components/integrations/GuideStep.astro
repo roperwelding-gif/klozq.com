@@ -1,7 +1,7 @@
 ---
-// One step of a written guide, inside <Guide>: a numbered heading, rich text
-// in the default slot (paragraphs, lists, links, code) and an optional
-// "aside" slot (code, a panel) that sits on the right on wide screens.
+// One step of a written guide, inside <Guide>. The default slot says what to
+// do, "aside" holds the code or a panel, and "result" under it says what one
+// sees when it worked. On wide screens the last two sit on the right.
 interface Props {
   n: number;
   title: string;
@@ -13,7 +13,8 @@ interface Props {
 
 const { n, title, id, headingLevel = 3, class: className } = Astro.props;
 const Heading = `h${headingLevel}` as 'h3' | 'h4';
-const hasAside = Astro.slots.has('aside');
+const hasResult = Astro.slots.has('result');
+const hasAside = Astro.slots.has('aside') || hasResult;
 ---
 
 <li class:list={['guide-step', className]} id={id}>
@@ -27,6 +28,11 @@ const hasAside = Astro.slots.has('aside');
       hasAside && (
         <div class="guide-aside">
           <slot name="aside" />
+          {hasResult && (
+            <div class="guide-text">
+              <slot name="result" />
+            </div>
+          )}
         </div>
       )
     }
@@ -74,7 +80,8 @@ const hasAside = Astro.slots.has('aside');
     font-size: 0.9375rem;
     line-height: 1.65;
   }
-  .guide-text :global(code) {
+  /* Inline code only: a code block in a step keeps its own colors and size. */
+  .guide-text :global(:not(pre) > code) {
     font-size: 0.875em;
     color: var(--text);
     overflow-wrap: anywhere;

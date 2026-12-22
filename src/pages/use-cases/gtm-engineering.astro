@@ -1,12 +1,9 @@
 ---
 // GTM engineering. Primary keyword: "GTM engineering" (src/data/seo/use-cases.ts).
-// The product is a hosted API: readers get a key and an address, and build
-// against it. Requests and responses use the product's own field names; a
-// title says so when a response is shortened. `crm` in the scripts is the
-// reader's own client for their CRM.
+// Requests use the product's own field names. The three scripts share one
+// function, shown at the top. `crm` and `readSite` are the reader's own code.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import Callout from '~/components/Callout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
@@ -19,209 +16,121 @@ import FactList from '~/components/usecases/FactList.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
 import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 const route = '/use-cases/gtm-engineering/';
 const seo = getSEO(route);
-const h1 = 'GTM engineering on an API made for agents';
+const h1 = 'GTM engineering with a web data API';
+const toolNote = stillBeingFinished();
 
-const request = `curl -s "$API_URL/v1/web/companies" \\
-  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "describe": "Logistics software in the Netherlands",
-    "count": 20,
-    "exclude": [
-      "brindlecart.example",
-      "harborcargo.example"
-    ]
-  }'`;
+const URL_VAR = `${ENV_PREFIX}_API_URL`;
+const KEY_VAR = `${ENV_PREFIX}_API_KEY`;
 
-const response = `{
-  "companies": [
-    {
-      "name": "Fernlight Freight",
-      "domain": "fernlight.example",
-      "description": "Dock planning for carriers",
-      "source": "https://fernlight.example/"
-    }
-  ],
-  "leftOut": 2,
-  "retrievedAt": "2027-01-14T09:30:00Z"
-}`;
-
-const waysIn: FeatureItem[] = [
-  {
-    icon: 'braces',
-    title: 'REST',
-    body: 'One endpoint per job, such as `POST /v1/web/scrape`. `/v1/openapi.json` describes them all.',
-  },
-  {
-    icon: 'terminal',
-    title: 'REST tools',
-    body: '`GET /v1/tools` lists the tools a key may call, each with its JSON Schema. `POST /v1/tools/{name}` runs one. `/v1/openapi-tools.json` imports them as functions.',
-  },
-  {
-    icon: 'plug',
-    title: 'MCP',
-    body: '`POST /mcp` over Streamable HTTP. Claude and any other MCP client see the tools their key allows, plus prompts for whole workflows.',
-  },
-];
-
-const calls = [
-  ['Find new companies', '`POST /v1/web/companies`', 'Name, website, description and source, without the domains you leave out'],
-  ['Scrape a page', '`POST /v1/web/scrape`', 'Markdown, links, contact details, or rows of your own fields picked with CSS selectors'],
-  ['Crawl a website', '`POST /v1/crawls`', 'Every page the crawl may read, in the background, with a page limit and path filters'],
-  ['Read a company', '`POST /v1/tools/analyze_company`', 'Technologies, open roles, key pages, contact points and which competitor they use'],
-  ['Look up a work email', '`POST /v1/web/emails`', 'The address, and whether it was verified'],
-  ['Score the fit', '`POST /v1/icp-profiles/{id}/evaluate`', 'A score, a tier and a reason per criterion, for up to 25 companies or people'],
-];
-
-const pipeline = `import { crm, readSite } from './mine'; // your code
-
-const API_URL = process.env.${ENV_PREFIX}_API_URL;
-const ICP = process.env.ICP_PROFILE_ID;
-
-async function post(path: string, body: object) {
-  const res = await fetch(\`\${API_URL}\${path}\`, {
+const helper = `export async function post(path: string, body: object): Promise<any> {
+  const res = await fetch(process.env.${URL_VAR} + path, {
     method: 'POST',
     headers: {
-      authorization: \`Bearer \${process.env.${ENV_PREFIX}_API_KEY}\`,
+      authorization: \`Bearer \${process.env.${KEY_VAR}}\`,
       'content-type': 'application/json',
     },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(\`\${path}: \${res.status}\`);
   return res.json();
-}
+}`;
 
-// 1. leave out who is already in the CRM
+const calls = [
+  ['Find new companies', '`POST /v1/web/companies`', 'Name, website, description and source'],
+  ['Scrape a page', '`POST /v1/web/scrape`', 'Markdown, links, contact details or your own fields'],
+  ['Crawl a website', '`POST /v1/crawls`', 'The id you need to get its pages'],
+  ['Research a company', '`POST /v1/web/analyze`', 'Technologies, open roles, key pages and contact details'],
+  ['Look up a work email', '`POST /v1/web/emails`', 'The address, and whether it was verified'],
+  ['Score companies', '`POST /v1/icp-profiles/{id}/evaluate`', 'A score, a tier and a reason for each criterion, for up to 25 companies at a time'],
+];
+
+const leads = `import { post } from './${SITE.slug}';
+import { crm, readSite } from './mine'; // your own code
+
+// The id of your profile, from GET /v1/icp-profiles
+const ICP = process.env.ICP_PROFILE_ID;
+
+// 1. Find companies that aren't in the CRM yet
 const { companies } = await post('/v1/web/companies', {
   icpProfileId: ICP,
   count: 20,
   exclude: await crm.listDomains(),
 });
+if (!companies.length) process.exit(); // nothing new
 
-// 2. score them: industry, headcount, country and so on
+// 2. Score them on industry, size, country and so on
 const { results } = await post(
   \`/v1/icp-profiles/\${ICP}/evaluate\`,
   { companies: await Promise.all(companies.map(readSite)) },
 );
 
-// 3. write the good ones, with the reason and the source
+// 3. Add the good ones with the reason and the source
 for (const r of results) {
   if (r.tier !== 'A' && r.tier !== 'B') continue;
-  const found = companies.find((c) => c.domain === r.domain);
+  const found = companies.find((c: any) => c.domain === r.domain);
   await crm.upsertCompany({
     domain: r.domain,
     name: found.name,
     fitScore: r.score,
-    why: r.criteria.map((c) => c.reason).join('; '),
+    why: r.criteria.map((c: any) => c.reason).join('; '),
     source: found.source,
   });
 }`;
 
-const crawlRequest = `curl -s "$API_URL/v1/crawls" \\
-  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
+const crawl = `# start a crawl
+curl -s "$${URL_VAR}/v1/crawls" \\
+  -H "Authorization: Bearer $${KEY_VAR}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "url": "https://quillroute.example",
     "limit": 60,
-    "maxDepth": 3,
-    "includePaths": ["/changelog/.*", "/docs/.*"],
-    "excludePaths": ["/docs/archive/.*"]
+    "includePaths": ["/changelog/.*", "/docs/.*"]
   }'
-
 # {"id":"crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH",
-#  "status":"running"}`;
+#  "status":"running"}
 
-const crawlResponse = `{
-  "id": "crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH",
-  "status": "running",
-  "pagesDone": 41,
-  "pagesFound": 58,
-  "pages": [
-    {
-      "url": "https://quillroute.example/changelog/2026-12",
-      "title": "December 2026",
-      "status": 200,
-      "snapshotId": "snap_01KD2N2K7E9A3C5D8FHJ4MPQRS"
-    }
-  ],
-  "failed": [],
-  "blockedByRobots": ["https://quillroute.example/docs/internal"],
-  "nextCursor": "eyJwIjoyfQ"
-}`;
-// A typo in an example fails the build.
-[response, crawlResponse].forEach((json) => JSON.parse(json));
+# read the pages it has so far
+curl -s "$${URL_VAR}/v1/crawls/crawl_01KD2N0C5Y7RZQ8M4T6VXB9WGH" \\
+  -H "Authorization: Bearer $${KEY_VAR}"`;
 
-const crawlFacts: FeatureItem[] = [
-  {
-    icon: 'history',
-    title: 'Ask again, or stop',
-    body: 'Pages come in while the crawl runs. `GET /v1/crawls/{id}` returns them in parts, and `POST /v1/crawls/{id}/stop` ends it early.',
-  },
-  {
-    icon: 'file',
-    title: 'Copy what you want to keep',
-    body: 'Page copies stay for 30 days. `GET /v1/snapshots/{id}/content` returns the text of each page.',
-  },
-  {
-    icon: 'ban',
-    title: 'A closed door stays closed',
-    body: '`robots.txt` is always honored. The pages it rules out are listed, so you know what is missing and why.',
-  },
+const crawlFacts = [
+  { text: 'The answer lists the pages in parts, including the ones that failed or that robots.txt rules out. For the next part, add `?cursor=` with the `nextCursor` you got.' },
+  { text: "`GET /v1/snapshots/{id}/content` returns the text of a page, in parts if it's long. Copies are deleted after 30 days." },
+  { text: '`POST /v1/crawls/{id}/stop` ends a crawl early.' },
 ];
 
-const keys = [
-  ['Sourcing agent', '`read` `web`', 'Find, scrape, crawl, analyze, look up emails and score', 'Change your ICP profile or your monitors'],
-  ['Monitor script', '`read` `write` `web`', 'All of the above, and set up monitors', 'Create or revoke keys'],
-  ['Signal job', '`read` `write`', 'Read signals and mark them as handled', 'Go out to the web'],
-  ['Dashboard', '`read`', 'Read signals, crawls and monitors', 'Change anything'],
-];
+const signals = `import { post } from './${SITE.slug}';
+import { crm } from './mine'; // your own code
 
-const play = `import { crm } from './mine'; // your code
-
-const API_URL = process.env.${ENV_PREFIX}_API_URL;
-
-async function call(tool: string, args: object) {
-  const res = await fetch(\`\${API_URL}/v1/tools/\${tool}\`, {
-    method: 'POST',
-    headers: {
-      authorization: \`Bearer \${process.env.${ENV_PREFIX}_API_KEY}\`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(args),
-  });
-  if (!res.ok) throw new Error(\`\${tool}: \${res.status}\`);
-  return (await res.json()).result;
-}
-
-// new signals only, which is the default
-const { items } = await call('list_signals', {
+// New signals only, which is the default
+const { result } = await post('/v1/tools/list_signals', {
   type: 'pricing_change',
   limit: 50,
 });
 
-for (const signal of items) {
+for (const signal of result.items) {
   await crm.addNote(signal);
-  await call('update_signal', {
+  await post('/v1/tools/update_signal', {
     ids: [signal.id],
     patch: { status: 'actioned' },
   });
 }`;
 
 const signalFacts = [
-  { text: 'A new signal stays in the list until you mark it, so a run that fails halfway picks up where it stopped.' },
-  { text: 'You can ask by company, monitor, status, type, strength and date.' },
-  { text: 'Signals stay for 90 days.' },
-  // STATUS: rewrite this one, and the limits below, once webhooks exist.
-  { text: `There are no webhooks yet, so poll at the pace your job needs. ${N} looks for due monitors every 10 minutes, and signals come no faster than that.` },
+  // STATUS: rewrite this one once webhooks exist.
+  { text: `There are no webhooks yet, so run the job on your own schedule. Every 10 minutes, ${N} runs the monitors that are due.` },
+  { text: 'You can filter signals by company, monitor, status, type, strength and date.' },
+  { text: 'Signals are deleted after 90 days.' },
 ];
 
-const monitors = `const API_URL = process.env.${ENV_PREFIX}_API_URL;
+const monitors = `import { post } from './${SITE.slug}';
 
 const monitors = [
   {
@@ -239,32 +148,27 @@ const monitors = [
 ];
 
 for (const monitor of monitors) {
-  const res = await fetch(\`\${API_URL}/v1/tools/save_monitor\`, {
-    method: 'POST',
-    headers: {
-      authorization: \`Bearer \${process.env.${ENV_PREFIX}_API_KEY}\`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(monitor),
-  });
-  const { result } = await res.json();
+  const { result } = await post('/v1/tools/save_monitor', monitor);
   console.log(result.status, monitor.config.url);
 }`;
 
-const testing = `# a key for CI that expires in a week
-curl -s "$API_URL/v1/api-keys" \\
-  -H "Authorization: Bearer $TEST_ADMIN_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{"name":"ci-tests",
-       "scopes":["read","write","web"],
-       "expiresInDays":7}'
-
-# before a run: which tenant does it open?
-curl -s "$API_URL/v1/me" \\
-  -H "Authorization: Bearer $CI_KEY"
-
-# {"tenantId":"acme-test",
-#  "scopes":["read","write","web"], ...}`;
+const testing: FeatureItem[] = [
+  {
+    icon: 'key',
+    title: 'One key per script',
+    body: 'Give each script only the scopes it needs. `leads-to-crm.ts` needs `read` and `web`, `pricing-signals.ts` needs `read` and `write`, and `monitors.ts` needs `web` and `write`.',
+  },
+  {
+    icon: 'clock',
+    title: 'A key for tests',
+    body: 'Make one that expires in a week, and point your script at a sandbox of your CRM.',
+  },
+  {
+    icon: 'layers',
+    title: 'A workspace for tests',
+    body: 'To test monitors and signals, ask us for a second workspace (a tenant). `GET /v1/me` shows which one a key opens.',
+  },
+];
 ---
 
 <BaseLayout
@@ -278,184 +182,119 @@ curl -s "$API_URL/v1/me" \\
 >
   <PageHero
     title={h1}
-    lead={`GTM engineering keeps running into the same chore: getting data off the web and into the CRM. ${N} does the first half. It searches, scrapes, crawls and enriches, and returns clean JSON with a source. Your code or your agent does the second half, in any CRM with an API.`}
+    lead={`${N} finds companies, scrapes and crawls their websites and returns the results as JSON. Your own code adds them to your CRM. Agents can make the same calls over MCP.`}
   >
     <WaitlistButton />
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
     <div slot="aside" class="grid gap-4">
-      <CodeBlock code={request} title="Request" />
-      <CodeBlock code={response} lang="json" title="Response, shortened" copy={false} />
-      <p class="text-[0.875rem] leading-relaxed text-muted">
-        <code class="text-fg">$API_URL</code> is the API address you get with your key. The scripts below read it from <code class="text-fg">{`${ENV_PREFIX}_API_URL`}</code>.
+      <CodeBlock code={helper} lang="ts" title={`${SITE.slug}.ts`} />
+      <p class="code-note text-[0.875rem] leading-relaxed text-muted">
+        The scripts below use this function. <code>{URL_VAR}</code> is the address you get with your API key.
       </p>
     </div>
   </PageHero>
 
-  <Section
-    tone="light"
-    title="Six calls that cover most of the work"
-    lead="One request each, over REST or through your agent. Every result carries its source."
-  >
+  <Section tone="light" title="The main calls">
     <SpecTable
-      caption="Jobs, the call for each and what comes back"
-      columns={['Job', 'Call', 'What comes back']}
+      caption="The main calls and what each one returns"
+      columns={['Job', 'Call', 'What you get']}
       rows={calls}
-      widths={['20%', '34%', '46%']}
+      widths={['20%', '36%', '44%']}
     />
-    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/features/web-scraping/" class="link-arrow">See everything scraping and crawling can do&nbsp;<Icon name="arrow-right" size={16} /></a>
-      <a href="/tools/" class="link-arrow">Browse all tools with their scopes&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
+    {toolNote && <p class="fine-print mt-6">{toolNote}</p>}
   </Section>
 
-  <Section tone="muted">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+  <Section tone="muted" title="Add new companies to your CRM">
+    <div class="split">
       <div class="grid content-start gap-6">
-        <div class="section-head mb-0">
-          <h2 id="pipeline-title" class="h2">From a search to your CRM, in one script</h2>
-          <p class="copy">
-            Your CRM decides who is new, {N} finds and scores, and your own code writes. {N} never connects to the CRM and does not
-            keep the companies it finds.
-          </p>
-        </div>
+        <p>
+          This script looks for 20 companies that aren't in your CRM yet. It scores them against your ideal customer profile (ICP) and adds
+          the ones in tier A and B.
+        </p>
         <FactList
           items={[
-            { label: 'You choose who to leave out', text: 'Pass the domains of everyone, or only of customers and open deals. The list is used for that one search and not kept.' },
-            { label: '`crm` and `readSite` are yours', text: 'The first talks to your CRM. The second returns what you know about a company, from `analyze_company` and from your own data.' },
-            { label: 'Match on the domain', text: 'It keeps a second run from creating a second company.' },
-            { label: 'Rather let an agent do it?', text: 'Connect Claude to both, and the same three steps become one prompt.' },
+            { text: "You write `crm` and `readSite` yourself. `readSite` returns a company's `domain` and the facts you have, such as `industry`, `employeeCount` and a two-letter `country`." },
+            { text: "If `upsertCompany` matches on the domain, a second run won't add a company twice." },
           ]}
         />
-        <p><a href="/integrations/crm/" class="link-arrow">See how it works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a></p>
+        <p>
+          An agent can do the same from one prompt. <a href="/integrations/crm/">See how it works with your CRM</a>.
+        </p>
       </div>
-      <CodeBlock code={pipeline} lang="ts" title="leads-to-crm.ts" class="self-start" />
+      <CodeBlock code={leads} lang="ts" title="leads-to-crm.ts" />
     </div>
   </Section>
 
-  <Section
-    tone="light"
-    title="One set of tools, three ways in"
-    lead="There is nothing to install: an address and a key are enough. All three run the same operations, so a script and an agent get the same results."
-  >
-    <FeatureList items={waysIn} cols={3} />
-  </Section>
-
-  <Section
-    tone="dark"
-    glow
-    title="Read a whole website while your job does something else"
-    lead="Start a crawl, keep the id and come back for the pages. Here, only the changelog and the documentation of a competitor."
-  >
-    <div class="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
-      <CodeBlock code={crawlRequest} title="POST /v1/crawls" />
-      <CodeBlock code={crawlResponse} lang="json" title="GET /v1/crawls/{id}, shortened" copy={false} />
-    </div>
-    <FeatureList items={crawlFacts} cols={3} class="mt-12" />
-  </Section>
-
-  <Section tone="light">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+  <Section tone="light" title="Crawl a website in the background">
+    <div class="split">
       <div class="grid content-start gap-6">
-        <div class="section-head mb-0">
-          <h2 id="signals-title" class="h2">Pick up what changed, on your own schedule</h2>
-          <p class="copy">
-            Monitors leave what they notice as signals. <code>list_signals</code> returns the ones nobody has handled yet. Act on
-            one, mark it, and the next run will not see it again. This job puts every pricing change on the company in the CRM.
-          </p>
-        </div>
+        <p>Start a crawl, keep its id and ask for the pages while it runs. This one reads the start page, the changelog and the docs.</p>
+        <FactList items={crawlFacts} />
+      </div>
+      <CodeBlock code={crawl} />
+    </div>
+  </Section>
+
+  <Section tone="muted" title="Pick up signals">
+    <div class="split">
+      <div class="grid content-start gap-6">
+        <p>
+          Monitors save the changes they find as signals. This job adds new price changes to your CRM and marks each one as handled, so
+          the next run skips it.
+        </p>
         <FactList items={signalFacts} />
       </div>
-      <CodeBlock code={play} lang="ts" title="pricing-signals.ts" class="self-start" />
+      <CodeBlock code={signals} lang="ts" title="pricing-signals.ts" />
     </div>
   </Section>
 
-  <Section tone="muted">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+  <Section tone="light" title="Keep monitors in version control">
+    <div class="split">
       <div class="grid content-start gap-6">
-        <div class="section-head mb-0">
-          <h2 id="monitors-title" class="h2">Monitors you keep in version control</h2>
-          <p class="copy">
-            Run the script once and it prints <code>created</code>. Run it again: <code>unchanged</code>. Edit a frequency: <code
-              >updated</code
-            >. So the list of pages you watch can live next to the rest of your code.
-          </p>
-        </div>
+        <p class="copy">
+          List the pages you watch in a script and run it when the list changes. It prints <code>created</code>, <code>updated</code> or
+          <code>unchanged</code> for each monitor.
+        </p>
         <FactList
           items={[
-            { text: 'The first run records a baseline. Changes become signals from the second run on.' },
-            { text: 'Five failed runs in a row stop a monitor and leave a `monitor_error` signal.' },
-            { text: 'Today a tenant holds up to 500 monitors, and all its page fetches share a budget of 10,000 a day.' },
+            { text: 'After five failed runs in a row a monitor stops, and you get a `monitor_error` signal.' },
+            { text: 'A workspace holds up to 500 monitors.' },
           ]}
         />
       </div>
-      <CodeBlock code={monitors} lang="ts" title="monitors.ts" class="self-start" />
+      <CodeBlock code={monitors} lang="ts" title="monitors.ts" />
     </div>
   </Section>
 
-  <Section
-    tone="light"
-    title="One key per job, with only the scopes it needs"
-    lead="An agent does not even see the tools outside its key's scopes. A shorter list also gives the model fewer ways to be creative."
-  >
-    <SpecTable
-      caption="Example keys and their scopes"
-      columns={['Key', 'Scopes', 'It can', 'It cannot']}
-      rows={keys}
-      widths={['18%', '24%', '32%', '26%']}
-    />
-    <p class="copy mt-8 max-w-3xl">
-      The first key you get is an admin key. It creates the narrower ones with <code>POST /v1/api-keys</code>, lists them and revokes
-      them. Keys expire after 180 days by default, and a revoked key stops working within about 30 seconds. The limit of 600 API
-      requests a minute counts per tenant, not per key.
+  <Section tone="muted" title="Keys and tests">
+    <FeatureList items={testing} cols={3} />
+    <p class="mt-10">
+      <a href="/integrations/claude-code/#make-a-key" class="link-arrow">See how to make a key&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
-  </Section>
-
-  <Section tone="muted">
-    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      <div class="grid content-start gap-6">
-        <div class="section-head mb-0">
-          <h2 id="testing-title" class="h2">Test runs that stay out of your real setup</h2>
-          <p class="copy">
-            A tenant is your own closed part of {N}: the ICP profiles, monitors, signals and keys. A key opens exactly one, and <code
-              class="whitespace-nowrap">GET /v1/me</code
-            > says which.
-          </p>
-        </div>
-        <FactList
-          items={[
-            { label: 'To test searches, scrapes and crawls, a key is enough', text: 'Give it an early expiry date, and point your script at a sandbox of your CRM.' },
-            {
-              label: 'To test monitors and signals, use a second tenant',
-              text: 'We set tenants up during the beta, so ask us for one once you are in.',
-            },
-            { label: 'Going live means swapping the key', text: 'The address, the tools and the prompts stay the same.' },
-          ]}
-        />
-      </div>
-      <CodeBlock code={testing} title="a key for test runs" class="self-start" />
-    </div>
-    {/* STATUS: the whole callout. */}
-    <Callout title="Plan around this" class="mt-12">
-      <p>
-        {SITE.stage}, and some of the calls on this page, such as company search, scraping, crawling and email lookup, are
-        still being finished. There are no webhooks yet. MCP clients that only speak OAuth cannot connect yet: keys travel in a header,
-        and OAuth is planned.
-      </p>
-    </Callout>
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/features/web-scraping/', '/integrations/crm/']} />
+    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/features/web-scraping/', '/tools/']} />
   </Section>
 
   <CTABand />
 </BaseLayout>
 
 <style>
-  .copy {
-    line-height: 1.7;
+  /* Text next to its code on wide screens, above it on small ones. */
+  .split {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
   }
-  .copy code {
+  @media (min-width: 1024px) {
+    .split {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 4rem;
+    }
+  }
+  .copy code,
+  .code-note code {
     font-size: 0.875em;
     color: var(--text);
     overflow-wrap: anywhere;

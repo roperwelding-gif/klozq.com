@@ -61,12 +61,12 @@ const mailto = `mailto:${LEGAL.email}?subject=${encodeURIComponent(subject)}`;
     <label for={`${id}-botcheck`}>Leave this box unchecked</label>
     <input id={`${id}-botcheck`} type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
   </div>
-  <p class="form-status" role="status" data-status>{!key && <Fragment>This copy of the site cannot send the form. To join, write to <a href={mailto}>{LEGAL.email}</a>.</Fragment>}</p>
+  <p class="form-status" role="status" data-status>{!key && <Fragment>This copy of the site can't send the form. To join, write to <a href={mailto}>{LEGAL.email}</a>.</Fragment>}</p>
   {
     key && (
       <noscript>
         <p class="form-status">
-          This form needs JavaScript. You can also join by email: write to <a href={mailto}>{LEGAL.email}</a>.
+          This form needs JavaScript. To join by email, write to <a href={mailto}>{LEGAL.email}</a>.
         </p>
       </noscript>
     )

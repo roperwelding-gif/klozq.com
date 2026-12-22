@@ -4,12 +4,15 @@
 // customer's agent holds both connectors and carries the data across. The
 // connector names were read in Claude's connector directory on 22 December
 // 2026: check them again when this page changes. Names are plain text, never
-// logos.
+// logos. The rules for the agent are in the product, src/mcp/instructions.ts
+// and src/mcp/prompts.ts.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
+import Card from '~/components/Card.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
+import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
@@ -20,153 +23,115 @@ import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
 const route = '/integrations/crm/';
 const seo = getSEO(route);
-const h1 = 'Push leads to any CRM, and skip who is already in it';
+const h1 = 'Push leads to any CRM';
+const toolNote = stillBeingFinished();
 
 const session: TerminalLine[] = [
-  { kind: 'prompt', text: 'Find 10 logistics software companies in the Netherlands that are not in HubSpot yet. Add the good ones.' },
-  { kind: 'call', tool: 'your CRM: search', detail: '34 Dutch companies already in there' },
-  { kind: 'call', tool: 'find_companies', detail: '34 domains left out · 10 new companies' },
-  { kind: 'call', tool: 'analyze_company ×10', detail: '10 websites read · size, technologies, open roles' },
-  { kind: 'call', tool: 'evaluate_icp', detail: '10 scored · tier A 3 · B 2 · C 5' },
-  { kind: 'reply', text: 'Ten new ones. Five are a good fit, with Fernlight Freight on top at 86. Shall I add those five to HubSpot?' },
-  { kind: 'prompt', text: 'Yes.' },
-  { kind: 'call', tool: 'your CRM: create', detail: '5 companies · score, reason and source on each' },
-  { kind: 'reply', text: 'Done. All five are in HubSpot, each with a link to the page it came from.' },
+  { kind: 'prompt', text: "Find 10 freight software companies in the Netherlands that aren't in HubSpot yet." },
+  { kind: 'call', tool: 'your CRM: search', detail: '34 companies found' },
+  { kind: 'call', tool: 'find_companies', detail: '10 new companies' },
+  { kind: 'call', tool: 'analyze_company ×10', detail: '10 websites read' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '10 scored' },
+  {
+    kind: 'reply',
+    who: 'Claude',
+    text: 'Fernlight Freight fits best, with a score of 86. Which ones shall I add to HubSpot?',
+  },
+  { kind: 'prompt', text: 'The top five.' },
+  { kind: 'call', tool: 'your CRM: create', detail: '5 companies, with score and source' },
 ];
 
 const steps: Step[] = [
   {
-    title: 'Connect both to the same agent',
-    body: `Add ${N} to Claude, or the agent you use, next to the connector of your CRM. The two never talk to each other. Your agent carries the data across.`,
+    title: `Connect ${N} and your CRM`,
+    body: 'Add both to Claude or another agent.',
   },
   {
-    title: 'Say who you are looking for',
-    body: `Your agent looks in the CRM first. Then ${N} searches, scrapes and crawls the web for the companies that are not in there, and enriches and scores them.`,
+    title: "Say who you're looking for",
+    body: `Your agent checks your CRM, then asks ${N} for companies that aren't in it.`,
   },
   {
-    title: 'Approve what goes in',
-    body: 'Claude shows you the list and asks before it writes, unless you allowed it to go ahead. The good ones land in your CRM with their source.',
+    title: 'Pick the companies you want',
+    body: 'Your agent shows you the results and adds the ones you pick.',
   },
 ];
-
-const ways: FeatureItem[] = [
-  {
-    icon: 'search',
-    title: 'Most CRMs: check first',
-    body: `Your agent collects the domains that are already in there and hands them to \`find_companies\`. Those companies never come back as results.`,
-  },
-  {
-    icon: 'loop',
-    title: 'Very large CRMs: find first',
-    body: `${N} finds companies, your agent looks each one up in the CRM, drops the known ones and asks for more until there are enough.`,
-  },
-  {
-    icon: 'users',
-    title: 'You decide who counts',
-    body: 'Leave out everyone in the CRM, or only customers and open deals. Just say so when you ask.',
-  },
-];
-
-const excludeCall = `{
-  "describe": "Logistics software in the Netherlands",
-  "count": 20,
-  "exclude": ["brindlecart.example", "harborcargo.example"]
-}`;
-
-const excludeResult = `{
-  "companies": [
-    {
-      "name": "Fernlight Freight",
-      "domain": "fernlight.example",
-      "description": "Dock planning for carriers",
-      "source": "https://fernlight.example/"
-    }
-  ],
-  "leftOut": 2,
-  "retrievedAt": "2027-01-14T09:30:00Z"
-}`;
 
 const crms = [
   {
     head: 'HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close, monday.com',
-    cells: ["The CRM's own connector in Claude", "Pick it in Claude's connector directory and sign in to your CRM."],
+    cells: ["Add your CRM's connector from Claude's directory and sign in."],
   },
   {
     head: 'Most other CRMs',
-    cells: ['The Zapier or Make connector', 'Connect your CRM there once. Claude reaches it through them.'],
+    cells: ['Connect your CRM to Zapier or Make, and add their connector to Claude.'],
   },
   {
-    head: 'A CRM with an API',
-    cells: ['Your own code or agent', `Call ${N} <a href="/integrations/rest-api/">over REST</a> and write the result to your CRM.`],
+    head: 'CRMs with an API',
+    cells: [`Use your own code. It calls ${N} <a href="/integrations/rest-api/">over REST</a> and writes to your CRM.`],
   },
   {
-    head: 'Any CRM at all',
-    cells: ['A CSV file', 'Ask your agent for a file. Every CRM can import one.'],
+    head: 'CRMs that import files',
+    cells: ['Ask your agent for a CSV file and import it.'],
   },
 ];
 
-const fields = [
-  { head: 'Name, website and description', cells: ['The company. The domain is what prevents duplicates', '<code>find_companies</code>'] },
-  { head: 'Score, tier and the reason', cells: ['Two fields of your own, or a note', '<code>evaluate_icp</code>'] },
-  { head: 'Technologies, open roles, competitor in use', cells: ['A note, or the fields you filter on', '<code>analyze_company</code>'] },
-  { head: 'A person and their role', cells: ['A contact, linked to the company', '<code>find_people_at_company</code>, a prompt'] },
-  { head: 'Work email, verified or not', cells: ["The contact's email field, with the answer next to it", '<code>find_emails</code>'] },
-  { head: 'Something that changed', cells: ['A note or a task on the company', '<code>list_signals</code>'] },
-  { head: 'Source link and date', cells: ['A source field, or the same note', 'Every result'] },
+const records = [
+  {
+    title: 'Companies',
+    items: [
+      'Name, domain and description',
+      'Fit score from 0 to 100, tier and reasons, based on your ideal customer profile (ICP)',
+      'Technologies and open roles',
+      'Source link and date',
+    ],
+  },
+  {
+    title: 'People',
+    items: ['Name, role and company', "Work email, and whether it's verified", 'Source link and date'],
+  },
 ];
 
-const handoff: FeatureItem[] = [
-  { icon: 'fingerprint', title: 'Match on domain and email', body: 'Names have too many spellings. A domain has one.' },
-  { icon: 'layers', title: 'Fill empty fields only', body: 'What your team typed in stays as it is.' },
-  { icon: 'ban', title: 'Respect do-not-contact', body: 'People who opted out in your CRM are left alone.' },
+const rules: FeatureItem[] = [
+  {
+    icon: 'fingerprint',
+    title: 'Match on domain and email',
+    body: 'Your agent looks for an existing record before it adds one.',
+  },
+  { icon: 'lock', title: 'Fill empty fields only', body: 'It never changes existing values.' },
+  { icon: 'ban', title: 'Respect do-not-contact', body: 'It skips people who have that mark in your CRM.' },
 ];
 
 const prompts = [
   {
-    title: 'Find new companies and add them',
-    short: 'find and add',
-    code: `Find 10 companies that fit my ICP profile in ${N}. Look in my CRM first and leave out every company that is a customer or has an open deal.
+    title: 'Find and add companies',
+    code: `Find 10 companies that fit my ICP profile in ${N}. Check my CRM first, and leave out customers and companies with an open deal.
 
-Show me a table with the score, the reason and the source. Wait for my OK.
+Show me a table with the score, the reasons and the source, and wait for my answer.
 
-Then add the ones I pick to my CRM. Match on domain, fill empty fields only, and put the score, the reason and the source link in a note.`,
+Add the ones I pick to my CRM. Put the score, the reasons and the source link in a note.`,
   },
   {
-    title: 'Enrich what is already in there',
-    short: 'enrich',
+    title: 'Enrich companies',
     code: `Take the 20 newest companies in my CRM that have no description or headcount. Analyze each website with ${N} and score it against my ICP profile.
 
-Fill the empty fields only. Never change a field that has a value. Add a note with the score, the reason and the source link.
+Fill empty fields only. Add a note with the score, the reasons and the source link.
 
 Then tell me which three I should call first, and why.`,
   },
   {
-    title: 'Turn signals into notes and tasks',
-    short: 'signals',
+    title: 'Check new signals',
     code: `Read the new signals in ${N}. Look up each company in my CRM and check whether we have an open deal.
 
-Put the ones that matter on the company as a note, with the link. Add a task when somebody should act this week.
+Show me what changed at those companies, and ask which signals to add to my CRM as a note or a task.
 
-Mark every signal you handled in ${N}, and give me the summary.`,
-  },
-];
-
-const who = [
-  { head: 'Your CRM login', cells: ["Signs in through the CRM's own connector", '<strong>Never sees it</strong>'] },
-  {
-    head: 'What is in your CRM',
-    cells: ['Reads what you allow', 'Sees only what your agent puts in a request, such as the domains to leave out. Used for that search, then gone'],
-  },
-  { head: 'Writing to your CRM', cells: ['Creates and updates. Claude asks first, unless you allowed it', '<strong>Never adds, changes or deletes anything</strong>'] },
-  {
-    head: 'The leads it finds',
-    cells: ['Gets them, and puts the good ones in your CRM', '<strong>Does not keep them:</strong> no companies, people, emails or scores'],
+Mark the signals you've handled in ${N}.`,
   },
 ];
 ---
@@ -174,114 +139,93 @@ const who = [
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
-    lead={`${N} works with every CRM, through the agent you already use. Claude checks who is in your CRM, ${N} finds who is not, and Claude adds the good ones. ${N} never touches your CRM and does not keep your leads.`}
+    lead={`${N} finds and scores companies for your AI agent, and your agent adds them to HubSpot, Salesforce or any other CRM. ${N} never connects to your CRM itself.`}
   >
     <WaitlistButton />
     <Button href="#prompts" variant="secondary">Copy a prompt</Button>
-    <p slot="meta">HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close, monday.com, and any other your agent can reach.</p>
-    <Terminal slot="aside" lines={session} title="Claude, with your CRM connected" />
+    <Terminal slot="aside" lines={session} title={`Claude, with ${N} and HubSpot`} />
   </PageHero>
 
-  <Section
-    tone="light"
-    title="Two connectors, one agent, nothing to sync"
-    lead="There is no integration to set up between the two, and no copy of your CRM to keep up to date."
-  >
+  <Section tone="light" title="How it works">
     <Steps steps={steps} variant="horizontal" />
     <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/integrations/claude-desktop/" class="link-arrow">Set it up in claude.ai&nbsp;<Icon name="arrow-right" size={16} /></a>
-      <a href="/integrations/claude-code/" class="link-arrow">Set it up in Claude Code&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/claude-desktop/" class="link-arrow">Set up claude.ai&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/claude-code/" class="link-arrow">Set up Claude Code&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
+    {toolNote && <p class="fine-print mt-6">{toolNote}</p>}
   </Section>
 
-  <Section
-    tone="muted"
-    title="Leave out who is already there"
-    lead="Your CRM decides who is new. Companies you already talk to do not come back as leads."
-  >
-    <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-      <div class="grid gap-8">
-        <FeatureList items={ways} cols={1} />
-        {/* STATUS: drop this once find_companies and find_emails leave src/data/status.ts. */}
-        <p class="text-[0.875rem] leading-relaxed text-muted">
-          {SITE.stage}, and some of its tools, such as <code class="text-fg">find_companies</code>, are still being finished.
-          The CRM side needs nothing from us: your agent already has it.
-        </p>
-      </div>
-      <div class="grid min-w-0 gap-4">
-        <CodeBlock lang="json" title="find_companies" code={excludeCall} />
-        <CodeBlock lang="json" title="answer, shortened" copy={false} code={excludeResult} />
-        <p class="text-[0.875rem] leading-relaxed text-muted">
-          Your agent fills this in for you. The list is used for that one search and not kept.
-        </p>
-      </div>
+  <Section tone="muted" title="Which CRMs work" lead="Every CRM works if your agent can reach it.">
+    <CompareTable
+      caption="How to connect your CRM"
+      columns={['Your CRM', 'How to connect it']}
+      rows={crms}
+      headWidth="42%"
+      note={`We checked Claude's directory on 22 December 2026. Product names are trademarks of their owners. ${N} isn't affiliated with them.`}
+    />
+  </Section>
+
+  <Section tone="light" title="Leaving out companies you already have">
+    <div class="grid max-w-prose gap-4">
+      <p>
+        With each search, your agent can send up to 5,000 domains from your CRM. {N} leaves those companies out.
+      </p>
+      <p>If your CRM has more, your agent checks each result against your CRM and drops the companies that are already in it.</p>
+      <p>If you want to leave out only customers and companies with an open deal, tell your agent.</p>
     </div>
   </Section>
 
-  <Section
-    id="which-crms"
-    tone="light"
-    title="If your agent can reach it, it works"
-    lead={`${N} has no list of supported CRMs, because it never connects to one. What counts is what your agent can open.`}
-  >
-    <CompareTable
-      caption="How your agent reaches your CRM"
-      columns={['Your CRM', 'How your agent gets in', 'What you do']}
-      rows={crms}
-      headWidth="34%"
-      note={`Connector names as listed in Claude's connector directory on 22 December 2026. HubSpot, Salesforce, Pipedrive, Zoho, Attio, Close, monday.com, Zapier and Make are trademarks of their owners. ${N} is not affiliated with them.`}
-    />
-  </Section>
-
-  <Section
-    tone="muted"
-    title="More than a name in a list"
-    lead="Every lead arrives with the reason it is there and the page that proves it. You choose the fields. This is where things usually go."
-  >
-    <CompareTable
-      caption={`What ${N} returns and where it usually goes in a CRM`}
-      columns={[`What ${N} returns`, 'Where it usually goes', 'Comes from']}
-      rows={fields}
-      headWidth="32%"
-    />
-    <h3 class="h3 mt-12">The rules your agent gets from {N}</h3>
-    <p class="mb-8 mt-2 max-w-2xl text-body">{N} tells your agent how to hand leads over cleanly, so you do not have to spell it out.</p>
-    <FeatureList items={handoff} cols={3} headingLevel={4} />
+  <Section tone="muted" title="What goes into your CRM" lead="You choose which details your agent adds.">
+    <Grid cols={2}>
+      {
+        records.map((r) => (
+          <Card title={r.title}>
+            <ul class="m-0 grid list-disc gap-2 pl-5">
+              {r.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </Card>
+        ))
+      }
+    </Grid>
+    <h3 class="h3 mb-6 mt-12">Rules {N} gives your agent</h3>
+    <FeatureList items={rules} cols={3} headingLevel={4} />
   </Section>
 
   <Section
     id="prompts"
-    tone="dark"
-    glow
-    title="Three jobs to try first"
-    lead={`Paste one into Claude with ${N} and your CRM both switched on. Change the numbers to suit you.`}
+    tone="light"
+    title="Prompts to copy"
+    lead={`Paste one into Claude when ${N} and your CRM are connected.`}
   >
     <ul class="m-0 grid list-none gap-8 p-0 lg:grid-cols-3 lg:gap-6" role="list">
       {
         prompts.map((p) => (
-          <li class="grid min-w-0 content-start gap-4">
+          <li class="grid min-w-0 content-start gap-3">
             <h3 class="h3">{p.title}</h3>
-            <CodeBlock lang="text" label="Prompt" title={p.short} code={p.code} wrap />
+            <CodeBlock lang="text" label="Prompt" code={p.code} wrap />
           </li>
         ))
       }
     </ul>
   </Section>
 
-  <Section
-    tone="light"
-    title={`What ${N} never sees`}
-    lead={`Your CRM stays between you and your agent. What the agent may do in it is set in the CRM and in Claude, not by ${N}.`}
-  >
-    <CompareTable caption={`What your agent does and what ${N} sees`} columns={['At a glance', 'Your agent', N]} rows={who} headWidth="22%" />
-    <p class="mt-8 max-w-3xl text-body">
-      {N} does keep what it needs to work for you: your ICP profiles, your monitors, signals for 90 days and copies of the pages it read
-      for 30 days. <a href="/security/">Read what is stored and who can reach it</a>.
-    </p>
+  <Section tone="muted" title={`What ${N} can see`}>
+    <div class="grid max-w-prose gap-4">
+      <p>
+        {N} sees only what your agent sends, such as the domains to leave out. It doesn't keep those or your leads, and it never gets your CRM
+        login.
+      </p>
+      <p>You decide in your CRM and in Claude what your agent may change.</p>
+      <p>
+        <a href="/security/#data" class="link-arrow">See what {N} stores&nbsp;<Icon name="arrow-right" size={16} /></a>
+      </p>
+    </div>
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/integrations/', '/features/lead-sourcing/', '/blog/ai-leads-to-crm/', '/integrations/claude-desktop/']} />
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/integrations/', '/features/lead-sourcing/', '/blog/ai-leads-to-crm/', '/tools/']} />
   </Section>
 
   <CTABand />

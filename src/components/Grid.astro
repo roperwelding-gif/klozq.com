@@ -12,7 +12,7 @@ const { cols = 3, gap = 'md', as = 'div', class: className } = Astro.props;
 const Tag = as;
 const colClass = {
   2: 'sm:grid-cols-2',
-  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  3: 'sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>:last-child:nth-child(odd)]:col-span-2',
   4: 'sm:grid-cols-2 lg:grid-cols-4',
 }[cols];
 ---

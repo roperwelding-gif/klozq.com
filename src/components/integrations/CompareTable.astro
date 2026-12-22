@@ -1,7 +1,8 @@
 ---
 // A small comparison or reference table: a heading column plus one or more
 // value columns, on a bordered surface. Under 48rem every row becomes a block
-// with a label per value, so nothing scrolls sideways.
+// with a label per value, so nothing scrolls sideways. A table with a single
+// value column needs no label there.
 //
 // `head` and `cells` are HTML written in the repo (<code>, <a>, <strong>).
 import { rich } from '~/lib/text';
@@ -38,7 +39,7 @@ for (const row of rows) {
 }
 ---
 
-<div class:list={['compare', className]}>
+<div class:list={['compare', columns.length === 2 && 'is-pair', className]}>
   <table role="table" style={`--head-width: ${headWidth}; --inline: ${inlineCount}`}>
     <caption class="sr-only">{caption}</caption>
     <thead role="rowgroup">
@@ -122,7 +123,7 @@ for (const row of rows) {
     }
   }
   .compare-note {
-    padding: 0.875rem 1.25rem;
+    padding: 0.875rem max(1.25rem, 100% - 42.75rem) 0.875rem 1.25rem;
     border-top: 1px solid var(--border);
     font-size: 0.8125rem;
     line-height: 1.55;
@@ -171,6 +172,13 @@ for (const row of rows) {
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
+    }
+    .is-pair tbody tr {
+      gap: 0.25rem;
+      padding-block: 0.875rem;
+    }
+    .is-pair td::before {
+      content: none;
     }
   }
 </style>

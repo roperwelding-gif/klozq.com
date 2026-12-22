@@ -1,11 +1,11 @@
 ---
 // Claude API guide. Primary keyword: "Claude API MCP connector"
 // (src/data/seo/integrations.ts). The three examples are the product README's
-// ("Claude Messages API (MCP connector)") with the server and variables
-// renamed. Parameters, beta headers and the model id stay as they are there.
-// The product is a hosted service, so its address is public by itself. The
-// fetch budgets are in DESIGN.md section 12 and the six fetches per website in
-// the product's src/web/analyze.ts.
+// ("Claude Messages API (MCP connector)") with another prompt and the domains
+// of the reader's CRM. Parameters, beta headers and the model id stay as they
+// are there. The fetch limits are in DESIGN.md section 12. The fetches per
+// website (six by default, eight at most, plus fallbacks) are in the product's
+// src/web/analyze.ts.
 // API facts: platform.claude.com/docs/en/agents-and-tools/mcp-connector and
 // .../refusals-and-fallback/server-side-fallback, read on 2026-12-21.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -13,7 +13,6 @@ import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
-import FeatureList from '~/components/FeatureList.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
@@ -21,10 +20,14 @@ import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
 import CodeTabs from '~/components/integrations/CodeTabs.astro';
+import CompareTable from '~/components/integrations/CompareTable.astro';
+import Guide from '~/components/integrations/Guide.astro';
+import GuideStep from '~/components/integrations/GuideStep.astro';
 import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
 import { techArticle } from '~/lib/schema';
-import type { FeatureItem, Step } from '~/lib/types';
+import type { Step } from '~/lib/types';
 
 const N = SITE.name;
 const S = SITE.slug;
@@ -32,7 +35,11 @@ const URL_VAR = `${ENV_PREFIX}_MCP_URL`;
 const KEY_VAR = `${ENV_PREFIX}_API_KEY`;
 const route = '/integrations/claude-api/';
 const seo = getSEO(route);
-const h1 = 'Claude API MCP connector: prospecting from your own code';
+const h1 = 'Claude API MCP connector guide';
+const toolNote = stillBeingFinished();
+
+const variables = `export ${URL_VAR}="<your MCP address>"
+export ${KEY_VAR}="<your API key>"`;
 
 const twoParts = `{
   "mcp_servers": [
@@ -59,7 +66,7 @@ const messages: Anthropic.Beta.BetaMessageParam[] = [
   {
     role: "user",
     content:
-      "Find 10 B2B logistics software companies in Germany that fit our ICP profile. " +
+      "Find 10 freight software companies in Germany that fit our ideal customer profile. " +
       \`Leave out the ones in our CRM: \${inCrm.join(", ")}. \` +
       "Score the rest and return the best 5 with domain, score, reason and source link.",
   },
@@ -75,7 +82,7 @@ for (let resumes = 0; ; resumes++) {
     mcp_servers: [
       {
         type: "url",
-        url: process.env.${URL_VAR}!, // the MCP address you get with your key
+        url: process.env.${URL_VAR}!, // your MCP address
         name: "${S}",
         authorization_token: process.env.${KEY_VAR},
       },
@@ -109,7 +116,7 @@ in_crm = domains_in_my_crm()
 
 messages = [{
     "role": "user",
-    "content": "Find 10 B2B logistics software companies in Germany that fit our ICP profile. "
+    "content": "Find 10 freight software companies in Germany that fit our ideal customer profile. "
                f"Leave out the ones in our CRM: {', '.join(in_crm)}. "
                "Score the rest and return the best 5 with domain, score, reason and source link.",
 }]
@@ -123,7 +130,7 @@ for resumes in range(6):
         output_config={"effort": "high"},
         mcp_servers=[{
             "type": "url",
-            "url": os.environ["${URL_VAR}"],  # the MCP address you get with your key
+            "url": os.environ["${URL_VAR}"],  # your MCP address
             "name": "${S}",
             "authorization_token": os.environ["${KEY_VAR}"],
         }],
@@ -165,38 +172,28 @@ const tabs = [
     label: 'curl',
     lang: 'bash',
     code: curl,
-    note: 'One request, without streaming or resuming. If you signed in with `ant auth login`, replace the `x-api-key` line with `-H "Authorization: Bearer $(ant auth print-credentials --access-token)"`.',
+    note: 'If you signed in with `ant auth login`, replace the `x-api-key` line with `-H "Authorization: Bearer $(ant auth print-credentials --access-token)" \\`.',
   },
 ];
 
 const flow: Step[] = [
   {
     title: 'You name the server',
-    body: "`mcp_servers` holds the URL, a name and the key. An `mcp_toolset` in `tools` switches that server's tools on. You need both.",
+    body: `Add ${N} to \`mcp_servers\` and an \`mcp_toolset\` to \`tools\`. The request needs both.`,
   },
   {
     title: 'Anthropic connects',
-    body: `The connection runs from Anthropic's servers to ${N}, with your key. Claude gets the tools that key can see, and no others.`,
+    body: `Its servers connect to ${N} with your key.`,
   },
   {
-    title: 'Claude calls the tools',
-    body: 'It finds companies, reads their websites and scores them. Each result goes straight back to the model, not through your code.',
+    title: 'Claude uses the tools',
+    body: "The results go straight to Claude, so you don't write a tool loop.",
   },
   {
     title: 'You read the answer',
-    body: 'The response holds the text, plus an `mcp_tool_use` and an `mcp_tool_result` block for every call, so you can log what happened.',
+    body: "It has Claude's text, plus an `mcp_tool_use` and an `mcp_tool_result` block for each call.",
   },
 ];
-
-const pauseSnippet = `if (message.stop_reason === "pause_turn" && resumes < 5) {
-  messages.push({ role: "assistant", content: message.content });
-  continue; // same request again, now with the paused turn
-}`;
-
-const refusalSnippet = `if (message.stop_reason === "refusal") {
-  console.error("Declined:", message.stop_details?.explanation);
-  break;
-}`;
 
 const twoServers = `{
   "mcp_servers": [
@@ -230,26 +227,13 @@ const allowlist = `{
   }
 }`;
 
-const limits: FeatureItem[] = [
+const limits = [
+  { head: 'Prompts', cells: [`The connector can't use ${N}'s prompts. Write the task in your own message.`] },
+  { head: 'Web fetches', cells: ['300 a minute and 10,000 a day. Analyzing one website usually takes up to six.'] },
+  { head: 'Data retention', cells: ["Anthropic's zero data retention doesn't cover the connector."] },
   {
-    icon: 'wrench',
-    title: 'Tools only, no prompts',
-    body: `The connector does not use MCP prompts, so describe the workflow in your own message. The five ${N} prompts are for clients such as Claude Code.`,
-  },
-  {
-    icon: 'globe',
-    title: 'A budget for web fetches',
-    body: 'The current defaults are 300 a minute and 10,000 a day per tenant. Analyzing one website takes up to six of them, so spread a large batch over time.',
-  },
-  {
-    icon: 'eye-off',
-    title: 'Standard retention at Anthropic',
-    body: 'Tool definitions and results pass through the Messages API. Anthropic does not cover the connector with zero data retention.',
-  },
-  {
-    icon: 'cloud',
-    title: 'Not on Amazon Bedrock',
-    body: 'Anthropic does not list Bedrock among the platforms for the connector today. There, run your own loop against the REST tools.',
+    head: 'Amazon Bedrock and Google Vertex AI',
+    cells: ['Not available. Use the <a href="/integrations/rest-api/">REST API</a> with your own loop.'],
   },
 ];
 ---
@@ -257,169 +241,135 @@ const limits: FeatureItem[] = [
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
-    lead={`Run prospecting from your own code: a nightly job, a queue worker, an internal tool. With the MCP connector you send one request to the Claude API. Anthropic connects to ${N}, lets Claude use its tools and returns the finished answer.`}
+    lead={`${N} gives Claude tools to find and research companies. Your code sends one request to the Claude API, and Anthropic's MCP connector lets Claude use those tools.`}
   >
     <WaitlistButton />
-    <Button href="#example" variant="secondary">Jump to the code</Button>
-    <CodeBlock slot="aside" lang="json" title="the two parts you add" copy={false} code={twoParts} />
+    <Button href="#example" variant="secondary">See the code</Button>
+    <CodeBlock slot="aside" lang="json" label="Add this to your request" copy={false} code={twoParts} />
   </PageHero>
 
-  <Section
-    tone="light"
-    title="One request, no tool loop to write"
-    lead="With ordinary tool use, your code runs every tool and sends the result back. Here Anthropic does that part."
-  >
+  <Section tone="light" title="How it works">
     <Steps steps={flow} variant="horizontal" />
-    <div class="mt-12 grid gap-4 md:grid-cols-2">
-      <Callout type="warning" title="A beta on Anthropic's side">
-        <p>
-          The connector is a beta feature of the Messages API. Every request needs a beta header. The examples send
-          <code class="whitespace-nowrap text-fg">mcp-client-2025-11-20</code>, and details may still change.
-        </p>
-      </Callout>
-      <Callout type="warning" title="One thing we have not tested">
-        <p>
-          Anthropic describes <code class="text-fg">authorization_token</code> as an OAuth token. It travels as
-          <code class="text-fg">Authorization: Bearer</code>, which is what {N} expects, so a {N} key should work. We have not
-          confirmed it yet.
-        </p>
-      </Callout>
-    </div>
+    {/* STATUS: test the connector with a real key, then shorten this. */}
+    <Callout type="note" class="mt-12 max-w-prose">
+      <p>
+        The connector is in beta at Anthropic. Its documentation describes <code class="text-fg">authorization_token</code> as an OAuth token.
+        A {N} key should work there too, but we haven't tested it yet.
+      </p>
+    </Callout>
   </Section>
 
-  <Section
-    id="example"
-    tone="dark"
-    glow
-    title="Ten new companies in, the best five out"
-    lead="Your code says who is already in the CRM. Claude finds ten companies that are not, scores them and returns the best five with their sources."
-  >
-    <ul class="before" role="list">
-      <li>
-        <Icon name="user" size={18} />
+  <Section id="example" tone="muted" title="Run the example">
+    <Guide>
+      <GuideStep n={1} title="Sign in to the Claude API">
         <p>
-          <strong>Sign in to the Claude API</strong> with <code>ant auth login</code>, or set <code>ANTHROPIC_API_KEY</code>. The SDKs
-          find either one, and Anthropic bills the model to that account.
+          Sign in with Anthropic's <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart"><code>ant</code> tool</a>, or set <code>ANTHROPIC_API_KEY</code>. The SDKs find either one, and Anthropic bills
+          that account.
         </p>
-      </li>
-      <li>
-        <Icon name="key" size={18} />
         <p>
-          <strong>Set two variables.</strong> <code>{URL_VAR}</code> is the MCP address you get with your key.
-          <code>{KEY_VAR}</code> is <a href="/integrations/claude-code/#make-a-key">a key you make</a> for this job, with
+          If Claude Code on this computer says its sign-in is expiring or has ended, run <code>/login</code> there first. Otherwise Claude Code
+          can switch to the Claude API account without asking. Your conversation so far then goes to that account and is billed to it.
+        </p>
+        <CodeBlock slot="aside" code="ant auth login" />
+      </GuideStep>
+      <GuideStep n={2} title="Set the address and the key">
+        <p>
+          The MCP address is in your beta invite. <a href="/integrations/claude-code/#make-a-key">Make a key</a> for this job with
           <code>read</code>, <code>write</code> and <code>web</code>.
         </p>
-      </li>
-      <li>
-        <Icon name="terminal" size={18} />
-        <p>
-          <strong>Install the SDK</strong> with <code>npm install <span class="whitespace-nowrap">@anthropic-ai/sdk</span></code> or <code>pip install anthropic</code>.
+        <CodeBlock slot="aside" code={variables} />
+      </GuideStep>
+      <GuideStep n={3} title="Install the SDK">
+        <p>You don't need it for curl.</p>
+        <CodeBlock slot="aside" label="TypeScript" code="npm install @anthropic-ai/sdk" />
+        <CodeBlock slot="aside" label="Python" code="pip install anthropic" />
+      </GuideStep>
+      <GuideStep n={4} title="Run the code">
+        <p class="max-w-prose">
+          The TypeScript and Python code finds ten companies that aren't in your CRM. You write the function that reads your CRM. The curl
+          request asks for the newest signals.
         </p>
-      </li>
-    </ul>
-    {/* STATUS: the example prompt leads to find_companies. */}
-    <p class="mb-6 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      {SITE.stage}, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">find_companies</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your key can call today.
-    </p>
-    <CodeTabs tabs={tabs} label="Example language" />
-    <p class="mt-6 max-w-3xl text-[0.875rem] leading-relaxed text-muted">
-      Do you use Claude Code on the same computer? If it warns that its own <code class="text-fg">/login</code> is expiring or has ended,
-      run <code class="text-fg">/login</code> there before <code class="text-fg">ant auth login</code>. Otherwise Claude Code can switch to
-      this sign-in without asking, which sends the conversation so far to that Console organization and bills it.
-    </p>
+        <CodeTabs tabs={tabs} label="Example language" headingLevel={4} />
+        <p>You see the best five companies. curl prints the whole response as JSON.</p>
+      </GuideStep>
+    </Guide>
+    {toolNote && <p class="fine-print mt-10">{toolNote}</p>}
   </Section>
 
-  <Section tone="muted">
+  <Section tone="light">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <div class="section-head mb-0">
-        <h2 class="h2">Two ways to get the results in</h2>
-        <p class="lead">{N} returns the companies and keeps no copy. Where they go next is up to you.</p>
-        <div class="grid gap-5 pt-2">
-          <div class="ending">
-            <h3 class="h3">Your code writes them</h3>
-            <p>
-              Read the answer and add the companies through your CRM's API. You decide on every field, and nothing gets in that your code
-              did not check.
-            </p>
-          </div>
-          <div class="ending">
-            <h3 class="h3">Claude writes them</h3>
-            <p>
-              Does your CRM have an MCP server? Name it in the same request. Claude then checks who is there and adds the new ones
-              itself. Nobody approves each write in this setup, so switch on only the CRM tools the job needs.
-            </p>
-          </div>
+        <h2 class="h2">Getting the results into your CRM</h2>
+        <div class="grid gap-3 pt-2">
+          <h3 class="h3">From your own code</h3>
+          <p>Read the answer and add the companies through your CRM's API.</p>
         </div>
-        <p><a href="/integrations/crm/" class="link-arrow">See how {N} works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a></p>
+        <div class="grid gap-3 pt-2">
+          <h3 class="h3">Through Claude</h3>
+          <p>
+            If your CRM has an MCP server, add it to the same request. Claude then checks your CRM and adds the new companies. Nobody approves
+            these changes, so turn on only the CRM tools you need.
+          </p>
+        </div>
+        <p>
+          <a href="/integrations/crm/" class="link-arrow">How {N} works with your CRM&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
       </div>
-      <CodeBlock lang="json" title="both servers in one request" code={twoServers} />
+      <CodeBlock lang="json" label="Both servers in one request" code={twoServers} />
     </div>
   </Section>
 
-  <Section tone="light" title="Two endings your code should expect">
-    <div class="endings grid gap-10 lg:grid-cols-2 lg:gap-12">
+  <Section tone="muted" title="Pauses and refusals" lead="Check `stop_reason` in every response for these two values.">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="ending">
-        <h3 class="h3"><code>pause_turn</code>: not done yet</h3>
+        <h3 class="h3"><code>pause_turn</code></h3>
         <p>
-          A long run of tool calls can pause before Claude is finished. Send the assistant message back unchanged and the API carries on
-          from there. The example does this up to five times.
+          The API can pause a long run of tool calls. Send Claude's message back unchanged, and the run continues. The TypeScript and Python
+          code does so up to five times.
         </p>
-        <CodeBlock lang="ts" code={pauseSnippet} />
       </div>
       <div class="ending">
-        <h3 class="h3"><code>refusal</code>: Claude declined</h3>
+        <h3 class="h3"><code>refusal</code></h3>
+        <p>Claude declined the request. The status is still <code>200</code>, and the reason is in <code>stop_details</code>.</p>
         <p>
-          A refusal arrives as a normal <code>200</code>, with the reason in <code>stop_details</code>. The example also sets
-          <code>fallbacks: "default"</code>, so the API first retries on another model inside the same call. Remove it, and its beta
-          header, if you do not want that.
+          With <code>fallbacks: "default"</code>, the API first tries another model in the same call. If you don't want that, remove it and the
+          beta <code>server-side-fallback-2026-07-01</code>.
         </p>
-        <CodeBlock lang="ts" code={refusalSnippet} />
       </div>
     </div>
   </Section>
 
-  <Section tone="muted">
+  <Section tone="light">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
       <div class="section-head mb-0">
-        <h2 class="h2">Give an unattended job a short list of tools</h2>
-        <p class="lead">Nobody is watching at 3 am. Decide beforehand what Claude may touch, in two places.</p>
-        <div class="grid gap-5 pt-2">
-          <div class="ending">
-            <h3 class="h3">With the key</h3>
-            <p>
-              A key with only <code>read</code> changes nothing and cannot go out to the web, whatever the prompt says. {N} checks the scopes on every call. This is the
-              limit that holds.
-            </p>
-          </div>
-          <div class="ending">
-            <h3 class="h3">With the toolset</h3>
-            <p>
-              <code>default_config</code> switches every tool off and <code>configs</code> switches single tools back on. It is quick to
-              change, and it keeps the choice short for the model.
-            </p>
-          </div>
+        <h2 class="h2">Limiting the tools</h2>
+        <div class="grid gap-3 pt-2">
+          <h3 class="h3">With the key</h3>
+          <p>
+            A key with only <code>read</code> can't change anything or open websites. {N} checks this on every call.
+          </p>
         </div>
-        <p><a href="/tools/#scopes" class="link-arrow">See which scope each tool needs&nbsp;<Icon name="arrow-right" size={16} /></a></p>
+        <div class="grid gap-3 pt-2">
+          <h3 class="h3">With the toolset</h3>
+          <p>
+            <code>default_config</code> turns all tools off, and <code>configs</code> turns some back on.
+          </p>
+        </div>
+        <p><a href="/tools/#scopes" class="link-arrow">See what each scope allows&nbsp;<Icon name="arrow-right" size={16} /></a></p>
       </div>
-      <div class="grid min-w-0 gap-4">
-        <CodeBlock lang="json" title="a toolset for a morning report" code={allowlist} />
-        <p class="text-[0.875rem] leading-relaxed text-muted">
-          Pair it with a <code class="text-fg">read</code> key and the job can read signals, monitors and the pages behind them. That is all
-          it can do.
-        </p>
-      </div>
+      <CodeBlock lang="json" label="Tools for a daily signal report" code={allowlist} />
     </div>
   </Section>
 
-  <Section tone="light" title="Good to know before you build on it">
-    <FeatureList items={limits} cols={2} />
-    <p class="mt-10 text-body">
-      The details live in
-      <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" rel="noopener">Anthropic's MCP connector documentation</a>.
+  <Section tone="muted" title="Limits">
+    <CompareTable caption="Limits of the connector" columns={['Subject', 'What to know']} rows={limits} headWidth="26%" />
+    <p class="mt-8">
+      Anthropic's <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" rel="noopener">MCP connector documentation</a>
+      has the details.
     </p>
   </Section>
 
-  <Section tone="muted" spacing="tight">
+  <Section tone="light" spacing="tight">
     <RelatedLinks paths={['/integrations/', '/integrations/crm/', '/integrations/rest-api/', '/use-cases/gtm-engineering/']} />
   </Section>
 
@@ -427,57 +377,15 @@ const limits: FeatureItem[] = [
 </BaseLayout>
 
 <style>
-  .before {
-    display: grid;
-    gap: 1rem;
-    margin: 0 0 2rem;
-    padding: 0;
-    list-style: none;
-  }
-  .before li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
-    font-size: 0.9375rem;
-    line-height: 1.6;
-  }
-  .before :global(svg) {
-    flex: none;
-    margin-top: 0.1875rem;
-    color: var(--accent-text);
-  }
-  .before strong {
-    font-weight: 600;
-    color: var(--text);
-  }
-  .before code,
-  .ending code {
-    font-size: 0.875em;
-    color: var(--text);
-    overflow-wrap: anywhere;
-  }
-  @media (min-width: 1024px) {
-    .before {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2rem;
-    }
-  }
   .ending {
     display: grid;
     align-content: start;
     gap: 0.75rem;
     min-width: 0;
-    font-size: 0.9375rem;
-    line-height: 1.65;
   }
-  /* Two texts of different length, two snippets on one line. */
-  .endings > .ending {
-    align-content: stretch;
-    grid-template-rows: auto 1fr auto;
-  }
-  .ending h3 code {
-    font-size: 0.9em;
-    font-weight: 400;
-    color: var(--accent-text);
+  .ending code {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
   }
 </style>

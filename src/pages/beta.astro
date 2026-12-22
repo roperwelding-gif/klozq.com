@@ -2,8 +2,8 @@
 // The beta waitlist. Primary keyword: "klozq beta" (src/data/seo/company.ts).
 //
 // The first screen is the form and nothing else. On a phone all of it fits above
-// the question about cookies. The rest of the page says what an invite gets you,
-// who it suits, what happens after joining and what to have ready.
+// the question about cookies. Below it: what an invite comes with, who the beta
+// is for, and what happens after joining.
 //
 // "Full" is about the first group. Nobody uses the product yet, so say nothing
 // about customers, users or numbers, and promise nothing about a spot, a date,
@@ -12,11 +12,11 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
-import PairList from '~/components/company/PairList.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import WaitlistForm from '~/components/WaitlistForm.astro';
+import SplitList from '~/components/usecases/SplitList.astro';
 import { LEGAL, SITE } from '~/data/site';
 import type { FeatureItem, Step } from '~/lib/types';
 
@@ -24,84 +24,56 @@ const N = SITE.name;
 
 const included: FeatureItem[] = [
   {
-    icon: 'database',
-    title: 'A workspace of your own',
-    body: 'Kept apart from every other one. Your ICP profiles, monitors and signals live there. The leads do not: they go to your agent, and from there into your CRM.',
+    icon: 'lock',
+    title: 'Your own workspace',
+    body: 'It keeps your ideal customer profile, your monitors and their signals apart from every other workspace.',
   },
   {
     icon: 'key',
     title: 'An API key and two addresses',
-    body: 'One address for MCP, one for REST, and nothing to install. Your first key is an admin key: use it to make a narrower one for each agent.',
+    body: 'One address is for MCP and the other is for the API. With your first key you make a separate key for each agent.',
   },
   // STATUS
   {
     icon: 'list',
-    title: 'A straight answer on what works',
-    body: 'Some tools on this site are still being finished. With your invite, we tell you which ones are ready and which are not.',
+    title: 'A list of the tools that are ready',
+    body: 'The others are still being finished.',
   },
   {
     icon: 'mail',
-    title: 'A direct line to the people who build it',
-    body: `Something broken, missing or odd? Write to ${LEGAL.email}. The people who build ${N} read it.`,
+    title: 'Contact with the people who build it',
+    body: `Write to ${LEGAL.email} when something doesn't work or is missing.`,
   },
 ];
 
 const goodFit = [
-  'You already work with an agent, such as Claude, and have a CRM it can reach.',
-  'You, or someone on your team, can add an MCP server to an agent or call an API.',
-  'You sell to companies that can be found and understood on the public web.',
-  'You are comfortable with a service that still changes.',
+  'You use an AI agent such as Claude, and it can reach your CRM.',
+  'You or someone on your team can add an MCP server or call an API.',
+  'The companies you sell to can be found on the public web.',
+  "You don't mind that the service still changes.",
 ];
 
-// The last item is true until the owner has terms for the service. Change it
-// together with the "service" section of /privacy/.
+// STATUS: the second item goes once an agent can sign in with OAuth. The last
+// one is true until the owner has terms for the service. Change it together
+// with the "service" section of /privacy/.
 const betterToWait = [
-  `You want a product with a login page. ${N} has no web app: your agent is the interface.`,
-  'You need data from LinkedIn, or from pages behind a login.',
-  'Your agent can only sign in with OAuth. That is planned, not built.',
-  `You need to host it yourself. We run ${N}, and there is no version to install.`,
-  'You need guarantees on uptime, support or dates, or a signed contract about data. The beta has none.',
+  'You want to do everything in an app. You use klozq through your agent or your own software.',
+  "Your agent can only sign in with OAuth. We plan to add that, but it isn't built yet.",
+  'You need guarantees on uptime, support or dates, or a signed contract about data.',
 ];
 
 const next: Step[] = [
   {
-    title: 'You are on the waitlist',
-    body: 'Your email address is all we ask for. No confirmation email, no newsletter.',
+    title: 'Leave your email',
+    body: 'We only ask for your email address.',
   },
   {
-    title: 'More spots open, and we invite you',
-    body: 'By email, to the address you gave. We cannot promise you a spot or a date.',
+    title: 'Wait for an invite',
+    body: "We send invites by email when more spots open. We can't promise you a spot or a date.",
   },
   {
-    title: 'You get your workspace and your key',
-    body: 'Plus the addresses to connect to, and a plain list of which tools are ready.',
-  },
-  {
-    title: 'You connect your agent',
-    body: 'Add the MCP address to Claude Code or claude.ai, next to your CRM, or call the REST API from your own code. Then ask for your first companies.',
-  },
-];
-
-const haveReady: FeatureItem[] = [
-  {
-    icon: 'agent',
-    title: 'An agent, with your CRM connected to it',
-    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST. No connector for your CRM? A CSV file works too.',
-  },
-  {
-    icon: 'target',
-    title: 'Your ideal customer, in a few lines',
-    body: 'Industries, company size, regions and the roles you sell to.',
-  },
-  {
-    icon: 'lock',
-    title: 'A safe place for the key',
-    body: 'It is shown once. Keep it in a password manager or a secret store, not in a chat or a repository.',
-  },
-  {
-    icon: 'user',
-    title: 'Your rules for personal data',
-    body: 'Which details about people may go into your CRM, and your lawful reason to hold them. That decision is yours.',
+    title: 'Connect your agent',
+    body: `Add ${N} to Claude or another agent, next to your CRM, and ask for your first companies.`,
   },
 ];
 ---
@@ -119,44 +91,23 @@ const haveReady: FeatureItem[] = [
     <WaitlistForm slot="meta" />
   </PageHero>
 
-  <Section
-    tone="muted"
-    title="What an invite gets you"
-    lead={`Use ${N} while it is still invite only.`}
-  >
+  <Section tone="muted" title="What you get with an invite">
     <FeatureList items={included} cols={2} />
   </Section>
 
-  <Section tone="light" title="Is this beta for you?" lead={`${N} is not for everyone yet. Better to find out here than after an invite.`}>
-    <PairList
-      columns={[
-        { title: 'A good fit if', icon: 'check', items: goodFit },
-        { title: 'Better to wait if', icon: 'clock', items: betterToWait, quiet: true },
-      ]}
+  <Section tone="light" title="Who it's for">
+    <SplitList
+      left={{ title: 'A good fit if', icon: 'check', items: goodFit }}
+      right={{ title: 'Better to wait if', icon: 'clock', items: betterToWait, tone: 'quiet' }}
     />
   </Section>
 
-  <Section tone="muted">
-    <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
-      <div class="grid content-start gap-8">
-        <div class="grid gap-3">
-          <h2 class="h2">After you join</h2>
-          <p class="text-body">Four steps to your first companies.</p>
-        </div>
-        <Steps steps={next} />
-      </div>
-      <div class="grid content-start gap-8">
-        <div class="grid gap-3">
-          <h2 class="h2">Have these ready</h2>
-          <p class="text-body">Not for the waitlist, only for your first hour. The <a href="/get-started/" class="whitespace-nowrap underline">get-started guide</a> takes you through it.</p>
-        </div>
-        <FeatureList items={haveReady} cols={1} />
-      </div>
-    </div>
+  <Section tone="muted" title="What happens next">
+    <Steps steps={next} variant="horizontal" />
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/features/web-scraping/', '/security/']} />
+    <RelatedLinks paths={['/how-it-works/', '/get-started/', '/integrations/crm/', '/security/']} />
   </Section>
 </BaseLayout>
 

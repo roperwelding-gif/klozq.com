@@ -20,7 +20,7 @@ interface Props {
 const { route } = Astro.props;
 // The waitlist button. Pages with a closing band ask there already, and someone
 // who has just joined is not asked again.
-const askToJoin = ['/beta/', '/bot/', '/404'].includes(route);
+const askToJoin = ['/beta/', '/privacy/', '/terms/', '/bot/', '/404'].includes(route);
 const year = new Date().getFullYear();
 const [product, company, legal] = FOOTER_COLUMNS;
 const label = (link: FooterColumn['links'][number]) => link.label ?? menuLabel(link.path);

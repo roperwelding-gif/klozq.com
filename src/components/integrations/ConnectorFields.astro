@@ -1,9 +1,7 @@
 ---
 // What to fill in when adding a custom connector, for both forms of the
-// dialog, and the one header they both end up sending. A drawing of the
-// fields, not a copy of anyone's interface.
-import Icon from '../Icon.astro';
-
+// dialog. A drawing of the fields, not a copy of anyone's interface. Both
+// forms end up sending "Authorization: Bearer <your key>".
 interface Props {
   class?: string;
 }
@@ -18,8 +16,8 @@ interface Field {
 const { class: className } = Astro.props;
 const forms: Array<{ title: string; note: string; fields: Field[] }> = [
   {
-    title: 'The dialog offers API key',
-    note: 'The dialog adds the prefix. Paste only the key.',
+    title: 'If you see API key',
+    note: 'Paste only the key. The dialog adds the word Bearer.',
     fields: [
       { name: 'Sign-in', value: 'API key' },
       { name: 'Key', value: '<your key>', mono: true },
@@ -27,8 +25,8 @@ const forms: Array<{ title: string; note: string; fields: Field[] }> = [
     ],
   },
   {
-    title: 'The dialog shows Request headers',
-    note: 'The value is sent exactly as typed. Include the prefix and the space.',
+    title: 'If you see Request headers',
+    note: 'Type the word Bearer, a space and your key.',
     fields: [
       { name: 'Sign-in', value: 'No sign-in' },
       { name: 'Header', value: 'authorization', mono: true },
@@ -38,42 +36,33 @@ const forms: Array<{ title: string; note: string; fields: Field[] }> = [
 ];
 ---
 
-<figure class:list={['fields', className]}>
-  <div class="fields-grid">
-    {
-      forms.map((form) => (
-        <div class="field-form">
-          <p class="field-title">{form.title}</p>
-          <dl class="field-list">
-            {form.fields.map((f) => (
-              <div>
-                <dt>{f.name}</dt>
-                <dd class:list={[f.mono && 'is-mono']}>{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p class="field-note">{form.note}</p>
-        </div>
-      ))
-    }
-  </div>
-  <figcaption class="fields-result">
-    <Icon name="check-circle" size={18} />
-    <span>Either way, Claude sends <code>Authorization: Bearer &lt;your key&gt;</code> with every request.</span>
-  </figcaption>
-</figure>
+<div class:list={['fields', className]}>
+  {
+    forms.map((form) => (
+      <div class="field-form">
+        <p class="field-title">{form.title}</p>
+        <dl class="field-list">
+          {form.fields.map((f) => (
+            <div>
+              <dt>{f.name}</dt>
+              <dd class:list={[f.mono && 'is-mono']}>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="field-note">{form.note}</p>
+      </div>
+    ))
+  }
+</div>
 
 <style>
   .fields {
-    margin: 0;
+    display: grid;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow-card);
-  }
-  .fields-grid {
-    display: grid;
   }
   .field-form {
     display: grid;
@@ -122,28 +111,8 @@ const forms: Array<{ title: string; note: string; fields: Field[] }> = [
     line-height: 1.55;
     color: var(--text-body);
   }
-  .fields-result {
-    display: flex;
-    gap: 0.625rem;
-    align-items: flex-start;
-    padding: 0.875rem 1.5rem;
-    border-top: 1px solid var(--border);
-    background: var(--accent-soft);
-    font-size: 0.875rem;
-    line-height: 1.55;
-    color: var(--text);
-  }
-  .fields-result :global(svg) {
-    flex: none;
-    margin-top: 0.125rem;
-    color: var(--accent-text);
-  }
-  .fields-result code {
-    font-size: 0.8125rem;
-    overflow-wrap: anywhere;
-  }
   @media (min-width: 640px) {
-    .fields-grid {
+    .fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .field-form + .field-form {

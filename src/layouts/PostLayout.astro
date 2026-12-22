@@ -1,5 +1,5 @@
 ---
-// Blog post layout: hero (category, date, reading time, h1, standfirst),
+// Blog post layout: hero (date, reading time, h1, standfirst),
 // the article in Prose, related posts and the closing CTA. Adds BlogPosting
 // JSON-LD (author and publisher are the Organization; image is the post's
 // share card) and article:* meta tags.
@@ -8,7 +8,6 @@
 //
 // Metadata lives in src/data/posts.ts; the SEO entry in src/data/seo/blog.ts.
 import BaseLayout from './BaseLayout.astro';
-import Badge from '~/components/Badge.astro';
 import CTABand from '~/components/CTABand.astro';
 import Prose from '~/components/Prose.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
@@ -49,19 +48,8 @@ const titleParts = p.title.split(/(\S+-\S+)/);
   <article aria-labelledby="page-title">
     <header class="tone-dark glow">
       <div class="wrap-narrow grid gap-5 pb-14 pt-10 sm:pb-16">
-        <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.875rem] text-muted">
-          <Badge tone="accent">{p.category}</Badge>
-          <time datetime={p.date}>{date(p.date)}</time>
-          {
-            p.updated !== p.date && (
-              <Fragment>
-                <span class="hidden sm:inline" aria-hidden="true">·</span>
-                <span>Updated <time datetime={p.updated}>{date(p.updated)}</time></span>
-              </Fragment>
-            )
-          }
-          <span aria-hidden="true">·</span>
-          <span>{p.readMinutes} min read</span>
+        <p class="text-[0.875rem] text-muted">
+          <time datetime={p.date}>{date(p.date)}</time>{p.updated !== p.date && <Fragment>, updated <time datetime={p.updated}>{date(p.updated)}</time></Fragment>}, {p.readMinutes}&nbsp;min&nbsp;read
         </p>
         <h1 id="page-title" class="h1">{titleParts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}</h1>
         <p class="lead">{p.standfirst}</p>

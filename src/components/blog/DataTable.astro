@@ -5,9 +5,10 @@
 //
 //   <DataTable caption="..." columns={['Page', 'Meaning']} rows={[['Pricing', '...']]} />
 //
-// `wide` lets a table grow past the text column on large screens. The ARIA
-// roles keep the table semantics when the rows stack. Two-column tables skip
-// the labels: the row header says enough.
+// `wide` lets a table grow past the text column on large screens. `compact`
+// keeps the two cells of a row side by side on phones, for short values. The
+// ARIA roles keep the table semantics when the rows stack. Two-column tables
+// skip the labels: the row header says enough.
 interface Props {
   /** Shown above the table; say what the reader is looking at. */
   caption: string;
@@ -16,10 +17,12 @@ interface Props {
   /** One array of HTML cells per row, as long as `columns`. */
   rows: ReadonlyArray<readonly string[]>;
   wide?: boolean;
+  /** Two columns with short cells: no stacking on phones. */
+  compact?: boolean;
   class?: string;
 }
 
-const { caption, columns, rows, wide = false, class: className } = Astro.props;
+const { caption, columns, rows, wide = false, compact = false, class: className } = Astro.props;
 for (const row of rows) {
   if (row.length !== columns.length) {
     throw new Error(`[DataTable] "${caption}": a row has ${row.length} cells for ${columns.length} columns ("${row[0]}")`);
@@ -27,7 +30,7 @@ for (const row of rows) {
 }
 ---
 
-<div class:list={['data-table', wide && 'is-wide', className]}>
+<div class:list={['data-table', wide && 'is-wide', compact && 'is-compact', className]}>
   <table role="table">
     <caption>{caption}</caption>
     <thead role="rowgroup">
@@ -158,6 +161,15 @@ for (const row of rows) {
     }
     .data-table :global(code) {
       overflow-wrap: anywhere;
+    }
+    .data-table.is-compact tr {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 0 1rem;
+      padding-block: 0.75rem;
+    }
+    .data-table.is-compact tbody th {
+      min-width: 0;
+      font-size: 0.9375rem;
     }
     .data-table td[data-label]::before {
       content: attr(data-label);

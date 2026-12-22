@@ -1,359 +1,136 @@
 ---
 // Signal monitoring. Primary keyword: "sales signal monitoring" (src/data/seo/features.ts).
-// Which kinds run today comes from src/data/status.ts. Sources of truth: the
-// monitoring sections of docs/DESIGN.md, as changed by docs/BUILD-PLAN.md, and
-// src/modules/{monitors,signals} in the product repository.
+// Which kinds of monitors run today comes from src/data/status.ts. The rest
+// follows src/modules/{monitors,signals} in the product repository.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
 import Callout from '~/components/Callout.astro';
 import CTABand from '~/components/CTABand.astro';
-import FeatureList from '~/components/FeatureList.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
-import ToolChip from '~/components/ToolChip.astro';
 import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
-import SignalInbox from '~/components/features/SignalInbox.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
-import { isPending, monitorStatus } from '~/data/status';
-import type { FeatureItem, TerminalLine } from '~/lib/types';
+import { monitorStatus, stillBeingFinished } from '~/data/status';
+import type { TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
 const status = monitorStatus();
-const bundlePending = isPending('watch_companies');
+const bundleNote = stillBeingFinished('This tool is', ['watch_companies']);
 
-const session: TerminalLine[] = [
-  { kind: 'comment', text: '# Friday' },
-  { kind: 'prompt', text: 'Watch these eight companies from HubSpot, and include their pricing pages.' },
-  { kind: 'call', tool: 'your CRM: search', detail: '8 companies · their websites' },
-  { kind: 'call', tool: 'watch_companies', detail: '27 monitors created · 5 skipped' },
-  {
-    kind: 'reply',
-    text: 'All eight are covered. Three have no job board I can read and two have no pricing page, so I skipped those five monitors.',
-  },
-  { kind: 'comment', text: '# Monday, a new session' },
-  { kind: 'prompt', text: 'What changed over the weekend?' },
-  { kind: 'call', tool: 'list_signals', detail: '3 new · strongest 4' },
-  { kind: 'call', tool: 'your CRM: note', detail: 'Fernlight Freight · what happened, with the link' },
-  { kind: 'call', tool: 'update_signal ×2', detail: '1 actioned · 2 dismissed, with notes' },
-  {
-    kind: 'reply',
-    text: 'One worth your time: Fernlight Freight announced a Series A on Saturday. The note is on the company in HubSpot, with a link to the news. The other two were a newsletter and a reworded headline.',
-  },
+const signals: TerminalLine[] = [
+  { kind: 'prompt', text: "What's new at the companies we watch?" },
+  { kind: 'call', tool: 'list_signals', detail: '3 new signals' },
+  { kind: 'reply', text: 'Three things since Friday:' },
+  { kind: 'point', text: '1. Fernlight Freight announced a Series A.', source: 'fernlight.example/news/series-a' },
+  { kind: 'point', text: '2. Brindlecart has 6 new open roles.', source: 'brindlecart.example/careers' },
+  { kind: 'point', text: '3. Quillroute now has a minimum of ten vehicles.', source: 'quillroute.example/pricing' },
+  { kind: 'reply', text: 'Shall I add a note to Fernlight Freight in HubSpot?' },
+];
+
+const kinds = [
+  ['Page', 'Text added or removed on one page, or in one part of it', 'Hourly, daily or weekly'],
+  ['Feed', 'New items in an RSS or Atom feed, such as a blog or press releases', 'Hourly, daily or weekly'],
+  ['Job board', 'New roles on Greenhouse, Lever, Ashby, Workable or SmartRecruiters', 'Daily or weekly'],
+  ['Web search', 'New results for a search you saved', 'Daily or weekly'],
+  ['Website', 'New or removed technologies, three or more extra open roles, and new pages such as pricing or careers', 'Daily or weekly'],
 ];
 
 const bundle = [
-  { term: 'website', on: true, text: 'Technologies, open roles and new key pages across the site' },
-  { term: 'jobs', on: true, text: 'The public job board found on the site' },
-  { term: 'news', on: true, text: `A search for the company, or its press or news feed while ${N}'s own search is switched off` },
-  { term: 'blog', on: false, text: 'The first feed on the site' },
-  { term: 'pricing', on: false, text: 'The pricing page, for price changes' },
+  { term: 'By default', text: 'The website, the job board and the news' },
+  { term: 'If you ask', text: 'The blog and the pricing page' },
+  { term: 'Not found', text: "Your agent tells you which of these a company doesn't have." },
 ];
 
-const quiet: FeatureItem[] = [
-  {
-    icon: 'eye-off',
-    title: 'The first run only looks',
-    body: 'It records a baseline. Signals start with the next change.',
-  },
-  {
-    icon: 'clock',
-    title: 'Clocks do not count',
-    body: 'Timestamps, "3 days ago" and copyright years are stripped before pages are compared. Menus and footers are left out.',
-  },
-  {
-    icon: 'layers',
-    title: 'Small edits wait their turn',
-    body: 'Fewer than 50 changed characters raise nothing by default, but they add up. A changed price on a pricing page never waits.',
-  },
-  {
-    icon: 'loop',
-    title: 'Flip-flops are ignored',
-    body: 'A page that goes back to one of its last five versions stays quiet.',
-  },
-  {
-    icon: 'users',
-    title: 'One hiring signal, not thirty',
-    body: 'New roles from a run arrive as a single signal, with the titles and departments inside.',
-  },
-  {
-    icon: 'search',
-    title: 'Only your words, if you prefer',
-    body: 'Set `signalOn` to `keywords_only`, and only changes that mention your keywords get through.',
-  },
+const filters = [
+  { term: 'First check', text: "It only saves what's there. Signals start with the second check." },
+  { term: 'Timestamps', text: 'They\'re ignored, and so are texts like "3 days ago", copyright years, menus and footers.' },
+  { term: 'Small edits', text: "They're reported once they add up to 50 characters. A new price on a pricing page always counts." },
+  { term: 'Old versions', text: 'A page that goes back to one of its last five versions is ignored.' },
+  { term: 'Many new roles', text: 'New roles found in one check come as one signal.' },
+  { term: 'Keywords', text: 'You can ask for only the changes that contain your keywords.' },
 ];
 
 const types = [
   { term: 'Money', text: '`funding`, `acquisition`, `expansion`' },
-  { term: 'People', text: '`hiring`, `leadership_change`, `job_posting`' },
+  { term: 'People', text: '`hiring`, `leadership_change`' },
   { term: 'Product', text: '`pricing_change`, `product_launch`, `tech_change`, `page_changed`' },
-  { term: 'Everything else', text: '`news`, `feed_item`, `search_result`, `keyword_match`, `other`' },
+  { term: 'Other news', text: '`news`, `feed_item`, `search_result`' },
 ];
 
 const limits = [
-  { value: '10 min', text: 'The scheduler looks for due monitors every 10 minutes. This is steady watching, not real time.' },
-  { value: '500', text: 'Monitors per workspace today, and up to 20 of them can be searches. Paused ones count too.' },
-  { value: '5 misses', text: 'Five failed runs in a row stop a monitor and raise a `monitor_error` signal, so it never dies quietly.' },
-  { value: '90 days', text: 'How long a signal is kept. What matters belongs in your CRM by then, and your agent puts it there.' },
+  { term: 'Alerts', text: `${N} doesn't send alerts or webhooks yet. Your agent or your own code asks for new signals.` },
+  { term: 'Monitors', text: 'A workspace can have 500, and 20 of them can be web searches.' },
+  { term: 'Failed checks', text: "A page that can't be read doesn't count as a change. After five failed checks in a row the monitor stops, and you get a `monitor_error` signal." },
+  { term: 'Storage', text: 'Signals are kept for 90 days.' },
 ];
 ---
 
 <BaseLayout>
   <PageHero
-    title="Sales signal monitoring on a schedule, not a prompt"
-    lead={`An agent only knows what it looked at last. Sales signal monitoring covers the time in between: ${N} keeps checking while your agent is offline, and leaves a signal when something changes.`}
+    title="Sales signal monitoring on a schedule"
+    lead={`${N} keeps checking the companies you choose. When it finds something new, such as a price change or a funding round, it saves a signal that your agent can read.`}
   >
     <WaitlistButton />
-    <Button href="/blog/buying-signals-to-monitor/" variant="secondary">See which signals to watch</Button>
-    <SignalInbox
-      slot="aside"
-      title="list_signals · new"
-      signals={[
-        { strength: 4, type: 'funding', title: 'Fernlight Freight raises a Series A', meta: 'Fernlight Freight · news feed · Saturday' },
-        { strength: 4, type: 'hiring', title: 'Brindlecart: 6 new job postings', meta: 'Brindlecart · job board · Friday' },
-        { strength: 3, type: 'pricing_change', title: 'Pricing page changed: quillroute.example/pricing', meta: 'Quillroute, a competitor · page · Friday' },
-        { strength: 2, type: 'feed_item', title: 'Our autumn customer newsletter', meta: 'Ospreytally · blog feed · Thursday' },
-      ]}
-      caption="Rules set the type and the strength. Your agent decides what is worth a call."
-    />
+    <Button href="/blog/buying-signals-to-monitor/" variant="secondary">Which signals to watch</Button>
+    <Terminal slot="aside" lines={signals} title="checking new signals" />
   </PageHero>
 
-  <Section
-    tone="light"
-    title="Five kinds of monitor"
-    lead="Each watches one thing well. A schedule picks up whatever is due, whether or not an agent is connected."
-  >
-    <DataTable
-      label="Monitor kinds"
-      columns={['Monitor', 'What it watches', 'How often', 'What it raises']}
-      widths={['11%', '28%', '20%', '41%']}
-      rows={[
-        [
-          '`page`',
-          'One URL, or only the part a CSS selector picks',
-          'Daily by default, or hourly or weekly',
-          'A change, typed by the purpose you give it: pricing, product, leadership, careers, news or tech',
-        ],
-        [
-          '`feed`',
-          'An RSS or Atom feed',
-          'Daily by default, or hourly or weekly',
-          'Each new item, recognized as funding, a leadership change, an acquisition, a launch or an expansion when the text says so',
-        ],
-        [
-          '`jobs`',
-          'A public job board on Greenhouse, Lever, Ashby, Workable or SmartRecruiters',
-          'Daily by default, or weekly',
-          'One `hiring` signal per run, stronger when five or more roles open or a VP, head, chief or director is wanted',
-        ],
-        [
-          '`search`',
-          `A saved web search, only while ${N}'s own search is switched on`,
-          'Daily by default, or weekly',
-          'New results, recognized the same way as feed items',
-        ],
-        [
-          '`website`',
-          "A company's homepage, pricing and careers pages",
-          'Weekly by default, or daily',
-          'Technologies added or removed, a jump in open roles, or a new key page',
-        ],
-      ]}
-    />
+  <Section tone="light" title="What you can watch">
+    <DataTable label="Kinds of monitors" columns={['Monitor', 'What it finds', 'How often it runs']} widths={['16%', '56%', '28%']} rows={kinds} compact />
     <p class="mt-8 max-w-prose text-[0.9375rem]">
-      Name any company by its website: a prospect, a customer or a competitor. Need an answer now?
-      <code class="text-[0.9em] text-fg">run_monitor</code> checks without waiting for the schedule. robots.txt is always honored, and a bot check
-      counts as blocked, not as a change.
+      Website monitors run weekly by default, and the others daily. <code>run_monitor</code> starts a check right away.
     </p>
     {
-      /* STATUS: the text comes from src/data/status.ts and disappears by itself once every kind runs. */
       status && (
-        <Callout title="Which kinds run today" class="mt-6 max-w-3xl">
-          <p>
-            {status}
-            {bundlePending && (
-              <Fragment>
-                {' '}
-                <code>watch_companies</code> is still being finished too.
-              </Fragment>
-            )}
-          </p>
+        <Callout class="mt-8 max-w-3xl">
+          <p>{status}</p>
         </Callout>
       )
     }
   </Section>
 
-  <Section tone="muted">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-      <div class="grid content-start gap-5">
-        <h2 class="h2">Watch ten companies with one call</h2>
-        <p>
-          Your agent takes the websites from your CRM, and <code class="text-[0.9em] text-fg">watch_companies</code> sets up a bundle of monitors for up
-          to 10 of them at a time. When a company has no job board, feed or pricing page, it says so and moves on.
-        </p>
-        <dl class="bundle">
-          {
-            bundle.map((b) => (
-              <div>
-                <dt>
-                  <code>{b.term}</code>
-                  <Badge tone={b.on ? 'accent' : 'neutral'}>{b.on ? 'default' : 'on request'}</Badge>
-                </dt>
-                <dd>{b.text}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-      <Terminal lines={session} title="two sessions" class="self-start" />
-    </div>
+  <Section tone="muted" title="Watch several companies at once">
+    <p class="mb-8 max-w-prose">
+      Ask your agent to "watch these eight companies from HubSpot". <code>watch_companies</code> can set up ten at a time.
+    </p>
+    <SpecGrid items={bundle} />
+    {bundleNote && <p class="fine-print mt-8">{bundleNote}</p>}
   </Section>
 
-  <Section
-    tone="light"
-    title="Quiet by design"
-    lead="Websites change all the time, and most of it does not matter to you. These rules keep the inbox short."
-  >
-    <FeatureList items={quiet} cols={3} />
-    <p class="mt-10 max-w-prose text-[0.9375rem]">
-      A run raises at most 20 signals and sums up the rest in one more. The same item never signals twice within 90 days.
+  <Section tone="light" title="How it avoids false alarms">
+    <SpecGrid items={filters} />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      One check gives at most 20 signals, plus one that lists the rest. The same news item isn't reported twice within 90 days.
     </p>
   </Section>
 
-  <Section
-    tone="dark"
-    glow
-    title="Every signal has a type and a strength"
-    lead="Strength runs from 1 to 5. An event it recognizes in a feed starts at 4, a page change at 3, anything it does not recognize at 2."
-  >
+  <Section tone="dark" title="Types of signals">
     <SpecGrid items={types} layout="cols-4" />
-    <div class="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
-      <p class="grid content-start justify-items-start gap-2.5">
-        <ToolChip name="list_signals" />
-        <span>The inbox, newest first, by company, monitor, status, type, strength or date. Every signal links to what changed.</span>
-      </p>
-      <p class="grid content-start justify-items-start gap-2.5">
-        <ToolChip name="update_signal" />
-        <span>Marks up to 50 at once as reviewed, actioned or dismissed, with notes. The <code class="text-[0.9em] text-fg">triage_signals</code> prompt walks through the pile.</span>
-      </p>
-      <p class="grid content-start justify-items-start gap-2.5">
-        <Badge tone="accent">your CRM</Badge>
-        <span>Gets the ones that matter. Your agent puts them on the company as a note or a task, so whoever calls sees them. <a href="/integrations/crm/">See how it works with your CRM</a>.</span>
+    <div class="mt-8 grid max-w-prose gap-4">
+      <p>Every signal links to its source. A page change also shows the lines that were added and removed.</p>
+      <p>Signals have a strength from 1 to 5. A funding round starts at 4, a changed page at 3 and an ordinary blog post at 2.</p>
+      <p>
+        With the <code>triage_signals</code> prompt, your agent goes through the new signals, asks which ones belong in your CRM and marks each one
+        as handled.
       </p>
     </div>
-    {/* STATUS: rewrite once signals can be pushed (alerts or webhooks). */}
-    <p class="mt-10 max-w-prose">
-      Nothing is pushed to you yet: {N} sends no alerts and has no webhooks. Your agent reads the inbox when you ask, or a job on your own schedule
-      does.
-    </p>
-    <p class="mt-5">
-      <a href="/use-cases/gtm-engineering/#signals-title" class="link-arrow">
-        Read signals from your own code&nbsp;<Icon name="arrow-right" size={16} />
-      </a>
-    </p>
   </Section>
 
-  <Section
-    tone="light"
-    title="What to expect from it"
-    lead="Four numbers to plan with."
-  >
-    <dl class="limits">
-      {
-        limits.map((l) => (
-          <div>
-            <dt>{l.value}</dt>
-            <dd set:html={l.text.replace(/`([^`]+)`/g, '<code>$1</code>')} />
-          </div>
-        ))
-      }
-    </dl>
+  <Section tone="light" title="Limits">
+    <SpecGrid items={limits} layout="cols-4" />
+    <p class="mt-8">
+      <a href="/use-cases/gtm-engineering/" class="link-arrow">Read signals from your own code&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/integrations/crm/', '/blog/buying-signals-to-monitor/', '/features/competitive-intelligence/', '/features/web-scraping/']} />
+    <RelatedLinks paths={['/features/', '/features/competitive-intelligence/', '/features/web-scraping/', '/integrations/crm/']} />
   </Section>
 
   <CTABand />
 </BaseLayout>
-
-<style>
-  .bundle {
-    margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-  .bundle > div {
-    display: grid;
-    gap: 0.25rem;
-    padding: 0.875rem 0;
-    border-top: 1px solid var(--border-strong);
-  }
-  .bundle > div:last-child {
-    border-bottom: 1px solid var(--border-strong);
-  }
-  .bundle dt {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.625rem;
-  }
-  .bundle dt code {
-    font-size: 0.875rem;
-    color: var(--text);
-  }
-  .bundle dd {
-    margin: 0;
-  }
-  @media (min-width: 30rem) {
-    .bundle > div {
-      grid-template-columns: 11.5rem minmax(0, 1fr);
-      gap: 1rem;
-    }
-    .bundle dt {
-      align-content: start;
-    }
-  }
-  .limits {
-    display: grid;
-    gap: 1.5rem 2.5rem;
-    margin: 0;
-  }
-  .limits > div {
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border-strong);
-  }
-  .limits dt {
-    margin-bottom: 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-    color: var(--text);
-  }
-  .limits dd {
-    margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.6;
-  }
-  .limits dd :global(code) {
-    font-size: 0.875em;
-    color: var(--text);
-  }
-  @media (min-width: 40rem) {
-    .limits {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 64rem) {
-    .limits {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-</style>

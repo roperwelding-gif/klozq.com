@@ -84,7 +84,7 @@ export default {
       },
       maxWidth: {
         wrap: '75rem',
-        prose: '42rem',
+        prose: '38rem',
       },
       borderRadius: {
         card: '1rem',

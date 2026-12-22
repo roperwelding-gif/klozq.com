@@ -1,225 +1,104 @@
 ---
 // About. Primary keyword: "about klozq" (src/data/seo/company.ts).
-//
-// Why the product exists, the rules behind it and where it stands. It is a
-// hosted service that its makers run on AWS. No people, team size, funding,
-// location or history: none of that is published. The two sessions are invented
-// and labelled "Example"; the numbers in them add up, so change them together.
+// What it is, why it exists, what we stick to and where it stands. No people,
+// team size, funding, location or history: none of that is published.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
-import Icon from '~/components/Icon.astro';
-import NumberedRows from '~/components/company/NumberedRows.astro';
 import PageHero from '~/components/PageHero.astro';
-import PairList from '~/components/company/PairList.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import Terminal from '~/components/Terminal.astro';
-import { SITE } from '~/data/site';
-import { PROMPTS, TOOLS } from '~/data/tools';
-import type { FeatureItem, TerminalLine } from '~/lib/types';
+import { LEGAL, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
+const toolNote = stillBeingFinished();
 
-const alone: TerminalLine[] = [
-  { kind: 'comment', text: '# Monday' },
-  { kind: 'prompt', text: 'Find ten logistics software companies and add them to our CRM.' },
-  { kind: 'call', tool: 'your CRM: create', detail: '10 companies' },
-  { kind: 'reply', text: 'Done. Ten added.' },
-  { kind: 'comment', text: '# Thursday' },
-  { kind: 'prompt', text: 'Why is Brindlecart in here twice? And where did Harbor Cargo come from?' },
-  { kind: 'reply', text: 'I did not check the CRM first. And I did not keep the source.' },
-];
-
-const together: TerminalLine[] = [
-  { kind: 'comment', text: '# Monday' },
-  { kind: 'prompt', text: 'Find ten logistics software companies and add them to our CRM.' },
-  { kind: 'call', tool: 'your CRM: search', detail: '46 logistics companies already there' },
-  { kind: 'call', tool: 'find_companies', detail: '46 domains left out · 20 new' },
-  { kind: 'call', tool: 'analyze_company', detail: '20 websites read' },
-  { kind: 'call', tool: 'evaluate_icp', detail: '20 scored · 4 tier A · 7 tier B' },
-  { kind: 'reply', text: 'Here are the best ten: four tier A and six tier B, each with a reason and a source. Shall I add them?' },
-  { kind: 'prompt', text: 'Yes.' },
-  { kind: 'call', tool: 'your CRM: create', detail: '10 companies, with score, reason and source' },
-];
-
-const gaps: FeatureItem[] = [
-  {
-    icon: 'globe',
-    title: 'The open web is a risky place to send an agent',
-    body: 'A bare fetch tool opens whatever it is told to: an address inside your network, a page that robots.txt rules out, or a page with instructions written for the agent.',
-  },
-  {
-    icon: 'clock',
-    title: 'Nobody watches the web between sessions',
-    body: 'A prospect opens a sales role or changes its prices on a day when nobody asked. By the time your agent looks again, the moment may be gone.',
-  },
+const principles: FeatureItem[] = [
   {
     icon: 'database',
-    title: 'A CRM is easy to flood',
-    body: 'An agent can add a hundred companies faster than you can read their names: duplicates, poor fits and email addresses nobody checked. Cleaning up takes far longer.',
-  },
-];
-
-const rules = [
-  {
-    title: 'Your CRM stays yours',
-    body: `<p>${N} has no CRM of its own and never connects to yours. What it finds goes to your agent, and your agent puts it where you want it. ${N} does not store your leads.</p> <p><a href="/integrations/crm/">See how it works with your CRM</a></p>`,
+    title: "We don't store your leads",
+    body: `What ${N} finds goes to your agent, and your agent adds it to your CRM.`,
   },
   {
-    title: 'Every fact keeps its source',
-    body: '<p>Each result comes with a link to the page it was found on, and the date. The pages it read stay readable for 30 days, so your agent can go back and check.</p>',
-    tools: ['find_companies', 'analyze_company', 'read_snapshot'],
+    icon: 'link',
+    title: 'You can check the source',
+    body: 'Every page comes with its link and date. Your agent can read the saved text again for 30 days.',
   },
   {
-    title: 'Safety does not depend on the prompt',
-    body: '<p>The server decides what may be read: public pages only, robots.txt always honored, LinkedIn blocked. Page text comes back wrapped as untrusted content, so your agent can treat a hidden instruction as text and not as an order.</p>',
-    tools: ['fetch_page', 'scrape_page', 'crawl_site'],
+    icon: 'globe',
+    title: 'We only read public pages',
+    body: `${N} follows robots.txt and never opens LinkedIn or anything behind a login.`,
   },
   {
-    title: 'No guesses dressed up as facts',
-    body: '<p>ICP scores are arithmetic, with a reason for each criterion. A company with too little data is marked <code>insufficient_data</code> instead of getting a confident number. An email address comes with whether it was verified.</p>',
-    tools: ['evaluate_icp', 'find_emails'],
+    icon: 'check-circle',
+    title: 'Scores come with reasons',
+    body: "If there isn't enough data to score a company, the result says so.",
   },
-  {
-    title: 'You are not tied to one model',
-    body: '<p>Any agent that speaks MCP or REST gets the same tools. Switch to another model tomorrow, and your ICP profile, your monitors and your CRM are still there.</p>',
-    tools: ['get_icp_profile', 'list_signals'],
-  },
-];
-
-const leftOut = [
-  'A CRM of its own, or a copy of your leads',
-  'LinkedIn, and anything else behind a login',
-  'Ways around robots.txt or a bot check',
-  'Guessed email addresses',
-  'Sending emails or messages',
-  'Model calls on the server',
-  'OAuth sign-in for MCP clients, which is planned',
-  'A version to install yourself',
 ];
 ---
 
 <BaseLayout>
   <PageHero
-    title={`About ${N}: hands on the web for AI agents`}
-    lead={`AI agents have good judgment. What they lack is a safe way to work the web, and someone to watch it while they are off. ${N} does that for sales work. Your agent does the thinking, and your CRM keeps the leads.`}
+    title={`About ${N}`}
+    lead={`${N} is GTM sales software with an API and an MCP server. It gives AI agents the tools to find companies on the web, research them and watch them for changes.`}
   >
-    <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
+    <Button href="/how-it-works/">See how it works</Button>
     <Button href="/faq/" variant="secondary">Read the FAQ</Button>
   </PageHero>
 
-  <Section
-    tone="light"
-    title="Finding leads is easy. Finding good ones is not."
-    lead="Ask an agent for ten companies and you get ten names. Whether they are new, whether they fit and where they came from is another matter."
-  >
-    <div class="grid gap-8 lg:grid-cols-2 lg:gap-6">
-      <div class="session grid gap-4">
-        <h3 class="h3">A capable agent, on its own</h3>
-        <Terminal lines={alone} title="agent session" class="h-full" />
-      </div>
-      <div class="session grid gap-4">
-        <h3 class="h3">The same agent, with {N}</h3>
-        <Terminal lines={together} title="agent session" class="h-full" />
-      </div>
-    </div>
-    <h3 class="h3 mb-7 mt-16">Three gaps, not one</h3>
-    <FeatureList items={gaps} cols={3} headingLevel={4} />
-  </Section>
-
-  <Section
-    tone="dark"
-    glow
-    title={`Your agent does the thinking. ${N} works the web.`}
-    lead="Each side does the part it is good at. The results end up in the CRM you already have."
-  >
-    <PairList
-      columns={[
-        {
-          title: 'Your agent decides',
-          icon: 'agent',
-          items: [
-            'Which market to look at, and who is already in your CRM',
-            'What a change at a company means, and whether it matters',
-            'Who goes into the CRM, once you say yes',
-            'What to write, and when to leave someone alone',
-          ],
-        },
-        {
-          title: `${N} does`,
-          icon: 'check',
-          items: [
-            'Search, scrape and crawl public pages, inside fixed safety rules',
-            'Turn a website into a company profile, and look up work emails',
-            'Score companies against your ideal customer, with reasons',
-            'Watch pages on a schedule, with no agent running',
-          ],
-        },
-      ]}
-    />
-  </Section>
-
-  <Section
-    tone="light"
-    title="Five rules we build by"
-    lead="A principle only counts if you can point at the part of the product that keeps it."
-  >
-    <NumberedRows rows={rules} />
-  </Section>
-
-  <Section tone="muted">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
-      <div class="grid content-start gap-5">
-        <p><Badge tone="accent" dot>{SITE.status}</Badge></p>
-        <h2 id="status-title" class="h2">Where it stands now</h2>
-        <p class="lead">{SITE.stage}, and it is still being built.</p>
-        {/* STATUS */}
-        <div class="grid max-w-prose gap-4 text-body">
-          <p>
-            This site describes the whole design: {TOOLS.length} tools, {PROMPTS.length} prompts, the monitors and the safety rules around them. Some of the tools and most kinds of monitors are still being finished. With your invite, we tell you which ones are ready.
-          </p>
-          <p>
-            It is a hosted service. We build it and run it on AWS, and your agents connect with an API key, so there is nothing to install. There is no self-serve sign-up, no web dashboard and no published price yet.
-          </p>
-        </div>
-        <p class="pt-1">
-          <a href="/beta/" class="link-arrow">Join the waitlist&nbsp;<Icon name="arrow-right" size={16} /></a>
+  <Section tone="light">
+    <div class="split">
+      <h2 class="h2">Why we're building it</h2>
+      <div class="grid max-w-prose gap-5">
+        <p>
+          An AI agent can find companies on its own, but someone has to check the list. Some companies are already in the CRM, some
+          don't fit, and it's hard to see where a fact came from.
         </p>
-      </div>
-      <div class="card gap-5 p-7 lg:self-start">
-        <h3 class="h3">What {N} leaves out</h3>
-        <ul class="m-0 grid list-none gap-3.5 p-0" role="list">
-          {
-            leftOut.map((item) => (
-              <li class="grid grid-cols-[1.125rem_minmax(0,1fr)] gap-3 text-[0.9375rem] leading-relaxed text-body">
-                <Icon name="close" size={18} class="mt-[0.1875rem] text-muted" />
-                <span>{item}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="border-t border-line pt-4 text-[0.9375rem]">
-          <a href="/faq/" class="link-arrow">Read the details in the FAQ&nbsp;<Icon name="arrow-right" size={16} /></a>
+        <p>
+          Reading the web is also a risk for an agent, because a page can contain instructions written for it. And when a company
+          changes its prices or opens a sales role, the agent doesn't see it until someone asks.
         </p>
       </div>
     </div>
   </Section>
 
-  <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/how-it-works/', '/features/', '/integrations/crm/', '/security/']} />
+  <Section tone="muted" title="What we stick to">
+    <FeatureList items={principles} cols={2} />
+  </Section>
+
+  {/* The state of the beta follows SITE.stage and src/data/status.ts. */}
+  <Section tone="light">
+    <div class="split">
+      <h2 class="h2">Where it stands</h2>
+      <div class="grid max-w-prose gap-5">
+        <p>{SITE.stage}. {toolNote}</p>
+        <p>It's a hosted service that we run on AWS. You connect your agent with an API key, and there's nothing to install.</p>
+        <p>If you have a question, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/features/', '/use-cases/', '/integrations/crm/', '/security/']} />
   </Section>
 
   <CTABand />
 </BaseLayout>
 
 <style>
-  .session {
-    grid-template-rows: auto 1fr;
+  /* The heading next to its text on wide screens, above it on small ones. */
+  .split {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
   }
-  .session :global(.t-comment:not(:first-child)) {
-    margin-top: 0.875rem;
+  @media (min-width: 1024px) {
+    .split {
+      grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+      gap: 4rem;
+    }
   }
 </style>

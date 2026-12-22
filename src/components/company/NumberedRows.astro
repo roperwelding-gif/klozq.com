@@ -31,7 +31,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
       <li id={row.id} class="row">
         <div class="row-head">
           <span class="row-num" aria-hidden="true">
-            {String(i + 1).padStart(2, '0')}
+            {i + 1}
           </span>
           <Heading class="h3 row-title">{row.title}</Heading>
         </div>
@@ -65,13 +65,12 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   }
   .row-head {
     display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-columns: 1.75rem minmax(0, 1fr);
     align-items: baseline;
   }
   .row-num {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--accent-text);
+    font-size: 1rem;
+    color: var(--text-muted);
   }
   .row-title {
     font-size: 1.25rem;
@@ -79,7 +78,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   .row-body {
     display: grid;
     gap: 0.75rem;
-    max-width: 42rem;
+    max-width: 38rem;
     color: var(--text-body);
   }
   @media (min-width: 1024px) {

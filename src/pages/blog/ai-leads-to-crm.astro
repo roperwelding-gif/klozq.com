@@ -1,228 +1,161 @@
 ---
 // Post: seven rules for getting leads an agent found into an existing CRM,
-// with prompts, a field map and three ways to do it. Primary keyword:
+// with one prompt for all of them and the fields to use. Primary keyword:
 // "AI-sourced leads" (src/data/seo/blog.ts). The rules hold for any tool and
-// any CRM; the product is one example. The session is invented and adds up:
-// 20 found, 10 in tiers A and B, 10 created.
+// any CRM; the product is one example.
 import PostLayout from '~/layouts/PostLayout.astro';
-import Callout from '~/components/Callout.astro';
-import Terminal from '~/components/Terminal.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import Prompt from '~/components/blog/Prompt.astro';
-import Toc from '~/components/blog/Toc.astro';
 import { SITE } from '~/data/site';
-import type { TerminalLine } from '~/lib/types';
+import { stillBeingFinished } from '~/data/status';
 
 const N = SITE.name;
-
-const toc = [
-  { id: 'rule-1', label: '1. Check the CRM first' },
-  { id: 'rule-2', label: '2. Match on domain and email, not on names' },
-  { id: 'rule-3', label: '3. Fill empty fields only' },
-  { id: 'rule-4', label: '4. Send the reason and the source along' },
-  { id: 'rule-5', label: '5. Say whether the email was verified' },
-  { id: 'rule-6', label: '6. Respect owners and opt-outs' },
-  { id: 'rule-7', label: '7. Start with ten, and keep a way back' },
-  { id: 'field-map', label: 'A field map to copy' },
-  { id: 'one-prompt', label: 'All seven rules in one prompt' },
-  { id: 'three-ways', label: 'Connector, automation tool or CSV file' },
-];
-
-const fields = [
-  ['Company domain', 'Website or domain field', 'Match on it, never change it'],
-  ['Industry, headcount, country', 'The standard company fields', 'Leave it alone'],
-  ['Fit score and tier', 'Two custom fields, for the agent only', 'Replace it, with the date'],
-  ['Why it fits', 'A note, or a text field', 'Add a new note'],
-  ['Source link and date', 'A custom field or the same note', 'Keep the first one'],
-  ["Person's name and role", 'A contact, linked to the company', 'Leave it alone'],
-  ['Work email', 'Email field of the contact', 'Leave it alone, and put the other one in a note'],
-  ['Email check', 'Custom field: verified, published or unverified', 'Replace it, with the date'],
-  ['Batch', 'A tag, such as <code>ai-2026-12-22</code>', 'Add the new tag, keep the old one'],
-];
-
-const ways = [
-  ['Good for', 'Working in conversation, a batch at a time', 'The same steps every day, without a person', 'A first try, or a CRM with no connector'],
-  ['Checking the CRM first', 'The agent looks each one up', 'Add a search step before the create step', 'You export the domains and hand them over'],
-  ['Filling empty fields only', 'Say so in the prompt', 'Build it as a condition per field', "Depends on the CRM's import settings"],
-  ['Judgment', 'The agent can stop and ask', 'None: it does what you built', 'Yours, in a spreadsheet, before the import'],
-  ['Watch out for', 'Approving writes without reading them', 'A small mistake, repeated all night', 'An update import that replaces good values'],
-];
-
-const session: TerminalLine[] = [
-  {
-    kind: 'prompt',
-    text: 'Find 20 logistics software companies in the Netherlands that are not in HubSpot yet. Put tiers A and B in as companies, and tag them ai-2026-12-22.',
-  },
-  { kind: 'call', tool: 'your CRM: search', detail: 'companies in the Netherlands · 64 domains' },
-  { kind: 'call', tool: 'find_companies', detail: '20 new · 9 left out, already in the CRM' },
-  { kind: 'call', tool: 'analyze_company ×20', detail: '20 profiles' },
-  { kind: 'call', tool: 'evaluate_icp', detail: 'tier A 4 · B 6 · C 7 · D 3' },
-  { kind: 'reply', text: 'Ten are in tiers A and B. Here is each one with its reason and source. Shall I add them?' },
-  { kind: 'prompt', text: 'Yes, all ten.' },
-  { kind: 'call', tool: 'your CRM: create', detail: '10 companies · tag ai-2026-12-22 · reason and source in a note' },
-];
+const note = stillBeingFinished();
 
 const rulesPrompt = `When you add companies or people to our CRM, follow these rules:
 
 1. Search the CRM first. Skip customers, open deals and anyone marked do not contact.
 2. Match companies on their main domain and people on their email address. If only the name matches, show me both and ask.
 3. If a record exists, fill empty fields only. Put anything that differs in a note.
-4. Add a note with one sentence on why it fits, the link that proves it, and today's date.
+4. Add a note with one sentence on why it fits, the link that shows it and today's date.
 5. Mark every email as verified, published or unverified. Never guess an address.
-6. Do not change owners, stages or opt-outs. If a colleague owns the company, leave a note for them.
-7. Add no more than ten at a time. Tag them ai- plus today's date, and show me the list before you write.`;
+6. Don't change owners, stages or opt-outs. If a colleague owns the company, leave a note for them.
+7. Add no more than ten at a time. Tag them with today's date, for example ai-2026-12-22. Show me the list before you write.`;
+
+const fields = [
+  ['Company domain', 'The website or domain field'],
+  ['Industry, size, country', 'The standard company fields'],
+  ['Fit score and tier', 'Two custom fields that only the agent uses'],
+  ['Reason, source link and date', 'A note on the company'],
+  ["Person's name and role", 'A contact linked to the company'],
+  ['Work email', 'The email field of the contact'],
+  ['Email label', 'A custom field with verified, published or unverified'],
+  ['Batch', 'A tag such as <code class="whitespace-nowrap">ai-2026-12-22</code>'],
+];
 ---
 
-<PostLayout slug="ai-leads-to-crm" wordCount={1508}>
-  <p class="lead">
-    AI-sourced leads are quick to find and slow to clean up. An agent can add two hundred companies before lunch. If thirty were already there, five belong to a colleague and nobody knows where the rest came from, your team stops trusting the CRM.
-  </p>
+<PostLayout slug="ai-leads-to-crm" wordCount={958}>
   <p>
-    Seven rules prevent that, whatever CRM and agent you use. Near the end, you can copy them as one prompt.
+    These rules work with any CRM and any AI agent that can reach it. Add this prompt to your project instructions, so every
+    session starts with it:
   </p>
-
-  <Toc items={toc} />
+  <Prompt text={rulesPrompt} />
+  <p>
+    An agent can still make mistakes. If it must never delete records, take that permission away in the CRM. Approve its
+    changes yourself for the first few batches.
+  </p>
 
   <h2 id="rule-1">1. Check the CRM first</h2>
   <p>
-    Look before you search, not after. Then the agent spends its time on companies you have never met.
-  </p>
-  <Prompt
-    text="Before you search, list the domains of every company in our CRM that is a customer, has an open deal or was contacted in the last six months. Leave those out of the search, and tell me how many there were."
-  />
-  <p>
-    Decide who counts. Leaving out everyone is simplest. Leaving out only customers and open deals brings old contacts back
-    into view, which can be useful.
+    Your agent looks up who's already in the CRM and leaves those companies out of the search. Decide whether that means
+    everyone, or only customers and open deals.
   </p>
   <p>
-    If the CRM is too large to list, turn it around: find a batch, look up each company, drop the ones you know, and repeat.
+    If your CRM is too large to list, find a batch of new companies first. Then look up each one in the CRM and drop the ones
+    you have.
   </p>
 
-  <h2 id="rule-2">2. Match on domain and email, not on names</h2>
+  <h2 id="rule-2">2. Match on domain and email</h2>
   <p>
-    "Acme Freight", "Acme Freight B.V." and "ACME" may be one company or three. A domain is far less ambiguous. Reduce every web
-    address to its main domain first, so that <code>https://www.acme.example/en</code> and <code>blog.acme.example</code> both
-    become <code>acme.example</code>. Match people on their email address, in lower case.
+    "Acme Freight" and "ACME B.V." may be the same company, so names aren't enough. Reduce every web address to its main domain.
+    <code>https://www.acme.example/en</code> and <code>blog.acme.example</code> both become <code>acme.example</code>. Match people
+    on their email address in lower case.
   </p>
-  <p>Three cases need a person to look:</p>
+  <p>A person should check these cases:</p>
   <ul>
-    <li><strong>The name matches and the domain does not.</strong> It may be a rebrand, a second country or a stranger.</li>
-    <li><strong>The address is from a public email provider.</strong> It says who the person is, never which company.</li>
-    <li><strong>There is no email yet.</strong> Name plus company domain is a good hint, not proof.</li>
+    <li>The name matches but the domain doesn't.</li>
+    <li>The address is from a public email provider, so it doesn't show the company.</li>
+    <li>There's no email yet, only a name and a company.</li>
   </ul>
 
   <h2 id="rule-3">3. Fill empty fields only</h2>
   <p>
-    Your colleague corrected the headcount after a call. The agent read an old press release. If the agent wins, the right number is gone, and nobody notices.
-  </p>
-  <p>
-    So let it fill what is empty and leave the rest alone. When it finds a different value, it writes a note: "The website
-    says 140 people, the CRM says 90." A person decides. The exception is a field that belongs to the agent, such as a fit
-    score. It can refresh those as often as it likes.
+    A colleague may have corrected the company size after a call. The agent shouldn't replace it with a number from an old
+    press release. When it finds a different value, it adds a note such as "The website says 140 people, the CRM says 90."
   </p>
 
-  <h2 id="rule-4">4. Send the reason and the source along</h2>
-  <p>
-    A name without a reason is homework for a colleague. One sentence and one link are enough:
-  </p>
+  <h2 id="rule-4">4. Add the reason and the source</h2>
+  <p>One sentence with a link and the date is enough:</p>
   <blockquote>
     <p>
       Fits because they sell dock planning software to carriers and have three open sales roles. Source:
       fernlight.example/careers, read on 22 December 2026.
     </p>
   </blockquote>
-  <p>
-    Ask for the date as well. Pages change, and "they are hiring" is only useful if you know when. A claim without a page behind it stays out.
-  </p>
+  <p>Leave out any reason you can't link to a page.</p>
 
-  <h2 id="rule-5">5. Say whether the email was verified</h2>
-  <p>
-    An address that looks right is not an address that works, and too many bounces hurt the reputation of your own domain. Three labels cover it:
-  </p>
+  <h2 id="rule-5">5. Label every email address</h2>
   <ul>
-    <li><strong>Verified:</strong> a lookup service checked that the mailbox exists. Keep the date, because people change jobs.</li>
-    <li><strong>Published:</strong> the company shows it on its own website, usually a role address such as <code>sales@</code>.</li>
-    <li><strong>Unverified:</strong> everything else. Check it before anyone uses it.</li>
+    <li>
+      <strong>Verified.</strong> A lookup service checked that the mailbox exists. Save the date, because people change jobs.
+    </li>
+    <li>
+      <strong>Published.</strong> The company shows it on its website. It's often a role address such as <code>sales@</code>.
+    </li>
+    <li>
+      <strong>Unverified.</strong> Check it before anyone uses it. Too many bounces hurt the reputation of your own domain.
+    </li>
   </ul>
   <p>
-    Verified does not mean that you may write to it. That depends on <a
-      href="/blog/source-b2b-leads-with-claude/#compliance">the rules where the person lives</a
-    >.
+    A verified address doesn't mean you may write to it. Check the <a href="/blog/source-b2b-leads-with-claude/#compliance"
+      >GDPR and email rules</a
+    > first.
   </p>
 
-  <h2 id="rule-6">6. Respect owners and opt-outs</h2>
+  <h2 id="rule-6">6. Leave owners and opt-outs alone</h2>
   <p>
-    A company with an owner is somebody's relationship. The agent may leave a note for that person. It should not change the
-    owner, move the deal or add the contact to a campaign.
+    If a colleague owns the company, the agent adds a note for them. It doesn't change the owner, move the deal or add
+    anyone to a campaign.
   </p>
   <p>
-    Opt-outs are stricter. Check do-not-contact on the person and on the company, before looking up an email address and
-    again before writing. Keep a "no" in the CRM, not in the chat: the next session will not remember it.
-  </p>
-
-  <h2 id="rule-7">7. Start with ten, and keep a way back</h2>
-  <p>
-    Run the first batch with ten companies and open every one. Is the reason true? Does the link say so? Is everything in the right field? Fix the prompt, then do twenty.
-  </p>
-  <p>
-    Tag every batch with its date, from the first one on. If something went wrong, the tag finds all of it. Keep new records and changed ones apart: you can delete the new ones, but in the others you only want to empty what the batch filled.
-  </p>
-  <p>
-    Then check what else a new record sets off. Many CRMs send an email, assign an owner or start a sequence when a contact
-    appears. Switch that off for tagged records first.
+    Check the do-not-contact mark on the person and the company. Do it before you look up an email address and again before you
+    add anyone. Save every opt-out in the CRM, because the next session won't remember it.
   </p>
 
-  <h2 id="field-map">A field map to copy</h2>
+  <h2 id="rule-7">7. Start with ten</h2>
   <p>
-    Settle once where everything goes. Names differ per CRM, but these are the usual places.
+    Add ten companies and open each one. Check the reason, the link and the fields. Correct the prompt if you need to, then
+    add the next ten.
   </p>
-  <DataTable
-    wide
-    caption="From what the agent found to a field in your CRM"
-    columns={['What the agent found', 'Where it usually goes', 'If it is already filled']}
-    rows={fields}
-  />
+  <p>
+    The tag helps you find a batch again. To undo a batch, delete the records it added. In the records it changed, empty only the
+    fields it filled.
+  </p>
+  <p>
+    Many CRMs send an email, assign an owner or start a sequence when a contact is added. Switch that off for records with
+    this tag before you add the first batch.
+  </p>
 
-  <h2 id="one-prompt">All seven rules in one prompt</h2>
+  <h2 id="field-map">Fields to use</h2>
   <p>
-    Put this in your project instructions, so that every session starts with it.
+    Field names differ between CRMs, but these are the usual places. The agent may replace its own score and the email label.
+    Everything else follows rule 3.
   </p>
-  <Prompt text={rulesPrompt} label="Standing instructions" />
-  <p>
-    A prompt is an agreement, not a lock. If the agent must never delete anything, take that permission away in the CRM, and approve its writes yourself for the first few batches.
-  </p>
+  <DataTable compact caption="Where each detail goes" columns={['What the agent found', 'Where it goes']} rows={fields} />
 
   <h2 id="three-ways">Connector, automation tool or CSV file</h2>
-  <p>The rules stay the same. Who applies them depends on how the leads get across.</p>
-  <DataTable
-    wide
-    caption="Three ways into the CRM"
-    columns={['', 'CRM connector in your agent', 'Automation tool', 'CSV file']}
-    rows={ways}
-  />
-  <p>
-    Start with the connector if your CRM has one: it is the only one of the three that can look, think and ask. Move a step to an automation tool once it never surprises you. A CSV file always works.
-  </p>
+  <p>Start with a connector if your CRM has one.</p>
+  <ul>
+    <li>
+      <strong>CRM connector in your agent.</strong> You add leads in a chat, one batch at a time. The agent looks up each company and
+      can ask when it isn't sure.
+    </li>
+    <li>
+      <strong>Automation tool.</strong> It repeats the same steps every day without a person. Put a search step before the create step,
+      and fill a field only when it's empty. A mistake in the setup repeats with every run.
+    </li>
+    <li>
+      <strong>CSV file.</strong> Most CRMs can import one. Export your domains first, so the agent can leave them out. Check the import
+      settings, because an import can replace existing values.
+    </li>
+  </ul>
 
-  <h3>What it looks like with {N}</h3>
+  <h2 id="product">How {N} works with your CRM</h2>
   <p>
-    {N} finds the companies. The agent puts them in, through your CRM's own connector:
+    {N} is our sales software for AI agents. It finds and scores new companies, and your agent adds the ones you want through
+    your CRM's own connector. {N} never connects to the CRM itself, and it doesn't store your leads. See how to <a
+      href="/integrations/crm/">push leads to any CRM</a
+    > or how to <a href="/blog/source-b2b-leads-with-claude/">source B2B leads with Claude</a>.
   </p>
-  <Terminal
-    lines={session}
-    title="claude"
-    caption="An illustrative session with invented numbers. The calls named your CRM go to its own connector."
-  />
-  {/* STATUS: drop the second sentence once find_companies is finished. */}
-  <p>
-    {N} never connects to your CRM and does not keep the leads. {SITE.stage}, and <code>find_companies</code> is still being finished. The page on how to <a href="/integrations/crm/">push leads to any CRM</a> lists the connectors, and <a
-      href="/blog/source-b2b-leads-with-claude/">how to source B2B leads with Claude</a
-    > covers the steps before the handoff.
-  </p>
-
-  <Callout type="success" title="If you only do one thing">
-    <p>
-      Make the source link required. You can then check any lead in seconds, whoever or whatever added it.
-    </p>
-  </Callout>
+  {note && <p class="fine-print">{note}</p>}
 </PostLayout>
