@@ -49,7 +49,7 @@ export const featuresSEO: SEOMap = {
     keywords: ['website change monitoring', 'job board monitoring', 'watch_accounts', 'signal triage'],
     section: 'Signal monitoring',
     linkText: 'Signal monitoring',
-    llms: 'page, feed, job-board, search and website monitors that run daily or weekly, pages and feeds also hourly, without an agent, and which kinds run today; the rules that keep noise down; signal types and strengths; triage with list_signals and update_signal, from an agent or from your own job (no alerts or webhooks yet); watch_accounts for up to 10 accounts at a time; default limits',
+    llms: 'page, feed, job-board, search and website monitors that run daily or weekly, pages and feeds also hourly, without an agent, and which kinds run today; the rules that keep noise down; signal types and strengths; triage with list_signals and update_signal, from an agent or from your own job (no alerts or webhooks yet); watch_accounts for up to 10 accounts at a time; current limits',
     og: 'Monitors that keep watching when your agent stops.',
     updated: '2026-12-22',
   },

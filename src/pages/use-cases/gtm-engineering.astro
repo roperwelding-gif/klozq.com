@@ -29,7 +29,7 @@ const h1 = 'GTM engineering on an API made for agents';
 const request = `curl -s "$API_URL/v1/tools/upsert_accounts" \\
   -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: import-0042" \\
+  -H "Idempotency-Key: crm-import-0043" \\
   -d '{"items":[
     {"name":"Example Corp","domain":"example.com",
      "description":"Routing software for carriers"},
@@ -223,7 +223,7 @@ curl -s "$API_URL/v1/me" \\
       <CodeBlock code={request} title="Request" />
       <CodeBlock code={response} lang="json" title="Response, shortened" copy={false} />
       <p class="text-[0.875rem] leading-relaxed text-muted">
-        <code class="text-fg">$API_URL</code> is the REST address you get with your key.
+        <code class="text-fg">$API_URL</code> is the API address you get with your key. The scripts below read it from <code class="text-fg">{`${ENV_PREFIX}_API_URL`}</code>.
       </p>
     </div>
   </PageHero>
@@ -294,7 +294,7 @@ curl -s "$API_URL/v1/me" \\
         <h3 class="h3">You can see which key wrote what</h3>
         <p class="copy">
           Records keep <code>createdBy</code> and <code>updatedBy</code> with the id of the key that wrote them, so you can
-          trace an odd write. Rate limits count per tenant, not per key: 600 API requests a minute by default.
+          trace an odd write. Rate limits count per tenant, not per key: 600 API requests a minute today.
         </p>
       </div>
     </div>
@@ -351,7 +351,7 @@ curl -s "$API_URL/v1/me" \\
             { text: 'Due monitors are picked up every 10 minutes, with no agent running.' },
             { text: 'The first run records a baseline. Changes become signals from the second run on.' },
             { text: 'Five failed runs in a row stop a monitor and leave a `monitor_error` signal.' },
-            { text: 'By default a tenant holds up to 500 monitors, and all its page fetches share a budget of 10,000 a day.' },
+            { text: 'Today a tenant holds up to 500 monitors, and all its page fetches share a budget of 10,000 a day.' },
           ]}
         />
       </div>

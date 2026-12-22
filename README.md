@@ -4,7 +4,7 @@ The marketing site for **klozq**, a lead-intelligence API with a built-in CRM, m
 
 The site is static (Astro): no server, no cookies, and only small first-party scripts (menus, copy buttons, the form). It deploys to Render as a static site from `render.yaml`.
 
-**Status: ready to deploy, not deployed yet.** All 32 pages are written (30 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 32 pages are written (30 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -138,7 +138,7 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 | SEO rules | `validateSEO()` in `src/data/seo/index.ts`, run at build | Full title 50 to 60 characters, description 140 to 155, unique titles, descriptions and primary keywords, keyword inside the title, share-card headline at most 60 characters, nav and SEO map in step, no dashes, claim lint. Warns locally, throws in strict builds. |
 | Keyword map | `src/data/seo/KEYWORDS.md` | One primary keyword per indexable page. The page's `<h1>` must contain it too (checked after build). |
 | Share cards (`og:image`) | `src/lib/og.ts` + `src/pages/og/[slug].png.ts` | One 1200x630 PNG per route, rendered at build with the TTFs in `src/fonts/`. Eyebrow = `section`, headline = `og` from the SEO entry. Filenames carry a hash of the card, so new copy gives a new URL and link previews refresh on their own. |
-| Structured data (JSON-LD) | `src/lib/schema.ts` | Organization on every page (logo `public/logo.png`, no `sameAs` while `SITE.sameAs` is empty); WebSite on home; BreadcrumbList on every indexable page except home (from `BaseLayout`); SoftwareApplication on home; CollectionPage on the hubs; TechArticle on how it works, self-hosting, security, the tool reference and the integration guides; FAQPage from `<FAQ schema>`; BlogPosting from `PostLayout`. The author is always the Organization, and the image is the page's share card. Only true statements: no ratings, reviews, offers or prices. |
+| Structured data (JSON-LD) | `src/lib/schema.ts` | Organization on every page (logo `public/logo.png`, no `sameAs` while `SITE.sameAs` is empty); WebSite on home; BreadcrumbList on every indexable page except home (from `BaseLayout`); SoftwareApplication on home; CollectionPage on the hubs; TechArticle on how it works, get started, security, the tool reference, the integration guides and GTM engineering; FAQPage from `<FAQ schema>`; BlogPosting from `PostLayout`. The author is always the Organization, and the image is the page's share card. Only true statements: no ratings, reviews, offers or prices. |
 | Breadcrumbs | `crumbsFor()` in `src/data/nav.ts`, rendered by `BaseLayout` | Visible trail plus BreadcrumbList on every page except home. |
 | `/sitemap.xml` | `@astrojs/sitemap` in `astro.config.mjs`, folded into one file by `scripts/normalize-sitemap.mjs` | `lastmod` from each entry's `updated` date (bump it only for real content changes). `noindex` routes are left out. |
 | `/llms.txt` | `src/pages/llms.txt.ts` from the SEO entries (`linkText`, `llms`), the nav groups and `src/data/llms.ts` | llmstxt.org shape. The build fails if a page has no SEO entry or an entry has no page. |
@@ -157,6 +157,18 @@ The key in `render.yaml` sends requests to the owner's existing Web3Forms inbox.
 **Before the form opens**, fill in `LEGAL` in `src/data/site.ts` (setting `email` also shows it in the footer, on `/security/`, in `llms.txt` and in the search data): the legal name, address and email address of whoever runs the site, the legal basis for handling requests, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
 
 `/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
+
+## Before customers store data
+
+klozq keeps its customers' records in its own AWS account, and that includes details about people. The site says who can reach them and that no agreement about that data exists yet. Only the owner can supply what is missing, so never fill in a guess or promise a date:
+
+- terms for the service, beyond the early access part of `/terms/`
+- a data processing agreement, with the companies that handle the data (AWS, and Brave Search while klozq's own search is switched on)
+- a contact address (`LEGAL.email`), also for security reports
+- the AWS region
+- what happens to the data when a customer leaves
+
+When one of these exists, change the places that say it does not: the section "Data your agents store in klozq" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/early-access/`, and the answers "Where is my data, and who can see it?" and "Do you guarantee uptime or support?" on `/faq/`. The comment at the top of each file names what to keep.
 
 ## Security headers
 

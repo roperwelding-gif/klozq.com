@@ -152,7 +152,7 @@ const presetUse: Record<string, string> = {
 };
 const presets = SCOPE_PRESETS.map((p) => [p.name, p.scopes.map((s) => `\`${s}\``).join(' '), presetUse[p.name] ?? '']);
 
-const manageKeys = `# every key in your tenant, newest first
+const manageKeys = `# the keys in your tenant, newest first, 25 at a time
 curl -s "$API_URL/v1/api-keys" \\
   -H "Authorization: Bearer $ADMIN_KEY"
 
@@ -309,6 +309,9 @@ const today: FeatureItem[] = [
             <p>
               It can do everything in your tenant, including making other keys. {N} stores only a hash of it and cannot show it to you again, so put it in a password manager or a secrets store right away.
             </p>
+            <p>
+              We made this key, so we have seen it. For one that only you have seen, make a new admin key as in <a href="#step-agent-key">step 3</a>, with all five scopes, and then <a href="#keys">revoke this one</a>.
+            </p>
           </Callout>
         </GuideStep>
 
@@ -334,7 +337,10 @@ const today: FeatureItem[] = [
         <GuideStep id="step-connect" n="4" title="Connect your agent">
           <p>In Claude Code this is one command. <code>$MCP_URL</code> is the MCP address you get with your key.</p>
           <CodeBlock code={connect} />
-          <p>Start Claude Code and type <code>/mcp</code> to see the connection and its tools. Each way to connect has a guide of its own:</p>
+          <p>
+            Start Claude Code in the same folder and type <code>/mcp</code> to see the connection and its tools. The connection belongs to that folder, unless you add <code>--scope user</code> to the command.
+          </p>
+          <p>Each way to connect has a guide of its own:</p>
           <ul class="connect-links" role="list">
             <li><a href="/integrations/claude-code/">Claude Code guide</a></li>
             <li><a href="/integrations/claude-desktop/">claude.ai and Claude Desktop guide</a></li>

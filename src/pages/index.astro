@@ -162,11 +162,12 @@ const security: FeatureItem[] = [
 ];
 
 // The band about the hosted service. Backups: point-in-time recovery on the
-// table, 14 days (the product's lib/constructs/storage.ts).
+// table, 14 days, and none on the bucket that holds page snapshots and the text
+// of research notes (the product's lib/constructs/storage.ts).
 const weRun = [
   'The API and the MCP server your agents connect to',
   'Web fetching that checks DNS, honors robots.txt and keeps to its limits',
-  'Storage for records and page snapshots, with 14 days of backups for the records',
+  'Storage for records, with 14 days of backups, and for page snapshots and research notes, which are not backed up',
   'The schedule that runs your monitors while your laptop is closed',
   'The updates: a finished tool shows up for every key that has its scopes',
 ];

@@ -73,7 +73,7 @@ const analysis = [
   { term: 'Feeds', text: 'RSS and Atom feeds you can monitor later' },
   { term: 'Hiring', text: 'Open roles by department, from public job boards' },
   { term: 'Incumbents', text: 'Your competitors, when the site gives them away' },
-  { term: 'Snapshots', text: 'A dated copy of each page, kept for 365 days by default' },
+  { term: 'Snapshots', text: 'A dated copy of each page, kept for 365 days' },
 ];
 
 const prompts = [
@@ -192,7 +192,7 @@ const limits: FeatureItem[] = [
           your own. Read them back with <code class="whitespace-nowrap text-[0.9em] text-fg">GET /v1/lists/&#123;id&#125;/members</code>. There is no MCP tool for that yet.
         </p>
         <p>
-          Point the evidence at a snapshot, and it still opens after the page has changed, for 365 days by default. If your agent read a page with its own tools,
+          Point the evidence at a snapshot, and it still opens after the page has changed, for 365 days. If your agent read a page with its own tools,
           <code class="text-[0.9em] text-fg">save_page</code> keeps a copy to cite. A list holds one type of record: accounts, leads, contacts or
           competitors.
         </p>

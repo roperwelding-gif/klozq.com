@@ -62,7 +62,7 @@ const stages: Array<{ icon: IconName; name: string; text: string }> = [
 const keyFacts = [
   [
     'First key',
-    'Created for you when your place opens, with the `admin` scope. Use it to make the others with `POST /v1/api-keys`, then keep it away from agents',
+    'Created for you when your place opens, with all five scopes. With `POST /v1/api-keys`, make an admin key of your own, then revoke the first. Keep admin keys away from agents',
   ],
   ['Storage', 'A SHA-256 hash of the secret, compared in constant time'],
   ['Scopes', '`read`, `write`, `web`, `delete` and `admin`. You choose them for every key, and a key cannot grant a scope it does not have'],
@@ -148,11 +148,12 @@ const privacy: FeatureItem[] = [
 
 const retention = [
   ['Page snapshots', '365 days'],
-  ['Change log', '400 days. Ids, field names, and the names of companies, deals and lists. People appear by id only'],
+  ['Change log', '400 days, also for records you delete. Ids, field names, the names of companies, deals, lists and ICP profiles, and a few facts, such as the stage, amount and close date of a deal. People appear by id only'],
   ['Table backups', '14 days, so data you delete ages out of them too'],
   ['Function and API logs', '30 days'],
   ['Idempotency records', '24 hours'],
-  ['Everything else', 'Until you delete it'],
+  ['Everything else you store', 'Until you delete it'],
+  ['API key records', 'The name, scopes and dates of a key stay after you revoke it. There is no way to delete them today'],
 ];
 
 const aws: FeatureItem[] = [
@@ -179,7 +180,7 @@ const aws: FeatureItem[] = [
   {
     icon: 'history',
     title: 'Backups',
-    body: "Point-in-time recovery covers the table's last 14 days, and the production table has deletion protection. The bucket has no second copy.",
+    body: "Point-in-time recovery covers the table's last 14 days, and the production table has deletion protection. The bucket is not backed up.",
   },
   {
     icon: 'queue',
@@ -291,8 +292,8 @@ const aws: FeatureItem[] = [
     <Callout title="Said plainly" class="mt-6">
       <p>
         The people who run {N} can technically reach what is stored in it, as with any hosted service. Tenant isolation keeps
-        other customers out. It does not keep out the operator. If that does not suit the data you have in mind, keep that data
-        somewhere else.
+        other customers out. It does not keep out the people who run the service. If that does not suit the data you have in
+        mind, keep that data somewhere else.
       </p>
     </Callout>
   </Section>
@@ -302,7 +303,7 @@ const aws: FeatureItem[] = [
     tone="light"
     eyebrow="API keys"
     title="The database never holds a usable key"
-    lead="API keys are the only credential. Each one is a random 256-bit secret with a checksum, and you see it once, when it is created."
+    lead="API keys are the only credential. Each one is a random 256-bit secret with a checksum, shown once, when it is created. We create your first key, so we see that one too. Make a new admin key with it, then revoke the first."
   >
     <SpecTable caption="How API keys work" columns={['Property', 'How it works']} rows={keyFacts} widths={['22%', '78%']} />
     <p class="copy mt-6 max-w-3xl">

@@ -93,7 +93,7 @@ const types = [
 
 const limits = [
   { value: '10 min', text: 'The scheduler looks for due monitors every 10 minutes. This is steady watching, not real time.' },
-  { value: '500', text: 'Monitors per tenant by default, and up to 20 of them can be searches. Paused ones count too.' },
+  { value: '500', text: 'Monitors per tenant today, and up to 20 of them can be searches. Paused ones count too.' },
   { value: '5 misses', text: 'Five failed runs in a row stop a monitor and raise a `monitor_error` signal, so it never dies quietly.' },
   { value: 'HTML', text: 'Pages are read without JavaScript. robots.txt is honored, and a bot challenge counts as blocked, not as a change.' },
 ];
@@ -254,7 +254,7 @@ const limits = [
     tone="light"
     eyebrow="Limits"
     title="What to expect from it"
-    lead={`${N} is in early access, and only page monitors run today. These numbers are the defaults it is built around.`}
+    lead={`${N} is in early access, and only page monitors run today. These are its current limits.`}
   >
     <dl class="limits">
       {

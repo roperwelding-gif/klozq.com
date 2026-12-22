@@ -324,7 +324,7 @@ const details: FeatureItem[] = [
       <GuideStep n={3} title="Hand errors to the model">
         <p>
           Every failure has the same shape: a <code>code</code>, a <code>message</code>, often <code>details</code>, and a
-          <code>requestId</code>. Keep that id in your logs: {N} logs the same one, so a problem can be traced.
+          <code>requestId</code>. Keep that id in your logs: {N} keeps the same one with its own log line for 30 days.
         </p>
         <p>
           Give the whole error to the model as it is. The details name the field that was wrong, which is what it needs to fix the call.

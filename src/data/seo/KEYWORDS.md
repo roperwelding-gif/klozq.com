@@ -24,12 +24,12 @@ files they are built from `SITE.name`, so a rename carries through.
 
 | Route | Primary keyword | Supporting terms | Intent |
 |---|---|---|---|
-| `/` | lead intelligence for AI agents | lead intelligence API, MCP server for sales, AI agent CRM, self-hosted CRM on AWS | Understand what the product is and whether it fits |
+| `/` | lead intelligence for AI agents | lead intelligence API, MCP server for sales, AI agent CRM, CRM API for AI agents | Understand what the product is and whether it fits |
 | `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, fill-only upserts | Evaluate the mechanism before trying it |
 | `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
 | `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, privacy erase | Security review before adoption |
 | `/about/` | about klozq | agent-first software, lead intelligence, early access | Why it exists and where it stands now |
-| `/faq/` | klozq FAQ | self-hosted, MCP clients, AWS cost, data ownership, robots.txt, multi-tenant | Quick answers before committing |
+| `/faq/` | klozq FAQ | hosted service, MCP clients, data access, pricing, robots.txt, multi-tenant | Quick answers before committing |
 | `/early-access/` | klozq early access | request access, early release | Ask for access |
 | `/privacy/` | klozq privacy policy | (none) | Legal reference |
 | `/terms/` | klozq terms of use | (none) | Legal reference |
@@ -64,7 +64,7 @@ files they are built from `SITE.name`, so a rename carries through.
 |---|---|---|---|
 | `/use-cases/` | AI prospecting use cases | AI SDR alternative, agent prospecting workflows | See who it is for |
 | `/use-cases/founder-led-sales/` | founder-led sales | founder prospecting, Claude for sales, lightweight CRM | Sell while building |
-| `/use-cases/gtm-engineering/` | GTM engineering | GTM engineer tools, EventBridge events, agent workflows | Build workflows on owned infrastructure |
+| `/use-cases/gtm-engineering/` | GTM engineering | GTM engineer tools, agent workflows, CRM change log API | Build agent workflows over the API and MCP |
 | `/use-cases/agencies/` | lead generation for agencies | multi-client prospecting, tenant per client, agency CRM | Prospect for several clients safely |
 
 ## Blog

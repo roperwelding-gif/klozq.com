@@ -16,9 +16,10 @@ import { SITE } from '~/data/site';
 
 - **One layout.** Every page renders inside `BaseLayout` (posts inside `PostLayout`, which wraps it). Never add `<main>`, `<header>`, `<footer>`, `<html>` or `<head>` content in a page.
 - **One `<h1>`**, from `PageHero` (or `PostLayout`). It must contain the page's primary keyword from its SEO entry. Then `h2` per section (`Section title`), `h3` inside. Never skip a level.
-- **Links** are root-relative and end with `/`: `/features/lead-sourcing/`, `/tools/#capture_company`. Link text says where it goes ("Read the self-hosting guide", not "click here"). Every page links to its hub and 2 to 4 related pages; hubs link every spoke.
+- **Links** are root-relative and end with `/`: `/features/lead-sourcing/`, `/tools/#capture_company`. Link text says where it goes ("Read the get-started guide", not "click here"). Every page links to its hub and 2 to 4 related pages; hubs link every spoke.
 - **The name** is `SITE.name` (in copy: `` `${SITE.name} stores...` ``), never the literal. Machine identifiers use `SITE.slug`; env var examples use `ENV_PREFIX` (`KLOZQ_API_KEY`).
-- **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support.
+- **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
+- **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support. Those docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
 - **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`.
@@ -28,7 +29,7 @@ import { SITE } from '~/data/site';
 To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add one, do all four:
 
 1. **Route entry.** Add the path (with trailing slash) to `NAV` in `src/data/nav.ts` with `label`, `group`, `blurb`, `icon` and `parent` (its hub). Add it to `MENUS` or `FOOTER_COLUMNS` if it belongs there, and link it from its hub.
-2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, self-hosting), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, early access, legal, utility pages). Fields (see `src/data/seo/types.ts`):
+2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, early access, legal, utility pages). Fields (see `src/data/seo/types.ts`):
    - `title`: the full `<title>` must be 50 to 60 characters and contain `primaryKeyword`. The suffix " · klozq" is added unless the title already names klozq
    - `description`: 140 to 155 characters, unique, with a reason to click
    - `primaryKeyword`: unique across the site (record it in `src/data/seo/KEYWORDS.md`)
@@ -48,22 +49,22 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    import { getSEO } from '~/data/seo';
    import { techArticle } from '~/lib/schema';
 
-   const route = '/self-hosting/';
+   const route = '/get-started/';
    const seo = getSEO(route);
-   const h1 = 'Self-hosted lead intelligence in your AWS account';
+   const h1 = `Get started with ${SITE.name}: from an API key to your first scored lead`;
    ---
 
    <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
      <PageHero
-       eyebrow="Self-hosting"
+       eyebrow="Get started"
        title={h1}
-       lead={`${SITE.name} deploys with the AWS CDK, one stack per stage.`}
+       lead="There is nothing to install. When your early access place opens, you get an API key and two addresses."
      >
        <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
      </PageHero>
 
-     <Section tone="light" title="What gets deployed">
-       <FeatureList items={[{ title: 'One API Lambda', body: 'Serves REST `/v1` and the `/mcp` server.', icon: 'bolt' }]} />
+     <Section tone="light" title="What you need">
+       <FeatureList items={[{ title: 'An agent', body: 'Claude, or any other that speaks MCP or REST.', icon: 'agent' }]} />
      </Section>
 
      <Section tone="muted" spacing="tight">
@@ -230,7 +231,7 @@ The closing dark band with a heading, a line and two buttons. Use once, as the l
 
 ```astro
 <CTABand />
-<CTABand title="Run it in your own account" secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }} />
+<CTABand title="Put your agent to work on a real market" secondary={{ href: '/get-started/', label: 'Read the get-started guide' }} />
 ```
 
 ### RelatedLinks
@@ -385,11 +386,11 @@ Sessions must be believable and match the real tools and limits in `src/data/too
 
 ### ArchitectureDiagram
 
-The deployment at a glance, in plain HTML (reflows on phones, reads in order): agents, MCP or REST, the stack in your AWS account (API Gateway HTTP API, API Lambda, DynamoDB, S3, EventBridge, SQS and workers, the 10-minute monitor schedule), safe fetching, the public web.
+The service at a glance, in plain HTML (reflows on phones, reads in order): the reader's agents, MCP or REST, klozq on AWS (API Gateway, API Lambda, DynamoDB, S3, SQS, scheduled workers, the 10-minute monitor schedule, one tenant per customer), safe fetching, the public web.
 
 | Prop | Type | Default |
 |---|---|---|
-| `caption` | `string` | "One CDK stack per stage, in your AWS account. No VPC, no NAT gateway, no idle servers." |
+| `caption` | `string` | "A simplified view. klozq runs everything in the middle. Your side is an agent, an address and an API key." |
 | `class` | `string` | none |
 
 ```astro
@@ -528,18 +529,18 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | A table inside a blog post | `blog/DataTable` |
 | The tool reference | `ToolTable` |
 
-`core/SpecTable` and `company/DataTable` serve `/self-hosting/` and `/privacy/`. Do not add new uses.
+`core/SpecTable` and `company/DataTable` serve `/get-started/` and `/privacy/`. Do not add new uses.
 
-**`core/`: how it works, self-hosting, security**
+**`core/`: how it works, get started, security**
 
 | Component | What it is for |
 |---|---|
 | `JumpLinks` | "On this page" links in the `meta` slot of a `PageHero` |
-| `GuideStep` | One numbered step of the self-hosting guide, with free content |
-| `SpecTable` | The self-hosting tables |
+| `GuideStep` | One numbered step of the get-started guide, with free content and optional tool chips |
+| `SpecTable` | The get-started tables |
 | `LoopLanes`, `RoleSplit` | What the agent does and what klozq does, step by step or at a glance |
 | `RecordCard`, `FillExample` | One example record, and what a fill-only write does to it |
-| `StackInventory` | What one deploy creates |
+| `AccessKit` | What a new member receives: two addresses and a first API key (hero of `/get-started/`) |
 
 **`features/`: the feature pages**
 
@@ -562,7 +563,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector |
 | `ConnectMap`, `KeyMeters`, `ToolDirectory` | The ways to connect, what each key preset can see, the tool groups |
 
-**`usecases/`: the use-case pages, also used on security**
+**`usecases/`: the use-case pages, also used on home, get started and security**
 
 | Component | What it is for |
 |---|---|

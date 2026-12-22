@@ -52,7 +52,14 @@ const titleParts = p.title.split(/(\S+-\S+)/);
         <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.875rem] text-muted">
           <Badge tone="accent">{p.category}</Badge>
           <time datetime={p.date}>{date(p.date)}</time>
-          {p.updated !== p.date && <span>Updated <time datetime={p.updated}>{date(p.updated)}</time></span>}
+          {
+            p.updated !== p.date && (
+              <Fragment>
+                <span class="hidden sm:inline" aria-hidden="true">·</span>
+                <span>Updated <time datetime={p.updated}>{date(p.updated)}</time></span>
+              </Fragment>
+            )
+          }
           <span aria-hidden="true">·</span>
           <span>{p.readMinutes} min read</span>
         </p>

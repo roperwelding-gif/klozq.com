@@ -196,7 +196,7 @@ export const NAV: readonly NavItem[] = [
     label: 'GTM engineering',
     group: 'Use cases',
     parent: '/use-cases/',
-    blurb: 'Agent workflows on data you own and can query',
+    blurb: 'Agent workflows on a typed API with a change log',
     icon: 'workflow',
   },
   {
@@ -273,7 +273,7 @@ export const NAV: readonly NavItem[] = [
   },
 
   // Legal
-  { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What this website collects', icon: 'lock' },
+  { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What this website collects, and who can reach your data', icon: 'lock' },
   { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and early access', icon: 'file' },
 
   // Utility (noindex, never linked from menus)

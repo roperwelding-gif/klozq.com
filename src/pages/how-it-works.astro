@@ -139,9 +139,9 @@ const memory: FeatureItem[] = [
 // product's lib/constructs (point-in-time recovery 14 days, logs one month).
 const kept = [
   { what: 'Records', how: 'Until you delete them. Archiving only hides them.' },
-  { what: 'Page snapshots', how: '365 days, then they expire. They are not backed up separately.' },
-  { what: 'Change log', how: '400 days, readable through the API.' },
-  { what: 'Backups', how: 'The table can go back to any moment in the last 14 days. After that, a deleted record is gone from the backups too.' },
+  { what: 'Page snapshots', how: '365 days, then they expire.' },
+  { what: 'Change log', how: '400 days, also for records you delete. You can read it through the API.' },
+  { what: 'Backups', how: 'The last 14 days of the table, so a deleted record ages out of them too. Page snapshots and the text of research notes are not backed up.' },
   { what: 'Request logs', how: '30 days. They hold the route, the status and ids, never bodies, keys, emails or page content.' },
 ];
 

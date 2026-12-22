@@ -13,8 +13,9 @@
 // The policy covers the website. klozq itself is a hosted service, and what
 // customers store in it sits in klozq's AWS account: the section "service" says
 // so, and says that the people who run it can technically reach it. Keep both
-// statements. The owner has published no terms or data processing agreement for
-// the service, so never point to one. When they exist, link them there.
+// statements. /terms/ covers early access, but the owner has published no data
+// processing agreement and no other contract about that data, so never point to
+// one. When they exist, link them there.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import ContentsNav from '~/components/company/ContentsNav.astro';
 import CTABand from '~/components/CTABand.astro';
@@ -166,7 +167,7 @@ const contents = [
 
           <h2 id="service">Data your agents store in {N}</h2>
           <p>
-            This policy covers the website only. It does not cover the {N} service, which we host and where your agents store data. We have no published terms for the service, so here is how it works today, in plain words.
+            This policy covers the website only. It does not cover the {N} service, which we host and where your agents store data. The <a href="/terms/">terms of use</a> apply to early access, but there is no separate policy or agreement about that data. So here is how it works today, in plain words.
           </p>
           <ul>
             <li>

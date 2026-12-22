@@ -32,7 +32,7 @@ Then know where these three things stand:
 
 1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you before a form collects anything. When you have them, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set. Have a lawyer read both pages.
 2. **The form is open from day one.** `render.yaml` holds a working form key, and requests go to the inbox behind it (step 7). To launch with the form closed instead, set `PUBLIC_WEB3FORMS_KEY` in `render.yaml` to `""`. The page then says that requests open soon.
-3. **The date.** The blog posts and the legal pages say 21 December 2026. If you publish on another day, replace every `2026-12-21` in the folder `src/data` with that day.
+3. **The date.** The blog posts say 21 December 2026, updated on 22 December, and the legal pages say 22 December 2026. If you publish on another day, replace every `2026-12-21` and every `2026-12-22` in the folder `src/data` with that day.
 
 ## 2. Put the site on GitHub
 
@@ -57,7 +57,7 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 2. Choose **New > Blueprint**.
 3. Connect your repository. The first time, Render asks you to install its GitHub App. Give the app access to this repository.
 4. Leave the Blueprint path at `render.yaml`. If Render asks for a name, any name will do.
-5. Look over the plan: one static site named `klozq`, 3 environment variables and 8 header rules. There is nothing to fill in here.
+5. Look over the plan: one static site named `klozq`, 3 environment variables, 8 header rules and 2 redirects. There is nothing to fill in here.
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
@@ -118,6 +118,7 @@ curl -s $SITE/ | grep -o '<link rel="canonical"[^>]*>'
 curl -s $SITE/robots.txt | tail -1
 curl -sI $SITE/llms.txt | head -1
 curl -sI https://www.klozq.com/ | grep -i '^location'
+curl -sI $SITE/self-hosting/ | grep -i '^location'
 ```
 
 | Command | What you want to see | If not |
@@ -129,6 +130,7 @@ curl -sI https://www.klozq.com/ | grep -i '^location'
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |
 | 8 | `HTTP/2 200` | As for 1 and 2 |
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
+| 10 | An address that ends in `/get-started/` | The two redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
 
 ## 7. Where early access requests go
 

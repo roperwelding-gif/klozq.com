@@ -121,7 +121,7 @@ const kinds = [
 ];
 ---
 
-<PostLayout slug="buying-signals-to-monitor" wordCount={1570}>
+<PostLayout slug="buying-signals-to-monitor" wordCount={1577}>
   <p class="lead">
     Buying signals are changes that make a company more likely to need what you sell today than it did last month. Many of
     them appear on the company's own website, in public, before anyone fills in a form. The work is knowing which pages to
@@ -184,9 +184,8 @@ const kinds = [
     columns={['Kind', 'What it watches', 'How often']}
     rows={kinds}
   />
-  <p>
-    Search monitors also need {N}'s own search to be switched on. {N} is in early access. {monitorStatus()}
-  </p>
+  {/* STATUS: once search monitors run, say here that they need the service's own search to be switched on. */}
+  <p>{N} is in early access. {monitorStatus()}</p>
 
   <h3>Ignore what always changes</h3>
   <p>

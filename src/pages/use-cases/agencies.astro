@@ -50,10 +50,10 @@ const birchAnswer = `{
 const perTenant: FeatureItem[] = [
   { icon: 'target', title: 'ICP profiles', body: 'Up to 10 per client. One is primary, and it scores every account and lead.' },
   { icon: 'list', title: 'Shortlists', body: 'Up to 200 lists. Each member keeps a reason and links to the evidence.' },
-  { icon: 'radar', title: 'Monitors and signals', body: 'Up to 500 monitors by default, all feeding one inbox per client.' },
+  { icon: 'radar', title: 'Monitors and signals', body: 'Up to 500 monitors today, all feeding one inbox per client.' },
   { icon: 'compass', title: 'Competitors', body: "Each client's rivals, with their detection rules and battlecards." },
   { icon: 'ban', title: 'Opt-outs', body: 'One suppression list per client, checked before any person is stored.' },
-  { icon: 'clock', title: 'Budgets', body: '600 API requests a minute and 10,000 page fetches a day per client, by default.' },
+  { icon: 'clock', title: 'Budgets', body: 'Today 600 API requests a minute and 10,000 page fetches a day per client.' },
 ];
 
 const onboarding: Step[] = [
@@ -137,7 +137,7 @@ const offboarding: Step[] = [
   },
   {
     title: 'Let the rest run out',
-    body: 'Page snapshots expire after 365 days by default and backups after 14. The change log keeps ids, field names, and the names of companies, deals and lists for 400.',
+    body: 'Page snapshots expire after 365 days and backups after 14. For 400 days the change log keeps ids, field names, the names of companies, deals, lists and ICP profiles, and the stage, amount and close date of each deal.',
   },
 ];
 
