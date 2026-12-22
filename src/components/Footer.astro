@@ -1,73 +1,334 @@
 ---
-// Site footer: brand block, six link columns (FOOTER_COLUMNS in
-// src/data/nav.ts) and the legal line. #footer-nav is also the no-JavaScript
-// target of the header's "Menu" link on small screens.
-import { FOOTER_COLUMNS, menuLabel } from '~/data/nav';
+// Site footer, laid out like DealArena's: one white card with the brand, two
+// link columns, an early access pill and the legal links, closed by a thin
+// base bar. Below 768px the link columns fold into <details> rows, so they
+// work without JavaScript. Columns come from FOOTER_COLUMNS in
+// src/data/nav.ts; the header lists every page, the footer the main ones.
+// #footer-nav is also the no-JavaScript target of the header's "Menu" link.
+import { FOOTER_COLUMNS, menuLabel, type FooterColumn } from '~/data/nav';
 import { LEGAL, SITE } from '~/data/site';
 import Badge from './Badge.astro';
-import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
 
 const year = new Date().getFullYear();
+const [product, company, legal] = FOOTER_COLUMNS;
+const label = (link: FooterColumn['links'][number]) => link.label ?? menuLabel(link.path);
+const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
 ---
 
-<footer class="site-footer tone-dark border-t border-line">
-  <div class="wrap grid gap-12 py-14">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Logo size="md" />
-        <p class="text-[0.9375rem] text-body">{SITE.tagline}.</p>
-      </div>
-      <p><Badge tone="accent" dot>{SITE.status}</Badge></p>
-    </div>
-    <nav id="footer-nav" aria-label="Footer" class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:grid-cols-6">
-      {
-        FOOTER_COLUMNS.map((col, i) => (
-          <div class="grid content-start gap-3">
-            <p id={`footer-col-${i}`} class="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">
-              {col.title}
-            </p>
-            <ul class="grid gap-2" role="list" aria-labelledby={`footer-col-${i}`}>
-              {col.links.map((link) => (
+<footer class="site-footer tone-light">
+  <div class="wrap">
+    <div class="foot-card">
+      <nav id="footer-nav" aria-label="Footer" class="foot-grid">
+        <div class="foot-brand">
+          <a href="/" class="foot-logo" aria-label={`${SITE.name} home`}>
+            <Mark size={28} />
+            <span class="foot-word">{SITE.name}</span>
+          </a>
+          <p class="foot-text">{SITE.tagline}. It runs in your own AWS account, so your data stays yours.</p>
+        </div>
+
+        {
+          [product, company].map((col) => (
+            <div class="foot-col">
+              <p id={id(col)} class="foot-head">{col.title}</p>
+              <ul role="list" aria-labelledby={id(col)}>
+                {col.links.map((link) => (
+                  <li>
+                    <a href={link.path} class="foot-link">{label(link)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+
+        <div class="foot-access">
+          <p class="foot-head">Get early access</p>
+          <p class="foot-text">Tell us what you want your agents to do. We reply by email when a place opens.</p>
+          <a href={SITE.earlyAccessPath} class="foot-pill">
+            <span>Request a place</span>
+            <span class="foot-pill-arrow"><Icon name="arrow-right" size={16} /></span>
+          </a>
+        </div>
+
+        <div class="foot-col">
+          <p id={id(legal)} class="foot-head">{legal.title}</p>
+          <ul role="list" aria-labelledby={id(legal)}>
+            {
+              legal.links.map((link) => (
                 <li>
-                  <a href={link.path} class="footer-link">
-                    {link.label ?? menuLabel(link.path)}
-                  </a>
+                  <a href={link.path} class="foot-link">{label(link)}</a>
                 </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </nav>
-  </div>
-  <div class="border-t border-line">
-    <div class="wrap flex flex-col gap-2 py-6 text-[0.8125rem] text-muted sm:flex-row sm:items-center sm:justify-between">
-      <p>
-        &copy; {year} {SITE.name}. {SITE.status}.
-        {LEGAL.email && <a class="footer-mail" href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>}
-      </p>
-      <p>{SITE.trademark}</p>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="foot-folds">
+          {
+            [product, company, legal].map((col) => (
+              <details class="foot-fold">
+                <summary>
+                  {col.title}
+                  <Icon name="chevron-down" size={18} class="foot-chevron" />
+                </summary>
+                <ul role="list">
+                  {col.links.map((link) => (
+                    <li>
+                      <a href={link.path} class="foot-link">{label(link)}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))
+          }
+        </div>
+      </nav>
+
+      <div class="foot-base">
+        <p>
+          &copy; {year} {SITE.name} &middot; Self-hosted on AWS{LEGAL.email && (
+            <Fragment> &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></Fragment>
+          )}
+          <span class="foot-trademark">{SITE.trademark}</span>
+        </p>
+        <Badge tone="accent" dot>{SITE.status}</Badge>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer-link {
-    display: inline-block;
-    color: var(--text-body);
-    font-size: 0.9375rem;
-    line-height: 1.45;
+  .site-footer {
+    padding-block: 1.75rem;
+    background: var(--bg);
+  }
+  .foot-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .foot-grid ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Below 768px: brand, early access, folding link rows. */
+  .foot-grid {
+    display: flex;
+    flex-direction: column;
+    padding: 1.625rem 1.25rem 0;
+  }
+  .foot-col {
+    display: none;
+  }
+  .foot-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    color: var(--text);
     text-decoration: none;
   }
-  .footer-link:hover {
+  .foot-word {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .foot-text {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .foot-brand .foot-text {
+    max-width: 22rem;
+    margin-top: 0.375rem;
+  }
+  .foot-head {
+    margin: 0;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .foot-access {
+    margin-top: 1.375rem;
+    padding-top: 1.375rem;
+    border-top: 1px solid var(--border);
+  }
+  .foot-access .foot-text {
+    margin-top: 0.5rem;
+  }
+  .foot-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.875rem;
+    padding: 0.25rem 0.25rem 0.25rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .foot-pill:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+  .foot-pill-arrow {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--ink-950);
+    color: #fff;
+  }
+  .foot-link {
+    color: var(--text-body);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .foot-link:hover {
     color: var(--text);
     text-decoration: underline;
   }
-  .footer-mail {
-    margin-left: 0.35em;
-    color: var(--text-body);
+
+  .foot-folds {
+    margin-top: 1.375rem;
+    border-top: 1px solid var(--border);
   }
-  .footer-mail:hover {
+  .foot-fold {
+    border-bottom: 1px solid var(--border);
+  }
+  .foot-fold:last-child {
+    border-bottom: 0;
+  }
+  .foot-fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
     color: var(--text);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .foot-fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .foot-chevron {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+  .foot-fold[open] .foot-chevron {
+    transform: rotate(180deg);
+  }
+  .foot-fold ul {
+    padding-bottom: 0.625rem;
+  }
+  .foot-fold .foot-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .foot-base {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 1rem 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .foot-base a {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .foot-trademark {
+    display: block;
+  }
+
+  @media (min-width: 48rem) {
+    .foot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.6fr 1fr;
+      gap: 2rem;
+      padding: 2.25rem 2.25rem 1.875rem;
+    }
+    .foot-brand {
+      grid-column: 1 / -1;
+    }
+    .foot-brand .foot-text {
+      max-width: 27rem;
+    }
+    .foot-logo {
+      min-height: 0;
+    }
+    .foot-word {
+      font-size: 1.25rem;
+    }
+    .foot-brand .foot-text {
+      margin-top: 0.875rem;
+    }
+    .foot-col {
+      display: block;
+    }
+    .foot-col ul {
+      display: grid;
+      gap: 0.5625rem;
+      margin-top: 0.875rem;
+    }
+    .foot-link {
+      font-size: 0.875rem;
+    }
+    .foot-access {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .foot-pill-arrow {
+      width: 2.125rem;
+      height: 2.125rem;
+    }
+    .foot-folds {
+      display: none;
+    }
+    .foot-base {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.25rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .foot-grid {
+      grid-template-columns: 1.6fr 1fr 1fr 1.4fr 1fr;
+      gap: 2.25rem;
+    }
+    .foot-brand {
+      grid-column: auto;
+    }
+    .foot-brand .foot-text {
+      max-width: 19rem;
+    }
   }
 </style>

@@ -403,49 +403,36 @@ export interface FooterColumn {
   links: Array<{ path: string; label?: string }>;
 }
 
-export const FOOTER_COLUMNS: readonly FooterColumn[] = [
+/**
+ * The footer card's link columns, in the order it shows them: Footer.astro
+ * places the early access pill between the second and the third. Keep them
+ * short (six links at most): the header already lists every page.
+ */
+export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn] = [
   {
     title: 'Product',
-    links: [{ path: '/how-it-works/' }, { path: '/self-hosting/' }, { path: '/security/' }],
-  },
-  {
-    title: 'Features',
     links: [
-      { path: '/features/' },
-      { path: '/features/lead-sourcing/' },
-      { path: '/features/lead-enrichment/' },
-      { path: '/features/signal-monitoring/' },
-      { path: '/features/competitive-intelligence/' },
-      { path: '/features/agent-crm/' },
-    ],
-  },
-  {
-    title: 'Integrations',
-    links: [
-      { path: '/integrations/' },
-      { path: '/integrations/claude-code/' },
-      { path: '/integrations/claude-desktop/' },
-      { path: '/integrations/claude-api/' },
-      { path: '/integrations/rest-api/' },
+      { path: '/features/', label: 'Features' },
+      { path: '/how-it-works/' },
+      { path: '/integrations/', label: 'Integrations' },
       { path: '/tools/' },
+      { path: '/use-cases/', label: 'Use cases' },
+      { path: '/self-hosting/' },
     ],
   },
   {
-    title: 'Use cases',
+    title: 'Company',
     links: [
-      { path: '/use-cases/' },
-      { path: '/use-cases/founder-led-sales/' },
-      { path: '/use-cases/gtm-engineering/' },
-      { path: '/use-cases/agencies/' },
+      { path: '/about/' },
+      { path: '/blog/' },
+      { path: '/faq/' },
+      { path: '/early-access/' },
+      { path: '/llms.txt', label: 'llms.txt' },
     ],
   },
   {
-    title: 'Resources',
-    links: [{ path: '/blog/' }, { path: '/faq/' }, { path: '/llms.txt', label: 'llms.txt' }],
-  },
-  {
-    title: 'Company and legal',
-    links: [{ path: '/about/' }, { path: '/early-access/' }, { path: '/privacy/' }, { path: '/terms/' }],
+    title: 'Legal',
+    links: [{ path: '/privacy/' }, { path: '/terms/' }, { path: '/security/' }],
   },
 ];
 
@@ -462,5 +449,5 @@ for (const menu of MENUS) {
 }
 TOP_LINKS.forEach(navItem);
 for (const col of FOOTER_COLUMNS) {
-  for (const link of col.links) if (!link.label) navItem(link.path);
+  for (const link of col.links) if (link.path.endsWith('/')) navItem(link.path);
 }
