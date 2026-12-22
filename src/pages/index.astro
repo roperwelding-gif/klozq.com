@@ -4,7 +4,6 @@
 // The product is a hosted service: its makers run it on AWS, and readers
 // connect with an API key. Nothing here may ask them to install or host it.
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import ApiStack from '~/components/ApiStack.astro';
 import ArchitectureDiagram from '~/components/ArchitectureDiagram.astro';
 import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
@@ -233,22 +232,15 @@ const rows = [
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} MCP tools and {PROMPTS.length} prompts</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />No server-side LLM calls</li>
     </ul>
-    <ApiStack slot="visual" />
-  </PageHero>
-
-  <Section tone="muted">
-    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
-      <div class="section-head mb-0">
-        <p class="eyebrow">An example</p>
-        <h2 id="example-title" class="h2">Say who you are looking for</h2>
-        <p class="lead">You do not need a list. Your agent finds the companies, {N} leaves out the ones you already have, and the rest are scored and kept.</p>
-        <p class="pt-2">
-          <a href="/features/lead-sourcing/" class="link-arrow">See how sourcing works <Icon name="arrow-right" size={16} /></a>
-        </p>
-      </div>
+    <div slot="aside" class="hero-aside">
+      <svg class="hero-rings" viewBox="0 0 900 900" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="450" cy="450" r="250" stroke-opacity="0.16" />
+        <circle cx="450" cy="450" r="340" stroke-opacity="0.11" />
+        <circle cx="450" cy="450" r="430" stroke-opacity="0.07" />
+      </svg>
       <Terminal lines={session} title="terminal" />
     </div>
-  </Section>
+  </PageHero>
 
   <Section tone="light" eyebrow="The principle" title={SITE.motto} lead={`Your agent already knows how to reason. What it lacks is a safe way to act on the web and a durable place to keep what it learns. ${N} is that part.`}>
     <FeatureList items={pillars} cols={2} />
@@ -398,6 +390,23 @@ const rows = [
 </BaseLayout>
 
 <style>
+  .hero-aside {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-rings {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: 900px;
+    height: 900px;
+    max-width: none;
+    transform: translate(-50%, -50%);
+    stroke: var(--violet-500);
+    stroke-width: 1.25;
+    pointer-events: none;
+  }
   :global(.card-plain) {
     background: transparent;
     box-shadow: none;
