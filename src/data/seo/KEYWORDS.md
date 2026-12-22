@@ -33,6 +33,7 @@ files they are built from `SITE.name`, so a rename carries through.
 | `/early-access/` | klozq early access | request access, early release | Ask for access |
 | `/privacy/` | klozq privacy policy | (none) | Legal reference |
 | `/terms/` | klozq terms of use | (none) | Legal reference |
+| `/bot/` | klozqBot | (none) | A website owner who found the crawler in their logs |
 
 `/thanks/` and `/404` are noindex and target nothing.
 

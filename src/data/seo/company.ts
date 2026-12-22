@@ -62,6 +62,17 @@ export const companySEO: SEOMap = {
     og: 'Terms for the website and early access.',
     updated: '2026-12-22',
   },
+  '/bot/': {
+    title: 'klozqBot: who our web crawler is, and how to stop it',
+    description:
+      'Seen klozqBot in your server logs? Read what our web crawler does, how it follows robots.txt, and the two lines that keep it off your site for good.',
+    primaryKeyword: 'klozqBot',
+    section: 'Our web crawler',
+    linkText: 'klozqBot, our web crawler',
+    llms: 'for website owners: what klozqBot is (the crawler of this service, which opens public pages on request or to see whether a page changed), its user agent, how to block it in robots.txt, how it behaves (robots.txt before every page, slow, no logins, no way around a bot check), what happens to a page it reads, and that pages which need a browser are opened by Firecrawl as FirecrawlAgent',
+    og: 'Who klozqBot is, and how to stop it.',
+    updated: '2026-12-22',
+  },
   '/thanks/': {
     title: 'Thanks, your early access request is on its way',
     description:

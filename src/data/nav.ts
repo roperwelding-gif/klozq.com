@@ -283,6 +283,7 @@ export const NAV: readonly NavItem[] = [
   // Legal
   { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What this website collects, and who can reach your data', icon: 'lock' },
   { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and early access', icon: 'file' },
+  { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'Who klozqBot is, and how to keep it off a site', icon: 'globe' },
 
   // Utility (noindex, never linked from menus)
   { path: '/thanks/', label: 'Thanks', group: 'Utility' },
@@ -442,7 +443,7 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn]
   },
   {
     title: 'Legal',
-    links: [{ path: '/privacy/' }, { path: '/terms/' }, { path: '/security/' }],
+    links: [{ path: '/privacy/' }, { path: '/terms/' }, { path: '/security/' }, { path: '/bot/' }],
   },
 ];
 
