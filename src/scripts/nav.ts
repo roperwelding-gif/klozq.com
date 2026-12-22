@@ -48,15 +48,26 @@ if (header) {
     toggle.hidden = false;
     if (fallback) fallback.hidden = true;
 
+    // Each menu is a <details> group: collapsed when the panel opens, and at
+    // most one open at a time, so the list stays short.
+    const groups = Array.from(panel.querySelectorAll<HTMLDetailsElement>('[data-mobile-group]'));
+    for (const group of groups) {
+      group.addEventListener('toggle', () => {
+        if (group.open) for (const other of groups) if (other !== group) other.open = false;
+      });
+    }
+
+    // Links inside a collapsed group are not reachable, whatever their layout.
+    const reachable = (el: HTMLElement) =>
+      el.offsetParent !== null && (el.matches('summary') || !el.closest('details:not([open])'));
     const focusables = () =>
-      Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter(
-        (el) => el.offsetParent !== null,
-      );
+      Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary')).filter(reachable);
 
     const setOpen = (open: boolean, returnFocus = false) => {
       toggle.setAttribute('aria-expanded', String(open));
       panel.hidden = !open;
       document.documentElement.classList.toggle('menu-open', open);
+      if (open) for (const group of groups) group.open = false;
       if (open) focusables()[0]?.focus();
       else if (returnFocus) toggle.focus();
     };

@@ -6,7 +6,9 @@
 // on small screens "Menu" is a link to the footer navigation. With
 // src/scripts/nav.ts: dropdowns are click-to-open disclosures (Escape closes
 // and returns focus), and "Menu" becomes a button that opens a full-screen
-// panel (aria-expanded, aria-controls, focus kept inside, Escape closes).
+// panel (aria-expanded, aria-controls, focus kept inside, Escape closes). The
+// panel stays short: each menu is a collapsed <details> group, one open at a
+// time, and the early access button stays in view at the bottom.
 import { MENUS, TOP_LINKS, isCurrent, menuLabel, navItem } from '~/data/nav';
 import { SITE } from '~/data/site';
 import Icon from './Icon.astro';
@@ -117,47 +119,46 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
   </div>
 
   <div id="mobile-menu" class="mobile-menu tone-dark lg:hidden" hidden data-mobile-menu>
-    <nav aria-label="Main" class="wrap grid gap-8 py-8">
-      {
-        MENUS.map((menu) => (
-          <div class="grid gap-2">
-            <p class="nav-col-title">{menu.label}</p>
-            <ul class="grid gap-1" role="list">
-              {menu.hub && (
-                <li>
-                  <a href={menu.hub} class="mobile-link" aria-current={current(menu.hub)}>
-                    {menuLabel(menu.hub)}
-                  </a>
-                </li>
-              )}
-              {menu.columns.flatMap((col) =>
-                col.paths.map((path) => (
-                  <li>
-                    <a href={path} class="mobile-link" aria-current={current(path)}>
-                      {menuLabel(path)}
-                    </a>
-                  </li>
-                )),
-              )}
-            </ul>
-          </div>
-        ))
-      }
-      <div class="grid gap-2">
-        <p class="nav-col-title">Resources</p>
-        <ul class="grid gap-1" role="list">
-          {
-            TOP_LINKS.map((path) => (
-              <li>
-                <a href={path} class="mobile-link" aria-current={current(path)}>
-                  {navItem(path).label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+    <nav aria-label="Main" class="wrap mobile-nav">
+      <ul class="mobile-rows" role="list">
+        {
+          MENUS.map((menu) => (
+            <li>
+              <details class="mobile-group" data-mobile-group>
+                <summary class="mobile-row" data-active={inMenu(menu) ? 'true' : undefined}>
+                  {menu.label}
+                  <Icon name="chevron-down" size={20} class="mobile-chevron" />
+                </summary>
+                <ul class="mobile-sub" role="list">
+                  {[...(menu.hub ? [menu.hub] : []), ...menu.columns.flatMap((col) => col.paths)].map((path) => {
+                    const item = navItem(path);
+                    return (
+                      <li>
+                        <a href={path} class="mobile-link" aria-current={current(path)}>
+                          {item.icon && <Icon name={item.icon} size={18} class="mobile-link-icon" />}
+                          {menuLabel(path)}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            </li>
+          ))
+        }
+        {
+          TOP_LINKS.map((path) => (
+            <li>
+              <a href={path} class="mobile-row" aria-current={current(path)} data-active={isCurrent(route, path) ? 'true' : undefined}>
+                {navItem(path).label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mobile-cta">
+        <a href={SITE.earlyAccessPath} class="btn btn-primary w-full">Get early access</a>
       </div>
-      <a href={SITE.earlyAccessPath} class="btn btn-primary w-full">Get early access</a>
     </nav>
   </div>
 </header>
@@ -350,18 +351,86 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     overscroll-behavior: contain;
     border-top: 1px solid var(--border);
   }
-  .mobile-link {
-    display: block;
-    padding: 0.625rem 0.625rem;
-    border-radius: 0.5rem;
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-top: 0.5rem;
+  }
+  .mobile-rows,
+  .mobile-sub {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mobile-rows > li {
+    border-bottom: 1px solid var(--border);
+  }
+  /* A menu's heading (summary) and the plain links (Blog, FAQ) look alike. */
+  .mobile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
     color: var(--text);
-    font-size: 1.0625rem;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mobile-row::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-row:hover {
+    color: var(--text);
+  }
+  .mobile-row[data-active='true'] {
+    color: var(--accent-text);
+  }
+  .mobile-chevron {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+  .mobile-group[open] .mobile-chevron {
+    transform: rotate(180deg);
+  }
+  .mobile-sub {
+    display: grid;
+    padding-bottom: 0.75rem;
+  }
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    color: var(--text-body);
+    font-size: 1rem;
     font-weight: 500;
     text-decoration: none;
+  }
+  .mobile-link-icon {
+    flex: none;
+    color: var(--icon-fg);
   }
   .mobile-link:hover,
   .mobile-link[aria-current='page'] {
     background: var(--surface-2);
     color: var(--text);
+  }
+  /* Stays at the bottom of the panel, also while the list scrolls. */
+  .mobile-cta {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom, 0px));
+    background: var(--ink-950);
   }
 </style>
