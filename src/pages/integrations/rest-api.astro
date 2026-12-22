@@ -187,7 +187,13 @@ const errorResponse = `{
 const statuses = [
   { head: '400', cells: ['<code>VALIDATION_FAILED</code>', 'Fix the arguments. <code>details</code> gives the path and the problem.'] },
   { head: '401', cells: ['<code>UNAUTHORIZED</code>', 'The key is missing, mistyped, expired or revoked. The answer does not say which.'] },
-  { head: '403', cells: ['<code>INSUFFICIENT_SCOPE</code>', 'Use a key with the scope named in <code>details.required</code>.'] },
+  {
+    head: '403',
+    cells: [
+      '<code>INSUFFICIENT_SCOPE</code>, <code>ACCOUNT_PAUSED</code>',
+      'Use a key with the scope named in <code>details.required</code>. Or your account is on hold: get in touch.',
+    ],
+  },
   {
     head: '404',
     cells: [
