@@ -14,6 +14,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import FactList from '~/components/usecases/FactList.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
 import { getSEO } from '~/data/seo';
@@ -280,7 +281,7 @@ curl -s "$API_URL/v1/me" \\
     title={h1}
     lead={`GTM engineering keeps running into the same chore: getting data off the web and into the CRM. ${N} does the first half. It searches, scrapes, crawls and enriches, and returns clean JSON with a source. Your code or your agent does the second half, in any CRM with an API.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
     <div slot="aside" class="grid gap-4">
       <CodeBlock code={request} title="Request" />
@@ -434,7 +435,7 @@ curl -s "$API_URL/v1/me" \\
             { label: 'To test searches, scrapes and crawls, a key is enough', text: 'Give it an early expiry date, and point your script at a sandbox of your CRM.' },
             {
               label: 'To test monitors and signals, use a second tenant',
-              text: 'We set tenants up during early access, so ask for one with your request.',
+              text: 'We set tenants up during the beta, so ask us for one once you are in.',
             },
             { label: 'Going live means swapping the key', text: 'The address, the tools and the prompts stay the same.' },
           ]}
@@ -445,7 +446,7 @@ curl -s "$API_URL/v1/me" \\
     {/* STATUS: the whole callout. */}
     <Callout title="Plan around this" class="mt-12">
       <p>
-        {N} is in early access, and some of the calls on this page, such as company search, scraping, crawling and email lookup, are
+        {SITE.stage}, and some of the calls on this page, such as company search, scraping, crawling and email lookup, are
         still being finished. There are no webhooks yet. MCP clients that only speak OAuth cannot connect yet: keys travel in a header,
         and OAuth is planned.
       </p>
@@ -458,7 +459,6 @@ curl -s "$API_URL/v1/me" \\
 
   <CTABand
     title="Leave the web to us, keep the workflow yours"
-    lead={`${N} is in early access. Tell us what you want to build and which CRM it should end up in.`}
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

@@ -1,10 +1,10 @@
 # klozq-site
 
-The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects early access requests.
+The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects email addresses for the beta waitlist.
 
 The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the form, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 35 pages are written (33 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 35 pages are written (33 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself opens as an invite-only beta and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -18,7 +18,7 @@ The site is static (Astro): no server, and only small scripts of its own (menus,
 - **Share cards:** rendered at build time with `@resvg/resvg-wasm`
 - **Forms:** [Web3Forms](https://web3forms.com), posted from the browser (no backend)
 - **Hosting:** Render static site (`render.yaml`), Node 22
-- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons) and, on `/early-access/` only, `src/scripts/early-access.ts`. Everything works without them except sending the form.
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons) and, on every page with the waitlist form, `src/scripts/waitlist.ts`. Everything works without them except sending the form.
 
 `npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
 
@@ -66,7 +66,7 @@ klozq-site/
     ├── components/         # shared building blocks, plus one folder per page group
     ├── layouts/            # BaseLayout (every page), PostLayout (blog posts)
     ├── data/
-    │   ├── site.ts         # SITE: name, tagline, trademark line. LEGAL: who runs the site
+    │   ├── site.ts         # SITE: name, tagline, trademark line. BETA: the words for a full beta list. LEGAL: who runs the site
     │   ├── status.ts       # what the product cannot do yet
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
@@ -87,7 +87,7 @@ Astro bakes `PUBLIC_*` values into the HTML at build time, so a change needs a r
 | Variable | Used for | Default |
 |---|---|---|
 | `SITE_URL` | Public origin for canonicals, the sitemap, share-card URLs, `robots.txt` and `llms.txt`. Read from the process environment by `site.config.mjs` (not from `.env`). `render.yaml` sets it to `https://klozq.com`. To build for another address: `SITE_URL=https://example.com npm run build`. | `https://klozq.com` (on Render without `SITE_URL`: the onrender.com address) |
-| `PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for the early access form. Public by design: it ships in the page. Set in `render.yaml`. | Empty: the form renders disabled with a note that requests open soon |
+| `PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for the waitlist form. Public by design: it ships in the page. Set in `render.yaml`. | Empty: the form renders disabled and says how to join by email |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console ownership meta tag | Empty: no tag |
 | `PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster Tools ownership meta tag | Empty: no tag |
 | `PUBLIC_GTM_ID` | Google Tag Manager container id (`GTM-XXXXXXX`), loaded only after a visitor accepts cookies. Set in `render.yaml`. Read "Analytics" before changing it. | Empty: no question about cookies and nothing from Google. Anything else than a container id stops the build |
@@ -145,16 +145,18 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 | `/robots.txt` | `src/pages/robots.txt.ts` | Search, AI search and link-preview bots are named and allowed; SEO-tool and bulk scrapers that send no visitors are disallowed; everyone else may crawl, regional search engines included. The `Sitemap:` line follows `SITE_URL`. There is deliberately no `public/robots.txt`. |
 | `/site.webmanifest` and icons | `src/pages/site.webmanifest.ts` (from `SITE`), `tools/make-icons.mjs` | `favicon.svg`, `favicon.ico`, `favicon-48.png`, `apple-touch-icon.png`, `logo.png` in `public/`. |
 | Verification tags | `PUBLIC_GOOGLE_SITE_VERIFICATION`, `PUBLIC_BING_SITE_VERIFICATION` | Rendered only when set. |
-| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse or claims ratings or offers; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from; `llms.txt` and `robots.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and an open early access form while `LEGAL` is empty. |
+| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse or claims ratings or offers; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from; `llms.txt` and `robots.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and an open waitlist form while `LEGAL` is empty. |
 | IndexNow | `npm run indexnow` after a deploy (`scripts/indexnow.mjs`, key file in `public/`) | Tells Bing, Yandex, Naver, Seznam and Yep that the sitemap changed. Google reads the sitemap instead. |
 
 ## Forms
 
-The early access form (`src/components/EarlyAccessForm.astro`, used on `/early-access/`) posts JSON from `src/scripts/early-access.ts` to `https://api.web3forms.com/submit`, then sends the visitor to `/thanks/`. Errors show inline in a live region. The access key reaches the page only through `import.meta.env.PUBLIC_WEB3FORMS_KEY` at build time; no source file contains it. Without a key the form renders disabled with a note, so local builds never send anything. Without JavaScript the submit button stays disabled and a note says why. A hidden honeypot field catches simple bots.
+The waitlist form (`src/components/WaitlistForm.astro`) has one field, the email address. It is at the top of `/beta/` and in the closing band (`CTABand.astro`) of nearly every other page. It posts JSON from `src/scripts/waitlist.ts` to `https://api.web3forms.com/submit`, then sends the visitor to `/thanks/`. Errors show inline in a live region. The access key reaches the page only through `import.meta.env.PUBLIC_WEB3FORMS_KEY` at build time; no source file contains it. Without a key the form renders disabled, so local builds never send anything. Without JavaScript the submit button stays disabled. In both cases a note says how to join by email. A hidden honeypot field catches simple bots.
 
-The key in `render.yaml` sends requests to `hello@klozq.com`. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To keep the form closed, set the value to `""`.
+**When more spots open**, change `BETA` in `src/data/site.ts`, and in `src/pages/beta.astro` the headline and the line under it. Everything else that says the list is full follows: the closing band, the footer, the menu, the FAQ, the terms, `/llms.txt` and the share card.
 
-**Before the form opens**, fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set, and shows in the footer, on `/privacy/`, `/terms/`, `/security/`, `/bot/` and the REST guide, in `llms.txt` and in the search data): the legal name and address of whoever runs the site, the legal basis for handling requests, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
+The key in `render.yaml` sends sign-ups to `hello@klozq.com`. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To switch the form off, set the value to `""`.
+
+**Before the form opens**, fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set, and shows in the footer, on `/privacy/`, `/terms/`, `/security/`, `/bot/` and the REST guide, in `llms.txt` and in the search data): the legal name and address of whoever runs the site, the legal basis for keeping the waitlist, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
 
 `/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
 
@@ -162,12 +164,12 @@ The key in `render.yaml` sends requests to `hello@klozq.com`. To use another inb
 
 klozq does not store the companies, people and emails it finds. It does keep ICP profiles, monitors, signals (90 days) and copies of the pages it read (30 days) in its own AWS account, and a page copy or a signal can name people. The site says who can reach that and that no agreement about it exists yet. Only the owner can supply what is missing, so never fill in a guess or promise a date:
 
-- terms for the service, beyond the early access part of `/terms/`
+- terms for the service, beyond the beta part of `/terms/`
 - a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for work emails, and Firecrawl for scraping, mapping, crawling and pages that need a browser; its activity logs keep the page content unless Zero Data Retention, part of its Enterprise plan, is on, and `/privacy/`, `/security/` and `src/data/llms.ts` say so)
 - the AWS region
 - what happens to the data when a customer leaves
 
-When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/early-access/`, and the answers "Where is my data, and who can see it?" and "Do you guarantee uptime or support?" on `/faq/`. The comment at the top of each file names what to keep.
+When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/beta/`, and the answers "Where is my data, and who can see it?" and "Do you guarantee uptime or support?" on `/faq/`. The comment at the top of each file names what to keep.
 
 ## Security headers
 

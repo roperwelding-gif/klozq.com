@@ -5,7 +5,7 @@
 // Adding a page: add its entry here (path with the trailing slash), its SEO
 // entry in src/data/seo/<group>.ts and the .astro file. validateSEO() fails
 // the build when this list and the SEO map disagree.
-import { SITE } from './site';
+import { BETA, SITE } from './site';
 import type { IconName } from '../lib/icons';
 
 export type NavGroup =
@@ -282,16 +282,16 @@ export const NAV: readonly NavItem[] = [
     icon: 'info',
   },
   {
-    path: '/early-access/',
-    label: 'Early access',
+    path: '/beta/',
+    label: 'Beta waitlist',
     group: 'Company',
-    blurb: 'Request a spot in the early release',
+    blurb: BETA.next,
     icon: 'key',
   },
 
   // Legal
   { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What this website collects, and who can reach your data', icon: 'lock' },
-  { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and early access', icon: 'file' },
+  { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and the beta', icon: 'file' },
   { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'Who klozqBot is, and how to keep it off a site', icon: 'globe' },
 
   // Utility (noindex, never linked from menus)
@@ -426,7 +426,7 @@ export interface FooterColumn {
 
 /**
  * The footer card's link columns, in the order it shows them: Footer.astro
- * places the early access pill between the second and the third. Keep them
+ * places the waitlist button between the second and the third. Keep them
  * short (six links at most): the header already lists every page.
  */
 export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn] = [
@@ -447,7 +447,7 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn]
       { path: '/about/' },
       { path: '/blog/' },
       { path: '/faq/' },
-      { path: '/early-access/' },
+      { path: '/beta/' },
       { path: '/llms.txt', label: 'llms.txt' },
     ],
   },

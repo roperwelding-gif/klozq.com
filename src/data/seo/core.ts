@@ -38,7 +38,7 @@ export const coreSEO: SEOMap = {
     keywords: ['MCP server setup', 'sales agent quickstart', 'ICP scoring', 'API key scopes'],
     section: 'Get started',
     linkText: 'Get started',
-    llms: 'the first hour, step by step: the API key and the two addresses you get with early access, checking the key, a narrower key for the agent, connecting Claude Code or a REST client next to your CRM, saving an ICP profile, finding and scoring the first companies without the ones in your CRM, adding people with a work email, putting the best in the CRM, a first monitor, key presets and revoking keys, and what is not there yet',
+    llms: 'the first hour, step by step: the API key and the two addresses you get with your invite, checking the key, a narrower key for the agent, connecting Claude Code or a REST client next to your CRM, saving an ICP profile, finding and scoring the first companies without the ones in your CRM, adding people with a work email, putting the best in the CRM, a first monitor, key presets and revoking keys, and what is not there yet',
     og: 'From an API key to your first scored lead.',
     updated: '2026-12-22',
   },

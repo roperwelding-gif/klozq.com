@@ -22,6 +22,7 @@ import { SITE } from '~/data/site';
 - **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/`, `/bot/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
 - **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
+- **A beta whose first group is full.** Nobody uses klozq yet. Take the state from `SITE.status` and `SITE.stage`, and what the site says about the full list from `BETA`, all in `src/data/site.ts`. The one call to action is "Join the waitlist": `WaitlistButton`, or the form in `CTABand`. What people get is an invite by email when more spots open. Promise no spot, date or order, and say nothing about customers, users or how many people wait.
 - **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support. Those docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
@@ -32,7 +33,7 @@ import { SITE } from '~/data/site';
 To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add one, do all four:
 
 1. **Route entry.** Add the path (with trailing slash) to `NAV` in `src/data/nav.ts` with `label`, `group`, `blurb`, `icon` and `parent` (its hub). Add it to `MENUS` or `FOOTER_COLUMNS` if it belongs there, and link it from its hub.
-2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, early access, legal, utility pages). Fields (see `src/data/seo/types.ts`):
+2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, the beta waitlist, legal, utility pages). Fields (see `src/data/seo/types.ts`):
    - `title`: the full `<title>` must be 50 to 60 characters and contain `primaryKeyword`. The suffix " · klozq" is added unless the title already names klozq
    - `description`: 140 to 155 characters, unique, with a reason to click
    - `primaryKeyword`: unique across the site (record it in `src/data/seo/KEYWORDS.md`)
@@ -47,7 +48,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    import FeatureList from '~/components/FeatureList.astro';
    import RelatedLinks from '~/components/RelatedLinks.astro';
    import CTABand from '~/components/CTABand.astro';
-   import Button from '~/components/Button.astro';
+   import WaitlistButton from '~/components/WaitlistButton.astro';
    import { SITE } from '~/data/site';
    import { getSEO } from '~/data/seo';
    import { techArticle } from '~/lib/schema';
@@ -61,9 +62,9 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
      <PageHero
        eyebrow="Get started"
        title={h1}
-       lead="There is nothing to install. When your early access place opens, you get an API key and two addresses."
+       lead="There is nothing to install. An API key and two addresses come with your invite."
      >
-       <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+       <WaitlistButton />
      </PageHero>
 
      <Section tone="light" title="What you need">
@@ -143,7 +144,7 @@ The top section and the page's only `<h1>`. Dark by default.
 | `eyebrow` | `string` | none | Small label above |
 | `lead` | `string` | none | Paragraph under the h1 |
 | `tone` | `'dark' \| 'light' \| 'muted'` | `'dark'` | Set `crumbsTone` on BaseLayout to match |
-| `size` | `'lg' \| 'md'` | `'md'` | `lg` = display size (home only) |
+| `size` | `'lg' \| 'md'` | `'md'` | `lg` = display size (home and `/beta/` only) |
 | `align` | `'left' \| 'center'` | `'left'` | Centered only without an aside |
 | `glow` | `boolean` | `true` when dark | Subtle violet glow |
 | `class` | `string` | none | |
@@ -152,7 +153,7 @@ Slots: default = actions (Buttons), `aside` = right column (Terminal, CodeBlock,
 
 ```astro
 <PageHero eyebrow="Integrations" title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
-  <Button href="/early-access/" icon="arrow-right">Get early access</Button>
+  <WaitlistButton />
   <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
   <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
 </PageHero>
@@ -222,14 +223,12 @@ Slot: default = body.
 
 ### CTABand
 
-The closing dark band with a heading, a line and two buttons. Use once, as the last section. Defaults are the standard early access ask.
+The closing dark band: a heading, a line about the waitlist and the waitlist form, so that people can join from any page. Use once, as the last section; not on `/beta/`, which has the form at the top. The line is the same everywhere (`BETA` in `src/data/site.ts`). The form takes an email address and nothing else, so a heading never asks people to tell something.
 
 | Prop | Type | Default |
 |---|---|---|
 | `title` | `string` | "Give your agent the web, and your CRM the leads" |
-| `lead` | `string` | early access line using `SITE.name` |
-| `primary` | `{ href, label }` | Get early access, `SITE.earlyAccessPath` |
-| `secondary` | `{ href, label } \| null` | See how it works, `/how-it-works/` |
+| `secondary` | `{ href, label } \| null` | See how it works, `/how-it-works/`: a quiet link under the form |
 | `headingLevel` | `2 \| 3` | `2` |
 
 ```astro
@@ -455,9 +454,25 @@ With neither `group` nor `names` it renders every group with headings (the `/too
 | `class`, `data-*`, `aria-label`, `aria-describedby` | | | Passed through |
 
 ```astro
-<Button href="/early-access/" icon="arrow-right">Get early access</Button>
+<Button href="/get-started/" icon="arrow-right">Read the get-started guide</Button>
 <Button href="/how-it-works/" variant="secondary">See how it works</Button>
 <Button href="/tools/" variant="ghost" size="sm">Browse the tool reference</Button>
+```
+
+### WaitlistButton
+
+The call to action: a link to `SITE.waitlistPath` with a fixed label, "Join the waitlist", and an arrow on a darker square. It counts as the primary button of its group, so put it first and give the others `variant="secondary"`. The submit button of `WaitlistForm` is the same component.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `size` | `'md' \| 'sm'` | `'md'` | `sm` is for the header |
+| `full` | `boolean` | `false` | As wide as the space it stands in, and a little higher |
+| `submit` | `boolean` | `false` | Only for `WaitlistForm`: starts disabled, and its script switches it on |
+| `class`, `data-*` | | | Passed through |
+
+```astro
+<WaitlistButton />
+<Button href="/how-it-works/" variant="secondary">See how it works</Button>
 ```
 
 ### Badge
@@ -498,25 +513,23 @@ Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, m
 
 ## Forms
 
-### EarlyAccessForm
+### WaitlistForm
 
-The early access form: name, work email, company, "What do you want your agents to do?", a honeypot. Client-side validation; posts JSON to Web3Forms from `src/scripts/early-access.ts`; success goes to `/thanks/`; errors show inline in a live region. The key comes only from `PUBLIC_WEB3FORMS_KEY` at build time; without it the form renders disabled with a note. Without JavaScript the submit button stays disabled and a note says why. It is on `/early-access/`, in a `tone-light` card inside the dark hero. Anywhere else, put it in a card on a light section. `/privacy/` lists what the form sends: change both together.
+The waitlist form: one field, the email address, and a honeypot. Client-side validation; posts JSON to Web3Forms from `src/scripts/waitlist.ts`; success goes to `/thanks/`; errors show inline in a live region. The key comes only from `PUBLIC_WEB3FORMS_KEY` at build time; without it the form renders disabled. Without JavaScript the submit button stays disabled. In both cases a note says how to join by email. It is in the hero of `/beta/` and in every `CTABand`, so a page rarely needs one of its own. It works on light and dark sections. `/privacy/` lists what the form sends: change both together.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `id` | `string` | `'early-access'` | Prefix for element ids, if the form appears twice on a page |
+| `id` | `string` | `'waitlist'` | Prefix for element ids: every form on a page needs its own (`CTABand` uses `cta`) |
 | `class` | `string` | none | |
 
 ```astro
-<Section tone="light" width="narrow" title="Request early access">
-  <div class="card p-6 sm:p-8"><EarlyAccessForm /></div>
-</Section>
+<PageHero title="..."><WaitlistForm slot="meta" /></PageHero>
 ```
 
 ## Site chrome (used by the layouts)
 
-- **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Blog, FAQ), the early access button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the panel lists the menus as collapsed groups, one open at a time, with the early access button fixed at the bottom. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer**: one white card on the light background, laid out like DealArena's: brand and one-liner, the Product and Company columns, an early access pill, the Legal column, and a base bar with the year, `LEGAL.email` once it is set, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Blog, FAQ), the waitlist button (not on `/beta/` and `/thanks/`), active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the panel lists the menus as collapsed groups, one open at a time, with the waitlist button fixed at the bottom. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
+- **Footer** (`route`): one white card on the light background, laid out like DealArena's: brand and one-liner, the Product and Company columns, the waitlist button with two lines from `BETA` (not on `/thanks/`), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -544,7 +557,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `GuideStep` | One numbered step of the get-started guide, with free content and optional tool chips |
 | `SpecTable` | The get-started tables |
 | `LoopLanes`, `RoleSplit` | The three parties (the agent, klozq and the reader's CRM), step by step or at a glance |
-| `AccessKit` | What a new member receives: two addresses and a first API key (hero of `/get-started/`) |
+| `AccessKit` | What comes with an invite: two addresses and a first API key (hero of `/get-started/`) |
 
 **`features/`: the feature pages**
 
@@ -585,7 +598,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `FetchPath`, `SignalStacks`, `MessagePair` | One figure each |
 | `PostCard` | A post on `/blog/` |
 
-**`company/`: FAQ, about, early access, legal**
+**`company/`: FAQ, about, the beta waitlist, legal**
 
 | Component | What it is for |
 |---|---|
@@ -598,7 +611,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, motto, description, logo, `sameAs: []`, `twitter: null`, `earlyAccessPath`, status, lang, locale, themeColor, trademark), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, motto, description, logo, `sameAs: []`, `twitter: null`, `waitlistPath`, status, stage, lang, locale, themeColor, trademark), `BETA` (what the site says while the list is full), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
@@ -654,7 +667,8 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 | `.glow` | Subtle radial violet glow behind a dark section |
 | `.prose` | Long-form text (use Prose) |
 | `.faq` | Question list (use FAQ) |
-| `.field`, `.input`, `.field-error`, `.form-status` | Form controls (EarlyAccessForm) |
+| `.waitlist-btn`, `.waitlist-btn-sm`, `.waitlist-btn-full` | The waitlist button (use WaitlistButton) |
+| `.input`, `.field-error`, `.form-status` | Form controls (WaitlistForm) |
 | `.code-block`, `.terminal` | Code and session surfaces (CodeBlock, Terminal) |
 | `.skip-link`, `.crumbs`, `.crumb-strip` | Layout internals |
 

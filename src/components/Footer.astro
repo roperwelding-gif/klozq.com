@@ -1,16 +1,25 @@
 ---
 // Site footer, laid out like DealArena's: one white card with the brand, two
-// link columns, an early access pill and the legal links, closed by a thin
+// link columns, the waitlist button and the legal links, closed by a thin
 // base bar. Below 768px the link columns fold into <details> rows, so they
 // work without JavaScript. Columns come from FOOTER_COLUMNS in
 // src/data/nav.ts; the header lists every page, the footer the main ones.
 // #footer-nav is also the no-JavaScript target of the header's "Menu" link.
 import { FOOTER_COLUMNS, menuLabel, type FooterColumn } from '~/data/nav';
-import { GTM_ID, LEGAL, SITE } from '~/data/site';
+import { BETA, GTM_ID, LEGAL, SITE } from '~/data/site';
 import Badge from './Badge.astro';
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
+import WaitlistButton from './WaitlistButton.astro';
 
+interface Props {
+  /** The page's own path, as in BaseLayout. */
+  route: string;
+}
+
+const { route } = Astro.props;
+// Someone who has just joined is not asked again.
+const askToJoin = route !== '/thanks/';
 const year = new Date().getFullYear();
 const [product, company, legal] = FOOTER_COLUMNS;
 const label = (link: FooterColumn['links'][number]) => link.label ?? menuLabel(link.path);
@@ -20,7 +29,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
 <footer class="site-footer tone-light">
   <div class="wrap">
     <div class="foot-card">
-      <nav id="footer-nav" aria-label="Footer" class="foot-grid">
+      <nav id="footer-nav" aria-label="Footer" class:list={['foot-grid', !askToJoin && 'foot-grid-joined']}>
         <div class="foot-brand">
           <a href="/" class="foot-logo" aria-label={`${SITE.name} home`}>
             <Mark size={28} />
@@ -44,14 +53,15 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
           ))
         }
 
-        <div class="foot-access">
-          <p class="foot-head">Get early access</p>
-          <p class="foot-text">Tell us what you want your agents to do. We reply by email when a place opens.</p>
-          <a href={SITE.earlyAccessPath} class="foot-pill">
-            <span>Request a place</span>
-            <span class="foot-pill-arrow"><Icon name="arrow-right" size={16} /></span>
-          </a>
-        </div>
+        {
+          askToJoin && (
+            <div class="foot-access">
+              <p class="foot-head">{BETA.headline}</p>
+              <p class="foot-text">{BETA.next}.</p>
+              <WaitlistButton full class="foot-join" />
+            </div>
+          )
+        }
 
         <div class="foot-col">
           <p id={id(legal)} class="foot-head">{legal.title}</p>
@@ -89,9 +99,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
 
       <div class="foot-base">
         <p>
-          &copy; {year} {SITE.name} &middot; Runs on AWS{LEGAL.email && (
-            <Fragment> &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></Fragment>
-          )}{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
+          &copy; {year} {SITE.name} &middot; Runs on AWS &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
           {GTM_ID && <button type="button" class="foot-cookies" data-consent-open hidden>Cookie settings</button>}
           <span class="foot-trademark">{SITE.trademark}</span>
         </p>
@@ -117,7 +125,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
     list-style: none;
   }
 
-  /* Below 768px: brand, early access, folding link rows. */
+  /* Below 768px: brand, waitlist, folding link rows. */
   .foot-grid {
     display: flex;
     flex-direction: column;
@@ -167,34 +175,8 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
   .foot-access .foot-text {
     margin-top: 0.5rem;
   }
-  .foot-pill {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+  .foot-join {
     margin-top: 0.875rem;
-    padding: 0.25rem 0.25rem 0.25rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .foot-pill:hover {
-    border-color: var(--text);
-    color: var(--text);
-  }
-  .foot-pill-arrow {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    background: var(--ink-950);
-    color: #fff;
   }
   .foot-link {
     color: var(--text-body);
@@ -305,6 +287,9 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
       gap: 2rem;
       padding: 2.25rem 2.25rem 1.875rem;
     }
+    .foot-grid-joined {
+      grid-template-columns: repeat(3, 1fr);
+    }
     .foot-brand {
       grid-column: 1 / -1;
     }
@@ -336,10 +321,6 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
       padding-top: 0;
       border-top: 0;
     }
-    .foot-pill-arrow {
-      width: 2.125rem;
-      height: 2.125rem;
-    }
     .foot-folds {
       display: none;
     }
@@ -354,6 +335,9 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
     .foot-grid {
       grid-template-columns: 1.6fr 1fr 1fr 1.4fr 1fr;
       gap: 2.25rem;
+    }
+    .foot-grid-joined {
+      grid-template-columns: 1.6fr repeat(3, 1fr);
     }
     .foot-brand {
       grid-column: auto;

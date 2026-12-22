@@ -14,6 +14,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import Prompt from '~/components/usecases/Prompt.astro';
 import Routine from '~/components/usecases/Routine.astro';
 import ScoreCard from '~/components/usecases/ScoreCard.astro';
@@ -124,7 +125,7 @@ const notes: FeatureItem[] = [
 const setup: Step[] = [
   {
     title: 'Get your first key',
-    body: 'Request early access. When a place opens, you get an admin key and the addresses to connect to. There is nothing to install or host.',
+    body: 'It comes with your invite to the beta: an admin key, plus the addresses to connect to. There is nothing to install or host.',
   },
   {
     title: 'Make one for Claude',
@@ -145,7 +146,7 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
     title="Founder-led sales with an AI agent and your own CRM"
     lead={`Founder-led sales tends to lose to shipping. Let Claude find new companies with ${N}, score them and put the best in the CRM you already use. You keep the two things that close deals: your judgment and your conversations.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#routine" variant="secondary">See the weekly routine</Button>
     <WeekPlan
       slot="aside"
@@ -235,7 +236,7 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
         news pages. {N} never touches your CRM and does not keep your leads. <a href="/integrations/crm/">See how it works with your CRM</a>.
       </p>
       <p>
-        {N} is in early access. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">find_companies</code>,
+        {SITE.stage}. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">find_companies</code>,
         <code class="text-[0.9em] text-fg">find_emails</code>, <code class="text-[0.9em] text-fg">watch_companies</code> and job-board
         monitors, is still being finished.
       </p>
@@ -268,7 +269,6 @@ const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
 
   <CTABand
     title="Keep selling while you build"
-    lead={`${N} is in early access. Tell us which agent and which CRM you use, and we reply by email when a place opens.`}
     secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
   />
 </BaseLayout>

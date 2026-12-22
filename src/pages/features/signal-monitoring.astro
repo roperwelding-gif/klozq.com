@@ -15,6 +15,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SignalInbox from '~/components/features/SignalInbox.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
@@ -108,7 +109,7 @@ const limits = [
     title="Sales signal monitoring on a schedule, not a prompt"
     lead={`An agent only knows what it looked at last. Sales signal monitoring covers the time in between: ${N} keeps checking while your agent is offline, and leaves a signal when something changes.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/blog/buying-signals-to-monitor/" variant="secondary">See which signals to watch</Button>
     <SignalInbox
       slot="aside"
@@ -176,7 +177,7 @@ const limits = [
       status && (
         <Callout title="Which kinds run today" class="mt-6 max-w-3xl">
           <p>
-            {N} is in early access. {status}
+            {SITE.stage}. {status}
             {bundlePending && (
               <Fragment>
                 {' '}
@@ -286,10 +287,7 @@ const limits = [
     />
   </Section>
 
-  <CTABand
-    title="Stop refreshing their pricing page"
-    lead={`${N} is in early access, and it does the watching for you. Tell us which companies you would watch first, and for what.`}
-  />
+  <CTABand title="Stop refreshing their pricing page" />
 </BaseLayout>
 
 <style>

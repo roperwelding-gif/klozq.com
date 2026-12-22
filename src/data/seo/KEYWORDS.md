@@ -28,9 +28,9 @@ files they are built from `SITE.name`, so a rename carries through.
 | `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it |
 | `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
 | `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption |
-| `/about/` | about klozq | agent-first software, lead intelligence, early access | Why it exists and where it stands now |
+| `/about/` | about klozq | agent-first software, lead intelligence, invite-only beta | Why it exists and where it stands now |
 | `/faq/` | klozq FAQ | hosted service, MCP clients, data access, pricing, robots.txt, multi-tenant | Quick answers before committing |
-| `/early-access/` | klozq early access | request access, early release | Ask for access |
+| `/beta/` | klozq beta | beta waitlist, invite-only beta, join the waitlist | Get on the waitlist, or see whether the beta suits |
 | `/privacy/` | klozq privacy policy | (none) | Legal reference |
 | `/terms/` | klozq terms of use | (none) | Legal reference |
 | `/bot/` | klozqBot | (none) | A website owner who found the crawler in their logs |

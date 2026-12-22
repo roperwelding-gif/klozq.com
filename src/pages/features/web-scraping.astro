@@ -15,6 +15,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
@@ -275,7 +276,7 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
     title="Web scraping and crawling, built for AI agents"
     lead={`Point your agent at one page or a whole website. ${N} opens it in a real browser, JavaScript included, and hands back clean text, rows of data or a screenshot, with a link to cite.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#calls" variant="secondary">See the calls</Button>
     <Terminal slot="aside" lines={session} title="from a list to your CRM" />
   </PageHero>
@@ -348,8 +349,8 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
       unfinished && (
         <Callout title={`${SITE.status}, in active development`} class="mt-8 max-w-3xl">
           <p>
-            Plain pages work today, through <code>fetch_page</code>. Scraping in a browser and crawling are still being finished, so ask what is ready
-            when you request access.
+            Plain pages work today, through <code>fetch_page</code>. Scraping in a browser and crawling are still being finished. With your invite, we
+            tell you what is ready.
           </p>
         </Callout>
       )
@@ -410,10 +411,7 @@ const unfinished = ['scrape_page', 'crawl_site'].some(isPending);
     />
   </Section>
 
-  <CTABand
-    title="Give your agent the whole web page"
-    lead={`${N} is in early access, and there is nothing to install. Tell us which pages your agent cannot read today.`}
-  />
+  <CTABand title="Give your agent the whole web page" />
 </BaseLayout>
 
 <style>

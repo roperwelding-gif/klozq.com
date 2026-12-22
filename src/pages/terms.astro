@@ -2,7 +2,7 @@
 // Terms of use. Primary keyword: "klozq terms of use"
 // (src/data/seo/company.ts).
 //
-// Plain-language terms for this website and for taking part in early access to
+// Plain-language terms for this website and for taking part in the beta of
 // klozq, which is a hosted service. Who runs the site and whose law applies
 // come from LEGAL in src/data/site.ts. Only the owner can fill that in, after a
 // legal review; until then the page names no company, address, licence or
@@ -15,7 +15,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { getSEO } from '~/data/seo';
-import { LEGAL, SITE } from '~/data/site';
+import { BETA, LEGAL, SITE } from '~/data/site';
 
 const N = SITE.name;
 const updated = getSEO('/terms/').updated!;
@@ -27,16 +27,16 @@ const clauses = [
   {
     id: 'website',
     title: 'What this website is',
-    body: `<p>This website describes ${N}, a hosted service for AI agents. It explains what ${N} does and takes requests for early access. You cannot open an account or buy anything here.</p>${LEGAL.name ? `
+    body: `<p>This website describes ${N}, a hosted service for AI agents. It explains what ${N} does and lets you join the waitlist for the beta. You cannot open an account or buy anything here.</p>${LEGAL.name ? `
       <p>"We" are ${[LEGAL.name, LEGAL.address].filter(Boolean).join(', ')}.</p>` : ''}
       <p>By using the website you accept these terms. If you do not agree with them, please do not use it.</p>`,
   },
   {
-    id: 'early-access',
-    title: 'What early access means',
-    body: `<p>${N} is in early access and still in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
+    id: 'beta',
+    title: 'What the beta means',
+    body: `<p>${SITE.stage}, and it is still in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
       <ul>
-        <li>A request does not guarantee a place, and we do not promise dates.</li>
+        <li>${BETA.now} You can join the waitlist, and we invite people by email when more spots open. Being on the list gives you no right to a place, and we do not promise dates.</li>
         <li>The service is provided as is. We do not promise that it will be available, complete or without errors.</li>
         <li>Keep a copy elsewhere of anything you cannot afford to lose.</li>
       </ul>`,
@@ -54,8 +54,8 @@ const clauses = [
     body: `<p>Read this website, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please do not:</p>
       <ul>
         <li>try to break into the website or the service, overload them or get around their limits</li>
-        <li>send spam, advertising or anything harmful through the form</li>
-        <li>send someone else's details without their permission, or pretend to be someone else</li>
+        <li>send spam, advertising or anything harmful through the form or to our email address</li>
+        <li>put someone else's email address on the waitlist without their permission, or pretend to be someone else</li>
         <li>copy the website and present it as your own</li>
       </ul>`,
   },
@@ -78,7 +78,7 @@ const clauses = [
   {
     id: 'liability',
     title: 'Limits on our liability',
-    body: `<p>The website, the service and anything else you receive through early access come as they are, without warranties of any kind, as far as the law allows.</p>
+    body: `<p>The website, the service and anything else you receive through the beta come as they are, without warranties of any kind, as far as the law allows.</p>
       <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and what other companies charge you, such as the providers of your AI model and your CRM.</p>
       <p>There are kinds of liability that the law does not let anyone limit. Nothing here tries to.</p>${LEGAL.governingLaw ? `
       <p>The law of ${LEGAL.governingLaw} applies to these terms.</p>` : ''}`,
@@ -86,13 +86,13 @@ const clauses = [
   {
     id: 'privacy',
     title: 'Your details',
-    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the early access form sends, who handles it and how long we keep it. It also says what the ${N} service keeps, what it does not, and who can reach it.</p>`,
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the waitlist form sends, who handles it and how long we keep it. It also says what the ${N} service keeps, what it does not, and who can reach it.</p>`,
   },
   {
     id: 'changes',
     title: 'Changes and questions',
     body: `<p>We may change these terms. The date at the top shows the current version, which applies from the day we publish it.</p>
-      <p>Have a question? ${LEGAL.email ? `Write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>, or use` : 'Use'} the <a href="/early-access/#request">early access form</a> and start the message with "Terms".</p>`,
+      <p>Have a question? Write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
   },
 ];
 ---
@@ -101,7 +101,7 @@ const clauses = [
   <PageHero
     eyebrow="Legal"
     title={`${N} terms of use, kept short`}
-    lead="The terms for using this website and for taking part in early access. They are written to be read, so please do."
+    lead="The terms for using this website and for taking part in the beta. They are written to be read, so please do."
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
@@ -111,12 +111,11 @@ const clauses = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Related pages" paths={['/privacy/', '/about/', '/faq/', '/early-access/']} />
+    <RelatedLinks title="Related pages" paths={['/privacy/', '/about/', '/faq/', '/beta/']} />
   </Section>
 
   <CTABand
     title="Still want in?"
-    lead="Tell us what you want your agents to do. We reply by email when a place opens."
     secondary={{ href: '/privacy/', label: 'Read the privacy policy' }}
   />
 </BaseLayout>

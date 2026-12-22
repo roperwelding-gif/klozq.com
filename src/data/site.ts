@@ -36,14 +36,38 @@ export const SITE = {
   sameAs: [] as string[],
   /** No X account exists, so no twitter:site tag is rendered. */
   twitter: null as string | null,
-  earlyAccessPath: '/early-access/',
-  /** Product status, shown in the footer and used in copy. */
-  status: 'Early access',
+  /** The page with the waitlist form. WaitlistButton.astro links to it. */
+  waitlistPath: '/beta/',
+  /** Status label: the badge in the footer and the small line above a headline. */
+  status: 'Exclusive beta',
+  /**
+   * The state of the product, to start a sentence with: `${SITE.stage}, and some
+   * of its tools are still being finished.` Change it when the beta starts or ends.
+   */
+  stage: `${NAME} opens as an invite-only beta`,
   lang: 'en',
   locale: 'en_US',
   /** Navy ink: theme-color and manifest background. */
   themeColor: '#0B1020',
   trademark: `Claude is a trademark of Anthropic, PBC. ${NAME} is not affiliated with Anthropic.`,
+} as const;
+
+/**
+ * What the site says while the beta list is full. "Full" is about the first
+ * group: nobody uses the product yet, so no customers, no users and no numbers.
+ *
+ * The day more spots open, change these lines and the headline of
+ * src/pages/beta.astro with the text under it. The rest of the site follows.
+ */
+export const BETA = {
+  /** Heading of the footer block and share card of /beta/. No full stop. */
+  headline: 'The beta list is full',
+  /** Where things stand, as a sentence: the closing band and longer texts. */
+  now: 'The first beta group is full.',
+  /** What to do about it, after `now` in the closing band. */
+  join: "Leave your email, and we'll invite you when more spots open.",
+  /** The footer block and the menu. No full stop. */
+  next: 'Get in line for the next spots',
 } as const;
 
 /**
@@ -58,12 +82,13 @@ export const LEGAL = {
   /** Postal address on one line. */
   address: null as string | null,
   /**
-   * Public contact address, e.g. 'hello@klozq.com'. Once set, it appears on
-   * /privacy/, /terms/ and /security/, in the footer, in /llms.txt and in the
-   * Organization data for search engines. Set it only when the mailbox works.
+   * Public contact address, never empty. The waitlist form takes an email
+   * address and nothing else, so questions, security reports and privacy
+   * requests all go here, and so does anyone whose sign-up does not get
+   * through. Change it only to a mailbox that works.
    */
-  email: 'hello@klozq.com' as string | null,
-  /** One sentence on the legal basis for handling requests, from your legal review. */
+  email: 'hello@klozq.com',
+  /** One sentence on the legal basis for keeping the waitlist, from your legal review. */
   legalBasis: null as string | null,
   /** Whose law applies to the terms, e.g. 'the Netherlands'. */
   governingLaw: null as string | null,

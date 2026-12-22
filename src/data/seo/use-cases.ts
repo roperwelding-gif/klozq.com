@@ -45,7 +45,7 @@ export const useCasesSEO: SEOMap = {
     keywords: ['multi-client prospecting', 'tenant per client', 'agency prospecting with Claude'],
     section: 'Agencies',
     linkText: 'Agencies',
-    llms: 'prospecting for several clients on the hosted service: one tenant per client (set up for you during early access) with its own ICP profile, monitors and keys; an agent per client, connected to that client CRM, so nothing mixes; what to tell clients up front (their leads are not stored in the service, email lookups go through a provider, no client login); and what to do when a client leaves',
+    llms: 'prospecting for several clients on the hosted service: one tenant per client (set up for you during the beta) with its own ICP profile, monitors and keys; an agent per client, connected to that client CRM, so nothing mixes; what to tell clients up front (their leads are not stored in the service, email lookups go through a provider, no client login); and what to do when a client leaves',
     og: 'Every client in its own tenant.',
     updated: '2026-12-22',
   },

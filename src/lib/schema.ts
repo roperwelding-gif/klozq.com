@@ -46,11 +46,8 @@ export function organization(): JsonLd {
   };
   // Only real, public profiles. While SITE.sameAs is empty the key is omitted.
   if (SITE.sameAs.length > 0) node.sameAs = [...SITE.sameAs];
-  // Only once LEGAL.email is set: a public address nobody reads helps no one.
-  if (LEGAL.email) {
-    node.email = LEGAL.email;
-    node.contactPoint = { '@type': 'ContactPoint', contactType: 'customer support', email: LEGAL.email, url: absoluteUrl(SITE.earlyAccessPath) };
-  }
+  node.email = LEGAL.email;
+  node.contactPoint = { '@type': 'ContactPoint', contactType: 'general inquiries', email: LEGAL.email };
   return node;
 }
 

@@ -1,15 +1,23 @@
 ---
-// Where the early access form lands after a successful send. noindex.
+// Where the waitlist form lands after a successful send. noindex.
 //
-// "Sent" is all the site knows: Web3Forms accepted the request and emails it
-// on. Do not claim that it arrived or that someone has read it.
+// The form service has taken the address and passes it on to us by email. It
+// sends the visitor nothing, so this page is the only confirmation. Do not say
+// that writing to us moves anyone up the list: it does not.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import { LEGAL, SITE } from '~/data/site';
 import type { FeatureItem } from '~/lib/types';
+
+const N = SITE.name;
+
+// The three questions are already in the email, so there is only filling in to do.
+const questions = ['My agent: ', 'My CRM: ', 'What it should do first: '].join('\r\n');
+const tellUs = `mailto:${LEGAL.email}?subject=${encodeURIComponent(`${N} beta: my agent`)}&body=${encodeURIComponent(questions)}`;
 
 const prepare: FeatureItem[] = [
   {
@@ -32,17 +40,25 @@ const prepare: FeatureItem[] = [
 
 <BaseLayout route="/thanks/">
   <PageHero
-    eyebrow="Early access"
-    title="Thanks, your early access request is on its way"
-    lead="When a place opens, we reply to the email address you gave. We cannot promise a date, and there is no newsletter."
+    eyebrow={SITE.status}
+    title="You're on the list"
+    lead="When more spots open, we'll invite you by email. We cannot promise a date. There is no newsletter, and no confirmation email either: this page is it."
+  />
+  <Section
+    tone="light"
+    spacing="tight"
+    title="Want to tell us more?"
+    lead={`Which agent do you use, which CRM, and what should it do first? A few words are plenty. The people who build ${N} read them.`}
   >
-    <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
-    <Button href="/blog/" variant="secondary">Read the blog</Button>
-  </PageHero>
-  <Section tone="light" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make your first hour easier.">
+    <div class="grid justify-items-start gap-4">
+      <Button href={tellUs} iconStart="mail">Tell us by email</Button>
+      <p class="text-[0.875rem] text-muted">Only if you like: you are on the list either way.</p>
+    </div>
+  </Section>
+  <Section tone="muted" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make your first hour easier.">
     <FeatureList items={prepare} cols={3} />
   </Section>
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks title="While you wait" paths={['/get-started/', '/integrations/crm/', '/security/', '/tools/']} />
+  <Section tone="light" spacing="tight">
+    <RelatedLinks title="While you wait" paths={['/how-it-works/', '/get-started/', '/integrations/crm/', '/security/']} />
   </Section>
 </BaseLayout>

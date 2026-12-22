@@ -18,6 +18,7 @@ import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import SplitList from '~/components/usecases/SplitList.astro';
 import { SITE } from '~/data/site';
@@ -167,7 +168,7 @@ const integrations: Array<{ href: string; title: string; icon: IconName; body: s
     href: '/integrations/claude-api/',
     title: 'Claude API',
     icon: 'code',
-    body: 'Let Claude use the tools from your own code through the MCP connector in the Messages API, a beta feature.',
+    body: 'Let Claude use the tools from your own code through the MCP connector in the Messages API, which is a beta at Anthropic.',
   },
   {
     href: '/integrations/rest-api/',
@@ -200,8 +201,8 @@ const security: FeatureItem[] = [
   },
   {
     icon: 'fingerprint',
-    title: 'Every customer kept apart',
-    body: 'Every customer is a separate tenant, and the tenant comes only from the verified API key. Nothing in a request can point it at another one.',
+    title: 'Your workspace, kept apart',
+    body: 'It is a separate tenant, and the tenant comes only from the verified API key. Nothing in a request can point it at another one.',
   },
   {
     icon: 'key',
@@ -222,7 +223,7 @@ const weRun = [
 const youBring = [
   'An agent that does the thinking: Claude, or any other that speaks MCP or REST',
   'Your CRM, connected to that same agent',
-  'An API key, which you get when your early access place opens',
+  'An API key, which comes with your invite',
   'A few lines about the customers you want',
   'The say over what goes into your CRM, and a lawful reason to keep data about people',
 ];
@@ -230,7 +231,7 @@ const youBring = [
 const faqs = [
   {
     q: 'What do I need to start?',
-    a: '<p>A place in early access, and an agent such as Claude. When a place opens, you get an API key and the addresses to connect to. There is nothing to install or host.</p><p>The <a href="/get-started/">get-started guide</a> walks through the first hour.</p>',
+    a: '<p>An invite to the beta, and an agent such as Claude. The invite gets you an API key and the addresses to connect to. There is nothing to install or host.</p><p>The <a href="/get-started/">get-started guide</a> walks through the first hour.</p>',
   },
   {
     q: 'Does it work with my CRM?',
@@ -238,7 +239,7 @@ const faqs = [
   },
   {
     q: `Does ${N} keep my leads?`,
-    a: `<p>No. The companies, people and emails it finds go to your agent and are not stored.</p><p>It does keep what it needs to work for you: your ICP profiles, your monitors, their signals for 90 days, and copies of the pages it read for 30 days. That sits in ${N}'s own AWS account, apart per customer. The people who run ${N} can technically reach it, as with any hosted service.</p>`,
+    a: `<p>No. The companies, people and emails it finds go to your agent and are not stored.</p><p>It does keep what it needs to work for you: your ICP profiles, your monitors, their signals for 90 days, and copies of the pages it read for 30 days. That sits in ${N}'s own AWS account, in a tenant of your own. The people who run ${N} can technically reach it, as with any hosted service.</p>`,
   },
   {
     q: 'Can it scrape any website?',
@@ -272,7 +273,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
     lead={`${N} is GTM sales software for AI agents: an API and an MCP server. Connect Claude or any other agent and say who you are looking for. ${N} searches, scrapes and crawls the web, finds the companies and people that fit, enriches and scores them, and watches them for buying signals.`}
   >
     <Fragment slot="title">Lead intelligence <span class="text-violet-300">for AI agents</span></Fragment>
-    <Button href={SITE.earlyAccessPath} icon="arrow-right" class="w-full sm:w-auto">Get early access</Button>
+    <WaitlistButton class="w-full sm:w-auto" />
     <Button href="/how-it-works/" variant="secondary" class="w-full sm:w-auto">See how it works</Button>
     <ul slot="meta" class="m-0 grid list-none gap-2 p-0 pt-1 text-[0.875rem] text-muted sm:flex sm:flex-wrap sm:gap-x-6" role="list">
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Works with any CRM</li>
@@ -446,7 +447,7 @@ const buckets = ['web', 'read', 'web+write', 'write'].map((key) => byKey[key]);
     </div>
     {/* STATUS: drop this paragraph once every tool and monitor kind is in. */}
     <p class="mt-5 max-w-3xl text-[0.875rem] text-muted">
-      {N} is in early access, and some tools and monitors are still being finished. When a place opens for you, we tell you which ones are ready.
+      {SITE.stage}, and some tools and monitors are still being finished. With your invite, we tell you which ones are ready.
     </p>
   </Section>
 

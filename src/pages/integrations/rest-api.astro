@@ -14,6 +14,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import Guide from '~/components/integrations/Guide.astro';
 import GuideStep from '~/components/integrations/GuideStep.astro';
@@ -191,7 +192,7 @@ const statuses = [
     head: '403',
     cells: [
       '<code>INSUFFICIENT_SCOPE</code>, <code>ACCOUNT_PAUSED</code>',
-      `Use a key with the scope named in <code>details.required</code>. Or your account is on hold: ${LEGAL.email ? `write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>` : 'get in touch'}.`,
+      `Use a key with the scope named in <code>details.required</code>. Or your account is on hold: write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.`,
     ],
   },
   {
@@ -310,7 +311,7 @@ const details: FeatureItem[] = [
     title={h1}
     lead={`If your framework can send an HTTP request, it can use ${N}. Find companies, scrape a page, crawl a website: one call each, clean JSON back. Your code puts the result in any CRM with an API.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#loop" variant="secondary">See a complete loop</Button>
     <div slot="aside" class="grid gap-3">
       <CodeBlock title="ask" code={heroRequest} />
@@ -410,7 +411,7 @@ const details: FeatureItem[] = [
     </div>
     {/* STATUS: drop this once the scraping, crawling and search tools leave src/data/status.ts. */}
     <p class="mt-6 max-w-3xl text-[0.875rem] leading-relaxed text-muted">
-      {N} is in early access, and some of these calls are still being finished, crawling and browser scraping among them.
+      {SITE.stage}, and some of these calls are still being finished, crawling and browser scraping among them.
       <code class="text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
     <p class="mt-8">
@@ -475,7 +476,6 @@ const details: FeatureItem[] = [
 
   <CTABand
     title="Bring your own agent"
-    lead={`${N} is in early access. Tell us which framework and which CRM you use, and what your agent should do. When a place opens, you get an API key and the API address.`}
     secondary={{ href: '/how-it-works/', label: 'See how it works' }}
   />
 </BaseLayout>

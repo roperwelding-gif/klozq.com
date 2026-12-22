@@ -14,6 +14,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import ToolTable from '~/components/ToolTable.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import { promptAccess } from '~/components/integrations/prompt-scopes';
 import ToolDirectory from '~/components/integrations/ToolDirectory.astro';
@@ -95,8 +96,8 @@ const notes: FeatureItem[] = [
     title={h1}
     lead={`Every ${N} MCP tool on one page: search, scrape, crawl, enrich, score and watch. See what each one is for and which scopes a key needs. The names are the same over MCP and REST.`}
   >
-    <Button href="/integrations/" icon="arrow-right">Connect your agent</Button>
-    <Button href={SITE.earlyAccessPath} variant="secondary">Get early access</Button>
+    <WaitlistButton />
+    <Button href="/integrations/" variant="secondary">Connect your agent</Button>
     <ToolDirectory slot="aside" />
   </PageHero>
 
@@ -150,7 +151,7 @@ const notes: FeatureItem[] = [
       <div class="grid min-w-0 gap-10">
         {
           PENDING_TOOLS.length > 0 && (
-            <Callout type="note" title="This is early access">
+            <Callout type="note" title={`${SITE.status}, in active development`}>
               <p>
                 {PENDING_TOOLS.length} of the {TOOLS.length} tools {PENDING_TOOLS.length === 1 ? 'is still being finished, and it is' : 'are still being finished, and they are'} marked below. <code class="text-fg">GET /v1/tools</code> shows what a key can call today.
               </p>
@@ -246,7 +247,6 @@ const notes: FeatureItem[] = [
 
   <CTABand
     title={`${TOOLS.length} tools, waiting for an agent`}
-    lead={`${N} is in early access. Tell us what your agent should do first. When a place opens, you get an API key and the addresses to connect to.`}
     secondary={{ href: '/integrations/', label: 'Choose your client' }}
   />
 </BaseLayout>

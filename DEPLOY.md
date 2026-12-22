@@ -10,7 +10,7 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 4. [Find the Render address](#4-find-the-render-address)
 5. [Point klozq.com at the site](#5-point-klozqcom-at-the-site)
 6. [Check the result](#6-check-the-result)
-7. [Where early access requests go](#7-where-early-access-requests-go)
+7. [Where waitlist sign-ups go](#7-where-waitlist-sign-ups-go)
 8. [Tell the search engines](#8-tell-the-search-engines)
 9. [Change the site later](#9-change-the-site-later)
 10. [Email on klozq.com](#10-email-on-klozqcom)
@@ -31,7 +31,7 @@ You need:
 Then know where these three things stand:
 
 1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you before a form collects anything. When you have them, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set. Have a lawyer read both pages.
-2. **The form is open from day one.** `render.yaml` holds a working form key, and requests go to `hello@klozq.com` (step 7). To launch with the form closed instead, set `PUBLIC_WEB3FORMS_KEY` in `render.yaml` to `""`. The page then says that requests open soon.
+2. **The form is open from day one.** `render.yaml` holds a working form key, and sign-ups go to `hello@klozq.com` (step 7). To launch with the form switched off instead, set `PUBLIC_WEB3FORMS_KEY` in `render.yaml` to `""`. The form then says how to join by email.
 3. **The date.** The blog posts say 21 December 2026, updated on 22 December, and the legal pages say 22 December 2026. If you publish on another day, replace every `2026-12-21` and every `2026-12-22` in the folder `src/data` with that day.
 
 ## 2. Put the site on GitHub
@@ -57,7 +57,7 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 2. Choose **New > Blueprint**.
 3. Connect your repository. The first time, Render asks you to install its GitHub App. Give the app access to this repository.
 4. Leave the Blueprint path at `render.yaml`. If Render asks for a name, any name will do.
-5. Look over the plan: one static site named `klozq`, 3 environment variables, 8 header rules and 2 redirects. There is nothing to fill in here.
+5. Look over the plan: one static site named `klozq`, 4 environment variables, 8 header rules and 8 redirects. There is nothing to fill in here.
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
@@ -102,7 +102,7 @@ The mail for klozq.com has records of its own on the same page (step 10). They a
 
 ## 6. Check the result
 
-First click around on https://klozq.com: the menu, a few pages, `/tools/`, a blog post, all on a phone too. If the form is open, send yourself a request. You should land on the thank-you page and get an email.
+First click around on https://klozq.com: the menu, a few pages, `/tools/`, a blog post, all on a phone too. If the form is on, join the waitlist with an address of your own. You should land on the thank-you page, and get an email with that address in `hello@klozq.com`.
 
 Then run these in a terminal:
 
@@ -124,21 +124,23 @@ curl -sI $SITE/self-hosting/ | grep -i '^location'
 | Command | What you want to see | If not |
 |---|---|---|
 | 1 and 2 | `HTTP/2 200` | The deploy has not finished, or the domain is not verified yet (step 5). To test before the DNS works, put your onrender.com address in the first line |
-| 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the two `/self-hosting` rules from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
+| 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the redirects from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
 | 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies until a visitor accepts them, so correct that page |
 | 5 | `33` | The build is old or incomplete |
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |
 | 8 | `HTTP/2 200` | As for 1 and 2 |
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
-| 10 | An address that ends in `/get-started/` | The two redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
+| 10 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
 
-## 7. Where early access requests go
+## 7. Where waitlist sign-ups go
 
-The form sends each request to [Web3Forms](https://web3forms.com), which emails it to `hello@klozq.com`, the inbox that belongs to the key in `render.yaml` (`PUBLIC_WEB3FORMS_KEY`). The key is not a secret: it is visible in the page and can only send mail to that inbox.
+The form sends each email address to [Web3Forms](https://web3forms.com), which emails it to `hello@klozq.com`, the inbox that belongs to the key in `render.yaml` (`PUBLIC_WEB3FORMS_KEY`). Those emails are your waitlist. The key is not a secret: it is visible in the page and can only send mail to that inbox.
 
 - **To use another inbox:** create a key for that email address at web3forms.com, replace the value in `render.yaml`, and push. Do not change it in the Render dashboard, because the value in the file comes back at the next sync.
-- **To close the form:** set the value to `""` and push.
-- **When someone asks you to delete their request:** delete the email, and ask Web3Forms to delete its copy. The privacy policy promises this, so find out how it works in your Web3Forms account before the first request arrives.
+- **To switch the form off:** set the value to `""` and push. It then says how to join by email.
+- **When someone wants to get off the list:** delete the email, and ask Web3Forms to delete its copy. The privacy policy promises this, so find out how it works in your Web3Forms account before the first sign-up arrives.
+- **Before a big announcement:** the no-cost plan of Web3Forms is said to stop at 250 sign-ups a month. Check [web3forms.com/pricing](https://web3forms.com/pricing) first.
+- **When more spots open:** [README.md](README.md), "Forms", says which lines to change on the site.
 
 ## 8. Tell the search engines
 
@@ -184,7 +186,7 @@ The site shows the address in the footer, on the privacy, terms, security and bo
 
 **To move the mail to another company later**, replace the mail records with the ones that company gives you. The address stays the same, and the site needs no change.
 
-Early access requests arrive in this mailbox too (step 7).
+Waitlist sign-ups arrive in this mailbox too (step 7).
 
 ## 11. What the Render plan allows
 
@@ -212,7 +214,7 @@ Tag Manager counts nothing by itself. Connect Google Analytics to it once. Googl
 
 **The site seems to have no Tag Manager?** Tools that look for it, such as the browser extension Wappalyzer, see it only after you press **Accept**. **Test your website** in Tag Manager will probably say that it cannot find the tag, because it does not press **Accept**. That is expected. Do not paste Google's code into the site to fix it: that would load Google before the question.
 
-A request for early access ends on the page `/thanks/`, so the visits to that page are the requests.
+Joining the waitlist ends on the page `/thanks/`, so the visits to that page are the sign-ups.
 
 **Keep the privacy policy true.** It says that the site counts visits, and that this is not for ads:
 

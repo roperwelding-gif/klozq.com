@@ -3,8 +3,8 @@
 // (src/data/seo/company.ts).
 //
 // It must match what the code does. Change it in the same commit when any of
-// these change: the fields or fixed values in src/components/EarlyAccessForm.astro
-// and src/scripts/early-access.ts, the form service, the host, or analytics
+// these change: the fields or fixed values in src/components/WaitlistForm.astro
+// and src/scripts/waitlist.ts, the form service, the host, or analytics
 // (src/scripts/consent.ts, src/components/CookieConsent.astro, the tags in
 // Google Tag Manager and the settings in Google Analytics: README "Analytics").
 //
@@ -15,7 +15,7 @@
 // store the leads it finds; the little it keeps sits in klozq's AWS account. The
 // section "service" says both, and says that the people who run it can
 // technically reach what is kept. Keep these statements in step with
-// /security/#data and /security/#companies. /terms/ covers early access, but the owner has published no data
+// /security/#data and /security/#companies. /terms/ covers the beta, but the owner has published no data
 // processing agreement and no other contract about that data, so never point to
 // one. When they exist, link them there.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -38,10 +38,10 @@ const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'l
 const columns = ['What', 'Why', 'Who handles it', 'How long'];
 const rows = [
   [
-    'What you type into the early access form: name, work email, company and message',
-    'To read your request, decide on a place and reply by email',
+    'The email address you type into the waitlist form',
+    'To invite you to the beta, and to write to you about it',
     'We do, through Web3Forms, which emails it to our inbox',
-    'While early access runs and we may still reply. Web3Forms keeps a copy for up to three years. Ask us, and we delete ours and ask them to delete theirs',
+    'Until you ask us to take you off the list, or until the beta is over and we no longer need the list. Web3Forms keeps a copy for up to three years. Ask us, and we delete ours and ask them to delete theirs',
   ],
   [
     'Technical details that travel with the form, such as your IP address, browser and the time',
@@ -80,7 +80,7 @@ const contents = [
   <PageHero
     eyebrow="Legal"
     title={`${N} privacy policy, in plain words`}
-    lead="This policy covers the website. You can read every page here without telling us who you are. The site collects what you send us in the early access form and, only if you accept cookies, which pages you read."
+    lead="This policy covers the website. You can read every page here without telling us who you are. The site collects the email address you send us in the waitlist form and, only if you accept cookies, which pages you read."
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
@@ -99,25 +99,23 @@ const contents = [
         <Prose>
           <h2 id="form">What the form sends</h2>
           <p>
-            Nothing you type leaves your browser until you press "Request early access". Then your browser sends the following to Web3Forms, over an encrypted connection:
+            The form to join the waitlist is on the <a href="/beta/">beta page</a> and at the end of most other pages. Nothing you type leaves your browser until you press "Join the waitlist". Then your browser sends the following to Web3Forms, over an encrypted connection:
           </p>
           <ul>
-            <li>your name, work email and company</li>
-            <li>your answer to "What do you want your agents to do?"</li>
+            <li>your email address</li>
             <li>three fixed values that are the same for everyone: the key that identifies our form, a subject line and "{N}" as the sender name</li>
           </ul>
           <p>
-            As with any web request, your browser also passes on technical details, such as your IP address, browser type and the address of this site. Web3Forms may store those with your request, along with the time you sent it.
+            As with any web request, your browser also passes on technical details, such as your IP address, browser type and the address of this site. Web3Forms may store those with your email address, along with the time you sent it.
           </p>
           <p>A hidden checkbox helps us spot bots. If it is ticked, the form sends nothing.</p>
-          <p>Please leave out anything sensitive. We do not need it to answer you.</p>
 
           <h2 id="use">What we use it for</h2>
           <p>
-            One thing: your request. We read it, decide on a place and reply by email. We do not add you to a newsletter, sell your details or use them for advertising.
+            One thing: the beta. We use your email address to invite you and to write to you about the beta, and for nothing else. We do not add you to a newsletter, sell your address or use it for advertising.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
-          <p>Sending the form is your choice. Every other page works without it.</p>
+          <p>Sending the form is your choice. Every page works without it.</p>
 
           <h2 id="who">Who else handles it</h2>
           <p>Three companies do work for this website:</p>
@@ -133,7 +131,7 @@ const contents = [
             </li>
           </ul>
           <p>
-            Your request then sits in our email inbox, so our email provider stores it for us. These companies may process data in countries other than yours.
+            Your email address then sits in our email inbox, so our email provider stores it for us. These companies may process data in countries other than yours.
           </p>
 
           <h2 id="cookies">Cookies and analytics</h2>
@@ -157,7 +155,7 @@ const contents = [
               <strong>Where.</strong> Google may process the data in countries other than yours, such as the United States. It explains the rules it follows for that on <a href="https://policies.google.com/privacy/frameworks">its page about data transfers</a>. Read also <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a> and the <a href="https://policies.google.com/privacy">Google privacy policy</a>.
             </li>
           </ul>
-          <p>We use this to count visits, not for ads, and only with your consent. What you type into the early access form does not go to Google.</p>
+          <p>We use this to count visits, not for ads, and only with your consent. What you type into the waitlist form does not go to Google.</p>
           <p>
             <strong>To change your answer</strong>, press "Cookie settings" at the bottom of any page. If you then choose "No thanks", we delete the cookies and stop counting. The visits we counted before that stay until the times above are over. If you want those deleted too, read <a href="#rights">Your choices and rights</a> before you press "No thanks".
           </p>
@@ -167,10 +165,10 @@ const contents = [
 
           <h2 id="time">How long we keep it</h2>
           <p>
-            We keep your request while early access is running and we may still need to reply. After that we delete it. If you ask us to delete it earlier, we will.
+            We keep your email address until you ask us to take you off the list, or until the beta is over and we no longer need the list. Then we delete it. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough to get off the list.
           </p>
           <p>
-            Web3Forms keeps a copy of its own. Its policy says for up to three years, unless it is deleted sooner. When you ask us to delete your request, we ask Web3Forms to delete that copy too.
+            Web3Forms keeps a copy of its own. Its policy says for up to three years, unless it is deleted sooner. When you ask us to take you off the list, we ask Web3Forms to delete that copy too.
           </p>
           <p>For visits, if you accept cookies, the times are under <a href="#cookies">Cookies and analytics</a>.</p>
 
@@ -179,7 +177,7 @@ const contents = [
           <ul>
             <li>tell you what we hold about you, and send you a copy</li>
             <li>correct it</li>
-            <li>delete it and drop your request</li>
+            <li>delete it and take you off the list</li>
             <li>stop using it while we look into a concern you have</li>
           </ul>
           <p>You can also take back a yes to cookies at any time, with "Cookie settings" at the bottom of any page.</p>
@@ -201,19 +199,15 @@ const contents = [
             )
           }
           <p>
-            For anything about your data, {LEGAL.email && (<Fragment>write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>, or </Fragment>)}use the <a href="/early-access/#request">early access form</a> and start the message with "Privacy request". Give the same email address as before, so we can find your request. We may write to that address to check that it is really you.
+            For anything about your data, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Give the email address you joined with, so we can find it. We may write to that address to check that it is really you.
           </p>
-          {
-            LEGAL.email && (
-              <p>
-                If you email us, your message sits in our mailbox, so our email provider stores it for us. We only use it to answer you. Ask us, and we delete it.
-              </p>
-            )
-          }
+          <p>
+            If you email us, your message sits in our mailbox, so our email provider stores it for us. We use it to answer you, or for the beta if that is what you write about, and for nothing else. Ask us, and we delete it.
+          </p>
 
           <h2 id="service">What the {N} service keeps</h2>
           <p>
-            This policy covers the website only. It does not cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to early access, but there is no separate policy or agreement about its data. So here is how it works, in plain words.
+            This policy covers the website only. It does not cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to the beta, but there is no separate policy or agreement about its data. So here is how it works, in plain words.
           </p>
           <ul>
             <li>
@@ -223,7 +217,7 @@ const contents = [
               <strong>What it keeps.</strong> Your ICP profiles, your monitors, signals for 90 days, copies of the pages it read for 30 days, and your API keys as hashes. If a page names people, its copy does too, until it is deleted. So can a signal about a change on that page, and the last version of a page you monitor. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. Each customer has a separate tenant there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
+              <strong>Where it sits, and who can reach it.</strong> In {N}'s own AWS account. You get a separate tenant there, and an API key reaches only its own. We run the service, so the people who run it can technically reach what is kept, as with any hosted service.
             </li>
             <li>
               <strong>What the request logs hold.</strong> The method, the route, the status and the ids of the key and the tenant, for 30 days. Not the content of requests and answers, API keys, email addresses or page text.
@@ -256,12 +250,11 @@ const contents = [
   </Section>
 
   <Section tone="muted" spacing="tight">
-    <RelatedLinks title="Related pages" paths={['/terms/', '/security/', '/faq/', '/early-access/']} />
+    <RelatedLinks title="Related pages" paths={['/terms/', '/security/', '/faq/', '/beta/']} />
   </Section>
 
   <CTABand
     title="That is all of it"
-    lead="If it sits well with you, tell us what you want your agents to do."
     secondary={{ href: '/terms/', label: 'Read the terms of use' }}
   />
 </BaseLayout>

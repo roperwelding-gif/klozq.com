@@ -1,6 +1,6 @@
 ---
 // Get started. Primary keyword: "get started with klozq" (src/data/seo/core.ts).
-// The first hour with the hosted service: from the key a new member receives to
+// The first hour with the hosted service: from the key that comes with an invite to
 // scored companies and people in their own CRM, then a monitor. The Harbor Cargo
 // score follows the product's scoring rules; the companies, and the counts in
 // the sessions, are invented. Never print a concrete address for the service:
@@ -16,6 +16,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import AccessKit from '~/components/core/AccessKit.astro';
 import GuideStep from '~/components/core/GuideStep.astro';
 import JumpLinks from '~/components/core/JumpLinks.astro';
@@ -45,7 +46,7 @@ const sections = [
 ];
 
 const guide = [
-  { id: 'step-access', n: '1', label: 'Request a place' },
+  { id: 'step-access', n: '1', label: 'Get an invite' },
   { id: 'step-check', n: '2', label: 'Check your key' },
   { id: 'step-agent-key', n: '3', label: 'Make a key for your agent' },
   { id: 'step-connect', n: '4', label: 'Connect agent and CRM' },
@@ -207,7 +208,7 @@ const today: FeatureItem[] = [
   {
     icon: 'database',
     title: 'What is kept',
-    body: `Your ICP profiles and monitors, signals for 90 days and page copies for 30 days, apart per customer. The people who run ${N} can technically reach that, as with any hosted service. Your leads are not kept.`,
+    body: `Your ICP profiles and monitors, signals for 90 days and page copies for 30 days, in a tenant of your own. The people who run ${N} can technically reach that, as with any hosted service. Your leads are not kept.`,
   },
   {
     icon: 'grid',
@@ -233,7 +234,7 @@ const today: FeatureItem[] = [
     title={h1}
     lead="There is nothing to install. You get an API key and two addresses, connect the agent that has your CRM, and describe your ideal customer. The first hour ends with the first good companies in your CRM."
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#guide" variant="secondary">Go to the steps</Button>
     <JumpLinks slot="meta" links={sections} />
     <AccessKit slot="aside" />
@@ -245,8 +246,8 @@ const today: FeatureItem[] = [
         <li>
           <Icon name="check-circle" size={22} />
           <div>
-            <p class="ready-title">A place in early access</p>
-            <p>There is no self-serve sign-up yet. <a href={SITE.earlyAccessPath}>Request a place</a>, and we reply by email when one opens.</p>
+            <p class="ready-title">An invite to the beta</p>
+            <p>There is no self-serve sign-up yet. <a href={SITE.waitlistPath}>Join the waitlist</a>, and we invite you by email when more spots open.</p>
           </div>
         </li>
         <li>
@@ -310,9 +311,9 @@ const today: FeatureItem[] = [
       </nav>
 
       <ol class="guide" role="list">
-        <GuideStep id="step-access" n="1" title="Request a place">
+        <GuideStep id="step-access" n="1" title="Get an invite">
           <p>
-            Tell us what you want your agents to do on the <a href={SITE.earlyAccessPath}>early access page</a>. When a place opens, we set up a tenant for you: a space of your own that no other customer's key can reach. You get its first API key and the two addresses.
+            Leave your email on the <a href={SITE.waitlistPath}>beta waitlist</a>. When we invite you, we set up a tenant for you: a space of your own that nobody else's key can reach. You get its first API key and the two addresses.
           </p>
           <Callout title="The first key is an admin key">
             <p>
@@ -502,7 +503,7 @@ const today: FeatureItem[] = [
     tone="dark"
     glow
     eyebrow="Good to know"
-    title="What early access looks like today"
+    title="What to expect from the beta"
     lead={`${N} is in active development, and no price is published yet. These are the edges you are most likely to notice.`}
   >
     <FeatureList items={today} cols={3} />
@@ -516,8 +517,7 @@ const today: FeatureItem[] = [
   </Section>
 
   <CTABand
-    title="Start with a place in early access"
-    lead="Tell us what you want your agents to do. When a place opens, you get an API key and the addresses to connect to."
+    title="Step one starts here"
     secondary={{ href: '/integrations/', label: 'See how agents connect' }}
   />
 </BaseLayout>

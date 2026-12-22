@@ -15,6 +15,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import FactList from '~/components/usecases/FactList.astro';
@@ -194,7 +195,7 @@ const unfinishedList = new Intl.ListFormat('en-GB', { type: 'conjunction' }).for
     title="Live web intelligence and context for your AI agent"
     lead={`Live web intelligence is what the public web says about a company, read at the moment your AI agent asks, with the link and the date. ${N} gives it to Claude or any other agent as context: what the agent has in front of it when it answers.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#how-live" variant="secondary">See how live it is</Button>
     <Terminal slot="aside" lines={session} title="a briefing before a call" />
   </PageHero>
@@ -292,8 +293,5 @@ const unfinishedList = new Intl.ListFormat('en-GB', { type: 'conjunction' }).for
     <RelatedLinks paths={['/how-it-works/', '/integrations/crm/', '/integrations/claude-desktop/', '/blog/safe-web-access-for-ai-agents/']} />
   </Section>
 
-  <CTABand
-    title="Know what changed before you call"
-    lead={`${N} is in early access. Tell us what you wish you had known before your last call.`}
-  />
+  <CTABand title="Know what changed before you call" />
 </BaseLayout>

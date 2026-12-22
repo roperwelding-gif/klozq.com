@@ -11,6 +11,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompanyCard from '~/components/features/CompanyCard.astro';
 import JobRows, { type Job } from '~/components/features/JobRows.astro';
 import { navItem, spokesOf } from '~/data/nav';
@@ -121,7 +122,7 @@ const promptPage: Record<string, string> = {
     title="One lead intelligence platform, five jobs for your agent"
     lead={`${N} is a lead intelligence platform with your agent at the controls. It finds companies, scrapes and crawls websites, fills in the details, watches for changes and sizes up the competition. The results go into the CRM you already have.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/tools/" variant="secondary">{`Browse all ${TOOLS.length} tools`}</Button>
     <CompanyCard
       slot="aside"
@@ -226,7 +227,7 @@ const promptPage: Record<string, string> = {
       {/* STATUS: drop this callout once src/data/status.ts lists nothing. */}
       <Callout title={`${SITE.status}, in active development`} class="self-start">
         <p>
-          Some of the tools behind these jobs are still being finished. The <a href="/tools/#tools">tool reference</a> marks which ones. When you ask for access, tell us which of the five matters most to you.
+          Some of the tools behind these jobs are still being finished. The <a href="/tools/#tools">tool reference</a> marks which ones.
         </p>
       </Callout>
     </div>
@@ -236,10 +237,7 @@ const promptPage: Record<string, string> = {
     <RelatedLinks paths={['/integrations/crm/', '/how-it-works/', '/tools/', '/use-cases/']} title="Where to go next" />
   </Section>
 
-  <CTABand
-    title="Pick a job and hand it over"
-    lead={`${N} is in early access. Tell us what you would hand off first. When a place opens, you get an API key and the addresses to connect to.`}
-  />
+  <CTABand title="Pick a job and hand it over" />
 </BaseLayout>
 
 <style>

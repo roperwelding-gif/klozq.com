@@ -17,6 +17,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import ConnectMap from '~/components/integrations/ConnectMap.astro';
 import KeyMeters from '~/components/integrations/KeyMeters.astro';
@@ -91,7 +92,7 @@ const compareRows = [
     cells: [
       '<code>claude mcp add</code>, or a shared <code>.mcp.json</code>',
       'A custom connector',
-      'The MCP connector in the Messages API, in beta',
+      'The MCP connector in the Messages API, in beta at Anthropic',
       'Your own MCP client, or plain HTTPS',
     ],
   },
@@ -155,7 +156,7 @@ const keyFacts: FeatureItem[] = [
 const ready: Step[] = [
   {
     title: 'Get your first key',
-    body: 'Request early access. When a place opens, you get an API key and two addresses: the MCP address, which ends in `/mcp`, and the API address for REST.',
+    body: 'It comes with your invite to the beta, together with two addresses: the MCP address, which ends in `/mcp`, and the API address for REST.',
   },
   {
     title: 'Make a key for this agent',
@@ -178,7 +179,7 @@ const faqs = [
   },
   {
     q: 'Do all my agents share one setup?',
-    a: `<p>Yes, when their keys belong to the same tenant. They share your ICP profiles, monitors and signals, apart from those of other customers. The leads themselves are in your CRM, where your team already works. The page on <a href="/security/">${N} security</a> says what is kept and who can reach it.</p>`,
+    a: `<p>Yes, when their keys belong to the same tenant. They share your ICP profiles, monitors and signals, apart from those of other tenants. The leads themselves are in your CRM, where your team already works. The page on <a href="/security/">${N} security</a> says what is kept and who can reach it.</p>`,
   },
   {
     q: 'Is there something to install or host?',
@@ -200,7 +201,7 @@ const faqs = [
     title="One MCP server for sales, four ways to connect"
     lead={`${N} is a hosted MCP server for sales: your agent uses it to find companies, scrape and crawl the web, enrich, score and watch. The good ones go into the CRM you already have. Claude connects over MCP, everything else over MCP or REST.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
     <ConnectMap slot="aside" />
   </PageHero>
@@ -228,7 +229,7 @@ const faqs = [
     </p>
     {/* STATUS */}
     <p class="mt-4 max-w-2xl text-body">
-      {N} is in early access, and some of its tools are still being finished. <code class="text-[0.9em] text-fg">GET /v1/tools</code> shows what your key can call today.
+      {SITE.stage}, and some of its tools are still being finished. <code class="text-[0.9em] text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
   </Section>
 
@@ -319,8 +320,7 @@ const faqs = [
   </Section>
 
   <CTABand
-    title="Your agent is one key away"
-    lead={`${N} is in early access. Tell us which agent and which CRM you use. When a place opens, you get an API key and the addresses to connect to.`}
+    title="Your agent is one invite away"
     secondary={{ href: '/integrations/claude-code/', label: 'Start with Claude Code' }}
   />
 </BaseLayout>

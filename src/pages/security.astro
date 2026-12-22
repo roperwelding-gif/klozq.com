@@ -70,7 +70,7 @@ const stages: Array<{ icon: IconName; name: string; text: string }> = [
 const keyFacts = [
   [
     'First key',
-    'Created for you when your place opens, with all four scopes. With `POST /v1/api-keys`, make an admin key of your own, then revoke the first. Keep admin keys away from agents',
+    'Created for you when we invite you, with all four scopes. With `POST /v1/api-keys`, make an admin key of your own, then revoke the first. Keep admin keys away from agents',
   ],
   ['Storage', 'A SHA-256 hash of the secret, compared in constant time'],
   ['Scopes', '`read`, `write`, `web` and `admin`. You choose them for every key, and a key cannot grant a scope it does not have'],
@@ -137,7 +137,7 @@ const browser = [
   { label: 'The same rules come first', text: `${N} checks the address and robots.txt before it hands a page over. For a crawl, it checks the address you start from, and robots.txt is then applied to every page the crawl finds. LinkedIn, private addresses and logins stay out of reach.` },
   {
     label: 'Someone else opens the page',
-    text: `Firecrawl, a company in the United States, loads it in a browser and sends the result back. That happens outside the network that holds customer data. The connection, size and pace checks above are for the pages ${N} reads without a browser.`,
+    text: `Firecrawl, a company in the United States, loads it in a browser and sends the result back. That happens outside the network that holds your data. The connection, size and pace checks above are for the pages ${N} reads without a browser.`,
   },
   { label: 'A bot check counts as a no', text: `When a page answers with one, ${N} does not try to get around it.` },
 ];
@@ -282,7 +282,7 @@ const aws: FeatureItem[] = [
         <p class="eyebrow">Tenant isolation</p>
         <h2 id="tenants-title" class="h2">One key, one tenant, one set of data</h2>
         <p class="copy">
-          Each customer gets a tenant of its own. The tenant id comes from the verified API key and from nowhere else. No header,
+          You get a tenant of your own. The tenant id comes from the verified API key and from nowhere else. No header,
           path or argument can name a tenant, so a confused agent has nothing to get wrong.
         </p>
         <p class="copy">
@@ -343,7 +343,7 @@ const aws: FeatureItem[] = [
     <Callout title="Said plainly" class="mt-6">
       <p>
         The people who run {N} can technically reach what is stored in it, as with any hosted service. Tenant isolation keeps
-        other customers out. It does not keep out the people who run the service.
+        other tenants out. It does not keep out the people who run the service.
       </p>
     </Callout>
   </Section>
@@ -473,7 +473,7 @@ const aws: FeatureItem[] = [
     {/* STATUS: drop the callout once scrape_page, map_site, crawl_site, get_crawl and find_emails have left src/data/status.ts. */}
     <Callout title="Not finished yet" class="mt-6">
       <p>
-        {N} is in early access. Opening pages in a browser, crawling and the email lookup are still being finished. This page
+        {SITE.stage}. Opening pages in a browser, crawling and the email lookup are still being finished. This page
         describes how they work when they are done.
       </p>
     </Callout>
@@ -551,32 +551,13 @@ const aws: FeatureItem[] = [
   <Section id="report" tone="muted" width="narrow" spacing="tight">
     <div class="card gap-5 p-6 sm:p-9">
       <h2 id="report-title" class="h2 text-[1.75rem]">Report a security issue</h2>
-      {
-        LEGAL.email ? (
-          <Fragment>
-            <p class="copy">
-              Write to <a class="underline" href={`mailto:${LEGAL.email}?subject=Security%20issue`}>{LEGAL.email}</a> with "Security
-              issue" in the subject. Say which part is affected and how serious it looks. Leave out real API keys and anyone's
-              personal data. We reply and agree with you on how to share the details.
-            </p>
-            <p class="copy">Please give us the chance to fix a problem before you publish it.</p>
-            <p><Button href={`mailto:${LEGAL.email}?subject=Security%20issue`} icon="arrow-right">Report by email</Button></p>
-          </Fragment>
-        ) : (
-          <Fragment>
-            <p class="copy">
-              Use the early access form. In the field that asks what your agents should do, start with the words "Security issue",
-              then say which part is affected and how serious it looks. Web3Forms delivers the form and keeps a copy, so leave out
-              the steps to reproduce it, real API keys and anyone's personal data. We reply by email and ask for the details there.
-            </p>
-            <p class="copy">
-              There is no security email address yet, so the form is the right place. Please give us the chance to fix a problem
-              before you publish it. What the form itself collects is in the <a class="underline" href="/privacy/">privacy policy</a>.
-            </p>
-            <p><Button href={SITE.earlyAccessPath} icon="arrow-right">Open the early access form</Button></p>
-          </Fragment>
-        )
-      }
+      <p class="copy">
+        Write to <a class="underline" href={`mailto:${LEGAL.email}?subject=Security%20issue`}>{LEGAL.email}</a> with "Security
+        issue" in the subject. Say which part is affected and how serious it looks. Leave out real API keys and anyone's
+        personal data. We reply and agree with you on how to share the details.
+      </p>
+      <p class="copy">Please give us the chance to fix a problem before you publish it.</p>
+      <p><Button href={`mailto:${LEGAL.email}?subject=Security%20issue`} icon="arrow-right">Report by email</Button></p>
     </div>
   </Section>
 
@@ -585,8 +566,7 @@ const aws: FeatureItem[] = [
   </Section>
 
   <CTABand
-    title="Start with one agent and one narrow key"
-    lead={`${N} is in early access. Tell us what you want your agents to do. When a place opens, give each agent only the scopes its job needs.`}
+    title="One agent, one narrow key"
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

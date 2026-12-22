@@ -9,7 +9,7 @@
 // Shape rule (llmstxt.org): these blocks render BEFORE the first H2 as bold
 // lead-ins and bullets. H2 sections hold link lists only; scripts/check-seo.mjs
 // enforces it, so never add prose that needs a heading here.
-import { SITE } from './site';
+import { BETA, SITE } from './site';
 import { PENDING_MONITORS, PENDING_TOOLS, monitorStatus } from './status';
 
 const N = SITE.name;
@@ -17,12 +17,12 @@ const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const unfinished = PENDING_TOOLS.length > 0 || PENDING_MONITORS.length > 0;
 
 export const LLMS = {
-  summary: `${N} is GTM sales software for AI agents: a lead-intelligence API and an MCP server in one, which works next to any CRM. It feeds agents live web intelligence and context: what the web says when they ask, with the source and the date. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. Status: early access, in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
+  summary: `${N} is GTM sales software for AI agents: a lead-intelligence API and an MCP server in one, which works next to any CRM. It feeds agents live web intelligence and context: what the web says when they ask, with the source and the date. Claude connects over MCP; any other agent harness connects over MCP or REST. It is a hosted service that runs on AWS: there is nothing to install, and agents connect with an API key. ${SITE.stage}, and it is in active development.${unfinished ? ' This file describes the full design; some of the tools and monitor kinds in it are still being finished.' : ''}`,
 
   principle: `Your agent does the thinking. ${N} works the web: it searches, scrapes, crawls, enriches, scores and watches. Your CRM keeps the leads: the agent carries them there, so ${N} does not store them.`,
 
   status: [
-    'Early access, in active development. Not generally available.',
+    `${SITE.stage}, and it is in active development. Not generally available. ${BETA.now} People join the waitlist with their email address, and get an invite by email when more spots open.`,
     PENDING_TOOLS.length > 0 ? `Tools still being finished: ${list.format(PENDING_TOOLS)}.` : '',
     monitorStatus(),
   ]
@@ -40,8 +40,8 @@ export const LLMS = {
     `What is kept: ICP profiles, monitors, signals (90 days), copies of the pages it read (30 days) and hashed API keys. What is not kept: the companies, people and emails ${N} finds. They go to the agent.`,
     'Interfaces: 19 MCP tools and 5 prompts (prospect_for_icp, find_people_at_company, company_deep_dive, competitor_battlecard, triage_signals). A key only sees the tools its scopes allow. REST tools (GET /v1/tools, POST /v1/tools/{name}) and OpenAPI documents (/v1/openapi.json, /v1/openapi-tools.json) serve any other framework.',
     `Connects to Claude Code, to claude.ai and Claude Desktop through a custom connector, and to any agent framework through REST tools and OpenAPI. The MCP connector in the Claude Messages API is a beta at Anthropic, and using a ${N} key as its token is untested.`,
-    `Built serverless on AWS and run by ${N}. Each customer is a separate tenant. The agent's model is billed by its own provider.`,
-    'Security: the tenant always comes from the verified API key; keys are random 256-bit secrets stored only as SHA-256 hashes, compared in constant time, scoped (read, write, web, admin) and expiring (180 days by default); web fetches reach public http(s) on standard ports only, with DNS checked before every connection and redirect, size and time caps, and robots.txt always honored. Scraping, mapping and crawling go through Firecrawl, a company in the United States, outside the network that holds customer data. Its record of a request can include the content of the page.',
+    `Built serverless on AWS and run by ${N}. Each tenant is kept apart. The agent's model is billed by its own provider.`,
+    'Security: the tenant always comes from the verified API key; keys are random 256-bit secrets stored only as SHA-256 hashes, compared in constant time, scoped (read, write, web, admin) and expiring (180 days by default); web fetches reach public http(s) on standard ports only, with DNS checked before every connection and redirect, size and time caps, and robots.txt always honored. Scraping, mapping and crawling go through Firecrawl, a company in the United States, outside the network that holds the stored data. Its record of a request can include the content of the page.',
   ],
 
   whatItDoesNot: [

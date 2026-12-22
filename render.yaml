@@ -36,13 +36,13 @@ services:
       - key: NODE_VERSION
         value: "22"
 
-      # Web3Forms access key for the early-access form. It is a public,
+      # Web3Forms access key for the waitlist form. It is a public,
       # client-side key: Astro bakes it into the page at build time through
       # import.meta.env.PUBLIC_WEB3FORMS_KEY and it is visible in the HTML.
-      # This key sends requests to hello@klozq.com.
+      # This key sends sign-ups to hello@klozq.com.
       # Replace it with a key for another inbox at any time (web3forms.com) and
-      # push. Set the value to "" to keep the form closed: it then shows a note
-      # that requests open soon. DEPLOY.md, step 1, says what to settle first.
+      # push. Set the value to "" to switch the form off: it then says how to
+      # join by email. DEPLOY.md, step 1, says what to settle first.
       - key: PUBLIC_WEB3FORMS_KEY
         value: "731bda88-f6a9-4c6c-9ff0-e505e375c35d"
 
@@ -70,7 +70,7 @@ services:
       # Security headers on every response.
       #
       # The CSP allows only this origin, plus:
-      # - the Web3Forms API, for the early-access form (fetch POST, and
+      # - the Web3Forms API, for the waitlist form (fetch POST, and
       #   form-action for completeness). src/scripts/consent.ts names it too
       # - Google Tag Manager and Google Analytics, which the site loads only
       #   after a visitor accepts cookies. tagmanager.google.com, the two
@@ -138,3 +138,10 @@ services:
       - type: redirect
         source: /blog/agent-native-crm
         destination: /blog/ai-leads-to-crm/
+      # The page with the form became the beta waitlist.
+      - type: redirect
+        source: /early-access/
+        destination: /beta/
+      - type: redirect
+        source: /early-access
+        destination: /beta/

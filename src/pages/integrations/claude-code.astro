@@ -3,7 +3,7 @@
 // (src/data/seo/integrations.ts). Client facts: code.claude.com/docs/en/mcp,
 // checked with Claude Code 2.1.353 against the product's dev server. Product
 // facts: README "Claude Code" and DESIGN.md sections 4 and 14. The product is a
-// hosted service: the admin key and both addresses come with early access.
+// hosted service: the admin key and both addresses come with an invite.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Badge from '~/components/Badge.astro';
 import Button from '~/components/Button.astro';
@@ -16,6 +16,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import Fixes from '~/components/integrations/Fixes.astro';
 import Guide from '~/components/integrations/Guide.astro';
@@ -39,7 +40,7 @@ const h1 = 'Claude Code lead generation, from one command';
 const addCommand = `claude mcp add --transport http ${S} "$MCP_URL" \\
   --header "Authorization: Bearer $${KEY}"`;
 
-const createKey = `# what you get with early access
+const createKey = `# what you get with your invite
 export API_URL="<your API address>"
 export MCP_URL="<your MCP address>"  # ends in /mcp
 export ADMIN_KEY="<your first API key>"
@@ -174,7 +175,7 @@ const fixes = [
   {
     see: 'Tools or prompts are missing',
     body: `<p>Claude sees only what the key's scopes cover. <code>scrape_page</code> needs <code>web</code>, and <code>save_monitor</code> needs <code>web</code> and <code>write</code>. The <code>prospect_for_icp</code> prompt needs <code>read</code> and <code>web</code>. A key's scopes are fixed when it is made, so create a new key to change them.</p>
-<p>If the scopes are right, it may be us: ${N} is in early access and some tools are still being finished.</p>`,
+<p>If the scopes are right, it may be us: ${SITE.stage}, and some of its tools are still being finished.</p>`,
   },
   {
     see: 'There is no find_companies or web_search',
@@ -189,7 +190,7 @@ const fixes = [
     title={h1}
     lead={`Lead generation in Claude Code starts with one command, which adds ${N} as an MCP server. From then on you can find, scrape, enrich and score companies from your terminal, and put the good ones in the CRM you already have.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#setup" variant="secondary">See the setup steps</Button>
     <div slot="aside" class="grid gap-4">
       <CodeBlock title="connect" code={addCommand} />
@@ -205,7 +206,7 @@ const fixes = [
     tone="light"
     eyebrow="Setup"
     title="Connect Claude Code in five steps"
-    lead="You need Claude Code and what comes with early access: an admin key and two addresses, one for the API and one for MCP. The rest is a handful of commands."
+    lead="You need Claude Code and what comes with your invite: an admin key and two addresses, one for the API and one for MCP. The rest is a handful of commands."
   >
     <Guide>
       {/* Other guides link here for the request that makes a key. */}
@@ -377,7 +378,6 @@ const fixes = [
 
   <CTABand
     title="Give your terminal a pipeline"
-    lead={`${N} is in early access. Bring your ICP. When a place opens, you get an API key and two addresses, and Claude Code does the rest.`}
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

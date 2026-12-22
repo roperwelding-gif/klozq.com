@@ -99,20 +99,8 @@ const manners: FeatureItem[] = [
         <code class="text-[0.9em] text-fg">FirecrawlAgent</code> in robots.txt. A rule against either name keeps us out.
       </p>
       <p>
-        {N} is in early access, so you may not see the crawler yet.
-        {
-          LEGAL.email ? (
-            <>
-              Is it doing something it should not? Write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with the address of your site and a line
-              from your log.
-            </>
-          ) : (
-            <>
-              Is it doing something it should not? Tell us through <a href="/early-access/">our form</a>, with the address of your site and a line from
-              your log.
-            </>
-          )
-        }
+        {SITE.stage}, so you may not see the crawler yet. Is it doing something it should not? Write to
+        <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with the address of your site and a line from your log.
       </p>
       <p>
         <a href="/blog/safe-web-access-for-ai-agents/" class="link-arrow">Why we built it this way&nbsp;<Icon name="arrow-right" size={16} /></a>

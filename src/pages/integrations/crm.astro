@@ -16,6 +16,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
@@ -176,7 +177,7 @@ const who = [
     title={h1}
     lead={`${N} works with every CRM, through the agent you already use. Claude checks who is in your CRM, ${N} finds who is not, and Claude adds the good ones. ${N} never touches your CRM and does not keep your leads.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#prompts" variant="secondary">Copy a prompt</Button>
     <p slot="meta">HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close, monday.com, and any other your agent can reach.</p>
     <Terminal slot="aside" lines={session} title="Claude, with your CRM connected" />
@@ -206,7 +207,7 @@ const who = [
         <FeatureList items={ways} cols={1} />
         {/* STATUS: drop this once find_companies and find_emails leave src/data/status.ts. */}
         <p class="text-[0.875rem] leading-relaxed text-muted">
-          {N} is in early access, and some of its tools, such as <code class="text-fg">find_companies</code>, are still being finished.
+          {SITE.stage}, and some of its tools, such as <code class="text-fg">find_companies</code>, are still being finished.
           The CRM side needs nothing from us: your agent already has it.
         </p>
       </div>
@@ -295,7 +296,6 @@ const who = [
 
   <CTABand
     title="Keep your CRM. Fill it better."
-    lead={`${N} is in early access. Tell us which agent and which CRM you use. When a place opens, you get an API key and the address to connect to.`}
     secondary={{ href: '/integrations/', label: 'Choose your client' }}
   />
 </BaseLayout>

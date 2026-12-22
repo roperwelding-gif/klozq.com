@@ -1,7 +1,7 @@
 ---
 // Agencies. Primary keyword: "lead generation for agencies" (src/data/seo/use-cases.ts).
 // The product is a hosted service: every client is a tenant that the people who
-// run it set up during early access. Leads go into the client's own CRM and
+// run it set up during the beta. Leads go into the client's own CRM and
 // are not stored here. Limits come from the product's defaults: re-check them
 // there. The sessions are examples and their numbers add up.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -15,6 +15,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import EvidenceCard from '~/components/usecases/EvidenceCard.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
 import TenantLanes from '~/components/usecases/TenantLanes.astro';
@@ -63,7 +64,7 @@ const onboarding: Step[] = [
   // STATUS: rewrite this step once customers can create tenants themselves.
   {
     title: "Ask for the client's tenant",
-    body: 'During early access we set it up for you, and you get its first admin key. You cannot create tenants yourself yet.',
+    body: 'During the beta we set it up for you, and you get its first admin key. You cannot create tenants yourself yet.',
   },
   {
     title: 'Give each agent its own key',
@@ -178,7 +179,7 @@ const upFront: FeatureItem[] = [
     title="Lead generation for agencies, with every client kept apart"
     lead={`Lead generation for agencies means many clients and no mixing. In ${N} every client is a tenant: a closed part of its own, with its own ICP and keys. The leads go straight into that client's CRM.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/security/" variant="secondary">Read how tenants are isolated</Button>
     <TenantLanes
       slot="aside"
@@ -297,8 +298,7 @@ const upFront: FeatureItem[] = [
 
   {/* STATUS */}
   <CTABand
-    title="Start with one client"
-    lead={`${N} is in early access, and some tools are still being finished. Bring one client, and tell us which CRM they use.`}
+    title="Once you are in, start with one client"
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

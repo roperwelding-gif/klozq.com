@@ -1,0 +1,136 @@
+---
+// The waitlist form: one field, the email address. It stands at the top of
+// /beta/ and in the closing band of nearly every other page (CTABand). It posts
+// JSON to Web3Forms from src/scripts/waitlist.ts (no inline script) and sends
+// the visitor to /thanks/ on success.
+//
+// The access key comes only from PUBLIC_WEB3FORMS_KEY at build time (set in
+// render.yaml for production). Without it the form is switched off, so local
+// builds never send anything. Without JavaScript the button stays off. In both
+// cases a line under the button says how to join by email.
+//
+// /privacy/ lists exactly what this form sends. When the field or a fixed value
+// changes here or in the script, change that page in the same commit.
+import { LEGAL, SITE } from '~/data/site';
+import WaitlistButton from './WaitlistButton.astro';
+
+interface Props {
+  /** Prefix for the element ids. Every form on a page needs its own. */
+  id?: string;
+  class?: string;
+}
+
+const { id = 'waitlist', class: className } = Astro.props;
+const key = (import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '').trim();
+const subject = `${SITE.name} beta waitlist`;
+const mailto = `mailto:${LEGAL.email}?subject=${encodeURIComponent(subject)}`;
+---
+
+<form
+  class:list={['waitlist-form', className]}
+  action="https://api.web3forms.com/submit"
+  method="post"
+  novalidate
+  data-waitlist
+  data-key={key}
+  data-subject={subject}
+  data-from-name={SITE.name}
+  data-contact={LEGAL.email}
+  data-success="/thanks/"
+>
+  <div>
+    <label class="sr-only" for={`${id}-email`}>Email address</label>
+    {/* tone-light: the field is white on every tone, with dark text in it. */}
+    <input
+      class="input tone-light"
+      id={`${id}-email`}
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder="you@company.com"
+      required
+      maxlength="254"
+      disabled={!key}
+      aria-describedby={`${id}-error`}
+    />
+    <p class="field-error" id={`${id}-error`} aria-live="polite" data-error></p>
+  </div>
+  <WaitlistButton submit full class="waitlist-submit" />
+  {/* Honeypot: people never see or fill it. */}
+  <div class="sr-only" aria-hidden="true">
+    <label for={`${id}-botcheck`}>Leave this box unchecked</label>
+    <input id={`${id}-botcheck`} type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+  </div>
+  <p class="form-status" role="status" data-status>{!key && <Fragment>This copy of the site cannot send the form. To join, write to <a href={mailto}>{LEGAL.email}</a>.</Fragment>}</p>
+  {
+    key && (
+      <noscript>
+        <p class="form-status">
+          This form needs JavaScript. You can also join by email: write to <a href={mailto}>{LEGAL.email}</a>.
+        </p>
+      </noscript>
+    )
+  }
+  <p class="waitlist-note">Only emails about the beta. <a href="/privacy/">Privacy policy</a></p>
+</form>
+
+<script>
+  import '~/scripts/waitlist';
+</script>
+
+<style>
+  .waitlist-form {
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+    text-align: left;
+  }
+  .waitlist-submit {
+    margin-top: 0.5rem;
+  }
+  /* Both messages are always in the page, so that screen readers announce what
+     appears in them. Empty, they take no room. */
+  .field-error:not(:empty),
+  .form-status:not(:empty) {
+    margin-top: 0.5rem;
+  }
+  /* Eyes have the button for this one. */
+  .form-status[data-state='busy'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .waitlist-note {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .waitlist-note a {
+    color: inherit;
+  }
+  /* The button next to the field, everything else under the two. */
+  @media (min-width: 40rem) {
+    .waitlist-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: 0.5rem;
+      max-width: 34rem;
+    }
+    .waitlist-form > * {
+      grid-column: 1 / -1;
+    }
+    .waitlist-form > :first-child {
+      grid-column: 1;
+    }
+    .waitlist-form > .waitlist-submit {
+      grid-column: 2;
+      margin-top: 0;
+    }
+  }
+</style>

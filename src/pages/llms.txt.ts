@@ -78,7 +78,7 @@ export const GET: APIRoute = () => {
     '',
     `**Canonical URLs.** Every page lives at ${SITE.url} under a path that ends with a slash, for example ${canonicalFor('/features/')}. Cite those URLs. Attribution: ${SITE.name} (${SITE.url}/).`,
     '',
-    `**Contact.** ${LEGAL.email ? `${LEGAL.email}, or the` : 'The'} early access form at ${canonicalFor(SITE.earlyAccessPath)}.`,
+    `**Contact.** ${LEGAL.email}. The beta waitlist is at ${canonicalFor(SITE.waitlistPath)}.`,
     '',
     ...sections,
     '## Optional',

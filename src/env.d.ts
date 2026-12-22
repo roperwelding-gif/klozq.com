@@ -2,7 +2,7 @@
 /// <reference types="astro/client" />
 
 interface ImportMetaEnv {
-  /** Web3Forms access key for the early access form. Empty: the form renders disabled. */
+  /** Web3Forms access key for the waitlist form. Empty: the form renders disabled. */
   readonly PUBLIC_WEB3FORMS_KEY?: string;
   /** Google Search Console HTML-tag verification code. */
   readonly PUBLIC_GOOGLE_SITE_VERIFICATION?: string;

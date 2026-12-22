@@ -15,6 +15,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
 import { SITE } from '~/data/site';
 import { tool } from '~/data/tools';
@@ -179,7 +180,7 @@ const session: TerminalLine[] = [
     title="A lead enrichment API that shows its sources"
     lead={`Give this lead enrichment API a website and get a company profile. Give it a person and their company, and get a work email. Every result comes with its source and the date, and every score with its reasons.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
     <ScoreCard
       slot="aside"
@@ -311,7 +312,7 @@ const session: TerminalLine[] = [
       {/* STATUS: drop this once find_emails works. */}
       <p>
         <strong class="block text-fg">Not finished</strong>
-        {N} is in early access. The email lookup is still being finished, so ask what is ready when you request access.
+        {SITE.stage}, and the email lookup is still being finished. With your invite, we tell you whether it is ready.
       </p>
     </div>
   </Section>
@@ -322,8 +323,5 @@ const session: TerminalLine[] = [
     />
   </Section>
 
-  <CTABand
-    title="Know where every fact came from"
-    lead={`${N} is in early access: a hosted API that you reach with a key. Tell us what is missing in your CRM today.`}
-  />
+  <CTABand title="Know where every fact came from" />
 </BaseLayout>

@@ -15,6 +15,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import JumpLinks from '~/components/core/JumpLinks.astro';
 import LoopLanes from '~/components/core/LoopLanes.astro';
 import RoleSplit from '~/components/core/RoleSplit.astro';
@@ -266,7 +267,7 @@ const limits: FeatureItem[] = [
   {
     icon: 'wrench',
     title: 'It is not finished',
-    body: 'This is early access. Some of the tools and monitors on this page are still being completed.',
+    body: `${SITE.stage}. Some of the tools and monitors on this page are still being completed.`,
   },
 ];
 
@@ -287,7 +288,7 @@ const sections = [
     title={h1}
     lead={`You connect ${N} and your CRM to the same agent, such as Claude. The agent checks who you already have, ${N} finds, reads and scores the ones you do not, and the agent puts the good ones in your CRM.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
     <JumpLinks slot="meta" links={sections} />
     <RoleSplit slot="aside" />
@@ -334,7 +335,7 @@ const sections = [
   >
     <SplitList
       left={{ title: 'Not kept', icon: 'close', items: notKept }}
-      right={{ title: 'Kept, per customer', icon: 'check', tone: 'quiet', items: kept }}
+      right={{ title: 'Kept, in your own tenant', icon: 'check', tone: 'quiet', items: kept }}
     />
     <p class="mt-8 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
       Backups go back 14 days. Request logs stay for 30 days, without page text, emails or keys. The people who run {N} can technically reach what is kept, as with any hosted service. <a href="/security/">Security at {N}</a> has the details.
@@ -355,7 +356,7 @@ const sections = [
       widths={['12rem', '13rem', 'auto', 'auto']}
     />
     <p class="mt-8 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      The address and robots.txt are checked before a page is opened. Scraping and crawling run outside the network that holds customer data, at a company named on the <a href="/security/">security page</a>.
+      The address and robots.txt are checked before a page is opened. Scraping and crawling run outside the network that holds your data, at a company named on the <a href="/security/">security page</a>.
     </p>
     <p class="mt-4">
       <a href="/features/web-scraping/" class="link-arrow">Everything scraping and crawling can do&nbsp;<Icon name="arrow-right" size={16} /></a>

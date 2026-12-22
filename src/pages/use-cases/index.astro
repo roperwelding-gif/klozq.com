@@ -10,6 +10,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
 import SplitList from '~/components/usecases/SplitList.astro';
 import { navItem, spokesOf } from '~/data/nav';
@@ -89,7 +90,7 @@ const setups = [
     title="AI prospecting use cases, from one founder to many clients"
     lead={`These AI prospecting use cases share one idea: your agent finds new companies with ${N} and puts the good ones in the CRM you already have. What changes is who holds the keys, what starts the work and how many CRMs are waiting for the results.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/features/" variant="secondary">Browse the features</Button>
     <nav slot="aside" class="picker" aria-label="Find your use case">
       <p class="picker-title">Which one sounds like you?</p>
@@ -154,7 +155,7 @@ const setups = [
     tone="muted"
     eyebrow="Side by side"
     title="Same tools, three setups"
-    lead={`In all three, the agent leaves out who is already in the CRM, every result comes with its source, and ${N} does not keep the leads. A tenant is one customer's closed part of ${N}, with its own ICP, monitors and keys.`}
+    lead={`In all three, the agent leaves out who is already in the CRM, every result comes with its source, and ${N} does not keep the leads. A tenant is a closed part of ${N}, with its own ICP, monitors and keys.`}
   >
     <SpecTable
       caption="How the setup differs between the three use cases"
@@ -201,7 +202,7 @@ const setups = [
     {/* STATUS */}
     <Callout title="Where it stands today" class="mt-6">
       <p>
-        {N} is in early access and in active development. Some tools are still being finished, so expect changes. There is no published
+        {SITE.stage}, and it is in active development. Some tools are still being finished, so expect changes. There is no published
         price yet.
       </p>
     </Callout>
@@ -212,8 +213,7 @@ const setups = [
   </Section>
 
   <CTABand
-    title="Tell us which one is you"
-    lead={`${N} is in early access. Say what you want your agents to do, and we reply by email when a place opens.`}
+    title="Whichever one is you, hand over the web work"
     secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
   />
 </BaseLayout>

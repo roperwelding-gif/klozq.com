@@ -16,6 +16,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import ClickPath from '~/components/integrations/ClickPath.astro';
 import ConnectorFields from '~/components/integrations/ConnectorFields.astro';
 import Guide from '~/components/integrations/Guide.astro';
@@ -113,7 +114,7 @@ const faqs = [
   // STATUS
   {
     q: 'A tool is missing. Why?',
-    a: `<p>Claude sees only what the key's scopes cover. If the scopes are right, it may be us: ${N} is in early access and some tools are still being finished.</p>`,
+    a: `<p>Claude sees only what the key's scopes cover. If the scopes are right, it may be us: ${SITE.stage}, and some of its tools are still being finished.</p>`,
   },
   {
     q: 'Can everyone sign in with their own account?',
@@ -136,7 +137,7 @@ const faqs = [
     title={h1}
     lead={`Find leads from the chat you already have open. One custom connector gives claude.ai and Claude Desktop the ${N} tools. Switch on the connector of your CRM next to it, and the good leads go straight in.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#steps" variant="secondary">See the steps</Button>
     <Terminal slot="aside" lines={chat} title="Claude, with your CRM connected" />
   </PageHero>
@@ -280,7 +281,6 @@ const faqs = [
 
   <CTABand
     title="Ask for leads where you already chat"
-    lead={`${N} is in early access. Tell us what your team wants to ask it first, and which CRM you use. When a place opens, you get an API key and the address for the connector.`}
     secondary={{ href: '/tools/', label: 'Browse the tool reference' }}
   />
 </BaseLayout>

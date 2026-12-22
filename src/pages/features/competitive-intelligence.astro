@@ -14,6 +14,7 @@ import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import ToolChip from '~/components/ToolChip.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import Battlecard from '~/components/features/Battlecard.astro';
 import IncumbentMatches from '~/components/features/IncumbentMatches.astro';
 import { SITE } from '~/data/site';
@@ -92,7 +93,7 @@ const session: TerminalLine[] = [
     title="AI competitive intelligence that cites its sources"
     lead={`${N} spots the competitors your prospects already use, reads what those competitors publish, and watches their pages for changes. Your agent turns it into a battlecard, with a source for every point.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="/features/signal-monitoring/" variant="secondary">Watch a competitor's site</Button>
     <Battlecard
       slot="aside"
@@ -180,7 +181,7 @@ const session: TerminalLine[] = [
       </p>
       {/* STATUS: drop the last sentence once scrape_page and crawl_site work. */}
       <p>
-        It does not judge either. Your agent writes the card, and you decide what to do with it. {N} is in early access, and some of the tools on this
+        It does not judge either. Your agent writes the card, and you decide what to do with it. {SITE.stage}, and some of the tools on this
         page are still being finished.
       </p>
     </div>
@@ -192,8 +193,5 @@ const session: TerminalLine[] = [
     />
   </Section>
 
-  <CTABand
-    title="Walk in knowing who they use"
-    lead={`${N} is in early access, and there is nothing to install. Tell us who you keep running into, and what you wish you knew.`}
-  />
+  <CTABand title="Walk in knowing who they use" />
 </BaseLayout>

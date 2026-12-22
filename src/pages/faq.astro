@@ -18,7 +18,7 @@ import FaqTopic from '~/components/company/FaqTopic.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import { SITE } from '~/data/site';
+import { BETA, SITE } from '~/data/site';
 import { faqPage } from '~/lib/schema';
 import type { FAQItem } from '~/lib/types';
 
@@ -106,11 +106,11 @@ const topics: Topic[] = [
     items: [
       {
         q: `Is ${N} hosted, or can I run it myself?`,
-        a: `<p>It is hosted. We build ${N} and run it on AWS. There is nothing to install or update, and you do not need an AWS account.</p> <p>We do not offer a version for your own AWS account. It is one service for all customers, each in a tenant of its own.</p>`,
+        a: `<p>It is hosted. We build ${N} and run it on AWS. There is nothing to install or update, and you do not need an AWS account.</p> <p>We do not offer a version for your own AWS account. It is one shared service, and you get a tenant of your own in it.</p>`,
       },
       {
         q: 'What do I need to start?',
-        a: `<p>An agent that can send an API key in a header: Claude Code, claude.ai, Claude Desktop, another MCP client or your own code. Connect your CRM to the same agent, or ask for a CSV file instead.</p> <p>The API key and the addresses to connect to come with early access. The <a href="/get-started/">get-started guide</a> goes on from there.</p>`,
+        a: `<p>An agent that can send an API key in a header: Claude Code, claude.ai, Claude Desktop, another MCP client or your own code. Connect your CRM to the same agent, or ask for a CSV file instead.</p> <p>The API key and the addresses to connect to come with your invite to the beta. The <a href="/get-started/">get-started guide</a> goes on from there.</p>`,
       },
       {
         q: 'What does it cost?',
@@ -126,7 +126,7 @@ const topics: Topic[] = [
     items: [
       {
         q: 'Which agents does it work with? Do I need Claude?',
-        a: `<p>You do not need Claude. Any agent that can send an API key, over MCP or REST, gets the same tools:</p> <ul><li><a href="/integrations/claude-code/">Claude Code</a>, <a href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a>, over MCP.</li> <li>Other MCP clients that can reach a remote server over HTTP and send your key in a header.</li> <li>Your own code, through the <a href="/integrations/claude-api/">MCP connector in the Claude API</a>. It is a beta feature, and we have not tested it with a ${N} key yet.</li> <li>Any framework that can call <a href="/integrations/rest-api/">REST endpoints</a>. An OpenAPI document describes every tool.</li></ul> <p>Clients that can only sign in with OAuth do not work yet. OAuth is planned.</p>`,
+        a: `<p>You do not need Claude. Any agent that can send an API key, over MCP or REST, gets the same tools:</p> <ul><li><a href="/integrations/claude-code/">Claude Code</a>, <a href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a>, over MCP.</li> <li>Other MCP clients that can reach a remote server over HTTP and send your key in a header.</li> <li>Your own code, through the <a href="/integrations/claude-api/">MCP connector in the Claude API</a>. The connector itself is a beta at Anthropic, and we have not tested it with a ${N} key yet.</li> <li>Any framework that can call <a href="/integrations/rest-api/">REST endpoints</a>. An OpenAPI document describes every tool.</li></ul> <p>Clients that can only sign in with OAuth do not work yet. OAuth is planned.</p>`,
       },
       {
         q: 'Is there a web app or a dashboard?',
@@ -134,7 +134,7 @@ const topics: Topic[] = [
       },
       {
         q: `Does ${N} search the web for me?`,
-        a: `<p>Yes, while ${N}'s own search is switched on. Then your agent sees <code>find_companies</code> and <code>web_search</code>, and the queries go to Brave Search.</p> <p>While it is off, those two tools are not listed. Your agent uses its own search, and the rest works the same.</p>`,
+        a: `<p>Yes, while ${N}'s own search is switched on. Then your agent sees <code>find_companies</code> and <code>web_search</code>, and the queries go to Brave Search.</p> <p>While it is off, those two tools are not listed, and monitors that repeat a search do not run. Your agent uses its own search, and everything else works the same.</p>`,
       },
     ],
   },
@@ -146,7 +146,7 @@ const topics: Topic[] = [
     items: [
       {
         q: 'Where is my data, and who can see it?',
-        a: `<p>Your leads are in your CRM. What ${N} keeps, such as ICP profiles, monitors, signals and page copies, sits in our own AWS account. Each customer has a separate tenant, and an API key sees only its own.</p> <p>We run the service, so the people who run it can technically reach what is stored, as with any hosted service. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p> <p>We have not published which AWS region it runs in. If that matters to you, ask before you start.</p>`,
+        a: `<p>Your leads are in your CRM. What ${N} keeps, such as ICP profiles, monitors, signals and page copies, sits in our own AWS account. You get a separate tenant, and an API key sees only its own.</p> <p>We run the service, so the people who run it can technically reach what is stored, as with any hosted service. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p> <p>We have not published which AWS region it runs in. If that matters to you, ask before you start.</p>`,
       },
       {
         q: 'Can I keep several clients or teams apart?',
@@ -163,23 +163,23 @@ const topics: Topic[] = [
     ],
   },
   {
-    id: 'early-access',
-    title: 'Early access',
+    id: 'beta',
+    title: 'The beta',
     lead: 'Where things stand today.',
-    link: { href: '/early-access/', label: 'Go to the early access form' },
+    link: { href: '/beta/', label: 'See what an invite gets you' },
     items: [
       {
         q: 'How do I get in?',
-        a: `<p>Send the <a href="/early-access/">early access form</a> and tell us what you want your agents to do. We reply by email when a place opens. We cannot promise a date, and there is no newsletter.</p> <p>Then we set up a tenant for you, and you get an API key and the addresses to connect to. There is no self-serve sign-up yet.</p>`,
+        a: `<p>By invitation. ${BETA.now} <a href="/beta/">Join the waitlist</a> with your email, and we invite you when more spots open. We cannot promise a spot or a date, and there is no newsletter.</p> <p>With your invite, we set up a tenant for you, and you get an API key and the addresses to connect to. There is no self-serve sign-up yet.</p>`,
       },
       // STATUS: the one place on this page that names what is unfinished (src/data/status.ts).
       {
         q: 'Is everything described here ready today?',
-        a: `<p>No. ${N} is in early access and still being built. The company search, scraping in a browser, crawling, the email lookup and most kinds of monitors are still being finished.</p> <p>When a place opens for you, we tell you what is ready and what is not, so you can judge before you build on it.</p>`,
+        a: `<p>No. ${SITE.stage}, and it is still being built. The company search, scraping in a browser, crawling, the email lookup and most kinds of monitors are still being finished.</p> <p>With your invite, we tell you what is ready and what is not, so you can judge before you build on it.</p>`,
       },
       {
         q: 'Do you guarantee uptime or support?',
-        a: `<p>No. The service comes as it is during early access. Tools, fields and limits can change, and it can be down for a while. Do not hang anything critical on it yet.</p>`,
+        a: `<p>No. The service comes as it is during the beta. Tools, fields and limits can change, and it can be down for a while. Do not hang anything critical on it yet.</p>`,
       },
     ],
   },
@@ -196,7 +196,7 @@ const shortVersion = [
   { term: 'The web', value: 'Public pages only, robots.txt always honored' },
   { term: 'Hosting', value: 'We run it on AWS. Nothing to install' },
   { term: 'Price', value: 'Not published yet' },
-  { term: 'Status', value: 'Early access. Some tools are still being finished' },
+  { term: 'Status', value: `${SITE.status}, by invitation. Some tools are still being finished` },
 ];
 ---
 
@@ -224,8 +224,5 @@ const shortVersion = [
     <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/integrations/crm/', '/use-cases/', '/about/']} />
   </Section>
 
-  <CTABand
-    title="Did we miss your question?"
-    lead="Ask it in the early access form, next to the job you want your agents to do."
-  />
+  <CTABand title="You have the answers. Now for the leads" />
 </BaseLayout>

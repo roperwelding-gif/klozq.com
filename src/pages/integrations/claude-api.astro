@@ -19,6 +19,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import Steps from '~/components/Steps.astro';
+import WaitlistButton from '~/components/WaitlistButton.astro';
 import CodeTabs from '~/components/integrations/CodeTabs.astro';
 import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
@@ -259,7 +260,7 @@ const limits: FeatureItem[] = [
     title={h1}
     lead={`Run prospecting from your own code: a nightly job, a queue worker, an internal tool. With the MCP connector you send one request to the Claude API. Anthropic connects to ${N}, lets Claude use its tools and returns the finished answer.`}
   >
-    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <WaitlistButton />
     <Button href="#example" variant="secondary">Jump to the code</Button>
     <CodeBlock slot="aside" lang="json" title="the two parts you add" copy={false} code={twoParts} />
   </PageHero>
@@ -321,7 +322,7 @@ const limits: FeatureItem[] = [
     </ul>
     {/* STATUS: the example prompt leads to find_companies. */}
     <p class="mb-6 max-w-3xl text-[0.9375rem] leading-relaxed text-body">
-      {N} is in early access, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">find_companies</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your key can call today.
+      {SITE.stage}, and some tools this prompt leads to, such as <code class="text-[0.875em] text-fg">find_companies</code>, are still being finished. <code class="text-[0.875em] text-fg">GET /v1/tools</code> shows what your key can call today.
     </p>
     <CodeTabs tabs={tabs} label="Example language" />
     <p class="mt-6 max-w-3xl text-[0.875rem] leading-relaxed text-muted">
@@ -432,7 +433,6 @@ const limits: FeatureItem[] = [
 
   <CTABand
     title="Put prospecting on a schedule"
-    lead={`${N} is in early access. Tell us what you want to automate. When a place opens, you get an API key and the MCP address for your request.`}
     secondary={{ href: '/get-started/', label: 'See how to get started' }}
   />
 </BaseLayout>

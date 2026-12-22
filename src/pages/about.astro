@@ -179,18 +179,18 @@ const leftOut = [
       <div class="grid content-start gap-5">
         <p><Badge tone="accent" dot>{SITE.status}</Badge></p>
         <h2 id="status-title" class="h2">Where it stands now</h2>
-        <p class="lead">{N} is in early access and still being built.</p>
+        <p class="lead">{SITE.stage}, and it is still being built.</p>
         {/* STATUS */}
         <div class="grid max-w-prose gap-4 text-body">
           <p>
-            This site describes the whole design: {TOOLS.length} tools, {PROMPTS.length} prompts, the monitors and the safety rules around them. Some of the tools and most kinds of monitors are still being finished. When a place opens for you, we tell you which ones are ready.
+            This site describes the whole design: {TOOLS.length} tools, {PROMPTS.length} prompts, the monitors and the safety rules around them. Some of the tools and most kinds of monitors are still being finished. With your invite, we tell you which ones are ready.
           </p>
           <p>
             It is a hosted service. We build it and run it on AWS, and your agents connect with an API key, so there is nothing to install. There is no self-serve sign-up, no web dashboard and no published price yet.
           </p>
         </div>
         <p class="pt-1">
-          <a href="/early-access/" class="link-arrow">Ask for early access&nbsp;<Icon name="arrow-right" size={16} /></a>
+          <a href="/beta/" class="link-arrow">Join the waitlist&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
       </div>
       <div class="card gap-5 p-7 lg:self-start">
@@ -216,7 +216,7 @@ const leftOut = [
     <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/features/', '/integrations/crm/', '/security/']} />
   </Section>
 
-  <CTABand title="Have a job in mind for your agent?" />
+  <CTABand title="Give your agent hands on the web" />
 </BaseLayout>
 
 <style>

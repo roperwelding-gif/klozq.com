@@ -345,9 +345,9 @@ for (const file of allFiles.filter((f) => f.endsWith('.css'))) {
 }
 
 // --- a live form needs a privacy policy that names its owner ---------------------
-const formPage = await readFile(path.join(dist, 'early-access', 'index.html'), 'utf8').catch(() => '');
+const formPage = await readFile(path.join(dist, 'beta', 'index.html'), 'utf8').catch(() => '');
 if (/\sdata-key="[^"]+"/.test(formPage) && !manifest.legal) {
-  advise('early-access/: the form is live, but /privacy/ does not say who collects the data. Fill in LEGAL in src/data/site.ts');
+  advise('beta/: the form is live, but /privacy/ does not say who collects the data. Fill in LEGAL in src/data/site.ts');
 }
 
 // --- template leftovers --------------------------------------------------------

@@ -1,5 +1,5 @@
 ---
-// Site header: logo, three dropdown menus, plain links and the early access
+// Site header: logo, three dropdown menus, plain links and the waitlist
 // button. Menus come from MENUS and TOP_LINKS in src/data/nav.ts.
 //
 // Without JavaScript: dropdowns open on hover and keyboard focus (CSS), and
@@ -8,11 +8,12 @@
 // and returns focus), and "Menu" becomes a button that opens a full-screen
 // panel (aria-expanded, aria-controls, focus kept inside, Escape closes). The
 // panel stays short: each menu is a collapsed <details> group, one open at a
-// time, and the early access button stays in view at the bottom.
+// time, and the waitlist button stays in view at the bottom.
 import { MENUS, TOP_LINKS, isCurrent, menuLabel, navItem } from '~/data/nav';
 import { SITE } from '~/data/site';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
+import WaitlistButton from './WaitlistButton.astro';
 
 interface Props {
   route: string;
@@ -20,6 +21,9 @@ interface Props {
 
 const { route } = Astro.props;
 const current = (path: string) => (route === path ? 'page' : undefined);
+// No button next to the form itself, nor for someone who has just joined. In the
+// header it keeps its room, or the menus would move from page to page.
+const askToJoin = route !== SITE.waitlistPath && route !== '/thanks/';
 const inMenu = (menu: (typeof MENUS)[number]) =>
   menu.columns.some((c) => c.paths.some((p) => isCurrent(route, p))) || (menu.hub ? isCurrent(route, menu.hub) : false);
 ---
@@ -102,9 +106,7 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={SITE.earlyAccessPath} class="btn btn-primary btn-sm hidden sm:inline-flex" aria-current={current(SITE.earlyAccessPath)}>
-        Get early access
-      </a>
+      <WaitlistButton size="sm" class={askToJoin ? 'hidden sm:inline-flex' : 'invisible hidden sm:inline-flex'} />
       <a href="#footer-nav" class="menu-toggle lg:hidden" data-mobile-fallback>
         <Icon name="menu" size={20} />
         <span>Menu</span>
@@ -156,9 +158,13 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
           ))
         }
       </ul>
-      <div class="mobile-cta">
-        <a href={SITE.earlyAccessPath} class="btn btn-primary w-full">Get early access</a>
-      </div>
+      {
+        askToJoin && (
+          <div class="mobile-cta">
+            <WaitlistButton full />
+          </div>
+        )
+      }
     </nav>
   </div>
 </header>
