@@ -1,0 +1,93 @@
+---
+// Groups of signals that mean more together than alone, for the buying
+// signals post: a title, the changes that make up the group and a reading.
+interface Stack {
+  title: string;
+  /** Two or three short descriptions of page changes. */
+  signals: readonly string[];
+  /** What the combination suggests, and what to do. */
+  reading: string;
+}
+
+interface Props {
+  stacks: readonly Stack[];
+}
+
+const { stacks } = Astro.props;
+---
+
+<ul class="stacks" role="list">
+  {
+    stacks.map((s) => (
+      <li class="card">
+        <h3>{s.title}</h3>
+        <ul class="parts" role="list">
+          {s.signals.map((signal) => (
+            <li>{signal}</li>
+          ))}
+        </ul>
+        <p>{s.reading}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .stacks {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+  .stacks > li {
+    gap: 1rem;
+    padding: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .stacks > li + li {
+    margin-top: 0;
+  }
+  .stacks h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+  .stacks p {
+    margin: 0;
+  }
+  .parts {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--surface-2);
+  }
+  .parts li {
+    position: relative;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.5rem 2rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .parts li + li {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .parts li::before {
+    content: '+';
+    position: absolute;
+    left: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--accent-text);
+  }
+  @media (min-width: 64rem) {
+    .stacks {
+      --w: min(62rem, 100vw - 6rem);
+      width: var(--w);
+      margin-inline: calc((100% - var(--w)) / 2);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

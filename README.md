@@ -1,0 +1,186 @@
+# klozq-site
+
+The marketing site for **klozq**, a lead-intelligence API with a built-in CRM, made for AI agents. Claude connects over MCP; any other agent connects over MCP or REST. The product runs in the customer's own AWS account, so this site sells nothing directly: it explains the product and collects early access requests.
+
+The site is static (Astro): no server, no cookies, and only small first-party scripts (menus, copy buttons, the form). It deploys to Render as a static site from `render.yaml`.
+
+**Status: ready to deploy, not deployed yet.** All 32 pages are written (30 indexed pages, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself is in early access and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+
+- **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
+- **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
+
+## Stack
+
+- **Framework:** [Astro](https://astro.build) 4, static output (`build.format: 'directory'`, `trailingSlash: 'always'`)
+- **Styling:** Tailwind CSS 3 for layout utilities, plus design tokens and shared component classes in `src/styles/global.css`
+- **Language:** TypeScript, strict (`npm run check`)
+- **Fonts:** self-hosted with Fontsource, latin subset only: Space Grotesk 700 (headings) and JetBrains Mono 400 (code). Body text uses the system font stack. TTF copies in `src/fonts/` (OFL-1.1, licences alongside) are only for the share-card renderer.
+- **Share cards:** rendered at build time with `@resvg/resvg-wasm`
+- **Forms:** [Web3Forms](https://web3forms.com), posted from the browser (no backend)
+- **Hosting:** Render static site (`render.yaml`), Node 22
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/copy-code.ts` (copy buttons) and, on `/early-access/` only, `src/scripts/early-access.ts`. Everything works without them except sending the form.
+
+`npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
+
+## Local development
+
+Requires Node 22 (`.nvmrc`).
+
+```bash
+npm install              # once (Render runs npm ci)
+npm run dev              # http://localhost:4321, live reload
+npm run build            # static build into ./dist, then the postbuild checks
+npm run preview          # serve ./dist at http://localhost:4321
+npm run check            # astro check: types and templates, expect 0 errors
+STRICT=1 npm run build   # what Render runs: warnings become failures
+```
+
+Other scripts:
+
+```bash
+npm run icons            # regenerate the favicons and logo.png from src/lib/mark.mjs
+npm run indexnow         # after a deploy: tell IndexNow engines the sitemap changed
+```
+
+`npm run dev` does not run the postbuild checks. Run `npm run build` before you call a page done.
+
+## Repo layout
+
+```
+klozq-site/
+├── astro.config.mjs        # site URL, URL policy, sitemap, seo-manifest hook
+├── site.config.mjs         # SITE_URL and isStrictBuild(), shared by config, scripts and src
+├── render.yaml             # Render Blueprint: build, env vars, security and cache headers
+├── tailwind.config.mjs     # colors, fonts and widths (mirrors the CSS tokens)
+├── COMPONENTS.md           # component reference and the page workflow
+├── DEPLOY.md               # how to put the site online, for the owner
+├── public/                 # favicons, logo.png, js/gtm-loader.js, IndexNow key file
+├── scripts/
+│   ├── check-seo.mjs       # postbuild guard (see "SEO plumbing")
+│   ├── normalize-sitemap.mjs
+│   └── indexnow.mjs
+├── tools/
+│   ├── make-icons.mjs      # npm run icons
+│   └── screenshots/        # local screenshots, never committed
+└── src/
+    ├── components/         # shared building blocks, plus one folder per page group
+    ├── layouts/            # BaseLayout (every page), PostLayout (blog posts)
+    ├── data/
+    │   ├── site.ts         # SITE: name, tagline, trademark line. LEGAL: who runs the site
+    │   ├── status.ts       # what the product cannot do yet
+    │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
+    │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
+    │   ├── tools.ts        # the 35 MCP tools, 5 prompts, scopes and hints
+    │   ├── posts.ts        # blog post metadata
+    │   └── llms.ts         # narrative blocks for /llms.txt
+    ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), icons.ts, mark.mjs, text.ts, types.ts
+    ├── pages/              # one .astro per route, plus llms.txt, robots.txt, site.webmanifest and og/ endpoints
+    ├── scripts/            # the client scripts listed above
+    ├── fonts/              # TTFs for the share-card renderer
+    └── styles/global.css   # tokens, tones, base styles, component classes
+```
+
+## Environment variables
+
+Astro bakes `PUBLIC_*` values into the HTML at build time, so a change needs a rebuild and redeploy. Copy `.env.example` to `.env` for local values.
+
+| Variable | Used for | Default |
+|---|---|---|
+| `SITE_URL` | Public origin for canonicals, the sitemap, share-card URLs, `robots.txt` and `llms.txt`. Read from the process environment by `site.config.mjs` (not from `.env`). `render.yaml` sets it to `https://klozq.com`. To build for another address: `SITE_URL=https://example.com npm run build`. | `https://klozq.com` (on Render without `SITE_URL`: the onrender.com address) |
+| `PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for the early access form. Public by design: it ships in the page. Set in `render.yaml`. | Empty: the form renders disabled with a note that requests open soon |
+| `PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console ownership meta tag | Empty: no tag |
+| `PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster Tools ownership meta tag | Empty: no tag |
+| `PUBLIC_GTM_ID` | Google Tag Manager container id (`GTM-XXXXXXX`). Read "Analytics" first. | Empty: no third-party script at all |
+| `NODE_VERSION` | Node major version on Render | `22` (in `render.yaml`) |
+| `STRICT`, `CI`, `RENDER` | `STRICT=1`, `CI=true` or `RENDER=true` (Render sets it) make the build strict | Not strict locally |
+
+### Strict builds
+
+`isStrictBuild()` in `site.config.mjs` is true when `RENDER=true`, `CI=true` or `STRICT=1`. In a strict build:
+
+- `validateSEO()` (in `src/data/seo/index.ts`) throws instead of warning: missing entries, title and description lengths, duplicates, keyword rules.
+- `scripts/check-seo.mjs` treats its warnings as failures: en or em dashes in copy.
+
+A strict build passes today. If one fails on Render, the last good version of the site stays online and the build log names the page and the problem. Run `STRICT=1 npm run build` before you push to see it first.
+
+## The brand constant
+
+The product name lives in one place: `SITE.name` in `src/data/site.ts` (`SITE.slug` for machine identifiers such as the MCP server name and the `KLOZQ_API_KEY` example). Components, SEO entries, share cards, the web manifest, `llms.txt` and the logo wordmark all read it. The name appears literally only in `site.ts`, `render.yaml` (service name), `package.json`, the fallback URL in `site.config.mjs`, comments and documentation. Write `${SITE.name}` in new code and copy, never the literal.
+
+The mark (a white lightning bolt) is defined once in `src/lib/mark.mjs`. It stands alone on dark backgrounds, and sits on the violet tile in the favicon, app icon and `logo.png`, which can land on white. It is used by `Mark.astro`, the share cards and `tools/make-icons.mjs`. Change it there, then run `npm run icons`.
+
+## Keeping the status notes true
+
+The site describes the whole design of klozq and says which parts are not finished. When a tool or a kind of monitor ships in the product:
+
+1. Take it off `PENDING_TOOLS` or `PENDING_MONITORS` in `src/data/status.ts`. The "Still being finished" marks in the tool reference, the count above them, the monitor sentence and the status line in `/llms.txt` follow by themselves.
+2. Run `grep -rn "STATUS" src`. Every sentence that describes the state in its own words has a comment starting with `STATUS`. Change the ones that are out of date.
+3. Give the changed pages a new `updated` date in `src/data/seo/`.
+
+Check a claim against the product's code, not only its documents, before you put it on a page.
+
+## URL policy
+
+- Every page is a folder with an `index.html` (`build.format: 'directory'`) and is served and linked **with a trailing slash**: `/features/lead-sourcing/`. Static hosts, Render included, serve a folder's `index.html` for that URL, so this form needs no rewrites.
+- Internal links are root-relative and end with `/` (`/how-it-works/`), or with a fragment after the slash (`/tools/#capture_company`). Never link `.html` files or relative paths. `check-seo` fails the build otherwise.
+- Canonical URL = `SITE_URL` + route; the home page is `SITE_URL/`.
+- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/thanks/` carries `noindex`.
+- A new route needs three things in the same change: an entry in `src/data/nav.ts`, an SEO entry in the right `src/data/seo/<group>.ts`, and the `.astro` file. The build fails if they disagree.
+- Never rename a published URL without a redirect in `render.yaml` (`routes:`).
+
+## SEO plumbing
+
+Everything a crawler, an AI agent or a link-preview scraper reads is generated from `src/data/seo/` and `src/data/nav.ts`, then checked after every build.
+
+| Surface | Where it comes from | Notes |
+|---|---|---|
+| `<title>`, meta description, canonical, Open Graph and Twitter tags | `src/components/SEO.astro`, via `BaseLayout`, reading `getSEO(route)` | Entries are split by group (`seo/core.ts`, `security.ts`, `features.ts`, `integrations.ts` incl. `/tools/`, `use-cases.ts`, `blog.ts`, `company.ts`) and merged in `seo/index.ts`. Titles get the ` · klozq` suffix (from `SITE.name`) unless the title already names the product. Indexable pages allow large image previews (`max-image-preview:large`). No `twitter:site` while `SITE.twitter` is null. |
+| SEO rules | `validateSEO()` in `src/data/seo/index.ts`, run at build | Full title 50 to 60 characters, description 140 to 155, unique titles, descriptions and primary keywords, keyword inside the title, share-card headline at most 60 characters, nav and SEO map in step, no dashes, claim lint. Warns locally, throws in strict builds. |
+| Keyword map | `src/data/seo/KEYWORDS.md` | One primary keyword per indexable page. The page's `<h1>` must contain it too (checked after build). |
+| Share cards (`og:image`) | `src/lib/og.ts` + `src/pages/og/[slug].png.ts` | One 1200x630 PNG per route, rendered at build with the TTFs in `src/fonts/`. Eyebrow = `section`, headline = `og` from the SEO entry. Filenames carry a hash of the card, so new copy gives a new URL and link previews refresh on their own. |
+| Structured data (JSON-LD) | `src/lib/schema.ts` | Organization on every page (logo `public/logo.png`, no `sameAs` while `SITE.sameAs` is empty); WebSite on home; BreadcrumbList on every indexable page except home (from `BaseLayout`); SoftwareApplication on home; CollectionPage on the hubs; TechArticle on how it works, self-hosting, security, the tool reference and the integration guides; FAQPage from `<FAQ schema>`; BlogPosting from `PostLayout`. The author is always the Organization, and the image is the page's share card. Only true statements: no ratings, reviews, offers or prices. |
+| Breadcrumbs | `crumbsFor()` in `src/data/nav.ts`, rendered by `BaseLayout` | Visible trail plus BreadcrumbList on every page except home. |
+| `/sitemap.xml` | `@astrojs/sitemap` in `astro.config.mjs`, folded into one file by `scripts/normalize-sitemap.mjs` | `lastmod` from each entry's `updated` date (bump it only for real content changes). `noindex` routes are left out. |
+| `/llms.txt` | `src/pages/llms.txt.ts` from the SEO entries (`linkText`, `llms`), the nav groups and `src/data/llms.ts` | llmstxt.org shape. The build fails if a page has no SEO entry or an entry has no page. |
+| `/robots.txt` | `src/pages/robots.txt.ts` | Search, AI search and link-preview bots are named and allowed; SEO-tool and bulk scrapers that send no visitors are disallowed; everyone else may crawl, regional search engines included. The `Sitemap:` line follows `SITE_URL`. There is deliberately no `public/robots.txt`. |
+| `/site.webmanifest` and icons | `src/pages/site.webmanifest.ts` (from `SITE`), `tools/make-icons.mjs` | `favicon.svg`, `favicon.ico`, `favicon-48.png`, `apple-touch-icon.png`, `logo.png` in `public/`. |
+| Verification tags | `PUBLIC_GOOGLE_SITE_VERIFICATION`, `PUBLIC_BING_SITE_VERIFICATION` | Rendered only when set. |
+| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse or claims ratings or offers; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from; `llms.txt` and `robots.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and an open early access form while `LEGAL` is empty. |
+| IndexNow | `npm run indexnow` after a deploy (`scripts/indexnow.mjs`, key file in `public/`) | Tells Bing, Yandex, Naver, Seznam and Yep that the sitemap changed. Google reads the sitemap instead. |
+
+## Forms
+
+The early access form (`src/components/EarlyAccessForm.astro`, used on `/early-access/`) posts JSON from `src/scripts/early-access.ts` to `https://api.web3forms.com/submit`, then sends the visitor to `/thanks/`. Errors show inline in a live region. The access key reaches the page only through `import.meta.env.PUBLIC_WEB3FORMS_KEY` at build time; no source file contains it. Without a key the form renders disabled with a note, so local builds never send anything. Without JavaScript the submit button stays disabled and a note says why. A hidden honeypot field catches simple bots.
+
+The key in `render.yaml` sends requests to the owner's existing Web3Forms inbox. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To keep the form closed, set the value to `""`.
+
+**Before the form opens**, fill in `LEGAL` in `src/data/site.ts` (setting `email` also shows it in the footer, on `/security/`, in `llms.txt` and in the search data): the legal name, address and email address of whoever runs the site, the legal basis for handling requests, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
+
+`/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
+
+## Security headers
+
+`render.yaml` sets a strict Content-Security-Policy (only this origin, plus `https://api.web3forms.com` for the form), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
+
+Render reads `render.yaml` only for services created from it as a Blueprint. If the service is created by hand, copy the headers into the dashboard (Settings, Headers) as well.
+
+## Analytics
+
+None by default: no analytics, no third-party scripts, no cookies, so there is no cookie banner.
+
+There is one hook. When `PUBLIC_GTM_ID` is set at build time, `BaseLayout` renders `<meta name="gtm-id">` and loads `public/js/gtm-loader.js`, a small file that injects Google Tag Manager. It is a file rather than the usual inline snippet, so the CSP still needs no `'unsafe-inline'` for scripts. Before you set the variable:
+
+1. Widen the Content-Security-Policy in `render.yaml` for the tags you use. For GTM with Google Analytics 4 that is at least:
+   - `script-src 'self' https://www.googletagmanager.com`
+   - `img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com`
+   - `connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com`
+
+   GTM preview mode and other vendors need more hosts; follow Google's guide to using Tag Manager with a Content Security Policy. Avoid Custom HTML tags: they need `'unsafe-inline'`.
+2. Decide on consent. Analytics tags that set cookies may need a consent banner in some jurisdictions; this site has none because it sets no cookies today.
+3. Rebuild and redeploy. The built HTML stays free of third-party scripts (the loader adds GTM at runtime), so `check-seo` needs no change.
+
+## Accessibility and performance notes
+
+- Skip link, one `<h1>` per page, headings in order, visible focus rings, `prefers-reduced-motion` respected, menus usable by keyboard and without JavaScript (the small-screen "Menu" link falls back to the footer navigation).
+- Accessibility checks with axe (WCAG 2.2 AA and best practices) find nothing on any page, at 390 and 1440 pixels wide. Run them again after a change to colors or components.
+- A page waits for one shared stylesheet. Only two font files load on a typical page (Space Grotesk 700 and JetBrains Mono 400, preloaded). Hashed assets in `/_astro/` and share cards in `/og/` are cached for a year; pages use Render's default.

@@ -1,0 +1,415 @@
+// SEO, link and safety invariants over the built site. Runs as `postbuild`,
+// so a regression fails `npm run build` locally and on Render instead of
+// shipping quietly.
+//
+// Failures always fail the build. Warnings print, and fail only strict builds
+// (RENDER=true, CI=true or STRICT=1): en and em dashes in copy. Claims, word
+// counts and missing legal details are advisory and never fail.
+//
+// The expected <title>, description and primary keyword of every route come
+// from .astro/seo-manifest.json, which astro.config.mjs writes from the SEO
+// map at the end of `astro build`.
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { SITE_URL, isStrictBuild } from '../site.config.mjs';
+
+const root = process.cwd();
+const dist = path.join(root, 'dist');
+const strict = isStrictBuild();
+const OG = { width: 1200, height: 630 };
+const failures = [];
+const warnings = [];
+const advisories = [];
+const fail = (msg) => failures.push(msg);
+const warn = (msg) => (strict ? failures : warnings).push(msg);
+const advise = (msg) => advisories.push(msg);
+
+// Strings from the template this site was adapted from. They must never ship.
+// Stored encoded so this file does not contain them either.
+const BANNED = ['Z3RtZm9ybm9vYnM=', 'ZGVhbGFyZW5h', 'dHlsZXI='].map((b) => Buffer.from(b, 'base64').toString('utf8'));
+
+const exists = (p) => stat(p).then(() => true, () => false);
+
+async function walk(dir) {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walk(full)));
+    else out.push(full);
+  }
+  return out;
+}
+
+/** Site path to built file (build.format 'directory': /tools/ -> tools/index.html). */
+async function resolveInternal(href) {
+  const clean = decodeURI(href.replace(/[?#].*$/, ''));
+  if (clean === '' || clean === '/') return path.join(dist, 'index.html');
+  const rel = clean.replace(/^\//, '');
+  const candidates = clean.endsWith('/') ? [path.join(dist, rel, 'index.html')] : [path.join(dist, rel)];
+  for (const c of candidates) {
+    if ((await exists(c)) && (await stat(c)).isFile()) return c;
+  }
+  return null;
+}
+
+async function pngSize(file) {
+  const buf = await readFile(file);
+  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+const attr = (html, re) => html.match(re)?.[1] ?? null;
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', times: '×', copy: '©' };
+const decode = (s) =>
+  s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m);
+const stripTags = (html) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+/** Visible text: no scripts, styles or tags. */
+const visibleText = (html) =>
+  stripTags(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' '));
+const tagAttr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? null;
+
+if (!(await exists(dist))) {
+  console.error('check-seo: dist/ not found. Run `astro build` first.');
+  process.exit(1);
+}
+const manifestFile = path.join(root, '.astro', 'seo-manifest.json');
+const manifest = JSON.parse(await readFile(manifestFile, 'utf8').catch(() => 'null'));
+if (!manifest) {
+  console.error('check-seo: .astro/seo-manifest.json not found. It is written by astro.config.mjs during `astro build`.');
+  process.exit(1);
+}
+if (manifest.siteUrl !== SITE_URL) fail(`seo-manifest was built for ${manifest.siteUrl}, but SITE_URL is ${SITE_URL}: rebuild`);
+const routes = manifest.routes;
+const fileForRoute = (route) => (route === '/404' ? path.join(dist, '404.html') : path.join(dist, route.replace(/^\//, ''), 'index.html'));
+
+// --- sitemap ---------------------------------------------------------------
+// One /sitemap.xml: scripts/normalize-sitemap.mjs folds the integration's
+// sitemap-index.xml + sitemap-0.xml into it before this check runs.
+const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8').catch(() => null);
+if (!sitemap) fail('dist/sitemap.xml is missing');
+for (const f of await readdir(dist)) {
+  if (f.startsWith('sitemap-') && f.endsWith('.xml')) fail(`stale split sitemap file: dist/${f}`);
+}
+const locs = sitemap ? [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]) : [];
+if (locs.length === 0) fail('sitemap has no <loc> entries');
+if (new Set(locs).size !== locs.length) fail('sitemap repeats a <loc>');
+for (const loc of locs) {
+  if (!loc.startsWith(`${SITE_URL}/`)) fail(`sitemap loc is not on ${SITE_URL}: ${loc}`);
+  if (!loc.endsWith('/')) fail(`sitemap loc must end with "/": ${loc}`);
+  if (/\.html$/.test(loc)) fail(`sitemap loc has an .html suffix: ${loc}`);
+}
+for (const m of sitemap?.matchAll(/<lastmod>([^<]+)<\/lastmod>/g) ?? []) {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(m[1])) fail(`sitemap lastmod is not a date: ${m[1]}`);
+}
+const indexable = Object.entries(routes).filter(([, r]) => !r.noindex).map(([route]) => route);
+for (const route of indexable) {
+  if (!locs.includes(`${SITE_URL}${route}`)) fail(`${route}: indexable but missing from the sitemap`);
+}
+
+// --- every route in the SEO map has its page -------------------------------
+for (const route of Object.keys(routes)) {
+  if (!(await exists(fileForRoute(route)))) fail(`${route}: in the SEO map but ${path.relative(root, fileForRoute(route))} was not built`);
+}
+
+// --- per indexed page --------------------------------------------------------
+const ogImagesSeen = new Set();
+for (const loc of locs) {
+  const route = loc.slice(SITE_URL.length) || '/';
+  const expected = routes[route];
+  const file = await resolveInternal(route);
+  if (!file) {
+    fail(`${route}: in the sitemap but no built file exists`);
+    continue;
+  }
+  if (!expected) fail(`${route}: in the sitemap but not in the SEO map`);
+  const html = await readFile(file, 'utf8');
+  const titles = [...html.matchAll(/<title>([\s\S]*?)<\/title>/g)];
+  if (titles.length !== 1) fail(`${route}: expected 1 <title>, found ${titles.length}`);
+  const title = titles[0] ? decode(titles[0][1]) : '';
+  if (expected && title !== expected.title) fail(`${route}: <title> "${title}" differs from the SEO map "${expected.title}"`);
+  const h1s = [...html.matchAll(/<h1[\s>][\s\S]*?<\/h1>/g)];
+  if (h1s.length !== 1) fail(`${route}: expected 1 <h1>, found ${h1s.length}`);
+  const kw = expected?.primaryKeyword;
+  if (kw) {
+    if (!title.toLowerCase().includes(kw.toLowerCase())) fail(`${route}: <title> does not contain the primary keyword "${kw}"`);
+    const h1 = h1s[0] ? stripTags(h1s[0][0]).toLowerCase() : '';
+    if (!h1.includes(kw.toLowerCase())) fail(`${route}: <h1> "${h1}" does not contain the primary keyword "${kw}"`);
+  }
+  const description = attr(html, /<meta name="description" content="([^"]*)"/);
+  if (!description) fail(`${route}: no meta description`);
+  else if (expected && decode(description) !== expected.description) fail(`${route}: meta description differs from the SEO map`);
+  const canonical = attr(html, /<link rel="canonical" href="([^"]+)"/);
+  if (canonical !== loc) fail(`${route}: canonical "${canonical}" != sitemap loc "${loc}"`);
+  const ogUrl = attr(html, /<meta property="og:url" content="([^"]+)"/);
+  if (ogUrl !== loc) fail(`${route}: og:url "${ogUrl}" != canonical "${loc}"`);
+  if (/<meta name="robots" content="[^"]*noindex/.test(html)) fail(`${route}: in the sitemap but carries noindex`);
+  const ogImage = attr(html, /<meta property="og:image" content="([^"]+)"/);
+  if (!ogImage) fail(`${route}: no og:image`);
+  else if (!ogImage.startsWith(`${SITE_URL}/og/`)) fail(`${route}: og:image is not a generated card: ${ogImage}`);
+  else {
+    const imgFile = await resolveInternal(ogImage.slice(SITE_URL.length));
+    if (!imgFile) fail(`${route}: og:image ${ogImage} does not exist in dist/`);
+    else {
+      const size = await pngSize(imgFile);
+      if (!size || size.width !== OG.width || size.height !== OG.height) {
+        fail(`${route}: og:image is ${size ? `${size.width}x${size.height}` : 'not a PNG'}, want ${OG.width}x${OG.height}`);
+      }
+      ogImagesSeen.add(ogImage);
+    }
+  }
+  const w = attr(html, /<meta property="og:image:width" content="(\d+)"/);
+  const h = attr(html, /<meta property="og:image:height" content="(\d+)"/);
+  if (w !== String(OG.width) || h !== String(OG.height)) fail(`${route}: og:image:width/height declare ${w}x${h}`);
+  if (!attr(html, /<meta property="og:image:alt" content="([^"]+)"/)) fail(`${route}: no og:image:alt`);
+  if (!/<meta name="twitter:card" content="summary_large_image"/.test(html)) fail(`${route}: no twitter:card`);
+  const types = [];
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      const ld = JSON.parse(m[1]);
+      if (!ld['@type']) fail(`${route}: a JSON-LD block has no @type`);
+      else types.push(ld['@type']);
+      if (/"(aggregateRating|offers|review)"/.test(m[1])) fail(`${route}: JSON-LD claims ratings, offers or reviews`);
+    } catch (e) {
+      fail(`${route}: JSON-LD does not parse (${e.message})`);
+    }
+  }
+  if (!types.includes('Organization')) fail(`${route}: no Organization JSON-LD`);
+  if (route === '/' && !types.includes('WebSite')) fail('/: no WebSite JSON-LD');
+  if (route !== '/' && !types.includes('BreadcrumbList')) fail(`${route}: no BreadcrumbList JSON-LD`);
+  if (route !== '/' && !/<nav aria-label="Breadcrumb"/.test(html)) fail(`${route}: no visible breadcrumbs`);
+
+  // Length guidance (advisory).
+  if (expected) {
+    const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+    const words = visibleText(main.replace(/<nav[\s\S]*?<\/nav>/g, ' ')).split(' ').filter((t) => /[a-z0-9]/i.test(t)).length;
+    const min = { home: 400, hub: 300, post: 1200, page: 400 }[expected.kind] ?? 400;
+    if (words < min) advise(`${route}: about ${words} words in <main> (aim for ${min}+ on a ${expected.kind})`);
+  }
+}
+if (ogImagesSeen.size < locs.length) fail(`only ${ogImagesSeen.size} distinct share cards for ${locs.length} pages`);
+
+// --- noindex pages -------------------------------------------------------------
+for (const [route, r] of Object.entries(routes)) {
+  if (!r.noindex) continue;
+  const html = await readFile(fileForRoute(route), 'utf8').catch(() => null);
+  if (html === null) continue; // reported above
+  if (!/<meta name="robots" content="noindex/.test(html)) fail(`${route}: missing robots noindex`);
+  if (locs.includes(`${SITE_URL}${route}`)) fail(`${route}: noindex page is in the sitemap`);
+  const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '');
+  if (title !== r.title) fail(`${route}: <title> "${title}" differs from the SEO map "${r.title}"`);
+}
+const notFound = await readFile(path.join(dist, '404.html'), 'utf8').catch(() => null);
+if (notFound === null) fail('dist/404.html is missing');
+else {
+  if (/rel="canonical"/.test(notFound)) fail('404.html: must not carry a canonical (it answers at any URL)');
+  if (/property="og:url"/.test(notFound)) fail('404.html: must not carry og:url');
+}
+
+// --- every HTML file: structure, links, scripts, origins, copy ---------------
+const allFiles = await walk(dist);
+const htmlFiles = allFiles.filter((f) => f.endsWith('.html'));
+const htmlCache = new Map();
+const readHtml = async (f) => {
+  if (!htmlCache.has(f)) htmlCache.set(f, await readFile(f, 'utf8'));
+  return htmlCache.get(f);
+};
+const fragmentChecks = [];
+const foreign = (url) => /^(https?:)?\/\//i.test(url) && !url.startsWith(`${SITE_URL}/`) && url !== SITE_URL;
+
+/** Fonts and images named in CSS (a file or an inlined <style>) come from this origin and exist. */
+async function checkCss(rel, css) {
+  for (const m of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+    const url = m[1];
+    if (url.startsWith('data:')) continue;
+    if (foreign(url)) fail(`${rel}: url() from another origin: ${url}`);
+    else if (url.startsWith('/') && !(await resolveInternal(url))) fail(`${rel}: url(${url}) has no built target`);
+  }
+  if (/@import\s+(url\()?\s*["']?(https?:)?\/\//i.test(css)) fail(`${rel}: @import from another origin`);
+}
+
+for (const file of htmlFiles) {
+  const rel = path.relative(dist, file).split(path.sep).join('/');
+  const html = await readHtml(file);
+
+  if (!/<html lang="en"/.test(html)) fail(`${rel}: <html> must carry lang="en"`);
+
+  // Heading order: one level at a time going down, starting at h1.
+  let prev = 0;
+  for (const m of html.matchAll(/<h([1-6])[\s>]/g)) {
+    const level = Number(m[1]);
+    if (prev === 0 && level !== 1) fail(`${rel}: the first heading is h${level}, not h1`);
+    else if (prev > 0 && level > prev + 1) fail(`${rel}: heading jumps from h${prev} to h${level}`);
+    prev = level;
+  }
+
+  // Scripts: nothing inline but JSON-LD, nothing from another origin.
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = m[1];
+    const src = tagAttr(`<x${attrs}>`, 'src');
+    const type = tagAttr(`<x${attrs}>`, 'type');
+    if (src) {
+      if (foreign(src)) fail(`${rel}: script from another origin: ${src}`);
+      if (m[2].trim()) fail(`${rel}: script with src also has inline code`);
+    } else if (type !== 'application/ld+json') {
+      fail(`${rel}: inline executable <script${attrs}> (CSP allows only external scripts and JSON-LD)`);
+    }
+  }
+  for (const m of html.matchAll(/<[a-z][^>]*\s(on[a-z]+)=/gi)) fail(`${rel}: inline event handler ${m[1]}=`);
+
+  // Resources: stylesheets, preloads, icons and images come from this origin.
+  for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) await checkCss(`${rel} <style>`, m[1]);
+  for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = m[0];
+    const relAttr = (tagAttr(tag, 'rel') ?? '').toLowerCase();
+    const href = tagAttr(tag, 'href');
+    if (!href) continue;
+    if (/(stylesheet|preload|modulepreload|icon|apple-touch-icon|manifest)/.test(relAttr) && foreign(href)) {
+      fail(`${rel}: <link rel="${relAttr}"> from another origin: ${href}`);
+    }
+    if (relAttr === 'canonical') continue;
+    if (href.startsWith('/') && !(await resolveInternal(href))) fail(`${rel}: <link href="${href}"> has no built target`);
+  }
+  for (const m of html.matchAll(/<(img|source|video|audio|iframe|embed)\b[^>]*>/gi)) {
+    const tag = m[0];
+    for (const name of ['src', 'srcset', 'poster']) {
+      const v = tagAttr(tag, name);
+      if (!v) continue;
+      for (const url of v.split(',').map((s) => s.trim().split(/\s+/)[0])) {
+        if (foreign(url)) fail(`${rel}: <${m[1]}> loads from another origin: ${url}`);
+        else if (url.startsWith('/') && !(await resolveInternal(url))) fail(`${rel}: <${m[1]} ${name}="${url}"> has no built target`);
+      }
+    }
+    if (m[1].toLowerCase() === 'img') {
+      if (tagAttr(tag, 'alt') === null) fail(`${rel}: <img> without alt`);
+      if (!tagAttr(tag, 'width') || !tagAttr(tag, 'height')) fail(`${rel}: <img> without width and height`);
+    }
+  }
+
+  // Links: internal targets exist, page links end with "/", fragments resolve.
+  for (const m of html.matchAll(/<a\b[^>]*\shref="([^"]*)"/gi)) {
+    const href = m[1];
+    if (/^javascript:/i.test(href)) fail(`${rel}: javascript: link`);
+    if (/^(https?:|mailto:|tel:|data:)/i.test(href)) {
+      if (href.startsWith(`${SITE_URL}/`)) advise(`${rel}: absolute link to this site (${href}); use a root-relative path`);
+      continue;
+    }
+    if (href.startsWith('#')) {
+      if (href.length > 1) fragmentChecks.push({ rel, file, id: href.slice(1) });
+      continue;
+    }
+    if (!href.startsWith('/')) {
+      fail(`${rel}: relative link "${href}"; use a root-relative path`);
+      continue;
+    }
+    const pathPart = href.replace(/[?#].*$/, '');
+    if (pathPart.endsWith('.html')) fail(`${rel}: link to a built filename ${href}; link the route with a trailing slash`);
+    const lastSeg = pathPart.split('/').pop();
+    if (!pathPart.endsWith('/') && !/\.[a-z0-9]+$/i.test(lastSeg)) fail(`${rel}: page link ${href} must end with "/"`);
+    const target = await resolveInternal(pathPart);
+    if (!target) {
+      fail(`${rel}: internal link ${href} has no built target`);
+      continue;
+    }
+    const hash = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
+    if (hash) fragmentChecks.push({ rel, file: target, id: decodeURIComponent(hash), href });
+  }
+
+  // Copy lint on visible text and text-bearing attributes.
+  const text = [
+    visibleText(html.match(/<body[\s\S]*<\/body>/)?.[0] ?? ''),
+    ...[...html.matchAll(/\s(?:alt|title|aria-label|placeholder)="([^"]*)"/g)].map((m) => decode(m[1])),
+    decode(attr(html, /<meta name="description" content="([^"]*)"/) ?? ''),
+  ].join(' ');
+  if (/[\u2013\u2014]/.test(text)) {
+    const at = text.search(/[\u2013\u2014]/);
+    warn(`${rel}: en or em dash in copy ("...${text.slice(Math.max(0, at - 30), at + 30)}..."); use a comma, colon, period or " · "`);
+  }
+  for (const re of [/\bfree\b/i, /trusted by/i, /\b(SOC ?2|ISO ?27001|HIPAA)\b/, /GDPR[- ]compliant/i, /\b\d+(\.\d+)?% uptime\b/i]) {
+    const hit = text.match(re);
+    if (hit) advise(`${rel}: check the claim "${hit[0]}" (the site only states what the product docs back)`);
+  }
+}
+
+for (const { rel, file, id, href } of fragmentChecks) {
+  const target = await readHtml(file);
+  const found = new RegExp(`\\sid="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(target);
+  if (!found) fail(`${rel}: ${href ?? `#${id}`} has no element with id="${id}"`);
+}
+
+// --- CSS files -----------------------------------------------------------------
+for (const file of allFiles.filter((f) => f.endsWith('.css'))) {
+  await checkCss(path.relative(dist, file).split(path.sep).join('/'), await readFile(file, 'utf8'));
+}
+
+// --- a live form needs a privacy policy that names its owner ---------------------
+const formPage = await readFile(path.join(dist, 'early-access', 'index.html'), 'utf8').catch(() => '');
+if (/\sdata-key="[^"]+"/.test(formPage) && !manifest.legal) {
+  advise('early-access/: the form is live, but /privacy/ does not say who collects the data. Fill in LEGAL in src/data/site.ts');
+}
+
+// --- template leftovers --------------------------------------------------------
+const TEXT_EXT = /\.(html|xml|txt|js|mjs|css|json|webmanifest|svg|map)$/i;
+for (const file of allFiles.filter((f) => TEXT_EXT.test(f))) {
+  const content = (await readFile(file, 'utf8')).toLowerCase();
+  for (const word of BANNED) {
+    if (content.includes(word)) fail(`${path.relative(dist, file)}: contains a string from the original template ("${word.slice(0, 2)}...")`);
+  }
+}
+
+// --- llms.txt --------------------------------------------------------------------
+const llms = await readFile(path.join(dist, 'llms.txt'), 'utf8').catch(() => null);
+if (llms === null) fail('dist/llms.txt is missing');
+else {
+  if (!llms.startsWith(`# ${manifest.siteName}\n`)) fail(`llms.txt: must start with "# ${manifest.siteName}"`);
+  if (!/^> .+/m.test(llms)) fail('llms.txt: no blockquote summary');
+  for (const loc of locs) if (!llms.includes(`](${loc})`)) fail(`llms.txt: does not list ${loc}`);
+  for (const [route, r] of Object.entries(routes)) {
+    if (r.noindex && route !== '/404' && llms.includes(`](${SITE_URL}${route})`)) fail(`llms.txt: lists noindex page ${route}`);
+  }
+  const lines = llms.split('\n');
+  const firstH2 = lines.findIndex((l) => /^## /.test(l));
+  if (firstH2 === -1) fail('llms.txt: no "## " section');
+  else {
+    for (const line of lines.slice(firstH2)) {
+      if (line.trim() === '' || /^## /.test(line)) continue;
+      if (!/^- \[[^\]]+\]\([^)]+\)/.test(line)) fail(`llms.txt: non-link line under an H2: "${line.slice(0, 60)}"`);
+    }
+    const h2s = lines.filter((l) => /^## /.test(l));
+    if (h2s[h2s.length - 1] !== '## Optional') fail('llms.txt: "## Optional" must be the last section');
+  }
+  for (const m of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
+    const url = m[1];
+    if (url.startsWith(`${SITE_URL}/`)) {
+      const p = url.slice(SITE_URL.length);
+      if (!(await resolveInternal(p))) fail(`llms.txt: links to ${url}, which was not built`);
+    }
+  }
+}
+
+// --- robots.txt --------------------------------------------------------------------
+const robots = await readFile(path.join(dist, 'robots.txt'), 'utf8').catch(() => null);
+if (robots === null) fail('dist/robots.txt is missing');
+else {
+  if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail('robots.txt: missing the Sitemap line');
+  const star = robots.split(/User-agent:\s*\*\s*/i)[1] ?? '';
+  if (/Disallow:\s*\/\s*$/m.test(star)) fail('robots.txt: the "*" group disallows /');
+  for (const bot of ['Googlebot', 'Bingbot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'facebookexternalhit', 'LinkedInBot']) {
+    if (!robots.includes(`User-agent: ${bot}`)) fail(`robots.txt: ${bot} is not named`);
+  }
+}
+if (await exists(path.join(root, 'public', 'robots.txt'))) fail('public/robots.txt exists; robots.txt is generated by src/pages/robots.txt.ts');
+
+// --- report --------------------------------------------------------------------------
+const list = (items) => items.map((m) => `  - ${m}`).join('\n');
+if (advisories.length) console.log(`\ncheck-seo: ${advisories.length} note(s), advisory only\n${list(advisories)}`);
+if (warnings.length) console.warn(`\ncheck-seo: ${warnings.length} warning(s) (these FAIL strict builds: RENDER=true, CI=true or STRICT=1)\n${list(warnings)}`);
+if (failures.length) {
+  console.error(`\ncheck-seo: ${failures.length} problem(s)${strict ? ' (strict build)' : ''}\n${list(failures)}\n`);
+  process.exit(1);
+}
+console.log(
+  `\ncheck-seo: ${locs.length} indexed pages, ${htmlFiles.length} html files, ${ogImagesSeen.size} share cards. OK${warnings.length ? ` with ${warnings.length} warning(s)` : ''}`,
+);

@@ -1,0 +1,342 @@
+---
+// GTM engineering. Primary keyword: "GTM engineering" (src/data/seo/use-cases.ts).
+// Requests, responses and the event below are shaped like real output of the
+// product code; the CDK rule synthesizes as shown. Re-check them there before
+// changing a field name.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import FactList from '~/components/usecases/FactList.astro';
+import SpecTable from '~/components/usecases/SpecTable.astro';
+import { getSEO } from '~/data/seo';
+import { ENV_PREFIX, SITE } from '~/data/site';
+import { techArticle } from '~/lib/schema';
+import type { FeatureItem } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/use-cases/gtm-engineering/';
+const seo = getSEO(route);
+const h1 = 'GTM engineering on infrastructure you own';
+
+const request = `curl -s "$API_URL/v1/tools/upsert_accounts" \\
+  -H "Authorization: Bearer $${ENV_PREFIX}_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: import-0042" \\
+  -d '{"items":[
+    {"name":"Example Corp","domain":"example.com",
+     "description":"Routing software for carriers"},
+    {"name":"Example Org","domain":"example.org"},
+    {"name":"No Domain Ltd"}
+  ]}'`;
+
+const response = `{ "result": { "results": [
+  { "index": 0, "status": "updated",
+    "id": "acct_01MADBV7D6E1Y543BF27FRH0A7",
+    "changedFields": ["description"] },
+  { "index": 1, "status": "unchanged",
+    "id": "acct_01MADBV7E9YGTAP8RKWQTPGSSP" },
+  { "index": 2, "status": "needs_key",
+    "error": { "code": "NEEDS_KEY" } }
+] } }`;
+
+const waysIn: FeatureItem[] = [
+  {
+    icon: 'plug',
+    title: 'MCP',
+    body: '`POST /mcp` over Streamable HTTP. Claude and any other MCP client see the tools their key allows, plus prompts for whole workflows.',
+  },
+  {
+    icon: 'terminal',
+    title: 'REST tools',
+    body: '`GET /v1/tools` lists the tools a key may call, each with its JSON Schema. `POST /v1/tools/{name}` runs one, with the arguments as the body.',
+  },
+  {
+    icon: 'braces',
+    title: 'OpenAPI',
+    body: '`/v1/openapi-tools.json` has one operation per tool, ready to import as functions. `/v1/openapi.json` covers the full REST API.',
+  },
+];
+
+const outcomes = [
+  ['`created`, `updated`', 'Written. `changedFields` names what an update touched.', 'Keep the `id` and go on.'],
+  ['`unchanged`', 'Matched, with nothing to add.', 'Nothing. Running it again is safe.'],
+  ['`needs_key`', 'Nothing to match on, such as a company without a domain.', 'Send it back to the agent for a better identifier.'],
+  ['`conflict`', 'The keys in the item belong to different records.', 'Queue it for a person.'],
+  ['`archived`', 'Matched a record someone archived. Nothing written.', 'Leave it, or restore it on purpose.'],
+  ['`exists_as_contact`, `exists_as_lead`', 'The person is already stored as the other type. Nothing written.', 'Use the `id` that comes back.'],
+  ['`suppressed`', 'The person or domain is on the suppression list. Nothing written.', 'Drop it. Never retry.'],
+  ['`error`', 'This item failed validation. `details` says where.', 'Fix the field and resend that item.'],
+];
+
+const keys = [
+  ['Research agent', '`read` `web`', 'Look up, fetch and analyze companies', 'Change a CRM record'],
+  ['Sourcing agent', '`read` `write` `web`', 'Capture, enrich, list and monitor', 'Delete records or manage keys'],
+  ['Reporting job', '`read`', 'Run reports and read dossiers', 'Write, or fetch the web'],
+  ['Cleanup script', '`read` `delete`', 'Remove the records you name', 'Create or update anything'],
+];
+
+const event = `{
+  "detail-type": "Signal Detected",
+  "detail": {
+    "tenantId": "acme",
+    "entityType": "signal",
+    "entityId": "sig_01MADBWYV5J0D94C1PWF5MYQG9",
+    "event": "created",
+    "eventId": "eccfe7ed-bf1f-4300-ab60-ab3fa40cdd95.1",
+    "occurredAt": "2026-12-21T22:35:04.421Z",
+    "actor": "apiKey:key_01MADBTDVJRPCH8K9HS265WCPR",
+    "changedFields": ["detectedAt", "status", "strength",
+      "tags", "target", "title", "type", "url"],
+    "facts": { "type": "pricing_change", "strength": 4 }
+  }
+}`;
+
+const rule = `const bus = events.EventBus.fromEventBusName(
+  this, 'Bus', busName, // the EventBusName output
+);
+
+new events.Rule(this, 'StrongPricingSignals', {
+  eventBus: bus,
+  eventPattern: {
+    detailType: ['Signal Detected'],
+    detail: {
+      tenantId: ['acme'],
+      facts: {
+        type: ['pricing_change'],
+        strength: events.Match.greaterThanOrEqual(4),
+      },
+    },
+  },
+  targets: [new targets.SqsQueue(queue)],
+});`;
+
+const eventFacts: FeatureItem[] = [
+  {
+    icon: 'eye-off',
+    title: 'Thin on purpose',
+    body: 'Ids, types, changed field names and a few facts. No names, emails or page text. Call the API when you need the record.',
+  },
+  {
+    icon: 'events',
+    title: 'At least once, in any order',
+    body: 'Dedupe on `eventId`. It stays the same when an event is delivered again.',
+  },
+  {
+    icon: 'history',
+    title: 'History without a consumer',
+    body: '`GET /v1/changes` reads the change log: 400 days of it, up to 31 days per request.',
+  },
+];
+
+const monitors = `const monitors = [
+  {
+    kind: 'page',
+    config: { url: 'https://example.com/pricing' },
+    purpose: 'pricing',
+    frequency: 'daily',
+  },
+  {
+    kind: 'page',
+    config: { url: 'https://example.org/team' },
+    purpose: 'leadership',
+    frequency: 'weekly',
+  },
+];
+
+for (const monitor of monitors) {
+  const res = await fetch(\`\${API_URL}/v1/tools/save_monitor\`, {
+    method: 'POST',
+    headers: {
+      authorization: \`Bearer \${process.env.${ENV_PREFIX}_API_KEY}\`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(monitor),
+  });
+  const { result } = await res.json();
+  console.log(result.status, monitor.config.url);
+}`;
+
+const stages = `# the whole API on your machine, no AWS account needed
+npm run dev
+
+# one stack per stage
+npm run deploy -- -c stage=dev
+npm run deploy -- -c stage=prod
+
+# read the diff before you change either
+npx cdk diff -c stage=prod`;
+---
+
+<BaseLayout
+  jsonLd={techArticle({
+    route,
+    headline: h1,
+    description: seo.description,
+    dateModified: seo.updated!,
+    proficiencyLevel: 'Expert',
+  })}
+>
+  <PageHero
+    eyebrow="Agent workflows"
+    title={h1}
+    lead={`GTM engineering with agents has one hard part: trusting them with the CRM. ${N} gives them typed tools, scoped keys and writes that report what they did, then puts record changes on an event bus in your AWS account.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
+    <div slot="aside" class="grid gap-4">
+      <CodeBlock code={request} title="Request" />
+      <CodeBlock code={response} lang="json" title="Response, shortened" copy={false} />
+    </div>
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="Interfaces"
+    title="One set of tools, three ways in"
+    lead="All three run the same operations, so validation, scopes and results match whichever one your stack speaks."
+  >
+    <FeatureList items={waysIn} cols={3} />
+    <p class="mt-10">
+      <a href="/tools/" class="link-arrow">Browse all tools with their scopes <Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="Safe automation"
+    title="Every write says what happened to each item"
+    lead="Tool upserts take up to 25 items, fill what is empty and leave existing values alone. Each item gets its own status, so one bad row does not sink the batch."
+  >
+    <SpecTable
+      caption="Upsert statuses, what they mean and what to do with them"
+      columns={['Status', 'What it means', 'What your code does']}
+      rows={outcomes}
+      widths={['24%', '43%', '33%']}
+    />
+    <div class="mt-10 grid gap-8 md:grid-cols-2 lg:gap-14">
+      <div class="grid content-start gap-2">
+        <h3 class="h3">Retries that do not repeat</h3>
+        <p class="copy">
+          Send an <code>Idempotency-Key</code> with a tool call over REST. The same key and body replays the first answer for
+          24 hours. Over MCP, natural keys do the job: a domain, an email, a monitor's config, a signal's <code>dedupeKey</code>.
+        </p>
+      </div>
+      <div class="grid content-start gap-2">
+        <h3 class="h3">Corrections that do not collide</h3>
+        <p class="copy">
+          To change a value that is already there, call <code>update_record</code> with the <code>ifVersion</code> you read. If
+          someone got there first, it fails with <code>PRECONDITION_FAILED</code> instead of overwriting.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Access"
+    title="One key per agent, with only the scopes it needs"
+    lead="An agent does not even see the tools outside its key's scopes. A shorter list also gives the model fewer ways to be creative."
+  >
+    <SpecTable
+      caption="Example keys and their scopes"
+      columns={['Key', 'Scopes', 'It can', 'It cannot']}
+      rows={keys}
+      widths={['20%', '24%', '30%', '26%']}
+    />
+    <p class="copy mt-6 max-w-3xl">
+      Records keep <code>createdBy</code> and <code>updatedBy</code> with the id of the key that wrote them, so you can trace an
+      odd write. A revoked key stops working within about 30 seconds. Rate limits count per tenant, and you set them when you
+      deploy.
+    </p>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="Events"
+    title="React to changes instead of polling for them"
+    lead="Record changes land on an EventBridge bus in your account. Add your own rule and send them to a Lambda, a queue or a workflow you already run."
+  >
+    <div class="grid gap-5 lg:grid-cols-2">
+      <CodeBlock code={event} lang="json" title="What arrives" />
+      <CodeBlock code={rule} lang="ts" title="Your rule, in your own CDK stack" />
+    </div>
+    <FeatureList items={eventFacts} cols={3} class="mt-12" />
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+      <div class="grid content-start gap-6">
+        <div class="section-head mb-0">
+          <p class="eyebrow">Monitors</p>
+          <h2 id="monitors-title" class="h2">Monitors you apply like infrastructure</h2>
+          <p class="copy">
+            <code>save_monitor</code> matches on kind, config and target. Run the script once and it prints <code>created</code>.
+            Run it again: <code>unchanged</code>. Edit a frequency: <code>updated</code>. So the list of pages you watch can live
+            in version control.
+          </p>
+        </div>
+        <FactList
+          items={[
+            { text: 'Due monitors are picked up every 10 minutes, with no agent running. At most five run at once.' },
+            { text: 'The first run records a baseline. Changes become signals from the second run on.' },
+            { text: 'Five failed runs in a row stop a monitor and leave a `monitor_error` signal.' },
+            { text: 'A tenant can hold 500 monitors by default. The cap is a deploy setting.' },
+          ]}
+        />
+      </div>
+      <CodeBlock code={monitors} lang="ts" title="monitors.ts" />
+    </div>
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="section-head mb-0 content-start">
+        <p class="eyebrow">Environments</p>
+        <h2 id="stages-title" class="h2">Separate stacks for dev and prod</h2>
+        <p class="copy">
+          A stage is a CDK stack of its own, with its own table, bucket, queues, event bus and keys. A stage whose name starts
+          with <code>prod</code> gets deletion protection, and its data survives a deleted stack. Moving an agent from one to the
+          other takes a new URL and a new key. The tools and prompts stay the same.
+        </p>
+      </div>
+      <CodeBlock code={stages} class="self-start" />
+    </div>
+    {/* STATUS: the last sentence. */}
+    <Callout title="Limits to plan around" class="mt-12">
+      <p>
+        There is no bulk export endpoint and no full-text search. A report that would read more than 20,000 items is refused, not
+        truncated. MCP clients that only speak OAuth cannot connect yet: keys travel in a header, and OAuth is planned. {N} is in
+        early access, and some tools are still being finished.
+      </p>
+    </Callout>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/self-hosting/', '/features/signal-monitoring/']} />
+  </Section>
+
+  <CTABand
+    title="Put your agents on infrastructure you own"
+    lead={`${N} is in early access. Tell us which agents you run and what they should be allowed to touch.`}
+    secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }}
+  />
+</BaseLayout>
+
+<style>
+  .copy {
+    line-height: 1.7;
+  }
+  .copy code {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+</style>

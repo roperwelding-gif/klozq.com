@@ -1,0 +1,51 @@
+---
+// A bordered surface with an optional icon, eyebrow, heading and body. With
+// `href` the heading becomes the link and the whole card is clickable (the
+// link text stays the descriptive heading). Avoid other links inside a linked
+// card: the stretched link covers them.
+import Icon from './Icon.astro';
+import type { IconName } from '~/lib/icons';
+
+interface Props {
+  title: string;
+  href?: string;
+  icon?: IconName;
+  eyebrow?: string;
+  headingLevel?: 2 | 3 | 4;
+  /** Visual call to action at the bottom of a linked card, e.g. "Read the guide". */
+  cta?: string;
+  as?: 'div' | 'li' | 'article';
+  class?: string;
+}
+
+const { title, href, icon, eyebrow, headingLevel = 3, cta, as = 'div', class: className } = Astro.props;
+const Tag = as;
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<Tag class:list={['card', href && 'is-link', className]}>
+  {
+    icon && (
+      <span class="icon-tile">
+        <Icon name={icon} size={22} />
+      </span>
+    )
+  }
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Heading class="card-title h3">{href ? <a href={href}>{title}</a> : title}</Heading>
+  {
+    Astro.slots.has('default') && (
+      <div class="grid gap-3 text-[0.9375rem] leading-relaxed text-body">
+        <slot />
+      </div>
+    )
+  }
+  {
+    href && cta && (
+      <span class="card-cta" aria-hidden="true">
+        {cta}
+        <Icon name="arrow-right" size={16} />
+      </span>
+    )
+  }
+</Tag>

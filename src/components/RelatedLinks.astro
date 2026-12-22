@@ -1,0 +1,43 @@
+---
+// "Related" cards for 2 to 4 other pages, built from src/data/nav.ts (label,
+// blurb, icon), so link text is always the page's own name. Every page links
+// to its hub and 2 to 4 related pages; this is the usual way to do it.
+import Icon from './Icon.astro';
+import { navItem } from '~/data/nav';
+
+interface Props {
+  paths: string[];
+  title?: string;
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { paths, title = 'Related', headingLevel = 2, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const items = paths.map(navItem);
+const ItemHeading = headingLevel === 2 ? 'h3' : 'h4';
+---
+
+<div class:list={['grid gap-5', className]}>
+  <Heading class="h3">{title}</Heading>
+  <ul
+    class:list={['m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2', items.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4']}
+    role="list"
+  >
+    {
+      items.map((item) => (
+        <li class="card is-link gap-2 p-5">
+          {item.icon && (
+            <span class="text-accent">
+              <Icon name={item.icon} size={20} />
+            </span>
+          )}
+          <ItemHeading class="card-title text-[1rem] leading-snug">
+            <a href={item.path}>{item.menuLabel ?? item.label}</a>
+          </ItemHeading>
+          {item.blurb && <p class="text-[0.875rem] leading-relaxed text-muted">{item.blurb}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</div>

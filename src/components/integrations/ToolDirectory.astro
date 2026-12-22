@@ -1,0 +1,85 @@
+---
+// Jump list for /tools/: every tool group with its size, then the prompts.
+// Used in the hero, where it doubles as the page's table of contents.
+import Icon from '../Icon.astro';
+import { PROMPTS, TOOL_GROUPS, toolsInGroup } from '~/data/tools';
+
+const rows = [
+  ...TOOL_GROUPS.map((g) => ({ href: `#${g.id}`, name: g.name, note: g.blurb, count: toolsInGroup(g.name).length })),
+  { href: '#prompts', name: 'Prompts', note: 'Whole workflows, written out for the agent.', count: PROMPTS.length },
+];
+---
+
+<nav class="dir" aria-label="Tool groups">
+  <ul class="dir-list" role="list">
+    {
+      rows.map((r) => (
+        <li>
+          <a href={r.href} class="dir-row">
+            <span class="dir-text">
+              <span class="dir-name">{r.name}</span>
+              <span class="dir-note">{r.note}</span>
+            </span>
+            <span class="dir-count">
+              {r.count}
+              <Icon name="chevron-right" size={14} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .dir {
+    overflow: hidden;
+    border: 1px solid #26304f;
+    border-radius: 0.875rem;
+    background: #0e1428;
+    box-shadow: var(--shadow-pop);
+  }
+  .dir-list {
+    margin: 0;
+    padding: 0.375rem;
+    list-style: none;
+  }
+  .dir-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5625rem 0.875rem;
+    border-radius: 0.5625rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+  .dir-row:hover {
+    background: rgb(124 108 255 / 0.12);
+  }
+  .dir-text {
+    display: grid;
+    gap: 0.0625rem;
+    min-width: 0;
+  }
+  .dir-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--ink-100);
+  }
+  .dir-note {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--ink-400);
+  }
+  .dir-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--violet-300);
+  }
+</style>

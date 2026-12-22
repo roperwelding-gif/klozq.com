@@ -1,0 +1,49 @@
+---
+// Where the early access form lands after a successful send. noindex.
+//
+// "Sent" is all the site knows: Web3Forms accepted the request and emails it
+// on. Do not claim that it arrived or that someone has read it.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import { SITE } from '~/data/site';
+import type { FeatureItem } from '~/lib/types';
+
+const prepare: FeatureItem[] = [
+  {
+    icon: 'cloud',
+    title: 'Pick the AWS account',
+    body: `${SITE.name} deploys as one stack per stage. Decide which account and region it goes in, and who can deploy to it.`,
+  },
+  {
+    icon: 'agent',
+    title: 'Pick the agent',
+    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
+  },
+  {
+    icon: 'target',
+    title: 'Describe your ideal customer',
+    body: 'Industries, company size, regions and roles. Your agent turns a few lines into a scoring profile with `save_icp_profile`.',
+  },
+];
+---
+
+<BaseLayout route="/thanks/">
+  <PageHero
+    eyebrow="Early access"
+    title="Thanks, your early access request is on its way"
+    lead="When a place opens, we reply to the email address you gave. We cannot promise a date, and there is no newsletter."
+  >
+    <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
+    <Button href="/blog/" variant="secondary">Read the blog</Button>
+  </PageHero>
+  <Section tone="light" spacing="tight" title="Three things to line up" lead="None of them is urgent. All of them make the first day shorter.">
+    <FeatureList items={prepare} cols={3} />
+  </Section>
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="While you wait" paths={['/self-hosting/', '/integrations/', '/security/', '/tools/']} />
+  </Section>
+</BaseLayout>

@@ -1,0 +1,179 @@
+---
+// The tool reference table, straight from src/data/tools.ts. Each row has
+// id=<tool name>, so ToolChip links (/tools/#capture_company) land on it.
+// Render one group, a list of names, or (default) every group with headings.
+// Tools listed in src/data/status.ts are marked as still being finished.
+import Badge from './Badge.astro';
+import { isPending } from '~/data/status';
+import { HINTS, TOOL_GROUPS, TOOLS, tool, toolAnchor, toolsInGroup, type Tool, type ToolGroup } from '~/data/tools';
+
+interface Props {
+  group?: ToolGroup;
+  /** Specific tools, in this order. */
+  names?: string[];
+  /** Heading level for group headings when rendering every group. Default 2. */
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { group, names, headingLevel = 2, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+
+const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool[] }> = names
+  ? [{ tools: names.map(tool) }]
+  : group
+    ? [{ tools: toolsInGroup(group) }]
+    : TOOL_GROUPS.map((g) => ({ title: g.name, id: g.id, blurb: g.blurb, tools: TOOLS.filter((t) => t.group === g.name) }));
+---
+
+<div class:list={['grid gap-12', className]}>
+  {
+    sections.map((section) => (
+      <div class="grid gap-4">
+        {section.title && (
+          <div class="grid gap-1">
+            <Heading id={section.id} class="h3">
+              {section.title}
+            </Heading>
+            {section.blurb && <p class="muted text-[0.9375rem]">{section.blurb}</p>}
+          </div>
+        )}
+        <table class="tool-table" role="table" aria-labelledby={section.id} aria-label={section.id ? undefined : group ?? 'Tools'}>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Tool</th>
+              <th scope="col" role="columnheader">What it does</th>
+              <th scope="col" role="columnheader">Scopes</th>
+              <th scope="col" role="columnheader">Hints</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {section.tools.map((t) => (
+              <tr id={toolAnchor(t.name)} role="row">
+                <th scope="row" role="rowheader">
+                  <code>{t.name}</code>
+                </th>
+                <td role="cell" class="is-purpose">
+                  {t.purpose}
+                  {t.availability && <span class="mt-1 block text-[0.8125rem] text-muted">{t.availability}</span>}
+                  {isPending(t.name) && (
+                    <span class="mt-1.5 block">
+                      <Badge tone="warning">Still being finished</Badge>
+                    </span>
+                  )}
+                </td>
+                <td role="cell" data-label="Scopes">
+                  <span class="flex flex-wrap gap-1">
+                    {t.scopes.map((s) => (
+                      <Badge mono>{s}</Badge>
+                    ))}
+                  </span>
+                </td>
+                <td role="cell" data-label="Hints">
+                  {t.hints.length ? t.hints.map((h) => HINTS[h].label).join(', ') : <span class="muted">None</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .tool-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .tool-table th,
+  .tool-table td {
+    padding: 0.75rem 0.875rem 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .tool-table thead th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .tool-table tbody th code {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .tool-table tbody tr {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .tool-table tbody tr:target {
+    background: var(--accent-soft);
+  }
+  /* The same column widths in every table, so several groups scan as one list. */
+  @media (min-width: 48rem) {
+    .tool-table {
+      table-layout: fixed;
+    }
+    .tool-table thead th:nth-child(1) {
+      width: 11.25rem;
+    }
+    .tool-table thead th:nth-child(3) {
+      width: 5rem;
+    }
+    .tool-table thead th:nth-child(4) {
+      width: 6.75rem;
+    }
+  }
+  @media (min-width: 1200px) {
+    .tool-table thead th:nth-child(1) {
+      width: 12.5rem;
+    }
+    .tool-table thead th:nth-child(3) {
+      width: 8.25rem;
+    }
+    .tool-table thead th:nth-child(4) {
+      width: 8rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .tool-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    /* Phones: name and purpose in full width, scopes and hints share a line. */
+    .tool-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.375rem 1.25rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tool-table tbody th,
+    .tool-table tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .tool-table tbody th,
+    .tool-table .is-purpose {
+      grid-column: 1 / -1;
+    }
+    .tool-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+</style>

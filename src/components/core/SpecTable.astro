@@ -1,0 +1,156 @@
+---
+// A small reference table: settings, outputs, costs, stage differences. Real
+// table markup; on phones each row stacks, with the column name above its value.
+import { rich } from '~/lib/text';
+
+interface Props {
+  /** The table's accessible name. */
+  caption: string;
+  columns: string[];
+  /** One array per row; the first cell is the row header. `Backticks` become code. */
+  rows: string[][];
+  /** Width of the first column on wide screens: 8rem, 15.5rem or a third. */
+  layout?: 'short-key' | 'key' | 'wide-key';
+  /** Draw the table on its own surface (for sections with body text around it). */
+  boxed?: boolean;
+  class?: string;
+}
+
+const { caption, columns, rows, layout = 'key', boxed = false, class: className } = Astro.props;
+// Literal class names, so nothing here is built from pieces.
+const LAYOUTS = { 'short-key': 'spec-short-key', key: 'spec-key', 'wide-key': 'spec-wide-key' } as const;
+---
+
+<div class:list={['spec', LAYOUTS[layout], boxed && 'is-boxed', columns.length === 2 && 'is-pair', className]}>
+  <table role="table">
+    <caption class="sr-only">{caption}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        {columns.map((c) => <th scope="col" role="columnheader">{c || <span class="sr-only">Item</span>}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((row) => (
+          <tr role="row">
+            <th scope="row" role="rowheader" set:html={rich(row[0])} />
+            {row.slice(1).map((cell, i) => (
+              <td role="cell" data-label={columns[i + 1]}>
+                <span set:html={rich(cell)} />
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .is-boxed {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  th,
+  td {
+    padding: 0.8125rem 1.25rem 0.8125rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .is-boxed th,
+  .is-boxed td {
+    padding-left: 1.25rem;
+  }
+  .is-boxed tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  thead th {
+    padding-block: 0.75rem;
+    border-bottom-color: var(--border-strong);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .is-boxed thead th {
+    background: var(--surface-2);
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--text);
+  }
+  table :global(code) {
+    font-size: 0.8667em;
+    font-weight: 400;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 48rem) {
+    .spec-short-key thead th:first-child {
+      width: 8rem;
+    }
+    .spec-key thead th:first-child {
+      width: 15.5rem;
+    }
+    .spec-wide-key thead th:first-child {
+      width: 34%;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    table,
+    tbody {
+      display: block;
+    }
+    caption {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    tbody tr {
+      display: grid;
+      gap: 0.375rem;
+      padding: 0.9375rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .is-boxed tbody tr {
+      padding-inline: 1.25rem;
+    }
+    .is-boxed tbody tr:last-child {
+      border-bottom: 0;
+    }
+    tbody th,
+    tbody td,
+    .is-boxed tbody th,
+    .is-boxed tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .spec:not(.is-pair) tbody td {
+      display: grid;
+      grid-template-columns: 6.25rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    /* Two columns explain themselves once stacked, so only wider tables get labels. */
+    .spec:not(.is-pair) tbody td::before {
+      content: attr(data-label);
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+// A tool name as a chip linking to its row in the tool reference
+// (/tools/#<name>). Unknown names fail the build.
+import { tool, toolAnchor } from '~/data/tools';
+
+interface Props {
+  name: string;
+  /** Render as plain text instead of a link. */
+  link?: boolean;
+  class?: string;
+}
+
+const { name, link = true, class: className } = Astro.props;
+const t = tool(name);
+---
+
+{
+  link ? (
+    <a href={`/tools/#${toolAnchor(t.name)}`} class:list={['chip', className]} title={t.purpose}>
+      {t.name}
+    </a>
+  ) : (
+    <code class:list={['chip', className]}>{t.name}</code>
+  )
+}

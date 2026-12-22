@@ -1,0 +1,51 @@
+---
+// A quiet list of facts with hairlines between them, for the text side of a
+// section that has code on the other side. `label` is optional; both are plain
+// text and `backticks` become code.
+import { rich } from '~/lib/text';
+
+interface Props {
+  items: Array<{ label?: string; text: string }>;
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['facts', className]} role="list">
+  {
+    items.map((item) => (
+      <li>
+        {item.label && <strong set:html={rich(item.label)} />}
+        <span set:html={rich(item.text)} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .facts {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .facts li {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .facts strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .facts :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+</style>

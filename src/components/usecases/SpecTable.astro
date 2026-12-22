@@ -1,0 +1,162 @@
+---
+// A reference table: the first column names the row, the others describe it.
+// Cells are plain text and `backticks` become code. On phones every row turns
+// into a labelled block, so nothing scrolls sideways.
+import { rich } from '~/lib/text';
+
+interface Props {
+  /** What the table shows, for screen readers. */
+  caption: string;
+  columns: string[];
+  /** One array per row, one string per column. */
+  rows: string[][];
+  /** Column widths from 48rem up, e.g. ['12rem', 'auto', 'auto']. */
+  widths?: string[];
+  class?: string;
+}
+
+const { caption, columns, rows, widths, class: className } = Astro.props;
+for (const row of rows) {
+  if (row.length !== columns.length) {
+    throw new Error(`[SpecTable] "${caption}": row "${row[0]}" has ${row.length} cells, expected ${columns.length}`);
+  }
+}
+---
+
+<div class:list={['spec', columns.length === 2 && 'spec-pair', className]}>
+  <table role="table">
+    <caption class="sr-only">{caption}</caption>
+    {
+      widths && (
+        <colgroup>
+          {widths.map((w) => (
+            <col style={`width:${w}`} />
+          ))}
+        </colgroup>
+      )
+    }
+    <thead role="rowgroup">
+      <tr role="row">
+        {columns.map((c) => <th scope="col" role="columnheader">{c}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((row) => (
+          <tr role="row">
+            <th scope="row" role="rowheader" set:html={rich(row[0])} />
+            {row.slice(1).map((cell, i) => (
+              <td role="cell" data-label={columns[i + 1]}>
+                <span set:html={rich(cell)} />
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .spec {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  :global(.tone-dark) .spec {
+    box-shadow: none;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  th,
+  td {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  thead th {
+    padding-block: 0.75rem;
+    background: var(--surface-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .spec :global(code) {
+    padding: 0.125em 0.375em;
+    border: 1px solid var(--border);
+    border-radius: 0.3125rem;
+    background: var(--surface-2);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  /* Identifiers in the first column stay in one piece; the column grows to fit. */
+  tbody th :global(code) {
+    white-space: nowrap;
+  }
+  @media (max-width: 47.99rem) {
+    table,
+    tbody {
+      display: block;
+    }
+    colgroup {
+      display: none;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    tbody tr {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1.125rem 1.25rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+    tbody th,
+    tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    tbody th {
+      font-size: 1rem;
+    }
+    tbody td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    /* With one value per row the label would only repeat itself. */
+    .spec-pair tbody tr {
+      gap: 0.25rem;
+      padding-block: 0.875rem 1rem;
+    }
+    .spec-pair tbody td::before {
+      content: none;
+    }
+  }
+</style>

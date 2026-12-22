@@ -1,0 +1,346 @@
+---
+// Signal monitoring. Primary keyword: "sales signal monitoring" (src/data/seo/features.ts).
+// Sources of truth: docs/DESIGN.md sections 8, 10.5, 12 and 14.6, and
+// src/modules/{monitors,signals,reports} in the product repository.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import ToolChip from '~/components/ToolChip.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import SignalInbox from '~/components/features/SignalInbox.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import { SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+import type { FeatureItem, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const status = monitorStatus();
+
+const session: TerminalLine[] = [
+  { kind: 'comment', text: '# Friday' },
+  { kind: 'prompt', text: 'Watch these eight accounts, and include their pricing pages.' },
+  { kind: 'call', tool: 'watch_accounts', detail: '27 monitors created · 5 skipped' },
+  {
+    kind: 'reply',
+    text: 'All eight are covered. Three have no job board I can read and two have no pricing page, so I skipped those five monitors.',
+  },
+  { kind: 'comment', text: '# Monday, a new session' },
+  { kind: 'prompt', text: 'What changed over the weekend?' },
+  { kind: 'call', tool: 'list_signals', detail: '3 new · strongest 4' },
+  { kind: 'call', tool: 'log_activity', detail: 'task on Fernlight Freight · due tomorrow' },
+  { kind: 'call', tool: 'update_signal ×2', detail: '1 actioned · 2 dismissed, with notes' },
+  {
+    kind: 'reply',
+    text: 'One worth your time: Fernlight Freight announced a Series A on Saturday. I left you a task to call them. The other two were a newsletter and a reworded headline.',
+  },
+];
+
+const bundle = [
+  { term: 'website', on: true, text: 'Technologies, open roles and new key pages across the site' },
+  { term: 'jobs', on: true, text: 'The public job board found on the site' },
+  { term: 'news', on: true, text: 'A search for the company, or its press or news feed when search is not configured' },
+  { term: 'blog', on: false, text: 'The first feed on the site' },
+  { term: 'pricing', on: false, text: 'The pricing page, for price changes' },
+];
+
+const quiet: FeatureItem[] = [
+  {
+    icon: 'eye-off',
+    title: 'The first run only looks',
+    body: 'It records a baseline. Signals start with the next change.',
+  },
+  {
+    icon: 'clock',
+    title: 'Clocks do not count',
+    body: 'Timestamps, "3 days ago" and copyright years are stripped before pages are compared. Menus and footers are left out.',
+  },
+  {
+    icon: 'layers',
+    title: 'Small edits wait their turn',
+    body: 'Fewer than 50 changed characters raise nothing by default. The edits still add up against the same baseline.',
+  },
+  {
+    icon: 'loop',
+    title: 'Flip-flops are ignored',
+    body: 'A page that goes back to one of its last five versions stays quiet.',
+  },
+  {
+    icon: 'users',
+    title: 'One hiring signal, not thirty',
+    body: 'New roles from a run arrive as a single signal, with the titles and departments inside.',
+  },
+  {
+    icon: 'search',
+    title: 'Only your words, if you prefer',
+    body: 'Set `signalOn` to `keywords_only`, and only changes that mention your keywords get through.',
+  },
+];
+
+const types = [
+  { term: 'Money', text: '`funding`, `acquisition`, `expansion`' },
+  { term: 'People', text: '`hiring`, `leadership_change`, `job_posting`' },
+  { term: 'Product', text: '`pricing_change`, `product_launch`, `tech_change`, `page_changed`' },
+  { term: 'Everything else', text: '`news`, `feed_item`, `search_result`, `keyword_match`, `agent_observation`, `other`' },
+];
+
+const limits = [
+  { value: '10 min', text: 'The scheduler looks for due monitors every 10 minutes. This is steady watching, not real time.' },
+  { value: '500', text: 'Monitors per tenant by default, 20 of them searches. Both are deploy settings.' },
+  { value: '5 misses', text: 'Five failed runs in a row stop a monitor and raise a `monitor_error` signal, so it never dies quietly.' },
+  { value: 'HTML', text: 'Pages are read without JavaScript. robots.txt is honored, and a bot challenge counts as blocked, not as a change.' },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Signal monitoring"
+    title="Sales signal monitoring on a schedule, not a prompt"
+    lead={`An agent only knows what it looked at last. Sales signal monitoring covers the time in between: ${N} keeps checking from your own AWS account, and leaves a signal when something changes.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="/blog/buying-signals-to-monitor/" variant="secondary">See which signals to watch</Button>
+    <SignalInbox
+      slot="aside"
+      title="list_signals · new"
+      signals={[
+        { strength: 4, type: 'funding', title: 'Fernlight Freight raises a Series A', meta: 'Fernlight Freight · news feed · Saturday' },
+        { strength: 4, type: 'hiring', title: 'Brindlecart: 6 new job postings', meta: 'Brindlecart · job board · Friday' },
+        { strength: 3, type: 'pricing_change', title: 'Pricing page changed: quillroute.example/pricing', meta: 'Quillroute, a competitor · page · Friday' },
+        { strength: 2, type: 'feed_item', title: 'Our autumn customer newsletter', meta: 'Ospreytally · blog feed · Thursday' },
+      ]}
+      caption="Rules set the type and the strength. Your agent can correct both."
+    />
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="Monitors"
+    title="Five kinds of monitor"
+    lead="Each watches one thing well. A schedule picks up whatever is due, whether or not an agent is connected."
+  >
+    <DataTable
+      label="Monitor kinds"
+      columns={['Monitor', 'What it watches', 'How often', 'What it raises']}
+      widths={['11%', '28%', '20%', '41%']}
+      rows={[
+        [
+          '`page`',
+          'One URL, or only the part a CSS selector picks',
+          'Daily by default, or hourly or weekly',
+          'A change, typed by the purpose you give it: pricing, product, leadership, careers, news or tech',
+        ],
+        [
+          '`feed`',
+          'An RSS or Atom feed',
+          'Daily by default, or hourly or weekly',
+          'Each new item, recognized as funding, a leadership change, an acquisition, a launch or an expansion when the text says so',
+        ],
+        [
+          '`jobs`',
+          'A public job board on Greenhouse, Lever, Ashby, Workable or SmartRecruiters',
+          'Daily by default, or weekly',
+          'One `hiring` signal per run, stronger when five or more roles open or a VP, head, chief or director is wanted',
+        ],
+        [
+          '`search`',
+          'A saved web search. Needs a Brave Search API key',
+          'Daily by default, or weekly',
+          'New results, recognized the same way as feed items',
+        ],
+        [
+          '`website`',
+          "A company's homepage, pricing and careers pages",
+          'Weekly by default, or daily',
+          'Technologies added or removed, a jump in open roles, or a new key page',
+        ],
+      ]}
+    />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      Monitors work on accounts and on competitors. Need an answer now? <code class="text-[0.9em] text-fg">run_monitor</code> checks without waiting
+      for the schedule.
+    </p>
+    {
+      status && (
+        <Callout title="Which kinds run today" class="mt-6 max-w-3xl">
+          <p>{status}</p>
+        </Callout>
+      )
+    }
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Setup</p>
+        <h2 class="h2">Watch ten accounts with one call</h2>
+        <p>
+          <code class="text-[0.9em] text-fg">watch_accounts</code> sets up a bundle of monitors for up to 10 accounts at a time. When an account has no
+          job board, feed or pricing page, it says so and moves on.
+        </p>
+        <dl class="bundle">
+          {
+            bundle.map((b) => (
+              <div>
+                <dt>
+                  <code>{b.term}</code>
+                  <Badge tone={b.on ? 'accent' : 'neutral'}>{b.on ? 'default' : 'on request'}</Badge>
+                </dt>
+                <dd>{b.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <Terminal lines={session} title="two sessions" class="self-start" />
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Noise"
+    title="Quiet by design"
+    lead="Websites change all the time, and most of it does not matter to you. These rules keep the inbox short."
+  >
+    <FeatureList items={quiet} cols={3} />
+    <p class="mt-10 max-w-prose text-[0.9375rem]">
+      A run raises at most 20 signals and sums up the rest in one more. The same item never signals twice within 90 days.
+    </p>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="Triage"
+    title="Every signal has a type and a strength"
+    lead="Strength runs from 1 to 5. An event it recognizes in a feed starts at 4, a page change at 3, anything it does not recognize at 2."
+  >
+    <SpecGrid items={types} layout="cols-4" />
+    <div class="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+      <p class="grid content-start justify-items-start gap-2.5">
+        <ToolChip name="list_signals" />
+        <span>The inbox, newest first, filtered by target, monitor, type, strength or date. For a summary, the <code class="text-[0.9em] text-fg">signal_digest</code> report covers the last seven days.</span>
+      </p>
+      <p class="grid content-start justify-items-start gap-2.5">
+        <ToolChip name="update_signal" />
+        <span>Marks up to 50 at once as reviewed, actioned or dismissed, with notes. The <code class="text-[0.9em] text-fg">triage_signals</code> prompt walks through the pile.</span>
+      </p>
+      <p class="grid content-start justify-items-start gap-2.5">
+        <ToolChip name="record_signal" />
+        <span>Adds what your agent noticed on its own, with the source. A dedupe key stops repeats.</span>
+      </p>
+    </div>
+  </Section>
+
+  {/* STATUS: the lead names the only kind that runs today. */}
+  <Section
+    tone="light"
+    eyebrow="Limits"
+    title="What to expect from it"
+    lead={`${N} is in early access, and only page monitors run today. These numbers are the defaults it is built around.`}
+  >
+    <dl class="limits">
+      {
+        limits.map((l) => (
+          <div>
+            <dt>{l.value}</dt>
+            <dd set:html={l.text.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+          </div>
+        ))
+      }
+    </dl>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks
+      paths={['/features/', '/blog/buying-signals-to-monitor/', '/features/competitive-intelligence/', '/features/agent-crm/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Stop refreshing their pricing page"
+    lead={`${N} is in early access and runs in your own AWS account. Tell us which accounts you would watch first, and for what.`}
+  />
+</BaseLayout>
+
+<style>
+  .bundle {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .bundle > div {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.875rem 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .bundle > div:last-child {
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .bundle dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .bundle dt code {
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+  .bundle dd {
+    margin: 0;
+  }
+  @media (min-width: 30rem) {
+    .bundle > div {
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .bundle dt {
+      align-content: start;
+    }
+  }
+  .limits {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    margin: 0;
+  }
+  .limits > div {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-strong);
+  }
+  .limits dt {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .limits dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .limits dd :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+  @media (min-width: 40rem) {
+    .limits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .limits {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// Everything in <head> that search engines and share previews read. Used by
+// BaseLayout; pages never render it directly (pass `seo` and `jsonLd` to
+// BaseLayout instead).
+import { SITE, VERIFICATION } from '~/data/site';
+import { canonicalFor, type ResolvedSEO } from '~/data/seo';
+import { ogCardFor, OG_WIDTH, OG_HEIGHT } from '~/lib/og';
+import { absoluteUrl, ldJson, organization, website, type JsonLd } from '~/lib/schema';
+
+interface Props {
+  route: string;
+  seo: ResolvedSEO;
+  /** Page-level JSON-LD nodes (BaseLayout adds the BreadcrumbList). */
+  jsonLd?: JsonLd[];
+  /** For posts: article:published_time and article:modified_time. */
+  article?: { published: string; modified: string; section?: string };
+}
+
+const { route, seo, jsonLd = [], article } = Astro.props;
+// /404 answers at any missing URL, so it has no canonical and no og:url.
+const canonical = route === '/404' ? null : canonicalFor(route);
+const card = ogCardFor(route);
+const nodes: JsonLd[] = [organization(), ...(route === '/' ? [website()] : []), ...jsonLd];
+---
+
+<title>{seo.title}</title>
+<meta name="description" content={seo.description} />
+{canonical && <link rel="canonical" href={canonical} />}
+<meta name="robots" content={seo.noindex ? 'noindex, follow' : 'max-image-preview:large'} />
+<meta property="og:type" content={seo.ogType ?? 'website'} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={seo.pageTitle} />
+<meta property="og:description" content={seo.description} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={absoluteUrl(card.path)} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_WIDTH)} />
+<meta property="og:image:height" content={String(OG_HEIGHT)} />
+<meta property="og:image:alt" content={card.alt} />
+{article && <meta property="article:published_time" content={article.published} />}
+{article && <meta property="article:modified_time" content={article.modified} />}
+{article?.section && <meta property="article:section" content={article.section} />}
+<meta name="twitter:card" content="summary_large_image" />
+{SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
+<meta name="theme-color" content={SITE.themeColor} />
+{VERIFICATION.google && <meta name="google-site-verification" content={VERIFICATION.google} />}
+{VERIFICATION.bing && <meta name="msvalidate.01" content={VERIFICATION.bing} />}
+{nodes.map((node) => <script is:inline type="application/ld+json" set:html={ldJson(node)} />)}

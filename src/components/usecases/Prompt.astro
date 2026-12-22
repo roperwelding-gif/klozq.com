@@ -1,0 +1,57 @@
+---
+// A prompt to paste into an agent. Wraps instead of scrolling, and the copy
+// button (src/scripts/copy-code.ts) appears only where the Clipboard API works.
+import Icon from '~/components/Icon.astro';
+
+interface Props {
+  text: string;
+  label?: string;
+  class?: string;
+}
+
+const { text, label = 'Prompt', class: className } = Astro.props;
+---
+
+<div class:list={['prompt', className]} data-code-block>
+  <div class="prompt-head">
+    <span>{label}</span>
+    <button type="button" class="copy-btn" data-copy hidden>
+      <Icon name="copy" size={14} />
+      <span data-copy-label aria-live="polite">Copy</span><span class="sr-only"> prompt: {text.trim().slice(0, 40)}</span>
+    </button>
+  </div>
+  <pre>{text}</pre>
+</div>
+
+<script>
+  import '~/scripts/copy-code';
+</script>
+
+<style>
+  .prompt {
+    overflow: hidden;
+    border: 1px solid #222b4a;
+    border-radius: var(--radius-sm);
+    background: #0e1428;
+    color: var(--ink-100);
+  }
+  .prompt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.5rem 0.375rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-400);
+  }
+  pre {
+    margin: 0;
+    padding: 0 1rem 1.125rem;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+</style>

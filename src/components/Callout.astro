@@ -1,0 +1,23 @@
+---
+// A boxed aside for notes, warnings and confirmations.
+import Icon from './Icon.astro';
+
+interface Props {
+  type?: 'note' | 'warning' | 'success';
+  title?: string;
+  class?: string;
+}
+
+const { type = 'note', title, class: className } = Astro.props;
+const icon = type === 'warning' ? 'alert' : type === 'success' ? 'check-circle' : 'info';
+// Literal class names, so Tailwind's content scan keeps them in the CSS.
+const TYPES = { note: 'callout-note', warning: 'callout-warning', success: 'callout-success' } as const;
+---
+
+<div class:list={['callout', TYPES[type], className]} role="note">
+  <span class="callout-icon"><Icon name={icon} size={20} /></span>
+  <div class="grid content-start gap-1 text-[0.9375rem] leading-relaxed">
+    {title && <p class="font-semibold text-fg">{title}</p>}
+    <div class="grid gap-2"><slot /></div>
+  </div>
+</div>

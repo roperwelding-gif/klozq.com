@@ -1,0 +1,182 @@
+---
+// Early access. Primary keyword: "klozq early access" (src/data/seo/company.ts).
+//
+// The form comes first, next to the h1; the rest of the page answers what you
+// get, who it suits, what to have ready and what happens next. Promise nothing
+// here about dates, support or price.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import CTABand from '~/components/CTABand.astro';
+import EarlyAccessForm from '~/components/EarlyAccessForm.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import PairList from '~/components/company/PairList.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Steps from '~/components/Steps.astro';
+import { SITE } from '~/data/site';
+import type { FeatureItem, Step } from '~/lib/types';
+
+const N = SITE.name;
+
+const promises = [
+  'Works with Claude, and with any agent that can send an API key over MCP or REST',
+  'Your data stays in your AWS account',
+  'A reply by email when a place opens, and no newsletter',
+];
+
+const included: FeatureItem[] = [
+  {
+    icon: 'code',
+    title: 'The code and its docs',
+    body: 'Members get access to the repository: the API, the AWS CDK stack that deploys it and the setup guide. It is shared with members, not public.',
+  },
+  {
+    icon: 'cloud',
+    title: 'An install of your own',
+    body: 'It runs in your AWS account, under your control. AWS bills you for the usage, and we have no access to what you store.',
+  },
+  {
+    icon: 'list',
+    title: 'A straight answer on what works',
+    body: 'Some tools on this site are still being finished. When your place opens, we tell you which ones are ready and which are not.',
+  },
+  {
+    icon: 'history',
+    title: 'Changes along the way',
+    body: 'Tools, fields and defaults can still change. Plan to update your install, and do not hang anything critical on it yet.',
+  },
+];
+
+const goodFit = [
+  'You already work with an agent, such as Claude Code, and want its sales research to outlive the session.',
+  'You, or someone on your team, can deploy to AWS from a terminal.',
+  'You sell to companies whose public websites tell you something useful.',
+  'You are comfortable with software that still changes.',
+];
+
+const betterToWait = [
+  `You want a product with a login page. ${N} has no web app: your agent is the interface.`,
+  'You need email addresses found or verified, or data from LinkedIn.',
+  'Your agent can only sign in with OAuth. That is planned, not built.',
+  'You need guarantees on uptime, support or dates. Early access has none.',
+];
+
+const haveReady: FeatureItem[] = [
+  {
+    icon: 'cloud',
+    title: 'An AWS account',
+    body: 'With credentials on the machine you deploy from. The stack uses the AWS CDK, so each account and region needs one bootstrap command first.',
+  },
+  {
+    icon: 'terminal',
+    title: 'Node.js 22.12 or newer',
+    body: 'The deploy command and the script that creates your first API key run on it.',
+  },
+  {
+    icon: 'agent',
+    title: 'An agent to connect',
+    body: 'Claude Code, claude.ai, Claude Desktop, another MCP client that can send a request header, or your own code over REST.',
+  },
+  {
+    icon: 'target',
+    title: 'Your ideal customer, in a few lines',
+    body: `Industries, company size, regions and the roles you sell to. ${N} scores companies against that profile.`,
+  },
+];
+
+const next: Step[] = [
+  {
+    title: 'Your request reaches our inbox',
+    body: 'Your name, work email, company and message, sent only when you press the button.',
+  },
+  {
+    title: 'We reply when a place opens',
+    body: 'By email, to the address you gave. We cannot promise a date, and we do not add you to a newsletter.',
+  },
+  {
+    title: 'You get the code and the current status',
+    body: 'Access to the repository, and a plain list of which tools are ready.',
+  },
+  {
+    title: 'You deploy it and connect your agent',
+    body: 'One CDK stack in your account, then an API key for each agent, with only the scopes it needs.',
+  },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Early access"
+    title={`Get ${N} early access`}
+    lead={`Tell us what you want your agents to do. When a place opens we reply by email, and you run ${N} in your own AWS account.`}
+  >
+    <ul slot="meta" class="m-0 grid list-none gap-3 p-0 pt-2 text-[0.9375rem] text-body" role="list">
+      {
+        promises.map((text) => (
+          <li class="grid grid-cols-[1.125rem_minmax(0,1fr)] gap-3">
+            <Icon name="check" size={18} class="mt-1 text-violet-300" />
+            <span>{text}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div slot="aside" id="request" class="tone-light card gap-6 p-5 sm:p-8">
+      <div class="grid gap-1">
+        <h2 class="h3 text-[1.375rem]">Request early access</h2>
+        <p class="text-[0.9375rem] text-muted">
+          Four short fields, all required. Writing about something else? Start the message with "Security issue", "Privacy request" or "Terms".
+        </p>
+      </div>
+      <EarlyAccessForm />
+    </div>
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="What you get"
+    title="Use it while it is still being built"
+    lead="Early access is for people who would rather start now, rough edges included, than wait for a finished product."
+  >
+    <FeatureList items={included} cols={2} />
+  </Section>
+
+  <Section tone="muted" eyebrow="Who it suits" title="Is now a good time for you?" lead={`${N} is not for everyone yet. This list should save us both an email.`}>
+    <PairList
+      columns={[
+        { title: 'A good fit if', icon: 'check', items: goodFit },
+        { title: 'Better to wait if', icon: 'clock', items: betterToWait, quiet: true },
+      ]}
+    />
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
+      <div class="grid content-start gap-8">
+        <div class="grid gap-3">
+          <h2 class="h2">Have these ready</h2>
+          <p class="text-body">You need them to deploy, not to send the form. The <a href="/self-hosting/" class="underline">self-hosting guide</a> covers every step.</p>
+        </div>
+        <FeatureList items={haveReady} cols={1} />
+      </div>
+      <div class="grid content-start gap-8">
+        <div class="grid gap-3">
+          <h2 class="h2">What happens next</h2>
+          <p class="text-body">From the button to your first tool call. The <a href="/privacy/" class="underline">privacy policy</a> says who handles your details.</p>
+        </div>
+        <Steps steps={next} />
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="Before you decide" paths={['/how-it-works/', '/self-hosting/', '/integrations/', '/faq/']} />
+  </Section>
+
+  <CTABand
+    title="Know what you want your agent to do?"
+    lead="Then you have the hard part of the form done. We reply by email when a place opens."
+    primary={{ href: '#request', label: 'Go to the form' }}
+    secondary={{ href: '/faq/', label: 'Read the FAQ' }}
+  />
+</BaseLayout>

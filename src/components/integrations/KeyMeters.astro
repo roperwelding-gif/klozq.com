@@ -1,0 +1,137 @@
+---
+// How much of the tool list each suggested key preset can see: one mark per
+// tool, always in the same order (read, web, write, web and write, delete,
+// admin), filled when the preset's scopes cover the tool. Everything is
+// counted from src/data/tools.ts.
+import Badge from '../Badge.astro';
+import { SCOPE_PRESETS, TOOLS, toolsByScopeSet } from '~/data/tools';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const ordered = toolsByScopeSet().flatMap((bucket) => bucket.tools);
+const presets = SCOPE_PRESETS.map((preset) => {
+  const marks = ordered.map((t) => ({ name: t.name, on: t.scopes.every((s) => preset.scopes.includes(s)) }));
+  return { ...preset, marks, count: marks.filter((m) => m.on).length };
+});
+---
+
+<figure class:list={['meters', className]}>
+  <ul class="meters-list" role="list">
+    {
+      presets.map((p) => (
+        <li class="meter">
+          <div class="meter-head">
+            <span class="meter-name">{p.name}</span>
+            <span class="meter-count">
+              <strong>{p.count}</strong> of {TOOLS.length} tools
+            </span>
+          </div>
+          <div class="meter-bar" aria-hidden="true">
+            {p.marks.map((m) => (
+              <span class:list={['mark', m.on && 'is-on']} title={m.name} />
+            ))}
+          </div>
+          <p class="meter-scopes">
+            <span class="sr-only">Scopes:</span>
+            {p.scopes.map((s) => (
+              <Badge mono>{s}</Badge>
+            ))}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption class="meters-note">
+    One mark per tool, filled when the key can see it. The counts include <code>web_search</code>, which exists only with a Brave
+    Search API key.
+  </figcaption>
+</figure>
+
+<style>
+  .meters {
+    margin: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .meters-list {
+    display: grid;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .meter {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .meter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .meter-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    color: var(--text);
+  }
+  .meter-count {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .meter-count strong {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .meter-bar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .mark {
+    height: 1.375rem;
+    border-radius: 2px;
+    background: rgb(124 108 255 / 0.17);
+  }
+  .mark.is-on {
+    background: var(--violet-500);
+  }
+  .mark:hover {
+    background: var(--violet-300);
+  }
+  @media (min-width: 640px) {
+    .meters {
+      padding: 1.75rem;
+    }
+    .meter-bar {
+      gap: 3px;
+    }
+    .mark {
+      border-radius: 3px;
+    }
+  }
+  .meter-scopes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .meters-note {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+  .meters-note code {
+    color: var(--text);
+  }
+</style>

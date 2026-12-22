@@ -1,0 +1,25 @@
+---
+// Responsive grid: one column on phones, two from 640px, `cols` from 1024px.
+interface Props {
+  cols?: 2 | 3 | 4;
+  gap?: 'md' | 'lg';
+  /** 'ul' for lists of cards (give children as="li"). */
+  as?: 'div' | 'ul';
+  class?: string;
+}
+
+const { cols = 3, gap = 'md', as = 'div', class: className } = Astro.props;
+const Tag = as;
+const colClass = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+}[cols];
+---
+
+<Tag
+  class:list={['grid grid-cols-1', colClass, gap === 'lg' ? 'gap-6 lg:gap-8' : 'gap-4 lg:gap-5', as === 'ul' && 'm-0 list-none p-0', className]}
+  role={as === 'ul' ? 'list' : undefined}
+>
+  <slot />
+</Tag>

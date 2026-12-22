@@ -1,0 +1,264 @@
+---
+// Competitive intelligence. Primary keyword: "AI competitive intelligence"
+// (src/data/seo/features.ts). Sources of truth: docs/DESIGN.md sections 5.5,
+// 6.5, 9, 10.5, 10.7 and 14.6, and src/modules/{competitors,research,reports}
+// and src/web/analyze.ts in the product repository. The report example was
+// computed by the product's own report code.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Steps from '~/components/Steps.astro';
+import Terminal from '~/components/Terminal.astro';
+import ToolChip from '~/components/ToolChip.astro';
+import Battlecard from '~/components/features/Battlecard.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import ExampleCard from '~/components/features/ExampleCard.astro';
+import IncumbentMatches from '~/components/features/IncumbentMatches.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import { SITE } from '~/data/site';
+import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+// Hand-formatted to stay short; JSON.parse fails the build if it goes wrong.
+const rules = `{
+  "items": [
+    {
+      "name": "Quillroute",
+      "domain": "quillroute.example",
+      "positioning": "Route planning for small fleets",
+      "detectAs": [
+        { "kind": "domain", "value": "quillroute.example" },
+        { "kind": "keyword", "value": "Powered by Quillroute" }
+      ],
+      "sources": [{ "url": "https://quillroute.example/" }]
+    }
+  ]
+}`;
+JSON.parse(rules);
+
+const ruleKinds = [
+  { term: '`domain`', text: "A link to the competitor's domain, or a script, frame or image loaded from it" },
+  { term: '`keyword`', text: 'A phrase in the homepage text, matched on whole words' },
+  { term: '`technology`', text: 'A tool the website analysis already recognizes by name' },
+];
+
+const steps: Step[] = [
+  {
+    title: "Open the competitor's dossier",
+    body: 'Profile, monitors, recent signals, earlier research, and the open deals that name it.',
+  },
+  {
+    title: 'Refresh the facts',
+    body: '`analyze_company` reads the website again. `fetch_page` opens the pricing and product pages.',
+  },
+  {
+    title: 'Check the scoreboard',
+    body: '`get_report` counts wins and losses per competitor.',
+  },
+  {
+    title: 'Write the card',
+    body: '`save_research` stores positioning, pricing, strengths, weaknesses and objection handling, each with its sources.',
+  },
+  {
+    title: 'Say what changed',
+    body: 'The agent sums up what is different from the last revision, and suggests a pricing monitor if there is none.',
+  },
+];
+
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: 'Refresh the Quillroute battlecard before my call on Thursday.' },
+  { kind: 'call', tool: 'get_dossier', detail: 'competitor · revision 4 · 3 new signals' },
+  { kind: 'call', tool: 'analyze_company', detail: 'quillroute.example · 5 pages read' },
+  { kind: 'call', tool: 'get_report', detail: 'competitors · this quarter · 3 won · 5 lost' },
+  { kind: 'call', tool: 'save_research', detail: 'battlecard · revision 5 · 3 sources' },
+  { kind: 'call', tool: 'save_monitor', detail: 'pricing page · daily · unchanged' },
+  {
+    kind: 'reply',
+    text: 'Revision 5 is saved. The big change: a ten-vehicle minimum on their pricing page. We won three deals against them this quarter and lost five, so lead with the smaller fleets they now turn away.',
+  },
+];
+
+const history: FeatureItem[] = [
+  {
+    icon: 'history',
+    title: 'Revisions, not overwrites',
+    body: 'New content becomes a new revision, and the earlier ones stay readable. Saving the same text again changes nothing.',
+  },
+  {
+    icon: 'link',
+    title: 'Up to 50 sources per card',
+    body: 'Cite a snapshot, and the page behind a claim stays readable after the original changes, for 365 days by default.',
+  },
+  {
+    icon: 'bell',
+    title: 'Signals folded in',
+    body: 'A card can list the signals it took into account and the date a person last reviewed it.',
+  },
+  {
+    icon: 'file',
+    title: 'More than battlecards',
+    body: 'The same tool keeps company profiles, market research, meeting prep and plain notes.',
+  },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Competitive intelligence"
+    title="AI competitive intelligence that cites its sources"
+    lead={`AI competitive intelligence is only as good as its evidence. ${N} spots competitors on your prospects' websites, keeps every battlecard revision with its sources, and shows where you win and where you lose.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="/features/signal-monitoring/" variant="secondary">Watch a competitor's site</Button>
+    <Battlecard
+      slot="aside"
+      title="battlecard · revision 5"
+      name="Quillroute"
+      domain="quillroute.example"
+      confidence="medium"
+      sections={[
+        { term: 'Positioning', text: 'Route planning for small fleets. Sells on a one-day setup.', refs: [1] },
+        { term: 'Pricing', text: 'Per vehicle, per month. A ten-vehicle minimum since December.', refs: [2] },
+        { term: 'Strengths', text: 'Quick onboarding and a simple driver app.', refs: [3] },
+        { term: 'Weaknesses', text: 'No dock scheduling. No API on the entry plan.', refs: [2] },
+        { term: 'Ask them', text: 'How many vehicles do you run in the quiet months?' },
+      ]}
+      sources={['quillroute.example', 'quillroute.example/pricing', 'quillroute.example/customers']}
+      caption="An invented competitor. Your agent writes the card, and the sources come with it."
+    />
+  </PageHero>
+
+  <Section tone="light">
+    <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Detection rules</p>
+        <h2 class="h2">Teach it what a competitor looks like</h2>
+        <p>
+          A competitor is a record of its own, with positioning, pricing, strengths, weaknesses and up to 20 detection rules. The
+          <code class="text-[0.9em] text-fg">detectAs</code> rules tell the website analysis what to look for. There are three kinds.
+        </p>
+        <SpecGrid items={ruleKinds} layout="rows" />
+        <p class="flex flex-wrap gap-1.5">
+          <ToolChip name="upsert_competitors" />
+          <ToolChip name="update_record" />
+        </p>
+      </div>
+      <CodeBlock lang="json" title="upsert_competitors" label="Arguments" code={rules} />
+    </div>
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+      <IncumbentMatches
+        class="order-last lg:order-first"
+        title="incumbent: Quillroute"
+        competitor="Quillroute"
+        matches={[
+          { account: 'Brindlecart', evidence: 'links to quillroute.example', rule: 'domain' },
+          { account: 'Fernlight Freight', evidence: 'loads resources from quillroute.example', rule: 'domain' },
+          { account: 'Tarnbridge Transport', evidence: 'mentions "Powered by Quillroute"', rule: 'keyword' },
+        ]}
+      />
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Incumbents</p>
+        <h2 class="h2">Know who they use before the first call</h2>
+        <p>
+          <code class="text-[0.9em] text-fg">capture_company</code> and <code class="text-[0.9em] text-fg">enrich_from_website</code> check your rules as
+          they read a prospect's site. A match goes on the account as an incumbent, with the evidence beside it.
+        </p>
+        <p>
+          It works in both directions. The competitor's dossier lists the accounts where it was found and the open deals that name it.
+        </p>
+        <p class="text-[0.9375rem] text-muted">
+          A match is a lead, not a verdict. Partners and old blog posts link to competitors too, which is why the evidence stays in view.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="The prompt"
+    title="One prompt refreshes the battlecard"
+    lead="The built-in competitor_battlecard prompt walks an agent through the whole job, for a new competitor or an old one."
+  >
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+      <Steps steps={steps} />
+      <div class="self-start lg:sticky lg:top-24">
+        <Terminal lines={session} title="agent session" />
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="History"
+    title="Old battlecards stay on file"
+    lead="Some battlecards outlive the product they describe. Here, every version keeps its number, its date and the key that wrote it."
+  >
+    <p slot="head"><ToolChip name="save_research" /></p>
+    <FeatureList items={history} cols={2} />
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="Win and loss"
+    title="See where you win, and against whom"
+    lead="Name up to 10 competitors on a deal. When it closes, the competitors report counts it."
+  >
+    <p slot="head" class="flex flex-wrap gap-1.5">
+      <ToolChip name="save_opportunity" />
+      <ToolChip name="get_report" />
+    </p>
+    <ExampleCard title="get_report · competitors" label="Example competitors report">
+      <div class="px-5 pb-2 pt-5">
+        <DataTable
+          class="is-boxed"
+          label="Closed deals by competitor"
+          columns={['Competitor', 'Won', 'Lost', 'Win rate by deals', 'Win rate by amount']}
+          rows={[
+            ['Quillroute', '3 deals · 54,000 EUR', '5 deals · 130,000 EUR', '37.5%', '29.3%'],
+            ['Mosswick Systems', '2 deals · 72,000 EUR', '1 deal · 16,000 EUR', '66.7%', '81.8%'],
+          ]}
+        />
+      </div>
+    </ExampleCard>
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      The report covers deals that closed this quarter, unless you give it another range. Each currency is counted on its own. The reason a deal was won
+      or lost lives on the deal, so your agent can read the story behind a number.
+    </p>
+  </Section>
+
+  <Section tone="light" width="narrow">
+    <div class="grid gap-5">
+      <h2 class="h2">What it cannot see</h2>
+      <p class="lead">
+        {N} reads what competitors publish. It does not log in to their product, open LinkedIn or run JavaScript, and a competitor that leaves no trace on
+        a website will not be found there.
+      </p>
+      {/* STATUS */}
+      <p>
+        It does not judge either. Your agent writes the card. {N} keeps the sources, the revisions and the numbers. It is in early access, and some of
+        the tools behind this page are still being finished.
+      </p>
+    </div>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks
+      paths={['/features/', '/features/signal-monitoring/', '/features/agent-crm/', '/use-cases/gtm-engineering/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Walk in knowing who they use"
+    lead={`${N} is in early access and runs in your own AWS account. Tell us who you keep running into, and what you wish you knew.`}
+  />
+</BaseLayout>

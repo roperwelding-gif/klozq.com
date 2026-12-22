@@ -1,0 +1,173 @@
+---
+// A responsive table for articles: a real table from 48rem up, stacked rows
+// with column labels below that (the same breakpoint as ToolTable). Cells are HTML strings written in the repo
+// (<code>, <a>, <strong>). The first cell of every row is its header.
+//
+//   <DataTable caption="..." columns={['Page', 'Meaning']} rows={[['Pricing', '...']]} />
+//
+// `wide` lets a table grow past the text column on large screens. The ARIA
+// roles keep the table semantics when the rows stack. Two-column tables skip
+// the labels: the row header says enough.
+interface Props {
+  /** Shown above the table; say what the reader is looking at. */
+  caption: string;
+  /** Column headings. The first may be '' when the row headers explain themselves. */
+  columns: readonly string[];
+  /** One array of HTML cells per row, as long as `columns`. */
+  rows: ReadonlyArray<readonly string[]>;
+  wide?: boolean;
+  class?: string;
+}
+
+const { caption, columns, rows, wide = false, class: className } = Astro.props;
+for (const row of rows) {
+  if (row.length !== columns.length) {
+    throw new Error(`[DataTable] "${caption}": a row has ${row.length} cells for ${columns.length} columns ("${row[0]}")`);
+  }
+}
+---
+
+<div class:list={['data-table', wide && 'is-wide', className]}>
+  <table role="table">
+    <caption>{caption}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        {
+          columns.map((c) =>
+            c ? (
+              <th scope="col" role="columnheader">
+                {c}
+              </th>
+            ) : (
+              <td role="cell" />
+            ),
+          )
+        }
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((row) => (
+          <tr role="row">
+            <th scope="row" role="rowheader" set:html={row[0]} />
+            {row.slice(1).map((cell, i) => (
+              <td role="cell" data-label={columns.length > 2 ? columns[i + 1] : undefined} set:html={cell} />
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .data-table {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .data-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .data-table caption {
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.75rem 1.125rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table tbody tr:last-child th,
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .data-table thead th,
+  .data-table thead td {
+    padding-block: 0.625rem;
+    background: var(--surface-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .data-table tbody th {
+    min-width: 8.5rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .data-table :global(code) {
+    font-weight: 400;
+  }
+  @media (min-width: 48rem) {
+    .data-table :global(code) {
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 64rem) {
+    .is-wide {
+      --w: min(62rem, 100vw - 6rem);
+      width: var(--w);
+      margin-inline: calc((100% - var(--w)) / 2);
+    }
+    .is-wide tbody th {
+      min-width: 10rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .data-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .data-table table,
+    .data-table caption,
+    .data-table tbody {
+      display: block;
+    }
+    .data-table tr {
+      display: grid;
+      gap: 0.625rem;
+      padding: 1rem 1.125rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .data-table tbody th,
+    .data-table tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .data-table tbody th {
+      font-size: 1rem;
+    }
+    .data-table :global(code) {
+      overflow-wrap: anywhere;
+    }
+    .data-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+</style>

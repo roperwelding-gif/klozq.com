@@ -1,0 +1,55 @@
+---
+// The closing call to action: a dark band with a heading, a line and buttons.
+import Button from './Button.astro';
+import { SITE } from '~/data/site';
+
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title?: string;
+  lead?: string;
+  primary?: Link;
+  secondary?: Link | null;
+  headingLevel?: 2 | 3;
+}
+
+const {
+  title = 'Give your agent hands and a memory',
+  lead = `${SITE.name} is in early access. Tell us what you want your agents to do, and run it in your own AWS account.`,
+  primary = { href: SITE.earlyAccessPath, label: 'Get early access' },
+  secondary = { href: '/how-it-works/', label: 'See how it works' },
+  headingLevel = 2,
+} = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<section class="tone-dark section-tight" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div class="cta-card glow grid justify-items-center gap-5 overflow-hidden rounded-card border border-line px-6 py-14 text-center sm:px-12">
+      <Heading id="cta-title" class="h2 max-w-2xl">{title}</Heading>
+      {lead && <p class="lead max-w-xl text-balance">{lead}</p>}
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <Button href={primary.href} icon="arrow-right">{primary.label}</Button>
+        {
+          secondary && (
+            <Button href={secondary.href} variant="secondary">
+              {secondary.label}
+            </Button>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-card {
+    background: var(--ink-900);
+  }
+  .cta-card::before {
+    background: radial-gradient(40rem 20rem at 50% -20%, rgb(124 108 255 / 0.28), transparent 70%);
+  }
+</style>

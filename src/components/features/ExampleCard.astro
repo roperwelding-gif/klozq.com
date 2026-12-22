@@ -1,0 +1,65 @@
+---
+// A framed, illustrative piece of klozq data (a record, a score, an inbox).
+// Always carries the "Example" badge: it shows the shape of the data, never a
+// real company or a real result. Invented names and .example domains only.
+import Badge from '~/components/Badge.astro';
+
+interface Props {
+  /** Small monospace title on the right of the header, e.g. "list_signals". */
+  title: string;
+  /** Accessible name for the figure. */
+  label: string;
+  /** Visible note under the content. */
+  caption?: string;
+  class?: string;
+}
+
+const { title, label, caption, class: className } = Astro.props;
+---
+
+<figure class:list={['example', className]} aria-label={label}>
+  <div class="example-head">
+    <Badge tone="accent" mono>Example</Badge>
+    <span class="example-title">{title}</span>
+  </div>
+  <div class="example-body"><slot /></div>
+  {caption && <figcaption class="example-foot">{caption}</figcaption>}
+</figure>
+
+<style>
+  .example {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  :global(.tone-dark) .example {
+    border-color: #26304f;
+    box-shadow: var(--shadow-pop);
+  }
+  .example-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .example-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: right;
+    color: var(--text-muted);
+  }
+  .example-foot {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+</style>

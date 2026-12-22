@@ -1,0 +1,252 @@
+---
+// Founder-led sales. Primary keyword: "founder-led sales" (src/data/seo/use-cases.ts).
+// The ICP scores come from a real run of evaluate_icp on invented companies;
+// change the prompt, the profile and the card together or not at all.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Steps from '~/components/Steps.astro';
+import Terminal from '~/components/Terminal.astro';
+import Prompt from '~/components/usecases/Prompt.astro';
+import Routine from '~/components/usecases/Routine.astro';
+import ScoreCard from '~/components/usecases/ScoreCard.astro';
+import SplitList from '~/components/usecases/SplitList.astro';
+import WeekPlan from '~/components/usecases/WeekPlan.astro';
+import { SITE } from '~/data/site';
+import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+const week = [
+  { day: 'Mon', what: 'Source ten companies, watch the best five', how: 'prospect_for_icp, watch_accounts', time: '45 min' },
+  { day: 'Tue', what: 'Triage what changed overnight', how: 'triage_signals', time: '10 min' },
+  { day: 'Wed', what: 'Triage, then find the right people', how: 'find_people_at_account', time: '30 min' },
+  { day: 'Thu', what: 'Triage', how: 'triage_signals', time: '10 min' },
+  { day: 'Fri', what: 'Log the calls, settle the pipeline', how: 'log_activity, get_report', time: '20 min' },
+];
+
+const icpPrompt =
+  'Save this as our primary ICP: software companies with 20 to 200 people in Denmark, Finland, Norway or Sweden that are hiring engineers. Keywords: status page, incident, on-call. We talk to whoever runs platform or engineering.';
+
+const parts = [
+  { label: 'Industry', match: 1, reason: 'Payments software matches software' },
+  { label: 'Size', match: 1, reason: '90 people, inside 20 to 200' },
+  { label: 'Location', match: 1, reason: 'Denmark is on the list' },
+  { label: 'Hiring', match: 1, reason: '3 open jobs, engineering among them' },
+  { label: 'Keywords', match: 0.6667, reason: '2 of 3 found: status page, incident' },
+];
+const others = [
+  { name: 'Example Books', score: 'Score 68.', tier: 'Tier B', reason: 'Right industry and country, but 340 people and no engineering openings.' },
+  {
+    name: 'Example Labs',
+    score: '',
+    tier: 'insufficient_data',
+    tierTone: 'warning' as const,
+    reason: 'Too little is known to judge the fit. A gap to fill, not a verdict.',
+  },
+];
+
+const routine = [
+  {
+    when: 'Monday',
+    time: '45 minutes',
+    title: 'Source a batch, watch the best',
+    say: 'Find 10 new companies that fit our ICP. Skip any we already have and capture the rest. Put the best five on a list called "This week", with a reason and evidence for each. Then watch those five, pricing pages included.',
+    runs: '`lookup_domains` drops the companies you already have. `capture_company` reads each new site, then stores, enriches and scores the company. `watch_accounts` sets monitors on the five; their first run only takes a baseline.',
+    decide: 'Which five get your week. Read the reasons first and the websites second.',
+  },
+  {
+    when: 'Tuesday to Thursday',
+    time: '10 minutes a day',
+    title: 'Triage signals',
+    say: 'What changed since yesterday? Strongest first. Tell me which ones are worth a message today, and why.',
+    runs: '`list_signals` reads the inbox, `get_dossier` adds the history, and `update_signal` marks up to 50 at once as reviewed, actioned or dismissed.',
+    decide: 'Whether a change is a reason to write, or just news.',
+  },
+  {
+    when: 'Wednesday',
+    time: '20 minutes',
+    title: 'Find the person',
+    say: 'Who runs platform or engineering at Example Pay? Check their team, press and news pages, and store whoever you find as a lead with the source.',
+    runs: '`fetch_page` reads the public pages. `upsert_leads` stores each person with sources and links them to the account by company domain.',
+    decide: 'Who to contact, where, and what to say. You press send.',
+  },
+  {
+    when: 'Friday',
+    time: '20 minutes',
+    title: 'Settle the pipeline',
+    say: 'I spoke with two of them, notes below. Log both calls, open a deal for the one that wants a pilot, set next steps, then tell me what moved this week.',
+    runs: '`log_activity` puts each call on the timeline, `save_opportunity` opens the deal, and `get_report` sums up the last seven days of pipeline changes.',
+    decide: 'The stage, the amount and the date. A deal moves when you say it does.',
+  },
+];
+
+const session: TerminalLine[] = [
+  { kind: 'comment', text: '# Claude Code, Tuesday, 08:40' },
+  { kind: 'prompt', text: 'What changed since yesterday? Strongest first.' },
+  { kind: 'call', tool: 'list_signals', detail: '6 new · one at strength 4, one at 3, four at 2' },
+  { kind: 'call', tool: 'get_dossier', detail: 'Example Pay · tier A · on the list "This week"' },
+  {
+    kind: 'reply',
+    text: 'Example Pay posted 3 new jobs, one of them Head of Platform. Example Books changed its pricing page: there is a new team plan. The other four are routine news.',
+  },
+  { kind: 'prompt', text: 'I will write to Example Pay today. Keep the pricing one for Friday. Dismiss the rest.' },
+  { kind: 'call', tool: 'update_signal ×3', detail: '1 actioned · 1 reviewed · 4 dismissed' },
+  { kind: 'call', tool: 'log_activity', detail: 'task on Example Pay · due today' },
+  { kind: 'reply', text: 'Done. The task is on the Example Pay timeline with a link to the job posting. Want a draft to edit?' },
+];
+
+const notes: FeatureItem[] = [
+  {
+    icon: 'radar',
+    title: 'The inbox filled itself',
+    body: 'Monitors ran on schedule. Claude reads what they found instead of checking five websites again.',
+  },
+  {
+    icon: 'bell',
+    title: 'Noise leaves in one call',
+    body: 'Dismissed signals drop out of the inbox but stay on record.',
+  },
+  {
+    icon: 'calendar',
+    title: 'The follow-up has a home',
+    body: "The task is on the account's timeline, so Friday's session finds it.",
+  },
+];
+
+const setup: Step[] = [
+  { title: 'Deploy one stack', body: 'A `prod` stage in your own AWS account, with the AWS CDK. AWS bills you for what it uses.' },
+  { title: 'Create one key', body: 'Give it `read`, `write` and `web`. Keep `delete` and `admin` for yourself.' },
+  { title: 'Connect Claude', body: 'One `claude mcp add` command in Claude Code, or a custom connector in claude.ai.' },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Selling while you build"
+    title="Founder-led sales between releases"
+    lead={`Founder-led sales tends to lose to shipping. Hand the legwork to Claude and the memory to ${N}, and keep the two things that close deals: your judgment and your conversations.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="#routine" variant="secondary">See the weekly routine</Button>
+    <WeekPlan
+      slot="aside"
+      days={week}
+      caption="The dashed line is your monitors. They run all week, with or without an open session. The times are suggestions."
+    />
+  </PageHero>
+
+  <Section tone="light">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+      <div class="grid content-start gap-6">
+        <div class="section-head mb-0">
+          <p class="eyebrow">Before week one</p>
+          <h2 id="icp-title" class="h2">Say who you sell to, once</h2>
+          <p class="lead">
+            Describe your best customers in plain words. Claude turns them into an ICP profile with
+            <code class="text-[0.9em] text-fg">save_icp_profile</code>.
+          </p>
+        </div>
+        <Prompt text={icpPrompt} />
+        <p class="text-body">
+          Every account and lead then gets a score from 0 to 100 and a tier from A to D, or
+          <code class="text-[0.9em] text-fg">insufficient_data</code> when too little is known, recalculated whenever the record is
+          saved. It is arithmetic over your criteria, so the same facts give the same score, and
+          <code class="text-[0.9em] text-fg">evaluate_icp</code> shows the reason behind each part.
+        </p>
+      </div>
+      <ScoreCard name="Example Pay" meta="Payments software, Denmark" score={97} tier="A" parts={parts} others={others} />
+    </div>
+  </Section>
+
+  <Section id="routine" tone="muted">
+    <div class="section-head">
+      <p class="eyebrow">The routine</p>
+      <h2 id="routine-title" class="h2">
+        One week of <span class="whitespace-nowrap">founder-led sales,</span> prompt by prompt
+      </h2>
+      <p class="lead">
+        Paste the prompts as they are, then make them yours. The MCP server also ships its own workflow prompts, which show up in
+        Claude Code as slash commands.
+      </p>
+    </div>
+    <Routine items={routine} />
+  </Section>
+
+  <Section tone="dark" glow eyebrow="Example session" title="Tuesday, before the first coffee is gone">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+      <Terminal lines={session} title="claude code" />
+      <FeatureList items={notes} cols={1} />
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Who does what"
+    title="What you hand over, and what stays yours"
+    lead={`Claude reads and writes. ${N} is the lightweight CRM behind it: it fetches, scores, watches and remembers. Neither of them talks to your buyers.`}
+  >
+    <SplitList
+      left={{
+        title: `Claude and ${N}`,
+        icon: 'check',
+        items: [
+          'Read websites, job boards and feeds',
+          'Check which companies you already have',
+          'Score the fit and show the reasons',
+          'Watch accounts while you are heads down',
+          'Write up calls, tasks and next steps',
+        ],
+      }}
+      right={{
+        title: 'You',
+        icon: 'user',
+        items: [
+          'Decide what a good customer looks like',
+          'Pick the five that get your week',
+          'Edit and send every message',
+          'Have every conversation',
+          'Set the price, the stage and the promise',
+        ],
+      }}
+    />
+    {/* STATUS: the second paragraph names what this routine is waiting for. */}
+    <Callout title="Worth knowing before you start" class="mt-6">
+      <p>
+        {N} does not find or verify email addresses, and it does not send anything. LinkedIn is blocked, so people come from
+        public team, press and news pages. Sites that only render in a browser give it little to read.
+      </p>
+      <p>
+        {N} is in early access. Some of what this routine uses, such as <code class="text-[0.9em] text-fg">capture_company</code>,
+        <code class="text-[0.9em] text-fg">watch_accounts</code> and job-board monitors, is still being finished.
+      </p>
+    </Callout>
+  </Section>
+
+  <Section tone="muted" eyebrow="Setup" title="What it takes to start">
+    <Steps steps={setup} variant="horizontal" />
+    <ul class="m-0 mt-10 flex list-none flex-wrap gap-x-8 gap-y-3 p-0" role="list">
+      <li><a class="link-arrow" href="/self-hosting/">Read the self-hosting guide <Icon name="arrow-right" size={16} /></a></li>
+      <li><a class="link-arrow" href="/integrations/claude-code/">Connect Claude Code <Icon name="arrow-right" size={16} /></a></li>
+      <li>
+        <a class="link-arrow" href="/blog/source-b2b-leads-with-claude/">Read the sourcing loop in detail <Icon name="arrow-right" size={16} /></a>
+      </li>
+    </ul>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/use-cases/', '/features/lead-sourcing/', '/features/signal-monitoring/', '/features/agent-crm/']} />
+  </Section>
+
+  <CTABand
+    title="Keep selling while you build"
+    lead={`${N} is in early access. Tell us who you sell to and which agent you use, and run it in your own AWS account.`}
+    secondary={{ href: '/how-it-works/', label: `See how ${N} works` }}
+  />
+</BaseLayout>

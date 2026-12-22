@@ -1,0 +1,54 @@
+---
+// Link or button with the site's three variants. Renders <a> when `href` is
+// given, otherwise <button>. Internal hrefs must end with "/".
+import Icon from './Icon.astro';
+import type { IconName } from '~/lib/icons';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'md' | 'sm';
+  /** Trailing icon; 'arrow-right' by default on ghost buttons. Pass null for none. */
+  icon?: IconName | null;
+  /** Leading icon instead of trailing. */
+  iconStart?: IconName;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon = variant === 'ghost' ? 'arrow-right' : null,
+  iconStart,
+  type = 'button',
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
+// Literal class names, so Tailwind's content scan keeps them in the CSS.
+const VARIANTS = { primary: 'btn-primary', secondary: 'btn-secondary', ghost: 'btn-ghost' } as const;
+const classes = ['btn', VARIANTS[variant], size === 'sm' && 'btn-sm', className];
+const iconSize = size === 'sm' ? 16 : 18;
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...rest}>
+      {iconStart && <Icon name={iconStart} size={iconSize} />}
+      <slot />
+      {icon && <Icon name={icon} size={iconSize} />}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} disabled={disabled} {...rest}>
+      {iconStart && <Icon name={iconStart} size={iconSize} />}
+      <slot />
+      {icon && <Icon name={icon} size={iconSize} />}
+    </button>
+  )
+}

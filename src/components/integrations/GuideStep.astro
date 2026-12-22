@@ -1,0 +1,121 @@
+---
+// One step of a written guide, inside <Guide>: a numbered heading, rich text
+// in the default slot (paragraphs, lists, links, code) and an optional
+// "aside" slot (code, a panel) that sits on the right on wide screens.
+interface Props {
+  n: number;
+  title: string;
+  /** Anchor id, for links to a single step. */
+  id?: string;
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { n, title, id, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+const hasAside = Astro.slots.has('aside');
+---
+
+<li class:list={['guide-step', className]} id={id}>
+  <span class="guide-num" aria-hidden="true">{n}</span>
+  <div class:list={['guide-body', hasAside && 'has-aside']}>
+    <div class="guide-text">
+      <Heading class="h3">{title}</Heading>
+      <slot />
+    </div>
+    {
+      hasAside && (
+        <div class="guide-aside">
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  .guide-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .guide-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: var(--icon-bg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--icon-fg);
+  }
+  .guide-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.375rem - 0.5px);
+    top: 3.5rem;
+    bottom: -2.25rem;
+    border-left: 1px solid var(--border-strong);
+  }
+  .guide-body {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+    padding-top: 0.5rem;
+  }
+  .guide-text {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+  .guide-text :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .guide-text :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .guide-text :global(ul) {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.125rem;
+    list-style: disc;
+  }
+  .guide-text :global(li::marker) {
+    color: var(--text-muted);
+  }
+  .guide-aside {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  @media (max-width: 39.99rem) {
+    /* Phones: give code the full width under the number. */
+    .guide-step {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .guide-step:not(:last-child)::before {
+      display: none;
+    }
+    .guide-body {
+      padding-top: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .guide-body.has-aside {
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 2.5rem;
+    }
+  }
+</style>

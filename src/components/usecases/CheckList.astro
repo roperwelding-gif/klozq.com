@@ -1,0 +1,76 @@
+---
+// Numbered checks in two columns: a short name, then what is checked. Text is
+// plain and `backticks` become code. Reads as one ordered list.
+import { rich } from '~/lib/text';
+
+interface Props {
+  items: Array<{ name: string; text: string }>;
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { items, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<ol class:list={['checks', className]} role="list">
+  {
+    items.map((item, i) => (
+      <li>
+        <span class="check-num" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div>
+          <Heading class="check-name">{item.name}</Heading>
+          <p set:html={rich(item.text)} />
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .checks {
+    display: grid;
+    gap: 1.75rem 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  .check-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--accent-text);
+  }
+  .check-name {
+    margin-bottom: 0.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    letter-spacing: -0.012em;
+  }
+  p {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  p :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+  @media (min-width: 48rem) {
+    .checks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

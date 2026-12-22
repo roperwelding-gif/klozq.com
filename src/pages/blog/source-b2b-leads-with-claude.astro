@@ -1,0 +1,269 @@
+---
+// Post: a repeatable sourcing loop with Claude over MCP, with the prompts.
+// Primary keyword: "source B2B leads with Claude" (src/data/seo/blog.ts). The
+// ICP profile below is valid input for save_icp_profile, and the score of 93
+// in step 4 is what the product's scoring gives for it. The session is an
+// example; no company in it is real.
+import PostLayout from '~/layouts/PostLayout.astro';
+import Callout from '~/components/Callout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Terminal from '~/components/Terminal.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import Toc from '~/components/blog/Toc.astro';
+import { ENV_PREFIX, SITE } from '~/data/site';
+import type { TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+const toc = [
+  { id: 'before-you-start', label: 'Before you start' },
+  { id: 'step-1', label: '1. Write down who you are looking for' },
+  { id: 'step-2', label: '2. Find candidates, and store nothing yet' },
+  { id: 'step-3', label: '3. Skip the companies you already have' },
+  { id: 'step-4', label: '4. Capture and score the new ones' },
+  { id: 'step-5', label: '5. Add people, without guessing' },
+  { id: 'step-6', label: '6. Keep a shortlist with evidence' },
+  { id: 'step-7', label: '7. Watch the list, and come back to it' },
+  { id: 'compliance', label: 'Consent and compliance basics' },
+  { id: 'spreadsheet', label: `The same loop without ${N}` },
+];
+
+const connect = `claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
+  --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`;
+
+const icp = `{
+  "name": "DACH logistics software",
+  "isPrimary": true,
+  "criteria": {
+    "industries": ["logistics", "supply chain"],
+    "employeeCount": { "min": 50, "max": 500 },
+    "locations": { "countries": ["DE", "AT", "CH"] },
+    "hiring": { "departments": ["Sales"] },
+    "personas": [
+      { "titleKeywords": ["VP Sales", "Head of Sales"] }
+    ]
+  }
+}`;
+
+const session: TerminalLine[] = [
+  {
+    kind: 'prompt',
+    text: 'Check these 30 domains, capture the new ones and tell me which to look at first.',
+  },
+  { kind: 'call', tool: 'lookup_domains', detail: '30 domains · 8 stored · 1 competitor · 21 new' },
+  { kind: 'call', tool: 'capture_company ×21', detail: '19 created · 2 blocked by robots.txt' },
+  { kind: 'call', tool: 'find_records', detail: 'tier A 5 · B 8 · C 4 · D 2' },
+  {
+    kind: 'reply',
+    text: 'Start with the five in tier A: all match on industry, size and country, and three have open sales roles. I left out two companies whose robots.txt does not allow automated visits.',
+  },
+];
+
+const shortcuts = [
+  [`<code>/mcp__${SITE.slug}__prospect_for_icp</code>`, 'Steps 2, 3, 4 and 6, for ten new companies unless you ask for another number'],
+  [`<code>/mcp__${SITE.slug}__find_people_at_account</code>`, 'Step 5, for one account'],
+  [`<code>/mcp__${SITE.slug}__triage_signals</code>`, 'The weekly habit in step 7'],
+];
+
+const manual = [
+  ['1. Profile', 'Keep it in a document, and paste it at the start of every session.'],
+  ['3. Known companies', 'Paste your column of domains, and ask Claude to reduce every URL to its main domain before comparing.'],
+  ['4. Scoring', 'Put the weights in the prompt. Ask for the points per criterion, so two runs can be compared.'],
+  ['5. People', 'One row per person, with a source URL that is never left empty.'],
+  ['6. Evidence', 'Two columns: why it belongs, and the link that proves it.'],
+  ['7. Watching', 'A weekly reminder to check the pricing, careers and news pages of your top ten.'],
+];
+---
+
+<PostLayout slug="source-b2b-leads-with-claude" wordCount={1673}>
+  <p class="lead">
+    You can source B2B leads with Claude in one sitting. Doing it every week, without duplicates, guesses or a spreadsheet
+    nobody trusts, takes a loop. This guide walks through one in seven steps, with a prompt to paste at each.
+  </p>
+  <p>
+    The prompts assume that Claude is connected to {N} over MCP. The method does not depend on it, and a table near the end
+    shows the same loop with a spreadsheet.
+  </p>
+
+  <Toc items={toc} />
+
+  <h2 id="before-you-start">Before you start</h2>
+  <p>
+    You need an API key with the <code>read</code>, <code>write</code> and <code>web</code> scopes, and Claude connected to
+    your MCP endpoint. In Claude Code, that is one command:
+  </p>
+  <CodeBlock code={connect} />
+  <p>
+    There are full guides for <a href="/integrations/claude-code/">Claude Code</a> and for <a
+      href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a
+    >. {/* STATUS */}{N} is in early access and some tools are still being finished, so begin by asking Claude which ones it can see. If
+    <code>capture_company</code> is not among them, <code>analyze_company</code> followed by <code>upsert_accounts</code> does
+    most of the same work in two calls.
+  </p>
+
+  <h2 id="step-1">1. Write down who you are looking for</h2>
+  <p>
+    Most sourcing goes wrong here. "Software companies in Europe" is a search, not an ideal customer profile (ICP). Let
+    Claude interview you:
+  </p>
+  <Prompt
+    text="Help me write our ideal customer profile. Ask me one question at a time about industry, company size, location, hiring and the people we sell to. Push back when an answer would match almost any company. When we agree, save it as our primary ICP profile."
+  />
+  <p>
+    Claude stores the result with <code>save_icp_profile</code>. For someone who sells to logistics software vendors, it
+    could look like this:
+  </p>
+  <CodeBlock lang="json" title="save_icp_profile" code={icp} />
+  <p>
+    Each criterion has a weight you can change. The score is the weighted match, from 0 to 100, and by default tier A starts
+    at 80, B at 60 and C at 40. When a record has data for less than half of the weighted criteria, the tier reads <code
+      >insufficient_data</code
+    > instead of a grade it has not earned.
+  </p>
+
+  <h2 id="step-2">2. Find candidates, and store nothing yet</h2>
+  <Prompt
+    text="Find 30 companies that match our ICP. Search from several angles: trade fair exhibitor lists, partner directories, job posts and recent news. For each one, give me the company's own domain and the page where you found it. Do not store anything yet."
+  />
+  <p>
+    Claude uses its own web search here, or {N}'s <code>web_search</code> if you have configured a Brave Search API key. Ask
+    for several angles, because a single query mostly finds the companies that are good at search engine optimization. Ask
+    for domains, because everything after this step is matched by domain.
+  </p>
+
+  <h2 id="step-3">3. Skip the companies you already have</h2>
+  <Prompt
+    text="Check those domains with lookup_domains. Show me three groups: companies we already have, with their stage and tier; competitors; and new ones."
+  />
+  <p>
+    One call checks up to 100 domains. Full URLs work too: each is reduced to the company's main domain, so a blog on a
+    subdomain does not turn into a second company.
+  </p>
+
+  <h2 id="step-4">4. Capture and score the new ones</h2>
+  <Prompt
+    text="Capture the new companies with capture_company. Then rank them by ICP score, and explain the top five from the score breakdown. List the ones you could not analyze, and say why."
+  />
+  <p>
+    For each domain, <a href="/tools/#capture_company"><code>capture_company</code></a> reads the homepage, up to four key pages
+    such as pricing and careers, and the public job board if it finds one. It stores the account with its sources and scores
+    it against your ICP. Steps 3 and 4 together look like this:
+  </p>
+  <Terminal
+    lines={session}
+    title="claude code"
+    caption="An illustrative session with invented results, not a recording."
+  />
+  <p>
+    Read the breakdown, not only the letter. With the profile above, a logistics software company in Germany with 700 people
+    still scores 93 when nothing is known about its hiring, because size is a sliding match and not a hard limit. If that is
+    wrong for you, change the range or the weight, and the stored scores are recalculated in the background.
+  </p>
+
+  <h2 id="step-5">5. Add people, without guessing</h2>
+  <Prompt
+    text="For each tier A account, find the people who match our personas. Use the company's own team, leadership and press pages, and public talks. Store each person with their title and the page you found them on. Do not guess email addresses, and skip anyone marked as do not contact."
+  />
+  <p>
+    {N} does not find or verify email addresses, and it never fetches LinkedIn or pages behind a login. That leaves three
+    honest ways to reach someone:
+  </p>
+  <ul>
+    <li>
+      <strong>Role addresses the company publishes</strong>, such as <code>sales@</code>. <code>analyze_company</code> returns the
+      contact addresses it finds on the site.
+    </li>
+    <li>
+      <strong>Data from a provider you pay.</strong> Titles, departments and phone numbers go in through <code
+        >add_enrichment</code
+      >, with the provider's name, a source and a confidence. An email address identifies a person, so an enrichment never
+      changes it. Pass a verified one through <code>upsert_leads</code>, which fills the field only when it is empty.
+    </li>
+    <li>
+      <strong>An introduction, an event or a phone call.</strong> None of them needs an email address.
+    </li>
+  </ul>
+
+  <h2 id="step-6">6. Keep a shortlist with evidence</h2>
+  <Prompt
+    text={'Create an account list called "DACH logistics, first batch" and add the accounts in tiers A and B. For each one, write one sentence on why it belongs and link the page that proves it. Leave out any account you cannot back up.'}
+  />
+  <p>
+    Each member of a list can carry a reason and up to five evidence links. That is what you read before you write to
+    anyone, and what a colleague needs to trust the list without repeating the research. To read them back later, call
+    <code class="whitespace-nowrap">GET /v1/lists/&#123;id&#125;/members</code>. There is no MCP tool for it yet.
+  </p>
+
+  <h2 id="step-7">7. Watch the list, and come back to it</h2>
+  <p>Timing decides whether a good fit is a good lead this month. Set up the watching once:</p>
+  <Prompt text="Watch the accounts you just added to that list for website, job, news and pricing changes." />
+  {/* STATUS: the fallback for watch_accounts. */}
+  <p>
+    Ask in the same session, while Claude still knows which accounts they are. <code>watch_accounts</code> creates the
+    monitors, for up to ten accounts per call. If it is not listed yet, ask for page monitors one by one with
+    <code>save_monitor</code>. Monitors run on a schedule, whether or not Claude
+    is open, and leave what they find as signals. Then make this a weekly habit:
+  </p>
+  <Prompt
+    text="Triage this week's new signals. For each one, say whether to act on it, keep it or dismiss it, and update its status with a short note."
+  />
+  <p>
+    Which changes deserve your attention is a topic of its own, covered in <a href="/blog/buying-signals-to-monitor/"
+      >buying signals worth monitoring</a
+    >.
+  </p>
+  <h3>Shortcuts in Claude Code</h3>
+  <p>
+    Three of {N}'s built-in prompts cover most of this loop, and Claude Code shows them as slash commands. Do the loop by hand
+    once first, so that you know what they do for you.
+  </p>
+  <DataTable caption="Slash commands for the loop" columns={['Command', 'What it runs']} rows={shortcuts} />
+
+  {/* STATUS: the last point but one says that the suppression list is unfinished. */}
+  <h2 id="compliance">Consent and compliance basics</h2>
+  <p>This is orientation, not legal advice. The rules depend on where the person is, so check them before you write.</p>
+  <ul>
+    <li>
+      <strong>Have a lawful basis before you store people.</strong> Under the GDPR this is often <a
+        href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests/"
+        >legitimate interests</a
+      >, which you have to weigh against the interests of the person. Record it in the <code>lawfulBasis</code> field.
+    </li>
+    <li>
+      <strong>Check the email rules for each country.</strong> In the United States, <a
+        href="https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business">CAN-SPAM</a
+      > covers business email too: include a postal address, and honor an opt-out within 10 business days. Germany, where our example
+      is looking, generally requires consent before marketing email, even between companies, and an address published on a website
+      does not usually count as consent.
+    </li>
+    <li>
+      <strong>Make "no" permanent.</strong> In the UK and the EU, people can always <a
+        href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-object/"
+        >object to direct marketing</a
+      >. Set <code>doNotContact</code> or <code>emailOptOut</code> on the record. For someone who wants to be removed, {N} has a suppression
+      list, which is still being finished: it blocks them from being added again, and the next import reports <code>suppressed</code>.
+    </li>
+    <li><strong>Keep only what you need.</strong> A name, a title and a source are enough for a first message.</li>
+  </ul>
+
+  <h2 id="spreadsheet">The same loop without {N}</h2>
+  <p>
+    Claude, its web search and a spreadsheet can run this method. You give up the automatic parts, so write the rules down
+    instead. The prompt in step 2 stays as it is.
+  </p>
+  <DataTable caption="What to do by hand at each step" columns={['Step', 'In a spreadsheet']} rows={manual} />
+
+  <Callout type="success" title="Start with ten companies" class="mt-10">
+    <p>
+      Run the whole loop for ten companies before you ask for fifty. Open every link, read every reason, and correct the
+      profile where Claude got it wrong. The prompts will hardly change. Your ICP probably will.
+    </p>
+  </Callout>
+  <p>
+    For the tools behind each step, read about <a href="/features/lead-sourcing/">AI lead sourcing</a> and the
+    <a href="/features/lead-enrichment/">lead enrichment API</a>. If you sell between other jobs, see how the loop fits
+    <a href="/use-cases/founder-led-sales/">founder-led sales</a>. And if you are still choosing where the results should live,
+    start with <a href="/blog/agent-native-crm/">what an agent-native CRM is</a>.
+  </p>
+</PostLayout>

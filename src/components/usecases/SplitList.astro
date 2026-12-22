@@ -1,0 +1,54 @@
+---
+// Two short lists side by side: hand over / keep, fits / does not fit,
+// written down / never written down. Items are plain text; `backticks`
+// become code. The icon carries the meaning visually; the heading says it.
+import Icon from '~/components/Icon.astro';
+import { rich } from '~/lib/text';
+import type { IconName } from '~/lib/icons';
+
+interface Column {
+  title: string;
+  icon: IconName;
+  items: string[];
+  /** 'accent' tints the icons violet, 'quiet' keeps them grey. */
+  tone?: 'accent' | 'quiet';
+}
+
+interface Props {
+  left: Column;
+  right: Column;
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { left, right, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+const TONES = { accent: 'text-accent', quiet: 'text-muted' } as const;
+---
+
+<div class:list={['grid gap-5 md:grid-cols-2 lg:gap-6', className]}>
+  {
+    [left, right].map((col) => (
+      <div class="card gap-4 p-6 sm:p-7">
+        <Heading class="h3">{col.title}</Heading>
+        <ul class="m-0 grid list-none gap-3 p-0" role="list">
+          {col.items.map((item) => (
+            <li class="flex gap-3 text-[0.9375rem] leading-relaxed text-body">
+              <span class:list={['mt-0.5 flex-none', TONES[col.tone ?? 'accent']]}>
+                <Icon name={col.icon} size={20} />
+              </span>
+              <span class="split-text" set:html={rich(item)} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .split-text :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+</style>

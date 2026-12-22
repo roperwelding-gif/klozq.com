@@ -1,0 +1,17 @@
+/// <reference path="../.astro/types.d.ts" />
+/// <reference types="astro/client" />
+
+interface ImportMetaEnv {
+  /** Web3Forms access key for the early access form. Empty: the form renders disabled. */
+  readonly PUBLIC_WEB3FORMS_KEY?: string;
+  /** Google Search Console HTML-tag verification code. */
+  readonly PUBLIC_GOOGLE_SITE_VERIFICATION?: string;
+  /** Bing Webmaster Tools verification code (msvalidate.01). */
+  readonly PUBLIC_BING_SITE_VERIFICATION?: string;
+  /** Google Tag Manager container id. Empty: no analytics at all. */
+  readonly PUBLIC_GTM_ID?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

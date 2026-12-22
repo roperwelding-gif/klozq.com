@@ -1,0 +1,23 @@
+---
+// The numbered list around <GuideStep> items. Use it for guides whose steps
+// need code, lists or links; for short plain-text sequences use <Steps>.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<ol class:list={['guide', className]} role="list">
+  <slot />
+</ol>
+
+<style>
+  .guide {
+    display: grid;
+    gap: 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

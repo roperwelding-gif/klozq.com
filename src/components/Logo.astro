@@ -1,0 +1,42 @@
+---
+// The white lightning bolt plus the lowercase wordmark. The wordmark is live
+// text in Space Grotesk Bold, set from SITE.name, so renaming the product
+// renames the logo. On a light background the bolt takes the heading color,
+// so it never disappears.
+import { SITE } from '~/data/site';
+import Mark from './Mark.astro';
+
+interface Props {
+  /** Link target; pass null for a plain lockup. Default '/'. */
+  href?: string | null;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { href = '/', size = 'md', class: className, ...rest } = Astro.props;
+const dims = { sm: { mark: 24, text: 'text-[1.25rem]' }, md: { mark: 29, text: 'text-[1.4375rem]' }, lg: { mark: 41, text: 'text-[2rem]' } }[size];
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  href={href ?? undefined}
+  class:list={['logo inline-flex items-center gap-1 no-underline', className]}
+  aria-label={href ? `${SITE.name} home` : undefined}
+  {...rest}
+>
+  <span class="bolt inline-flex"><Mark size={dims.mark} background="none" color="currentColor" /></span>
+  <span class:list={['font-display font-bold leading-none tracking-[-0.035em] text-fg', dims.text]}>{SITE.name}</span>
+</Tag>
+
+<style>
+  .bolt {
+    color: #fff;
+    /* The bolt is narrower than its box: pull it in line with the text. */
+    margin-left: -0.3em;
+  }
+  :global(.tone-light) .bolt,
+  :global(.tone-muted) .bolt {
+    color: var(--text);
+  }
+</style>

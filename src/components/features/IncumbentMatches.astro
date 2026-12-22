@@ -1,0 +1,68 @@
+---
+// Example incumbent matches: which prospect, what the website gave away and
+// which detection rule caught it. The evidence text follows the product's own
+// wording. Used on /features/competitive-intelligence/.
+import Badge from '~/components/Badge.astro';
+import ExampleCard from './ExampleCard.astro';
+
+interface Props {
+  title: string;
+  competitor: string;
+  matches: Array<{ account: string; evidence: string; rule: 'domain' | 'keyword' | 'technology' }>;
+  caption?: string;
+  class?: string;
+}
+
+const { title, competitor, matches, caption, class: className } = Astro.props;
+---
+
+<ExampleCard title={title} label={`Example accounts where ${competitor} was found`} caption={caption} class={className}>
+  <ul class="matches m-0 list-none p-0" role="list">
+    {
+      matches.map((m) => (
+        <li>
+          <p class="match-account">{m.account}</p>
+          <p class="match-evidence">{m.evidence}</p>
+          <Badge mono>{`${m.rule} rule`}</Badge>
+        </li>
+      ))
+    }
+  </ul>
+</ExampleCard>
+
+<style>
+  .matches > li {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    padding: 1rem 1.25rem;
+  }
+  .matches > li + li {
+    border-top: 1px solid var(--border);
+  }
+  .match-account {
+    font-weight: 650;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .match-evidence {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    color: var(--text-body);
+  }
+  @media (min-width: 40rem) {
+    .matches > li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.25rem 1.5rem;
+    }
+    .match-evidence {
+      grid-row: 2;
+    }
+    .matches > li > :global(.badge) {
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+  }
+</style>

@@ -1,0 +1,394 @@
+---
+// Claude Code guide. Primary keyword: "Claude Code lead generation"
+// (src/data/seo/integrations.ts). Client facts: code.claude.com/docs/en/mcp,
+// checked with Claude Code 2.1.353 against the product's dev server. Product
+// facts: README "Claude Code" and DESIGN.md sections 4 and 14.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import CompareTable from '~/components/integrations/CompareTable.astro';
+import Fixes from '~/components/integrations/Fixes.astro';
+import Guide from '~/components/integrations/Guide.astro';
+import GuideStep from '~/components/integrations/GuideStep.astro';
+import { promptAccess } from '~/components/integrations/prompt-scopes';
+import { getSEO } from '~/data/seo';
+import { ENV_PREFIX, SITE } from '~/data/site';
+import { PROMPTS } from '~/data/tools';
+import { techArticle } from '~/lib/schema';
+import type { IconName } from '~/lib/icons';
+import type { FeatureItem, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const S = SITE.slug;
+const KEY = `${ENV_PREFIX}_API_KEY`;
+const route = '/integrations/claude-code/';
+const seo = getSEO(route);
+const h1 = 'Claude Code lead generation, from one command';
+
+const addCommand = `claude mcp add --transport http ${S} "$MCP_URL" \\
+  --header "Authorization: Bearer $${KEY}"`;
+
+const createKey = `curl -s "$API_URL/v1/api-keys" \\
+  -H "Authorization: Bearer $ADMIN_KEY" \\
+  -H "content-type: application/json" \\
+  -d '{"name":"claude-code","scopes":["read","write","web"]}'
+
+# copy "token" from the response, it is shown once
+export ${KEY}="<token>"
+export MCP_URL="https://<your-api>/mcp"  # the McpUrl output`;
+
+const listCommand = `claude mcp list
+# ${S}: https://<your-api>/mcp (HTTP) - Connected`;
+
+const mcpJson = `{
+  "mcpServers": {
+    "${S}": {
+      "type": "http",
+      "url": "https://<your-api>/mcp",
+      "headers": {
+        "Authorization": "Bearer \${${KEY}}"
+      }
+    }
+  }
+}`;
+
+const projectCommand = `claude mcp add --transport http ${S} --scope project "$MCP_URL" \\
+  --header 'Authorization: Bearer \${${KEY}}'`;
+
+const places: Array<{ icon: IconName; title: string; badge: string; who: string; file: string; flag: string }> = [
+  {
+    icon: 'user',
+    title: 'Local',
+    badge: 'default',
+    who: 'You, in this project only. Good for trying things out.',
+    file: '<code>~/.claude.json</code> on your machine',
+    flag: 'nothing, this is what you get',
+  },
+  {
+    icon: 'grid',
+    title: 'User',
+    badge: 'you',
+    who: 'You, in every project you open. Good once prospecting is a habit.',
+    file: '<code>~/.claude.json</code> on your machine',
+    flag: '<code>--scope user</code>',
+  },
+  {
+    icon: 'users',
+    title: 'Project',
+    badge: 'team',
+    who: 'Everyone who works in the repository. Good for a shared setup.',
+    file: '<code>.mcp.json</code> in the repository',
+    flag: '<code>--scope project</code>',
+  },
+];
+
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: `/mcp__${S}__prospect_for_icp` },
+  { kind: 'call', tool: 'lookup_domains', detail: '22 domains · 8 already stored · 14 new' },
+  { kind: 'call', tool: 'capture_company ×10', detail: '10 created · tier A 3 · B 4 · C 2 · D 1' },
+  { kind: 'call', tool: 'save_list', detail: '"ICP shortlist" created' },
+  { kind: 'call', tool: 'update_list_members', detail: '7 added, each with a reason and evidence' },
+  {
+    kind: 'reply',
+    text: 'I captured 10 of the 14 new companies. The 7 in tiers A and B are on a list, with the evidence for each. Should I watch the three tier A accounts?',
+  },
+  { kind: 'prompt', text: 'Yes. Tell me when their job boards or news change.' },
+  { kind: 'call', tool: 'watch_accounts', detail: '3 accounts · 7 monitors created · 2 skipped, with reasons' },
+  {
+    kind: 'reply',
+    text: 'Done. One company has no job board I can read and one has no news feed, so those two were skipped. The other 7 monitors run without me.',
+  },
+];
+
+const notes: FeatureItem[] = [
+  {
+    icon: 'search',
+    title: 'Known companies came out first',
+    body: '`lookup_domains` checked all 22 in one call. Eight were already stored, so no work went into them twice.',
+  },
+  {
+    icon: 'layers',
+    title: 'Each website became a record',
+    body: '`capture_company` read the site, stored the account with its sources and scored it against the ICP profile.',
+  },
+  {
+    icon: 'list',
+    title: 'The list explains itself',
+    body: 'Every member keeps a reason and its evidence. Read them back over REST with `GET /v1/lists/{id}/members`.',
+  },
+  {
+    icon: 'radar',
+    title: 'The monitors outlive the session',
+    body: 'Close the terminal and they keep running in your AWS account. Run `triage_signals` later to work through what changed.',
+  },
+];
+
+const promptRows = PROMPTS.map((p) => {
+  const { scopes, extra } = promptAccess(p.name);
+  return {
+    head: `<code>/mcp__${S}__${p.name}</code>`,
+    cells: [
+      p.description,
+      p.arguments.map((a) => `<code>${a.name}</code>${a.required ? ' (required)' : ''}`).join(', '),
+      scopes.map((s) => `<code>${s}</code>`).join(', ') + (extra ? `, plus <code>${extra.scope}</code> ${extra.why}` : ''),
+    ],
+  };
+});
+
+const fixes = [
+  {
+    see: 'Failed to connect, HTTP 401',
+    body: `<p>${N} did not accept the key. It may be mistyped, expired or revoked, or the header may lack the word <code>Bearer</code> in front of it. The answer is the same for all of these, on purpose.</p>
+<p>Test the key alone with <code>curl -s "$API_URL/v1/me" -H "Authorization: Bearer $${KEY}"</code>. When that answers, run <code>claude mcp remove ${S}</code> and add the server again.</p>`,
+  },
+  {
+    see: `Missing environment variables: ${KEY}`,
+    body: `<p>Your <code>.mcp.json</code> names a variable that was not set where Claude Code started. Export it in that shell, or in your shell profile, then start Claude Code again.</p>`,
+  },
+  {
+    see: 'Pending approval',
+    body: `<p>A server from a project's <code>.mcp.json</code> waits until you accept it. Run <code>claude</code> in the project folder and approve ${N} when it asks.</p>`,
+  },
+  // STATUS: the second paragraph says that some tools are unfinished.
+  {
+    see: 'Tools or prompts are missing',
+    body: `<p>Claude sees only what the key's scopes cover. <code>capture_company</code> needs <code>web</code> and <code>write</code>. The <code>prospect_for_icp</code> prompt needs <code>read</code>, <code>write</code> and <code>web</code>. A key's scopes are fixed when it is made, so create a new key to change them.</p>
+<p>If the scopes are right, it may be us: ${N} is in early access and some tools are still being finished.</p>`,
+  },
+  {
+    see: 'There is no web_search tool',
+    body: `<p>It exists only when your deployment has a Brave Search API key. Without one, Claude Code searches with its own tool and hands the results to <code>lookup_domains</code> and <code>capture_company</code>.</p>`,
+  },
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero
+    eyebrow="Claude Code guide"
+    title={h1}
+    lead={`Lead generation in Claude Code starts with one command, which adds ${N} as an MCP server. From then on your terminal can find companies, score them and remember them, and the five prompts show up next to your other slash commands.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="#setup" variant="secondary">See the setup steps</Button>
+    <div slot="aside" class="grid gap-4">
+      <CodeBlock title="connect" code={addCommand} />
+      <p class="text-[0.875rem] leading-relaxed text-muted">
+        <code class="text-fg">$MCP_URL</code> is the <code class="text-fg">McpUrl</code> output of your deployment.
+        <code class="text-fg">{`$${KEY}`}</code> is a key you make for Claude Code.
+      </p>
+    </div>
+  </PageHero>
+
+  <Section
+    id="setup"
+    tone="light"
+    eyebrow="Setup"
+    title="Connect Claude Code in four steps"
+    lead={`You need a ${N} deployment, its admin key and Claude Code. The rest is a handful of commands.`}
+  >
+    <Guide>
+      <GuideStep n={1} title="Make a key just for Claude Code">
+        <p>
+          Use the admin key to create a narrower one. <code>read</code>, <code>write</code> and <code>web</code> are the scopes we
+          suggest for an agent: enough to source, enrich, monitor and update, with no way to delete a record.
+        </p>
+        <p>
+          Keys expire after 180 days. Set <code>expiresInDays</code> in the same request if you want another date.
+        </p>
+        <CodeBlock slot="aside" code={createKey} />
+      </GuideStep>
+      <GuideStep n={2} title="Add the server">
+        <p>
+          Run this in the project you prospect from. Your shell fills in the URL and the key, and Claude Code saves the finished
+          header, key included, in its settings on your machine.
+        </p>
+        <p>
+          Trying it on your own computer first? <code>npm run dev</code> serves the same endpoint at
+          <code>http://localhost:3000/mcp</code> and prints a key on its first run.
+        </p>
+        <CodeBlock slot="aside" code={addCommand} />
+      </GuideStep>
+      <GuideStep n={3} title="Check the connection">
+        <p>
+          <code>claude mcp list</code> tests the server from your shell. Inside a session, <code>/mcp</code> shows its status and the
+          tools your key can see.
+        </p>
+        <CodeBlock slot="aside" code={listCommand} />
+      </GuideStep>
+      <GuideStep n={4} title="Run your first prompt">
+        <p>
+          Type <code>/</code> and pick a {N} prompt. The menu lists this one as <code>{`/${S}:prospect_for_icp (MCP)`}</code>. You can
+          also type its full name. This one finds companies, skips the ones you have,
+          captures and scores the rest, and puts the best on a list.
+        </p>
+        <p>
+          It works from your primary ICP profile. No profile yet? Describe your best customers and ask Claude to save one with
+          <code>save_icp_profile</code>.
+        </p>
+        <CodeBlock slot="aside" lang="text" title="in a Claude Code session" label="Prompt" code={`/mcp__${S}__prospect_for_icp`} />
+      </GuideStep>
+    </Guide>
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="Where it is saved"
+    title="Just you, or the whole team"
+    lead={`Claude Code calls these scopes as well. They decide who gets the server. What the key may do is a separate question, answered by ${N}.`}
+  >
+    <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-3 lg:gap-5" role="list">
+      {
+        places.map((p) => (
+          <li class="card">
+            <div class="flex items-center justify-between gap-3">
+              <span class="icon-tile">
+                <Icon name={p.icon} size={22} />
+              </span>
+              <Badge>{p.badge}</Badge>
+            </div>
+            <h3 class="h3">{p.title}</h3>
+            <p class="text-[0.9375rem] leading-relaxed text-body">{p.who}</p>
+            <dl class="place mt-auto">
+              <div>
+                <dt>Saved in</dt>
+                <dd set:html={p.file} />
+              </div>
+              <div>
+                <dt>Add to the command</dt>
+                <dd set:html={p.flag} />
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section tone="dark" glow>
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+      <div class="section-head mb-0">
+        <p class="eyebrow">For teams</p>
+        <h2 class="h2">Share the setup, not the key</h2>
+        <p class="lead">
+          Commit a <code>.mcp.json</code> that names a variable instead of a key. Claude Code fills in <code>{`\${${KEY}}`}</code>
+          from each developer's environment.
+        </p>
+        <ul class="ticks">
+          <li><Icon name="check" size={18} />The key never reaches the repository.</li>
+          <li><Icon name="check" size={18} />Everyone can use a key of their own, with their own scopes.</li>
+          <li><Icon name="check" size={18} />Rotating a key changes one environment, not the file.</li>
+        </ul>
+        <p class="text-[0.9375rem] text-muted">Claude Code asks each person to approve a project server before its first use.</p>
+      </div>
+      <div class="grid min-w-0 gap-5">
+        <CodeBlock lang="json" title=".mcp.json" code={mcpJson} />
+        <Callout type="warning" title="Mind the quotes with --scope project">
+          <p>
+            In double quotes your shell expands the key first, and the real value lands in <code>.mcp.json</code>. Write the file by
+            hand, or put the header in single quotes:
+          </p>
+        </Callout>
+        <CodeBlock code={projectCommand} />
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="A first session"
+    title="What prospecting from the terminal looks like"
+    lead="One slash command, then a plain follow-up. Claude does the reasoning and the searching. The tools do the checking, storing and watching."
+  >
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-14">
+      <div class="grid min-w-0 gap-4">
+        <Terminal lines={session} title="claude" caption="Companies and numbers are invented. Tool names and limits match the tool reference." />
+        <p class="text-[0.875rem] text-muted">
+          Results stop at 40,000 characters, below the size at which Claude Code moves them into a file, so there is no output limit to
+          raise.
+        </p>
+      </div>
+      <FeatureList items={notes} cols={1} />
+    </div>
+  </Section>
+
+  <Section tone="muted" eyebrow="Prompts" title="Five workflows, five slash commands">
+    <p slot="head" class="lead">
+      Each prompt walks Claude through a whole job. Put arguments after the command, in order, separated by spaces:
+      <code>{`/mcp__${S}__triage_signals`} <span class="whitespace-nowrap">2026-12-15</span></code> works through the new signals since that day.
+    </p>
+    <CompareTable
+      caption={`${N} prompts in Claude Code`}
+      columns={['You type', 'What Claude does', 'Arguments', 'Key scopes']}
+      rows={promptRows}
+      headWidth="30%"
+    />
+  </Section>
+
+  <Section tone="light" eyebrow="Troubleshooting" title="When something looks wrong">
+    <Fixes items={fixes} />
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks
+      title="Read next"
+      paths={['/integrations/', '/blog/source-b2b-leads-with-claude/', '/features/lead-sourcing/', '/tools/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Give your terminal a pipeline"
+    lead={`${N} is in early access. Bring your ICP and an AWS account, and let Claude Code do the legwork.`}
+    secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }}
+  />
+</BaseLayout>
+
+<style>
+  .place {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .place dt {
+    color: var(--text-muted);
+  }
+  .place dd {
+    margin: 0;
+    color: var(--text);
+  }
+  .ticks {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    color: var(--text-body);
+  }
+  .ticks li {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+  }
+  .ticks :global(svg) {
+    flex: none;
+    margin-top: 0.25rem;
+    color: var(--accent-text);
+  }
+  .lead code {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+</style>

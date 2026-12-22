@@ -1,0 +1,59 @@
+---
+// A page's answers at a glance: a card with a term on the left and one short
+// line on the right. Tone-aware; used in the /faq/ hero.
+interface Props {
+  /** Small label above the list. */
+  title?: string;
+  rows: Array<{ term: string; value: string }>;
+  class?: string;
+}
+
+const { title, rows, class: className } = Astro.props;
+---
+
+<div class:list={['card fact-sheet', className]}>
+  {title && <p class="eyebrow">{title}</p>}
+  <dl>
+    {
+      rows.map((row) => (
+        <div class="fact">
+          <dt>{row.term}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<style>
+  .fact-sheet {
+    gap: 0.625rem;
+    padding: 1.5rem 1.5rem 0.875rem;
+  }
+  dl {
+    margin: 0;
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.125rem 1.25rem;
+    align-items: baseline;
+    padding-block: 0.8125rem;
+    border-top: 1px solid var(--border);
+  }
+  dt {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  @media (max-width: 24rem) {
+    .fact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

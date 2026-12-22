@@ -1,0 +1,105 @@
+---
+// What convert_lead writes: one lead in, an account, a contact and an optional
+// opportunity out, in one transaction. Used on /features/agent-crm/.
+import Badge from '~/components/Badge.astro';
+import Icon from '~/components/Icon.astro';
+import type { IconName } from '~/lib/icons';
+
+interface Props {
+  lead: { title: string; text: string };
+  results: Array<{ icon: IconName; title: string; note: string; text: string }>;
+  class?: string;
+}
+
+const { lead, results, class: className } = Astro.props;
+---
+
+<div class:list={['flow', className]}>
+  <div class="flow-lead card">
+    <span class="icon-tile"><Icon name="user" size={22} /></span>
+    <h3 class="h3">{lead.title}</h3>
+    <p class="text-[0.9375rem] leading-relaxed text-body">{lead.text}</p>
+  </div>
+  <div class="flow-arrow">
+    <span class="flow-label">
+      <code>convert_lead</code>
+      <span>one transaction</span>
+    </span>
+    <Icon name="arrow-right" size={22} />
+  </div>
+  <ul class="flow-out m-0 list-none p-0" role="list">
+    {
+      results.map((r) => (
+        <li class="card">
+          <div class="flow-out-head">
+            <Icon name={r.icon} size={20} class="text-accent" />
+            <h3 class="h3">{r.title}</h3>
+            <Badge>{r.note}</Badge>
+          </div>
+          <p class="text-[0.9375rem] leading-relaxed text-body">{r.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .flow {
+    display: grid;
+    gap: 1rem;
+  }
+  .flow-lead {
+    justify-content: center;
+  }
+  .flow-arrow {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    color: var(--accent-text);
+  }
+  .flow-arrow :global(svg) {
+    transform: rotate(90deg);
+  }
+  .flow-label {
+    display: grid;
+    justify-items: center;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .flow-label code {
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+  .flow-out {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .flow-out > li {
+    gap: 0.5rem;
+    padding: 1.125rem 1.25rem;
+  }
+  .flow-out-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .flow-out-head :global(.badge) {
+    margin-left: auto;
+  }
+  @media (min-width: 64rem) {
+    .flow {
+      grid-template-columns: minmax(0, 0.8fr) 11rem minmax(0, 1.4fr);
+      align-items: stretch;
+      gap: 1.5rem;
+    }
+    .flow-arrow {
+      align-content: center;
+    }
+    .flow-arrow :global(svg) {
+      transform: none;
+    }
+  }
+</style>

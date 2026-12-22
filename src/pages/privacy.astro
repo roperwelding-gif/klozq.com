@@ -1,0 +1,192 @@
+---
+// Privacy policy for this website. Primary keyword: "klozq privacy policy"
+// (src/data/seo/company.ts).
+//
+// It must match what the code does. Change it in the same commit when any of
+// these change: the fields or fixed values in src/components/EarlyAccessForm.astro
+// and src/scripts/early-access.ts, the form service, the host, or analytics
+// (README "Analytics": this page changes before PUBLIC_GTM_ID is ever set).
+//
+// Who "we" are comes from LEGAL in src/data/site.ts. Only the owner can fill
+// that in; until then the page names nobody.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import ContentsNav from '~/components/company/ContentsNav.astro';
+import CTABand from '~/components/CTABand.astro';
+import DataTable from '~/components/company/DataTable.astro';
+import PageHero from '~/components/PageHero.astro';
+import Prose from '~/components/Prose.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import { getSEO } from '~/data/seo';
+import { LEGAL, SITE } from '~/data/site';
+
+const N = SITE.name;
+const updated = getSEO('/privacy/').updated!;
+const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(`${updated}T00:00:00Z`),
+);
+
+const columns = ['What', 'Why', 'Who handles it', 'How long'];
+const rows = [
+  [
+    'What you type into the early access form: name, work email, company and message',
+    'To read your request, decide on a place and reply by email',
+    'We do, through Web3Forms, which emails it to our inbox',
+    'While early access runs and we may still reply. Web3Forms keeps a copy for up to three years. Ask us, and we delete ours and ask them to delete theirs',
+  ],
+  [
+    'Technical details that travel with the form, such as your IP address, browser and the time',
+    'To deliver the form and filter out spam',
+    'Web3Forms and the spam filters it uses',
+    'As long as the copy Web3Forms keeps',
+  ],
+  [
+    'The request your browser makes for each page: IP address, page address and browser type',
+    'To send you the page and keep the site safe from abuse',
+    'Render, the company that hosts this site',
+    'Render decides. It gives us no visitor logs for this site',
+  ],
+];
+
+const contents = [
+  { id: 'form', label: 'What the form sends' },
+  { id: 'use', label: 'What we use it for' },
+  { id: 'who', label: 'Who else handles it' },
+  { id: 'cookies', label: 'Cookies and analytics' },
+  { id: 'time', label: 'How long we keep it' },
+  { id: 'rights', label: 'Your choices and rights' },
+  { id: 'contact', label: 'How to reach us' },
+  { id: 'install', label: `Data in your own ${N} install` },
+  { id: 'changes', label: 'Changes to this policy' },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Legal"
+    title={`${N} privacy policy, in plain words`}
+    lead="You can read every page here without telling us who you are. The one thing we collect is what you send us in the early access form. No cookies, no analytics."
+  >
+    <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
+  </PageHero>
+
+  <Section tone="muted" title="What this website handles, at a glance" lead="Three kinds of data, and where each one goes.">
+    <DataTable caption="Data this website handles, why, who handles it and for how long" columns={columns} rows={rows} />
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-20">
+      <ContentsNav items={contents} />
+      <div class="policy">
+        <Prose>
+          <h2 id="form">What the form sends</h2>
+          <p>
+            Nothing you type leaves your browser until you press "Request early access". Then your browser sends the following to Web3Forms, over an encrypted connection:
+          </p>
+          <ul>
+            <li>your name, work email and company</li>
+            <li>your answer to "What do you want your agents to do?"</li>
+            <li>three fixed values that are the same for everyone: the key that identifies our form, a subject line and "{N}" as the sender name</li>
+          </ul>
+          <p>
+            As with any web request, your browser also passes on technical details, such as your IP address, browser type and the address of this site. Web3Forms may store those with your request, along with the time you sent it.
+          </p>
+          <p>A hidden checkbox helps us spot bots. If it is ticked, the form sends nothing.</p>
+          <p>Please leave out anything sensitive. We do not need it to answer you.</p>
+
+          <h2 id="use">What we use it for</h2>
+          <p>
+            One thing: your request. We read it, decide on a place and reply by email. We do not add you to a newsletter, sell your details or use them for advertising.
+          </p>
+          {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
+          <p>Sending the form is your choice. Every other page works without it.</p>
+
+          <h2 id="who">Who else handles it</h2>
+          <p>Two companies do work for this website:</p>
+          <ul>
+            <li>
+              <strong>Web3Forms</strong> receives the form and emails it to our inbox. It may check your IP address and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
+            </li>
+            <li>
+              <strong>Render</strong> hosts the site. Its servers need your IP address and the address of the page to send that page to you. Read the <a href="https://render.com/privacy">Render privacy policy</a>.
+            </li>
+          </ul>
+          <p>
+            Your request then sits in our email inbox, so our email provider stores it for us. These companies may process data in countries other than yours.
+          </p>
+
+          <h2 id="cookies">Cookies and analytics</h2>
+          <p>
+            There are none. The site sets no cookies, keeps nothing in your browser's storage and runs no analytics or ads. Its fonts, images and scripts come from this site, not from other companies.
+          </p>
+          <p>If we ever want to add analytics, we will change this page first.</p>
+
+          <h2 id="time">How long we keep it</h2>
+          <p>
+            We keep your request while early access is running and we may still need to reply. After that we delete it. If you ask us to delete it earlier, we will.
+          </p>
+          <p>
+            Web3Forms keeps a copy of its own. Its policy says for up to three years, unless it is deleted sooner. When you ask us to delete your request, we ask Web3Forms to delete that copy too.
+          </p>
+
+          <h2 id="rights">Your choices and rights</h2>
+          <p>You can ask us to:</p>
+          <ul>
+            <li>tell you what we hold about you, and send you a copy</li>
+            <li>correct it</li>
+            <li>delete it and drop your request</li>
+            <li>stop using it while we look into a concern you have</li>
+          </ul>
+          <p>
+            Depending on where you live, the law may give you these rights and others, such as the right to complain to your data protection authority.
+          </p>
+
+          <h2 id="contact">How to reach us</h2>
+          {
+            LEGAL.name ? (
+              <p>
+                "We" are {[LEGAL.name, LEGAL.address].filter(Boolean).join(', ')}. We run {N} and this website.
+              </p>
+            ) : (
+              <p>"We" are the people who run {N} and this website.</p>
+            )
+          }
+          <p>
+            For anything about your data, {LEGAL.email && (<Fragment>write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>, or </Fragment>)}use the <a href="/early-access/#request">early access form</a> and start the message with "Privacy request". Give the same email address as before, so we can find your request. We may write to that address to check that it is really you.
+          </p>
+
+          <h2 id="install">Data in your own {N} install</h2>
+          <p>
+            This policy covers the website only. The {N} software runs in your own AWS account. Records, page snapshots and logs stay there. The software does not report back to us, and we have no access to what you store in it.
+          </p>
+          <p>
+            If you store details about people in {N}, you decide what to collect and why, and you are responsible for following the law that applies to you. The <a href="/security/">security page</a> describes the privacy tools designed for that work.
+          </p>
+
+          <h2 id="changes">Changes to this policy</h2>
+          <p>When this policy changes, the date at the top changes with it.</p>
+        </Prose>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="Related pages" paths={['/terms/', '/security/', '/faq/', '/early-access/']} />
+  </Section>
+
+  <CTABand
+    title="That is all of it"
+    lead="If it sits well with you, tell us what you want your agents to do."
+    secondary={{ href: '/terms/', label: 'Read the terms of use' }}
+  />
+</BaseLayout>
+
+<style>
+  .policy :global(a) {
+    text-decoration-line: underline;
+  }
+  /* The first heading starts level with "On this page". */
+  .policy :global(.prose > h2:first-child) {
+    margin-top: 0;
+  }
+</style>

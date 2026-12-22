@@ -1,0 +1,110 @@
+# Render Blueprint for the klozq marketing site: one static site, no server.
+#
+# Render reads this file only for services created from it: New > Blueprint in
+# the dashboard, or the button link in DEPLOY.md. It then stays in charge. At
+# the next sync, a value here replaces an edit made in the dashboard, so change
+# settings in this file and push. A service created by hand ignores the file:
+# copy the variables and the headers into its settings yourself.
+# The step-by-step deploy guide lives in DEPLOY.md.
+#
+# Strict builds: Render sets RENDER=true during builds, which turns every
+# warning from the SEO checks into a build failure (README.md, "Strict
+# builds"). A failed build leaves the last good version online.
+
+services:
+  - type: web
+    runtime: static
+    name: klozq
+    # npm ci installs exactly what package-lock.json pins. "npm run build"
+    # runs astro build and then the postbuild checks (sitemap clean-up and
+    # scripts/check-seo.mjs).
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+
+    # Pull request previews off. Older Blueprints spelled this
+    # "pullRequestPreviewsEnabled: false"; "previews.generation" replaces it.
+    # The value is quoted so no YAML parser reads it as a boolean.
+    previews:
+      generation: "off"
+
+    # Deploy on every push to the linked branch. ("autoDeploy" is the older,
+    # deprecated spelling.)
+    autoDeployTrigger: commit
+
+    envVars:
+      # Node major version for the build. Matches .nvmrc and package.json.
+      - key: NODE_VERSION
+        value: "22"
+
+      # Web3Forms access key for the early-access form. It is a public,
+      # client-side key: Astro bakes it into the page at build time through
+      # import.meta.env.PUBLIC_WEB3FORMS_KEY and it is visible in the HTML.
+      # This key sends requests to the owner's existing Web3Forms inbox.
+      # Replace it with a key for another inbox at any time (web3forms.com) and
+      # push. Set the value to "" to keep the form closed: it then shows a note
+      # that requests open soon. DEPLOY.md, step 1, says what to settle first.
+      - key: PUBLIC_WEB3FORMS_KEY
+        value: "1a009fbe-a45e-4573-a28b-960e0dd7173e"
+
+      # The site's own domain. Canonical links, the sitemap, robots.txt,
+      # llms.txt and the share cards all point here, also while the site still
+      # answers at its onrender.com address. The domain itself is added in the
+      # Render dashboard and at Namecheap: DEPLOY.md, step 5.
+      - key: SITE_URL
+        value: "https://klozq.com"
+
+      # Optional, all empty by default. See README.md before setting
+      # PUBLIC_GTM_ID: the Content-Security-Policy below must change first.
+      # - key: PUBLIC_GOOGLE_SITE_VERIFICATION
+      #   value: ""
+      # - key: PUBLIC_BING_SITE_VERIFICATION
+      #   value: ""
+      # - key: PUBLIC_GTM_ID
+      #   value: ""
+
+    headers:
+      # Security headers on every response.
+      #
+      # The CSP allows only this origin, plus the Web3Forms API for the
+      # early-access form (fetch POST, and form-action for completeness). The
+      # site ships no inline scripts (JSON-LD data blocks are not executed),
+      # so script-src needs no 'unsafe-inline'. style-src keeps
+      # 'unsafe-inline' for style attributes and for the small page stylesheets
+      # that the build puts in the HTML. Adding analytics (PUBLIC_GTM_ID) needs
+      # extra hosts here first: see README.md, "Analytics".
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+      - path: /*
+        name: Strict-Transport-Security
+        value: "max-age=31536000"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+
+      # Caching, for files whose names carry a content hash. They never change
+      # under their URL, so browsers may keep them for a year:
+      #   /_astro/*  CSS, JS and the self-hosted fonts (Vite hashes all three)
+      #   /og/*      share cards (src/lib/og.ts puts a hash in each filename)
+      # Pages (HTML) have no Cache-Control rule on purpose. Render does not
+      # document which rule wins when two rules set the same header on one path,
+      # and users report both outcomes, so never add a /* Cache-Control rule.
+      # Pages use Render's default, and every deploy clears its CDN cache.
+      - path: /_astro/*
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
+      - path: /og/*
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
+
+    # No redirects or rewrites yet. Unknown paths get dist/404.html, which
+    # carries noindex. Add a redirect here whenever a published URL moves.

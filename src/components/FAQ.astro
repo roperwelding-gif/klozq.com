@@ -1,0 +1,33 @@
+---
+// Questions as <details>/<summary>: readable and usable without JavaScript.
+// With `schema`, the same items are emitted as FAQPage JSON-LD (use it on
+// /faq/ only; one FAQPage per page).
+import Icon from './Icon.astro';
+import { faqPage, ldJson } from '~/lib/schema';
+import type { FAQItem } from '~/lib/types';
+
+interface Props {
+  items: FAQItem[];
+  schema?: boolean;
+  /** Index of an item to render open. */
+  open?: number;
+  class?: string;
+}
+
+const { items, schema = false, open, class: className } = Astro.props;
+---
+
+<div class:list={['faq', className]}>
+  {
+    items.map((item, i) => (
+      <details open={i === open}>
+        <summary>
+          <span>{item.q}</span>
+          <Icon name="chevron-down" size={18} />
+        </summary>
+        <div class="faq-answer grid gap-3" set:html={item.a} />
+      </details>
+    ))
+  }
+</div>
+{schema && <script is:inline type="application/ld+json" set:html={ldJson(faqPage(items))} />}

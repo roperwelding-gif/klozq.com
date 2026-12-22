@@ -1,0 +1,22 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Local screenshots (large, and out of date as soon as a page changes)
+tools/screenshots/
+
+# Logs
+npm-debug.log*
+
+# Environment (PUBLIC_* values are baked into the build; keep local copies out)
+.env*
+!.env.example
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+*.swp

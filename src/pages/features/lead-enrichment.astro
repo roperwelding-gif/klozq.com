@@ -1,0 +1,290 @@
+---
+// Lead enrichment. Primary keyword: "lead enrichment API" (src/data/seo/features.ts).
+// Sources of truth: docs/DESIGN.md sections 5.5, 6.3, 6.5, 6.6 and 7, and
+// src/modules/{enrichment,icp} in the product repository. The example score,
+// the policy outcomes and the JSON were checked against that code.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import ToolChip from '~/components/ToolChip.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
+import { SITE } from '~/data/site';
+import { tool } from '~/data/tools';
+import type { FeatureItem, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+// Default weights; matches and reasons as the scoring code computes them.
+const criteria: Criterion[] = [
+  { name: 'Industry', weight: 20, match: 1, reason: 'Logistics software matches logistics' },
+  { name: 'Size', weight: 15, match: 0.8448, reason: '620 employees, target 50 to 500' },
+  { name: 'Location', weight: 15, match: 1, reason: 'Germany is targeted' },
+  { name: 'Funding', weight: 10, match: null, reason: 'No funding stage on record' },
+  { name: 'Hiring', weight: 10, match: 0.6, reason: '6 open jobs, target 10' },
+  { name: 'Technology', weight: 15, match: 0, reason: 'Uses none of the target technologies' },
+  { name: 'Keywords', weight: 5, match: 0.5, reason: '1 of 2 found: warehouse' },
+];
+
+const ways = [
+  {
+    name: 'enrich_from_website',
+    title: 'Let the server read the site',
+    body: `Point it at an account, a competitor or a lead's company. ${N} analyzes the website, stores the result as an enrichment and rescores accounts and leads.`,
+  },
+  {
+    name: 'add_enrichment',
+    title: 'Bring data from anywhere else',
+    body: 'Attach what your agent or a data provider found to an account, lead, contact or competitor. Each entry names its provider, its sources and a confidence from 0 to 1.',
+  },
+];
+
+const reads: FeatureItem[] = [
+  {
+    icon: 'code',
+    title: 'Technologies',
+    body: 'Analytics, tag managers, CRM and marketing tools, chat, CMS and frameworks, recognized from the page source and response headers.',
+  },
+  {
+    icon: 'file',
+    title: 'Key pages',
+    body: 'Pricing, about, careers, customers, blog, docs, changelog, security and other pages worth coming back to.',
+  },
+  {
+    icon: 'bell',
+    title: 'Feeds',
+    body: 'RSS and Atom feeds, ready for a feed monitor.',
+  },
+  {
+    icon: 'briefcase',
+    title: 'Job boards',
+    body: 'Public boards on Greenhouse, Lever, Ashby, Workable and SmartRecruiters. Workday is recognized but not read.',
+  },
+  {
+    icon: 'users',
+    title: 'Hiring',
+    body: 'Open roles, counted by department, with sample titles.',
+  },
+  {
+    icon: 'compass',
+    title: 'Incumbents',
+    body: 'Competitors spotted through your own detection rules, with the evidence next to them.',
+  },
+];
+
+// Hand-formatted to stay short; JSON.parse fails the build if one goes wrong.
+const request = `{
+  "targetType": "account",
+  "targetId": "acct_01MA8Q6W3N8RBTV5XJ2M7YHZ4C",
+  "provider": "agent",
+  "fields": {
+    "employeeCount": 640,
+    "funding": { "stage": "series_a" }
+  },
+  "confidence": 0.8,
+  "sources": [
+    { "url": "https://brindlecart.example/press/series-a" }
+  ],
+  "policy": "fill"
+}`;
+const response = `{
+  "result": {
+    "policy": "fill",
+    "appliedFields": ["funding.stage"],
+    "skippedFields": [
+      { "field": "employeeCount", "reason": "not_empty" }
+    ],
+    "record": {
+      "name": "Brindlecart",
+      "employeeCount": 620,
+      "icp": { "score": 74, "tier": "B" },
+      "version": 4
+    }
+  }
+}`;
+[request, response].forEach((json) => JSON.parse(json));
+
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: 'Why is Brindlecart only a B? Fill in what is missing.' },
+  { kind: 'call', tool: 'evaluate_icp', detail: 'tier B · score 70 · coverage 89% · funding unknown' },
+  { kind: 'call', tool: 'fetch_page', detail: 'press page · Series A announced · snapshot kept' },
+  { kind: 'call', tool: 'add_enrichment', detail: 'funding.stage applied · confidence 0.8 · 1 source' },
+  {
+    kind: 'reply',
+    text: 'Still a B, now at 74 with nothing missing. It is larger than our range and uses none of our target technologies. The funding stage comes from its own press page.',
+  },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Lead enrichment"
+    title="A lead enrichment API that keeps the evidence"
+    lead="Too often, a field changes and nobody knows why. This lead enrichment API records who said it, how sure they were and where they read it. Then it scores the company, and shows its reasons."
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
+    <ScoreCard
+      slot="aside"
+      name="Brindlecart"
+      domain="brindlecart.example"
+      criteria={criteria}
+      caption="Scored with the default weights. The missing funding stage lowers coverage, not the score."
+    />
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="Two ways in"
+    title="Two ways to fill in a record"
+    lead="Either way, the entry joins the record's enrichment history: provider, sources, confidence, and which fields it changed."
+  >
+    <ul class="ways m-0 grid list-none gap-5 p-0 md:grid-cols-2" role="list">
+      {
+        ways.map((w) => (
+          <li class="card gap-4">
+            <p class="flex flex-wrap items-center gap-2">
+              <ToolChip name={w.name} />
+              {tool(w.name).scopes.map((s) => (
+                <Badge tone="accent" mono>
+                  {s}
+                </Badge>
+              ))}
+            </p>
+            <h3 class="h3">{w.title}</h3>
+            <p class="text-[0.9375rem] leading-relaxed text-body">{w.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="Merge policy"
+    title="You decide which value wins"
+    lead="Say an account lists 180 employees, recorded at 0.6 confidence. A provider now reports 240, at 0.9. The policy you pass decides."
+  >
+    <DataTable
+      label="Merge policies"
+      columns={['Policy', 'What it does', 'What happens here']}
+      widths={['19%', '29%', '52%']}
+      rows={[
+        ['`fill`', 'Sets empty fields only. This is the default.', '180 stays. `employeeCount` comes back as skipped, reason `not_empty`.'],
+        [
+          '`prefer_confident`',
+          'Replaces a value when the new confidence is at least as high. A value set by a person or an upsert counts as 1.',
+          '240 is applied. At 0.5 it would be skipped, reason `lower_confidence`.',
+        ],
+        ['`overwrite`', 'Replaces the value.', '240 is applied.'],
+        ['`skip`', 'Stores the entry and applies nothing.', '180 stays. The 240 is kept in the history.'],
+      ]}
+    />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      No policy touches identity: domain, email, LinkedIn URL, people's names and account links stay as they are. Lists such as technologies and tags
+      are merged, never replaced.
+    </p>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="The API"
+    title="Every field gets an answer"
+    lead="Send facts with their sources. The response says what was applied, what was skipped and why, and what the score is now."
+  >
+    <div class="grid gap-5 lg:grid-cols-2">
+      <CodeBlock lang="json" title="POST /v1/tools/add_enrichment" label="Request" code={request} class="self-start" />
+      <CodeBlock lang="json" title="200 OK" label="Response, shortened" code={response} copy={false} class="self-start" />
+    </div>
+    <p class="mt-6 max-w-prose text-[0.9375rem]">
+      An example with an invented company. Over MCP it is the same tool with the same arguments, and
+      <code class="text-[0.9em] text-fg">POST /v1/accounts/&#123;id&#125;/enrichments</code> does the same as a REST resource. Sources are required,
+      unless the provider is <code class="text-[0.9em] text-fg">manual</code>.
+    </p>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="Website analysis"
+    title="What the server reads from a website"
+    lead={`${N} reads the homepage and a few key pages, then the company's public job board. No browser, no login, and robots.txt is always honored.`}
+  >
+    <FeatureList items={reads} cols={3} />
+    <p class="mt-10 max-w-prose">
+      Want the full picture of one company? The <code class="text-[0.9em] text-fg">account_deep_dive</code> prompt refreshes the analysis, reads the
+      signals, deals and timeline, and saves a company profile with its sources.
+    </p>
+    <p class="mt-5">
+      <a href="/features/competitive-intelligence/" class="link-arrow">
+        How detection rules find incumbents <Icon name="arrow-right" size={16} />
+      </a>
+    </p>
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">ICP scoring</p>
+        <h2 class="h2">A score you can argue with</h2>
+        <p>
+          Your ICP profile sets the criteria and their weights: industry, headcount, revenue, location, funding, hiring, technologies and keywords, plus
+          personas for leads. Each one comes back with a match and a reason.
+        </p>
+        <p>
+          Missing data is not a zero. It lowers coverage, and under 50 percent the tier is <code class="text-[0.9em] text-fg">insufficient_data</code> instead of a
+          guess. Otherwise A starts at 80, B at 60 and C at 40, unless your profile sets its own thresholds.
+        </p>
+        <p>
+          <code class="text-[0.9em] text-fg">evaluate_icp</code> scores up to 25 stored records and 25 candidates per call without saving anything, so your agent can
+          decide before it stores.
+        </p>
+      </div>
+      <div class="grid content-start gap-5">
+        <Terminal lines={session} title="agent session" />
+        <p class="text-[0.9375rem]">
+          Accounts and leads store their score against your primary profile. It is worked out again on every write, and in the background when the profile
+          changes.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="muted" eyebrow="Limits" title="What it is not">
+    <div class="grid gap-x-12 gap-y-6 md:grid-cols-3">
+      <p>
+        <strong class="block text-fg">Not a data vendor</strong>
+        There is no contact or company database inside. {N} reads public websites and stores what you bring, including data from a provider you already
+        use.
+      </p>
+      <p>
+        <strong class="block text-fg">Not an email finder</strong>
+        It does not find or verify email addresses, and it does not read LinkedIn.
+      </p>
+      {/* STATUS */}
+      <p>
+        <strong class="block text-fg">Not finished</strong>
+        {N} is in early access. Some of the tools on this page are still being built out, so ask what is ready when you request access.
+      </p>
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks
+      paths={['/features/', '/features/lead-sourcing/', '/features/signal-monitoring/', '/integrations/rest-api/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Know where every field came from"
+    lead={`${N} is in early access and runs in your own AWS account. Tell us what you enrich today, and where that data comes from.`}
+  />
+</BaseLayout>

@@ -1,0 +1,223 @@
+---
+// About. Primary keyword: "about klozq" (src/data/seo/company.ts).
+//
+// Why the product exists, the rules behind it and where it stands. No people,
+// team size, funding, location or history: none of that is published. The two
+// sessions are invented and labelled "Example".
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import Button from '~/components/Button.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import NumberedRows from '~/components/company/NumberedRows.astro';
+import PageHero from '~/components/PageHero.astro';
+import PairList from '~/components/company/PairList.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import { SITE } from '~/data/site';
+import { PROMPTS, TOOLS } from '~/data/tools';
+import type { FeatureItem, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+const alone: TerminalLine[] = [
+  { kind: 'comment', text: '# Monday' },
+  { kind: 'prompt', text: 'Is Acme Freight worth a call?' },
+  { kind: 'reply', text: 'Yes. They are hiring for the exact problem you solve.' },
+  { kind: 'comment', text: '# Thursday, new session' },
+  { kind: 'prompt', text: 'Remind me why we liked Acme Freight?' },
+  { kind: 'reply', text: 'Who?' },
+];
+
+const together: TerminalLine[] = [
+  { kind: 'comment', text: '# Thursday, new session' },
+  { kind: 'prompt', text: 'Remind me why we liked Acme Freight?' },
+  { kind: 'call', tool: 'find_records', detail: 'accounts named "Acme" · 1 found · tier A' },
+  { kind: 'call', tool: 'get_dossier', detail: '2 signals · 1 research note · 1 list' },
+  {
+    kind: 'reply',
+    text: "On Monday they scored tier A, and the note from that day lists six open logistics roles. Their pricing page changed on Wednesday. Both sources are on the record.",
+  },
+];
+
+const gaps: FeatureItem[] = [
+  {
+    icon: 'history',
+    title: 'Agents forget',
+    body: 'When a session ends, most of the research goes with it: the companies, the reasons, the pages it read. The next session does much of the work again.',
+  },
+  {
+    icon: 'globe',
+    title: 'The open web is a risky place to send them',
+    body: 'A bare fetch tool opens whatever it is told to. That can be an address inside your network, a page that robots.txt rules out, or a page with instructions written for the agent.',
+  },
+  {
+    icon: 'user',
+    title: 'Most CRMs expect a person',
+    body: 'They are built for someone who clicks through screens and notices a duplicate before saving it. An agent needs batch calls, a status for every item and writes that cannot quietly replace good data.',
+  },
+];
+
+const rules = [
+  {
+    title: 'Every fact keeps its source',
+    body: '<p>An enrichment carries its sources and a confidence value. A list member carries a reason and evidence. Fetched pages are stored as snapshots, for 365 days by default, so a claim can be checked against the page it came from.</p>',
+    tools: ['add_enrichment', 'update_list_members', 'read_snapshot'],
+  },
+  {
+    title: 'Agents add without quietly overwriting',
+    body: '<p>Agent upserts only fill empty fields. Every item comes back with a status, such as <code>created</code>, <code>unchanged</code> or <code>conflict</code>, so nothing goes wrong in silence. Deleting for good takes a scope of its own.</p>',
+    tools: ['upsert_accounts', 'upsert_leads'],
+  },
+  {
+    title: 'Safety does not depend on the prompt',
+    body: '<p>The server decides what may be fetched: public addresses only, robots.txt always honored, LinkedIn blocked. Page text comes back wrapped as untrusted content, so an instruction hidden in a page can be read as data.</p>',
+    tools: ['fetch_page', 'read_snapshot'],
+  },
+  {
+    title: 'A score explains itself',
+    body: '<p>ICP scores are arithmetic, with a match and a reason for each criterion. A record with too little data is marked <code>insufficient_data</code> instead of getting a confident guess.</p>',
+    tools: ['evaluate_icp'],
+  },
+  {
+    title: 'Your data stays with you',
+    body: `<p>${N} deploys to your AWS account. We host no copy and have no access to what you store. Switch to another model, or to another agent, and the records are still there.</p>`,
+  },
+];
+
+const leftOut = [
+  'Rendering pages with JavaScript',
+  'Finding or verifying email addresses',
+  'LinkedIn, and anything else behind a login',
+  'Model calls on the server',
+  'OAuth sign-in for MCP clients, which is planned',
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="About"
+    title={`About ${N}: hands and a memory for AI agents`}
+    lead={`AI agents have good judgment. They also lose most of what they learned when a session ends, and the open web is a risky place to send them. ${N} takes care of both for sales work, in an AWS account you own.`}
+  >
+    <Button href="/how-it-works/" icon="arrow-right">See how it works</Button>
+    <Button href="/faq/" variant="secondary">Read the FAQ</Button>
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="Why it exists"
+    title="The research is good. Then the session ends."
+    lead="Ask an agent about a company on Monday and you can get a sharp answer. Ask again on Thursday, in a new session, and it may start from nothing."
+  >
+    <div class="grid gap-8 lg:grid-cols-2 lg:gap-6">
+      <div class="session grid gap-4">
+        <h3 class="h3">A capable agent, on its own</h3>
+        <Terminal lines={alone} title="agent session" class="h-full" />
+      </div>
+      <div class="session grid gap-4">
+        <h3 class="h3">The same agent, with {N}</h3>
+        <Terminal lines={together} title="agent session" class="h-full" />
+      </div>
+    </div>
+    <h3 class="h3 mb-7 mt-16">Three gaps, not one</h3>
+    <FeatureList items={gaps} cols={3} headingLevel={4} />
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="The idea"
+    title={`Your agent keeps the judgment. ${N} does the legwork.`}
+    lead="One split runs through the whole product: each side does the part it is good at."
+  >
+    <PairList
+      columns={[
+        {
+          title: 'Your agent decides',
+          icon: 'agent',
+          items: [
+            'Which market to look at, and which companies seem right',
+            'What a change at an account means, and whether it matters',
+            'Who to write to, what to say and when to leave someone alone',
+            'When a deal is ready to move',
+          ],
+        },
+        {
+          title: `${N} does`,
+          icon: 'check',
+          items: [
+            'Fetch public pages, inside fixed safety rules',
+            'Store every record with its sources and its history',
+            'Score companies against your ICP and show the reasons',
+            'Run monitors hourly, daily or weekly, with no agent running',
+          ],
+        },
+      ]}
+    />
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Principles"
+    title="Five rules we build by"
+    lead="A principle only counts if you can point at the part of the product that keeps it."
+  >
+    <NumberedRows rows={rules} />
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+      <div class="grid content-start gap-5">
+        <p><Badge tone="accent" dot>{SITE.status}</Badge></p>
+        <h2 id="status-title" class="h2">Where it stands now</h2>
+        <p class="lead">{N} is in early access and still being built.</p>
+        {/* STATUS */}
+        <div class="grid max-w-prose gap-4 text-body">
+          <p>
+            This site describes the whole design: {TOOLS.length} tools, {PROMPTS.length} prompts, the monitors, the CRM and the safety rules around them. Some of the tools and monitor types are still being finished. When a place opens for you, we tell you which ones are ready.
+          </p>
+          <p>
+            It is software you run, not a service you sign in to. There is no hosted version and no published price. AWS bills you for the usage of your own install.
+          </p>
+        </div>
+        <p class="pt-1">
+          <a href="/early-access/" class="link-arrow">Ask for early access <Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+      <div class="card gap-5 p-7 lg:self-start">
+        <h3 class="h3">What {N} leaves out</h3>
+        <ul class="m-0 grid list-none gap-3.5 p-0" role="list">
+          {
+            leftOut.map((item) => (
+              <li class="grid grid-cols-[1.125rem_minmax(0,1fr)] gap-3 text-[0.9375rem] leading-relaxed text-body">
+                <Icon name="close" size={18} class="mt-[0.1875rem] text-muted" />
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="border-t border-line pt-4 text-[0.9375rem]">
+          <a href="/faq/" class="link-arrow">Read the details in the FAQ <Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/features/', '/security/', '/self-hosting/']} />
+  </Section>
+
+  <CTABand title="Have a job in mind for your agent?" />
+</BaseLayout>
+
+<style>
+  .session {
+    grid-template-rows: auto 1fr;
+  }
+  .session :global(.t-comment:not(:first-child)) {
+    margin-top: 0.875rem;
+  }
+</style>

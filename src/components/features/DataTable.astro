@@ -1,0 +1,177 @@
+---
+// A small reference table for the feature pages: the first column names the
+// row, the rest describe it. Cells are plain text with `backticks` for code,
+// or { tools: [...] } for ToolChips. Rows turn into labelled cards on phones
+// (the ARIA roles keep the table semantics when the display changes).
+import ToolChip from '~/components/ToolChip.astro';
+import { rich } from '~/lib/text';
+
+type Cell = string | { tools: string[] };
+
+interface Props {
+  /** Accessible name of the table. */
+  label: string;
+  columns: string[];
+  rows: Cell[][];
+  /** CSS widths per column. Use percentages, so tablets share the space too: ['14%', '46%', '40%']. */
+  widths?: string[];
+  /** Turn rows into cards on phones (default). Set false for short columns that fit. */
+  stack?: boolean;
+  class?: string;
+}
+
+const { label, columns, rows, widths, stack = true, class: className } = Astro.props;
+---
+
+<table class:list={['data-table', stack && 'is-stacking', className]} role="table" aria-label={label}>
+  {
+    widths && (
+      <colgroup>
+        {widths.map((w) => (
+          <col style={`width:${w}`} />
+        ))}
+      </colgroup>
+    )
+  }
+  <thead role="rowgroup">
+    <tr role="row">
+      {columns.map((c) => (
+        <th scope="col" role="columnheader">
+          {c}
+        </th>
+      ))}
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {
+      rows.map((row) => (
+        <tr role="row">
+          {row.map((cell, i) =>
+            i === 0 ? (
+              <th scope="row" role="rowheader" set:html={typeof cell === 'string' ? rich(cell) : ''} />
+            ) : typeof cell === 'string' ? (
+              <td role="cell" data-label={columns[i]}>
+                <span set:html={rich(cell)} />
+              </td>
+            ) : (
+              <td role="cell" data-label={columns[i]}>
+                <span class="flex flex-wrap gap-1.5">
+                  {cell.tools.map((name) => (
+                    <ToolChip name={name} />
+                  ))}
+                </span>
+              </td>
+            ),
+          )}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.9375rem 1.5rem 0.9375rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-right: 0;
+  }
+  .data-table thead th {
+    padding-block: 0 0.625rem;
+    border-bottom-color: var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .data-table tbody th {
+    font-weight: 650;
+    color: var(--text);
+  }
+  .data-table tbody th :global(code) {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  /* Inside a card: the card's own edge closes the table. */
+  .data-table.is-boxed tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .data-table td :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 47.99rem) {
+    .data-table:not(.is-stacking) th,
+    .data-table:not(.is-stacking) td {
+      padding-right: 0.75rem;
+    }
+    .data-table.is-stacking,
+    .data-table.is-stacking tbody,
+    .data-table.is-stacking tr,
+    .data-table.is-stacking th,
+    .data-table.is-stacking td {
+      display: block;
+    }
+    .data-table.is-stacking colgroup {
+      display: none;
+    }
+    .data-table.is-stacking thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .data-table.is-stacking tr {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table.is-stacking tr:first-child {
+      border-top: 1px solid var(--border-strong);
+    }
+    .data-table.is-stacking.is-boxed tr:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .data-table.is-stacking.is-boxed tr:last-child {
+      border-bottom: 0;
+    }
+    .data-table.is-stacking th,
+    .data-table.is-stacking td {
+      padding: 0;
+      border: 0;
+    }
+    .data-table.is-stacking tbody th {
+      font-size: 1.0625rem;
+    }
+    .data-table.is-stacking tbody th :global(code) {
+      font-size: 1rem;
+    }
+    .data-table.is-stacking td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+</style>

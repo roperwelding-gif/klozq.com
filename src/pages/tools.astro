@@ -1,0 +1,348 @@
+---
+// Tool and prompt reference. Primary keyword: "MCP tools reference"
+// (src/data/seo/integrations.ts). Names, scopes and hints come from
+// src/data/tools.ts, which follows DESIGN.md 14.3 and 14.6. Each tool's row
+// has id=<tool name>; ToolChips on other pages link to them.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import ToolTable from '~/components/ToolTable.astro';
+import CompareTable from '~/components/integrations/CompareTable.astro';
+import { promptAccess } from '~/components/integrations/prompt-scopes';
+import ToolDirectory from '~/components/integrations/ToolDirectory.astro';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { PENDING_TOOLS } from '~/data/status';
+import { HINTS, PROMPTS, SCOPES, SCOPE_PRESETS, TOOLS, TOOL_GROUPS, toolsInGroup, type Scope } from '~/data/tools';
+import { techArticle } from '~/lib/schema';
+import type { FeatureItem } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/tools/';
+const seo = getSEO(route);
+const h1 = `MCP tools reference: ${TOOLS.length} tools and ${PROMPTS.length} prompts`;
+
+const seenBy = (scopes: readonly Scope[]) => TOOLS.filter((t) => t.scopes.every((s) => scopes.includes(s))).length;
+const needing = (scope: Scope) => TOOLS.filter((t) => t.scopes.includes(scope)).length;
+
+const scopeRows = [
+  ...SCOPES.map((scope) => ({
+    head: `<code>${scope.id}</code>`,
+    cells: [
+      `${scope.grants}.`,
+      String(needing(scope.id)),
+      ...SCOPE_PRESETS.map((p) => (p.scopes.includes(scope.id) ? '<strong>Yes</strong>' : '<span class="muted">No</span>')),
+    ],
+  })),
+  {
+    head: 'Tools a key sees',
+    cells: ['A key sees a tool when it holds every scope the tool needs.', String(TOOLS.length), ...SCOPE_PRESETS.map((p) => `<strong>${seenBy(p.scopes)}</strong>`)],
+  },
+];
+
+const presetNotes: FeatureItem[] = [
+  {
+    icon: 'agent',
+    title: 'agent',
+    body: 'For an agent that sources, enriches, watches and updates. It can archive a record, not delete one.',
+  },
+  {
+    icon: 'search',
+    title: 'analyst',
+    body: 'For questions and reports: a dashboard, a chat connector, a nightly summary. It changes nothing.',
+  },
+  {
+    icon: 'key',
+    title: 'operator',
+    body: 'For the people who run the deployment. It can delete for good, erase a person and make other keys.',
+  },
+];
+
+const notes: FeatureItem[] = [
+  {
+    icon: 'globe',
+    title: 'web_search is optional',
+    body: `It exists only when the deployment has a Brave Search API key. Without one, agents search with their own tool and pass the addresses to ${N}.`,
+  },
+  {
+    icon: 'braces',
+    title: 'Every tool is an HTTP call too',
+    body: '`POST /v1/tools/{name}` takes the same arguments, checks the same scopes and returns the same result.',
+  },
+  {
+    icon: 'file',
+    title: 'The full arguments live in the API',
+    body: '`GET /v1/tools` returns the description and the JSON Schema of every tool your key can call. MCP clients load the same list by themselves.',
+  },
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero
+    eyebrow="Tool reference"
+    title={h1}
+    lead={`Every ${N} MCP tool on one page: what it is for, which scopes a key needs to see it, and whether it changes anything. The names are the same over MCP and REST.`}
+  >
+    <Button href="/integrations/" icon="arrow-right">Connect your agent</Button>
+    <Button href={SITE.earlyAccessPath} variant="secondary">Get early access</Button>
+    <ToolDirectory slot="aside" />
+  </PageHero>
+
+  <Section
+    id="scopes"
+    tone="muted"
+    eyebrow="Scopes and presets"
+    title="A key sees only what its scopes allow"
+    lead="You choose the scopes when you make a key. Tools outside them are not listed to that client, and they fail if it calls them anyway. These three presets cover most needs."
+  >
+    <CompareTable
+      caption="API key scopes, how many tools need each one, and which preset includes it"
+      note={`Tools: how many of the ${TOOLS.length} need the scope. Some need two. web_search is counted, although it exists only with a Brave Search API key.`}
+      inlineFrom={1}
+      columns={['Scope', 'What it allows', 'Tools', ...SCOPE_PRESETS.map((p) => p.name)]}
+      rows={scopeRows}
+      headWidth="16%"
+    />
+    <FeatureList items={presetNotes} cols={3} class="mt-12" />
+    <p class="mt-10">
+      <a href="/security/" class="link-arrow">How keys are stored and checked <Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section id="tools" tone="light" eyebrow="Tools" title={`All ${TOOLS.length} tools, grouped by job`}>
+    <Fragment slot="head">
+      <p class="lead">
+        A tool with two scopes needs both. The hints are the standard MCP annotations, so a client can warn you before a call that
+        reaches the web or deletes something.
+      </p>
+    </Fragment>
+    <div class="grid gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14">
+      <nav class="side" aria-label="Jump to a tool group">
+        <ul role="list">
+          {
+            TOOL_GROUPS.map((g) => (
+              <li>
+                <a href={`#${g.id}`}>
+                  {g.name} <span class="side-count">{toolsInGroup(g.name).length}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="#prompts">
+              Prompts <span class="side-count">{PROMPTS.length}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="grid min-w-0 gap-10">
+        {
+          PENDING_TOOLS.length > 0 && (
+            <Callout type="note" title="This is early access">
+              <p>
+                {PENDING_TOOLS.length} of the {TOOLS.length} tools {PENDING_TOOLS.length === 1 ? 'is still being finished, and it is' : 'are still being finished, and they are'} marked below. <code class="text-fg">GET /v1/tools</code> shows what a key can call today.
+              </p>
+            </Callout>
+          )
+        }
+        <dl class="legend">
+          {
+            Object.values(HINTS).map((h) => (
+              <div>
+                <dt>{h.label}</dt>
+                <dd>
+                  {h.meaning}. <code>{h.annotation}</code>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <ToolTable headingLevel={3} />
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="prompts"
+    tone="muted"
+    eyebrow="Prompts"
+    title="Five prompts for whole workflows"
+    lead="A prompt is a written procedure: the right tools, in the right order, with the checks in between. Like a tool, it is offered only to keys with the scopes it asks for."
+  >
+    <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3 lg:gap-5" role="list">
+      {
+        PROMPTS.map((p) => (
+          <li class="card" id={p.name}>
+            <h3 class="prompt-name">
+              <code>{p.name}</code>
+            </h3>
+            <p class="text-[0.9375rem] leading-relaxed text-body">{p.description}</p>
+            <dl class="prompt-args">
+              {p.arguments.map((a) => (
+                <div>
+                  <dt>
+                    <code>{a.name}</code>
+                    {a.required && <span class="muted"> required</span>}
+                  </dt>
+                  <dd>{a.description}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="mt-auto flex flex-wrap gap-1.5 pt-1">
+              <span class="sr-only">Scopes:</span>
+              {promptAccess(p.name).scopes.map((s) => (
+                <Badge mono>{s}</Badge>
+              ))}
+              {promptAccess(p.name).extra && (
+                <span class="self-center text-[0.8125rem] text-muted">
+                  plus <code class="text-fg">{promptAccess(p.name).extra!.scope}</code> {promptAccess(p.name).extra!.why}
+                </span>
+              )}
+            </p>
+          </li>
+        ))
+      }
+      <li class="card is-link prompt-more">
+        <span class="icon-tile">
+          <Icon name="terminal" size={22} />
+        </span>
+        <h3 class="card-title h3">
+          <a href="/integrations/claude-code/">Run them as slash commands</a>
+        </h3>
+        <p class="text-[0.9375rem] leading-relaxed text-body">
+          In Claude Code every prompt becomes a command. The guide shows the names, the arguments and a first session.
+        </p>
+        <span class="card-cta" aria-hidden="true">
+          Read the Claude Code guide <Icon name="arrow-right" size={16} />
+        </span>
+      </li>
+    </ul>
+  </Section>
+
+  <Section tone="light" eyebrow="Good to know" title="Before you build on a tool name">
+    <FeatureList items={notes} cols={3} />
+    <RelatedLinks
+      class="mt-16"
+      title="Read next"
+      paths={['/integrations/', '/integrations/claude-code/', '/integrations/rest-api/', '/how-it-works/']}
+    />
+  </Section>
+
+  <CTABand
+    title={`${TOOLS.length} tools, waiting for an agent`}
+    lead={`${N} is in early access. Tell us what your agent should do first, and run it in your own AWS account.`}
+    secondary={{ href: '/integrations/', label: 'Choose your client' }}
+  />
+</BaseLayout>
+
+<style>
+  .side {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .side {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+  .side ul {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--border);
+  }
+  .side a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-left: -1px;
+    padding: 0.4375rem 0 0.4375rem 0.875rem;
+    border-left: 1px solid transparent;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-decoration: none;
+    color: var(--text-body);
+  }
+  .side a:hover {
+    border-left-color: var(--accent-text);
+    color: var(--accent-text);
+  }
+  .side-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .legend {
+    display: grid;
+    gap: 1rem 1.5rem;
+    margin: 0;
+  }
+  @media (min-width: 640px) {
+    .legend {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1200px) {
+    .legend {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .legend dt {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+  .legend dd {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--text-body);
+  }
+  .legend code {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .prompt-name {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .prompt-args {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .prompt-args dt code {
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+  .prompt-args dd {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .prompt-more {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+  }
+</style>

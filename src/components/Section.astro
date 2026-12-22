@@ -1,0 +1,63 @@
+---
+// A full-width band with an optional heading block (eyebrow, h2, lead).
+// Tones: light (paper), muted (mist), dark (navy). Alternate them down a page.
+import { slugify } from '~/lib/text';
+
+interface Props {
+  tone?: 'light' | 'muted' | 'dark';
+  id?: string;
+  eyebrow?: string;
+  /** Section heading (h2 by default). */
+  title?: string;
+  lead?: string;
+  headingLevel?: 2 | 3;
+  align?: 'left' | 'center';
+  width?: 'default' | 'narrow';
+  spacing?: 'default' | 'tight';
+  glow?: boolean;
+  class?: string;
+}
+
+const {
+  tone = 'light',
+  id,
+  eyebrow,
+  title,
+  lead,
+  headingLevel = 2,
+  align = 'left',
+  width = 'default',
+  spacing = 'default',
+  glow = false,
+  class: className,
+} = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+// Literal class names, so Tailwind's content scan keeps them in the CSS.
+const TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark' } as const;
+const headingId = title ? `${id ?? slugify(title)}-title` : undefined;
+const hasHead = Boolean(title || eyebrow || lead || Astro.slots.has('head'));
+---
+
+<section
+  id={id}
+  class:list={[TONES[tone], spacing === 'tight' ? 'section-tight' : 'section', glow && 'glow', className]}
+  aria-labelledby={headingId}
+>
+  <div class={width === 'narrow' ? 'wrap-narrow' : 'wrap'}>
+    {
+      hasHead && (
+        <div class:list={['section-head', align === 'center' && 'is-center']}>
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          {title && (
+            <Heading id={headingId} class="h2">
+              {title}
+            </Heading>
+          )}
+          {lead && <p class="lead">{lead}</p>}
+          <slot name="head" />
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>

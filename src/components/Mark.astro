@@ -1,0 +1,25 @@
+---
+// The brand mark (src/lib/mark.mjs): a white lightning bolt, on its violet tile
+// or alone. Inline SVG, so it inherits nothing and needs no request.
+import { MARK_COLORS, markSvg } from '~/lib/mark.mjs';
+
+interface Props {
+  /** Size in px. Default 28. */
+  size?: number;
+  /** 'rounded' draws the violet tile (favicon look); 'none' draws the bolt alone. */
+  background?: 'rounded' | 'none';
+  /** Bolt color. White by default; pass 'currentColor' to follow the text color. */
+  color?: string;
+  /** Accessible name. Omit when a visible wordmark sits next to it. */
+  title?: string;
+  class?: string;
+}
+
+const { size = 28, background = 'rounded', color = MARK_COLORS.bolt, title, class: className } = Astro.props;
+const svg = markSvg({ size, background, title, colors: { bolt: color } }).replace(
+  '<svg ',
+  `<svg ${title ? '' : 'aria-hidden="true" '}focusable="false" ${className ? `class="${className}" ` : ''}`,
+);
+---
+
+<Fragment set:html={svg} />

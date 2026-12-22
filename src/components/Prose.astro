@@ -1,0 +1,11 @@
+---
+// Long-form text styles (headings, lists, tables, code) for articles and
+// legal pages. Put plain HTML inside.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['prose', className]}><slot /></div>

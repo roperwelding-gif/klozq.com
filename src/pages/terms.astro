@@ -1,0 +1,119 @@
+---
+// Terms of use. Primary keyword: "klozq terms of use"
+// (src/data/seo/company.ts).
+//
+// Plain-language terms for this website and for taking part in early access.
+// Who runs the site and whose law applies come from LEGAL in src/data/site.ts.
+// Only the owner can fill that in, after a legal review; until then the page
+// names no company, address, licence or governing law.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import CTABand from '~/components/CTABand.astro';
+import NumberedRows from '~/components/company/NumberedRows.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import { getSEO } from '~/data/seo';
+import { LEGAL, SITE } from '~/data/site';
+
+const N = SITE.name;
+const updated = getSEO('/terms/').updated!;
+const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(`${updated}T00:00:00Z`),
+);
+
+const clauses = [
+  {
+    id: 'website',
+    title: 'What this website is',
+    body: `<p>This website describes ${N}, software for AI agents that you run in your own AWS account. It explains what ${N} does and takes requests for early access. You cannot open an account or buy anything here.</p>${LEGAL.name ? `
+      <p>"We" are ${[LEGAL.name, LEGAL.address].filter(Boolean).join(', ')}.</p>` : ''}
+      <p>By using the website you accept these terms. If you do not agree with them, please do not use it.</p>`,
+  },
+  {
+    id: 'early-access',
+    title: 'What early access means',
+    body: `<p>${N} is software in development. This website describes how it is designed to work. Parts of it may be missing, may change or may be dropped.</p>
+      <ul>
+        <li>A request does not guarantee a place, and we do not promise dates.</li>
+        <li>The software is provided as is. We do not promise that it will be available, complete or without errors.</li>
+        <li>Any terms that come with the software apply to it, together with this page.</li>
+      </ul>`,
+  },
+  {
+    id: 'install',
+    title: 'Your install is yours to run',
+    body: `<p>If you deploy ${N}, it runs in your AWS account, and you pay AWS for what it uses.</p>
+      <p>You decide who can reach it, what you store in it, which websites it visits and whom you contact. You are responsible for those choices, and for following the laws and terms that apply to them.</p>`,
+  },
+  {
+    id: 'fair-use',
+    title: 'Fair use of this website',
+    body: `<p>Read it, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please do not:</p>
+      <ul>
+        <li>try to break into the website, overload it or get around its limits</li>
+        <li>send spam, advertising or anything harmful through the form</li>
+        <li>send someone else's details without their permission, or pretend to be someone else</li>
+        <li>copy the website and present it as your own</li>
+      </ul>`,
+  },
+  {
+    id: 'trademarks',
+    title: 'Names and trademarks',
+    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, LinkedIn and the other names on this website belong to their owners. We use them to say what ${N} works with, and what it does not.</p>
+      <p>None of these companies sponsors or endorses ${N}. The ${N} name, and the text and design of this website, are ours.</p>`,
+  },
+  {
+    id: 'examples',
+    title: 'Examples and mistakes',
+    body: `<p>The sessions and companies in our examples are invented. We work to keep every page accurate and correct mistakes when we find them, but we cannot promise that every detail is up to date.</p>`,
+  },
+  {
+    id: 'links',
+    title: 'Links to other websites',
+    body: `<p>Some pages link to websites we do not run. We do not control them, and we are not responsible for what they say or how they handle your data.</p>`,
+  },
+  {
+    id: 'liability',
+    title: 'Limits on our liability',
+    body: `<p>The website, and anything you receive through early access, comes as it is, without warranties of any kind, as far as the law allows.</p>
+      <p>As far as the law allows, we are not liable for losses that come from using them or from not being able to use them. That includes lost data, lost business and AWS charges.</p>
+      <p>There are kinds of liability that the law does not let anyone limit. Nothing here tries to.</p>${LEGAL.governingLaw ? `
+      <p>The law of ${LEGAL.governingLaw} applies to these terms.</p>` : ''}`,
+  },
+  {
+    id: 'privacy',
+    title: 'Your details',
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the early access form sends, who handles it and how long we keep it.</p>`,
+  },
+  {
+    id: 'changes',
+    title: 'Changes and questions',
+    body: `<p>We may change these terms. The date at the top shows the current version, which applies from the day we publish it.</p>
+      <p>Have a question? ${LEGAL.email ? `Write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>, or use` : 'Use'} the <a href="/early-access/#request">early access form</a> and start the message with "Terms".</p>`,
+  },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Legal"
+    title={`${N} terms of use, kept short`}
+    lead="The terms for using this website and for taking part in early access. They are written to be read, so please do."
+  >
+    <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
+  </PageHero>
+
+  <Section tone="light" spacing="tight">
+    <NumberedRows rows={clauses} headingLevel={2} />
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="Related pages" paths={['/privacy/', '/about/', '/faq/', '/early-access/']} />
+  </Section>
+
+  <CTABand
+    title="Still want in?"
+    lead="Tell us what you want your agents to do. We reply by email when a place opens."
+    secondary={{ href: '/privacy/', label: 'Read the privacy policy' }}
+  />
+</BaseLayout>

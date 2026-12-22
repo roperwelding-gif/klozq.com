@@ -1,0 +1,154 @@
+---
+// What to fill in when adding a custom connector, for both forms of the
+// dialog, and the one header they both end up sending. A drawing of the
+// fields, not a copy of anyone's interface.
+import Icon from '../Icon.astro';
+
+interface Props {
+  class?: string;
+}
+
+interface Field {
+  name: string;
+  value: string;
+  /** Render the value in monospace. */
+  mono?: boolean;
+}
+
+const { class: className } = Astro.props;
+const forms: Array<{ title: string; note: string; fields: Field[] }> = [
+  {
+    title: 'The dialog offers API key',
+    note: 'The dialog adds the prefix. Paste only the key.',
+    fields: [
+      { name: 'Sign-in', value: 'API key' },
+      { name: 'Key', value: '<your key>', mono: true },
+      { name: 'Send as', value: 'Authorization: Bearer', mono: true },
+    ],
+  },
+  {
+    title: 'The dialog shows Request headers',
+    note: 'The value is sent exactly as typed. Include the prefix and the space.',
+    fields: [
+      { name: 'Sign-in', value: 'No sign-in' },
+      { name: 'Header', value: 'authorization', mono: true },
+      { name: 'Value', value: 'Bearer <your key>', mono: true },
+    ],
+  },
+];
+---
+
+<figure class:list={['fields', className]}>
+  <div class="fields-grid">
+    {
+      forms.map((form) => (
+        <div class="field-form">
+          <p class="field-title">{form.title}</p>
+          <dl class="field-list">
+            {form.fields.map((f) => (
+              <div>
+                <dt>{f.name}</dt>
+                <dd class:list={[f.mono && 'is-mono']}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="field-note">{form.note}</p>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption class="fields-result">
+    <Icon name="check-circle" size={18} />
+    <span>Either way, Claude sends <code>Authorization: Bearer &lt;your key&gt;</code> with every request.</span>
+  </figcaption>
+</figure>
+
+<style>
+  .fields {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .fields-grid {
+    display: grid;
+  }
+  .field-form {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  .field-form + .field-form {
+    border-top: 1px solid var(--border);
+  }
+  .field-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .field-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .field-list > div {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .field-list dt {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .field-list dd {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface-2);
+    font-size: 0.875rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .field-list dd.is-mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .field-note {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--text-body);
+  }
+  .fields-result {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+    padding: 0.875rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--accent-soft);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .fields-result :global(svg) {
+    flex: none;
+    margin-top: 0.125rem;
+    color: var(--accent-text);
+  }
+  .fields-result code {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 640px) {
+    .fields-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .field-form + .field-form {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+</style>

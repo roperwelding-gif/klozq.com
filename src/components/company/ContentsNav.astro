@@ -1,0 +1,64 @@
+---
+// "On this page" links for a long page. Two columns on phones, a sticky
+// single column next to the text on wide screens.
+interface Props {
+  items: Array<{ id: string; label: string }>;
+  title?: string;
+  class?: string;
+}
+
+const { items, title = 'On this page', class: className } = Astro.props;
+---
+
+<nav class:list={['contents', className]} aria-labelledby="contents-title">
+  <p id="contents-title" class="eyebrow">{title}</p>
+  <ul role="list">
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .contents {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: block;
+    padding-block: 0.4375rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--text-body);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  @media (min-width: 1024px) {
+    .contents {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      border-left: 1px solid var(--border-strong);
+      padding-left: 1.125rem;
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+// A set of short term and definition pairs: what an analysis reads, or which
+// signal types exist. Terms and definitions are plain text with `backticks`.
+import { rich } from '~/lib/text';
+
+interface Props {
+  items: Array<{ term: string; text: string }>;
+  /** Columns on wide screens; 'rows' puts each term beside its definition. */
+  layout?: 'rows' | 'cols-3' | 'cols-4';
+  class?: string;
+}
+
+const { items, layout = 'cols-3', class: className } = Astro.props;
+const LAYOUTS = { rows: 'is-rows', 'cols-3': 'is-grid is-cols-3', 'cols-4': 'is-grid is-cols-4' } as const;
+---
+
+<dl class:list={['spec', LAYOUTS[layout], className]}>
+  {
+    items.map((item) => (
+      <div>
+        <dt set:html={rich(item.term)} />
+        <dd set:html={rich(item.text)} />
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .spec {
+    display: grid;
+    margin: 0;
+    column-gap: 2.5rem;
+  }
+  .spec > div {
+    padding: 1.125rem 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .spec dt {
+    margin-bottom: 0.25rem;
+    font-weight: 650;
+    color: var(--text);
+  }
+  .spec dt :global(code) {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .spec dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+  .spec dd :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 40rem) {
+    .is-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .is-rows > div {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .is-rows dt {
+      margin-bottom: 0;
+    }
+  }
+  @media (min-width: 64rem) {
+    .is-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .is-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

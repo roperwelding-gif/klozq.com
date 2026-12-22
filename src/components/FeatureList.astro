@@ -1,0 +1,51 @@
+---
+// Icon + title + short body, in one to three columns. Bodies are plain text;
+// wrap tool names in backticks to render them as code.
+import Icon from './Icon.astro';
+import ToolChip from './ToolChip.astro';
+import { rich } from '~/lib/text';
+import type { FeatureItem } from '~/lib/types';
+
+interface Props {
+  items: FeatureItem[];
+  cols?: 1 | 2 | 3;
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { items, cols = 2, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+const colClass = { 1: '', 2: 'md:grid-cols-2', 3: 'md:grid-cols-2 lg:grid-cols-3' }[cols];
+---
+
+<ul class:list={['m-0 grid list-none gap-x-10 gap-y-9 p-0', colClass, className]} role="list">
+  {
+    items.map((item) => (
+      <li class="flex gap-4">
+        {item.icon && (
+          <span class="icon-tile">
+            <Icon name={item.icon} size={22} />
+          </span>
+        )}
+        <div class="grid content-start gap-2">
+          <Heading class="h3 text-[1.0625rem]">{item.href ? <a href={item.href}>{item.title}</a> : item.title}</Heading>
+          {item.body && <p class="feature-body text-[0.9375rem] leading-relaxed text-body" set:html={rich(item.body)} />}
+          {item.tools && item.tools.length > 0 && (
+            <p class="flex flex-wrap gap-1.5 pt-1">
+              {item.tools.map((name) => (
+                <ToolChip name={name} />
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .feature-body :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+</style>

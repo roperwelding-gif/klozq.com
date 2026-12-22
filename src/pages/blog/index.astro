@@ -1,0 +1,144 @@
+---
+// The blog index. Primary keyword: "AI agents for B2B sales"
+// (src/data/seo/blog.ts). The posts come from src/data/posts.ts, newest
+// first; adding one there adds its card here.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Grid from '~/components/Grid.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import PostCard from '~/components/blog/PostCard.astro';
+import { postPath, postsByDate } from '~/data/posts';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { collectionPage, itemList } from '~/lib/schema';
+import type { FeatureItem } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/blog/';
+const seo = getSEO(route);
+const posts = postsByDate();
+
+const jsonLd = collectionPage({
+  route,
+  name: seo.pageTitle,
+  description: seo.description,
+  items: itemList(posts.map((p) => ({ name: p.title, path: postPath(p.slug) }))),
+});
+
+const rules: FeatureItem[] = [
+  {
+    icon: 'check-circle',
+    title: 'Claims are checked',
+    body: `What we say about ${N} is checked against its docs and its code. When something is not finished, the post says so.`,
+  },
+  {
+    icon: 'file',
+    title: 'Examples are labeled',
+    body: 'Companies in our examples are invented and use reserved domains. Agent sessions are illustrations, not recordings.',
+  },
+  {
+    icon: 'ban',
+    title: 'No borrowed statistics',
+    body: 'If we do not have a number, we say that instead of quoting one. You will find methods and tests here, not conversion rates.',
+  },
+  {
+    icon: 'calendar',
+    title: 'Dates mean something',
+    body: 'A post shows when it was published, and gets an update date only when its content has really changed.',
+  },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <PageHero
+    eyebrow="Blog"
+    title={seo.pageTitle}
+    lead={`Practical writing for people who put AI agents to work on B2B sales. It covers sourcing leads with Claude and MCP, the buying signals that deserve attention, what a CRM needs when its main user is an agent, and how to let agents read the web safely. Every post should be useful even if you never run ${N}.`}
+  />
+
+  <Section tone="light" title="Latest posts">
+    <Grid cols={2} as="ul" gap="lg">
+      {posts.map((post) => <PostCard post={post} />)}
+    </Grid>
+  </Section>
+
+  <Section
+    tone="muted"
+    title="Start with the question you have"
+    lead="Each answer is a post, with the page that shows how the idea works in practice."
+  >
+    <div class="questions">
+      <div class="question">
+        <h3>Where should my agent keep what it finds?</h3>
+        <p>
+          Somewhere that fills gaps instead of overwriting people. Read <a href="/blog/agent-native-crm/"
+            >what an agent-native CRM is</a
+          >, then see the records and reports in our <a href="/features/agent-crm/">CRM for AI agents</a>.
+        </p>
+      </div>
+      <div class="question">
+        <h3>Can Claude build a prospect list I can trust?</h3>
+        <p>
+          Yes, if it keeps its evidence. Follow <a href="/blog/source-b2b-leads-with-claude/"
+            >the seven steps for sourcing B2B leads with Claude</a
+          >, after connecting it with the <a href="/integrations/claude-code/">Claude Code guide</a>.
+        </p>
+      </div>
+      <div class="question">
+        <h3>The list is good. When should I write?</h3>
+        <p>
+          When something changes. See <a href="/blog/buying-signals-to-monitor/">which buying signals to watch</a>, and how <a
+            href="/features/signal-monitoring/">sales signal monitoring</a
+          > keeps watching between sessions.
+        </p>
+      </div>
+      <div class="question">
+        <h3>What can an agent reach when it browses?</h3>
+        <p>
+          More than you would like, unless you stop it. Share <a href="/blog/safe-web-access-for-ai-agents/"
+            >safe web access for AI agents</a
+          > with whoever asks, along with the page on <a href="/security/">{N} security</a>.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="light" title="How we write these">
+    <FeatureList items={rules} cols={2} />
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="More about the product" paths={['/features/', '/how-it-works/', '/integrations/', '/use-cases/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>
+
+<style>
+  .questions {
+    border-top: 1px solid var(--border-strong);
+  }
+  .question {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .question h3 {
+    font-size: 1.1875rem;
+    line-height: 1.35;
+  }
+  .question p {
+    max-width: 42rem;
+  }
+  @media (min-width: 64rem) {
+    .question {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 2.5rem;
+      align-items: baseline;
+    }
+  }
+</style>

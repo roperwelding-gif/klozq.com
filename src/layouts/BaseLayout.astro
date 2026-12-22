@@ -1,0 +1,103 @@
+---
+// The page shell. Every page renders inside it:
+//
+//   <BaseLayout>                       route, SEO and breadcrumbs from the URL
+//   <BaseLayout jsonLd={[...]} >       extra structured data for the page
+//   <BaseLayout seo={{ og: '...' }}>   per-page overrides of the SEO entry
+//
+// It renders <head> (SEO.astro, font preloads, icons, manifest), the skip
+// link, the header, <main id="main"> with the breadcrumb strip, and the
+// footer. Pages put sections straight into the default slot and never add
+// their own <main>.
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '~/styles/global.css';
+// The same files the @font-face rules above point at (Vite emits each once).
+import displayFont from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import monoFont from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import Footer from '~/components/Footer.astro';
+import Nav from '~/components/Nav.astro';
+import SEO from '~/components/SEO.astro';
+import { crumbsFor, type Crumb } from '~/data/nav';
+import { getSEO, routeFromPath, type PageSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { breadcrumbList, type JsonLd } from '~/lib/schema';
+
+interface Props {
+  /** SEO route, e.g. '/features/'. Derived from the URL when omitted. */
+  route?: string;
+  /** Overrides merged over the route's entry in src/data/seo/. */
+  seo?: Partial<PageSEO>;
+  /** Page-level JSON-LD (see src/lib/schema.ts). Organization is always added. */
+  jsonLd?: JsonLd | JsonLd[];
+  /**
+   * Breadcrumb trail. Omit to derive it from src/data/nav.ts, pass an array
+   * to override, or false to hide it. Never shown on the home page.
+   */
+  breadcrumbs?: Crumb[] | false;
+  /** Tone of the breadcrumb strip; match the first section. Default 'dark'. */
+  crumbsTone?: 'dark' | 'light' | 'muted';
+  /** Posts: article:published_time / modified_time meta tags. */
+  article?: { published: string; modified: string; section?: string };
+}
+
+const { seo: override, jsonLd, breadcrumbs, crumbsTone = 'dark', article } = Astro.props;
+const route = Astro.props.route ?? routeFromPath(Astro.url.pathname);
+const seo = getSEO(route, override);
+
+let trail: Crumb[] | null = null;
+if (route !== '/' && breadcrumbs !== false) {
+  trail = Array.isArray(breadcrumbs) ? breadcrumbs : crumbsFor(route);
+  const last = trail[trail.length - 1];
+  if (!last || last.path !== route) {
+    throw new Error(`[BaseLayout] the breadcrumb trail for ${route} must end with the page itself`);
+  }
+}
+
+const pageLd: JsonLd[] = [
+  ...(trail && !seo.noindex ? [breadcrumbList(trail)] : []),
+  ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []),
+];
+
+// Literal class names, so Tailwind's content scan keeps them in the CSS.
+const CRUMB_TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark' } as const;
+
+// Analytics hook (README "Analytics"): off unless PUBLIC_GTM_ID is set at build.
+const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SEO route={route} seo={seo} jsonLd={pageLd} article={article} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {gtmId && <meta name="gtm-id" content={gtmId} />}
+    {gtmId && <script is:inline src="/js/gtm-loader.js" defer></script>}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav route={route} />
+    <main id="main">
+      {
+        trail && (
+          <div class:list={[CRUMB_TONES[crumbsTone], 'crumb-strip pt-6']}>
+            <div class="wrap">
+              <Breadcrumbs trail={trail} />
+            </div>
+          </div>
+        )
+      }
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

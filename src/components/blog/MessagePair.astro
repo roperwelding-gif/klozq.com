@@ -1,0 +1,79 @@
+---
+// Two versions of the same message side by side, one weak and one better.
+// The text is an example written for the post, and the caption says so.
+import Icon from '~/components/Icon.astro';
+
+interface Props {
+  weak: string;
+  better: string;
+  caption: string;
+}
+
+const { weak, better, caption } = Astro.props;
+---
+
+<figure class="pair">
+  <div class="messages">
+    <div class="message">
+      <p class="tag tag-weak"><Icon name="close" size={16} />Weak</p>
+      <blockquote>{weak}</blockquote>
+    </div>
+    <div class="message">
+      <p class="tag tag-better"><Icon name="check" size={16} />Better</p>
+      <blockquote>{better}</blockquote>
+    </div>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .pair {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .messages {
+    display: grid;
+    gap: 1rem;
+  }
+  .message {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .tag-weak {
+    color: #855600;
+  }
+  .tag-better {
+    color: #1f6b45;
+  }
+  .pair blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .pair figcaption {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  @media (min-width: 40rem) {
+    .messages {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

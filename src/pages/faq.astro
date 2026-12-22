@@ -1,0 +1,186 @@
+---
+// FAQ. Primary keyword: "klozq FAQ" (src/data/seo/company.ts).
+//
+// Every answer here is also in the FAQPage JSON-LD, so keep each one true on
+// its own and in step with the rest of the site. In answer HTML, leave a space
+// between block tags: the JSON-LD text is the answer with its tags removed.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CTABand from '~/components/CTABand.astro';
+import FactSheet from '~/components/company/FactSheet.astro';
+import FaqTopic from '~/components/company/FaqTopic.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import { SITE } from '~/data/site';
+import { faqPage } from '~/lib/schema';
+import type { FAQItem } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/faq/';
+
+interface Topic {
+  id: string;
+  title: string;
+  lead: string;
+  link: { href: string; label: string };
+  items: FAQItem[];
+}
+
+const topics: Topic[] = [
+  {
+    id: 'product',
+    title: 'The product',
+    lead: `What ${N} does, and the jobs it leaves to other tools.`,
+    link: { href: '/features/', label: 'See what it does, job by job' },
+    items: [
+      {
+        q: `What is ${N}?`,
+        a: `<p>${N} is a lead-intelligence API with a built-in CRM, made for AI agents. Your agent calls it to find and enrich leads, watch accounts for changes, research competitors and work the pipeline.</p> <p>${N} does the fetching, scoring and storing, and keeps the sources next to the data. Your agent decides what to do with it.</p>`,
+      },
+      {
+        q: `Does ${N} call an LLM?`,
+        a: `<p>No. There are no model calls on the server. Your agent does the reasoning, with the model you already use.</p> <p>Scoring does not need one either. ICP scores are plain arithmetic: the same data gives the same score, and <code>evaluate_icp</code> lists the reason for each criterion.</p>`,
+      },
+      {
+        q: 'Can it get data from LinkedIn?',
+        a: `<p>No. LinkedIn is blocked, even when another site redirects there. ${N} also never signs in to a website, so pages behind a login stay out of reach.</p> <p>You can store a person's LinkedIn URL on a lead. ${N} uses it to spot duplicates and does not open it.</p>`,
+      },
+      {
+        q: 'Does it find or verify email addresses?',
+        a: `<p>No. ${N} does not guess addresses, check whether they work or send email. When it analyzes a website, it reads the addresses the site links and picks only role addresses, such as <code>sales@</code>, out of the text. A stored snapshot keeps the page as it was.</p> <p>Addresses you have from elsewhere go in with <code>upsert_leads</code>.</p>`,
+      },
+      {
+        q: 'Can it read pages that need JavaScript?',
+        a: `<p>Not the parts that appear only after scripts run. ${N} fetches a page as HTML and does not run a browser, so a site built entirely in the browser gives it little to read.</p> <p>If your agent has its own browser, it can read the page there and store the text with <code>save_page</code>. Later research can still cite it.</p>`,
+      },
+    ],
+  },
+  {
+    id: 'agents',
+    title: 'Agents and integrations',
+    lead: 'Bring the agent you already use.',
+    link: { href: '/integrations/', label: 'Compare the ways to connect' },
+    items: [
+      {
+        q: `Which agents work with ${N}?`,
+        a: `<ul><li><a href="/integrations/claude-code/">Claude Code</a>, <a href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a>, over MCP, with your API key in a request header.</li> <li>Other MCP clients that can reach a remote server over HTTP and send that header.</li> <li>Your own code, through the <a href="/integrations/claude-api/">MCP connector in the Claude API</a>. It is a beta feature, and we have not tested it with a ${N} key yet.</li> <li>Any framework that can call <a href="/integrations/rest-api/">REST endpoints</a>. An OpenAPI document describes every tool.</li></ul> <p>Clients that can only sign in with OAuth do not work yet. OAuth is planned.</p>`,
+      },
+      {
+        q: 'Do I need Claude?',
+        a: `<p>No. ${N} is not tied to one model or one vendor. Any agent that can send an API key, over MCP or REST, gets the same tools.</p> <p>Most of our setup guides are for Claude. The <a href="/integrations/rest-api/">REST and OpenAPI guide</a> covers everything else.</p>`,
+      },
+      {
+        q: 'Is there a web app or a dashboard?',
+        a: `<p>No. ${N} is an API, and your agent is the interface: you ask, it calls the tools and answers. For pipeline, funnel and win/loss numbers it calls <code>get_report</code>.</p> <p>If you want screens, you can build them on the REST API, which covers the same records.</p>`,
+      },
+      {
+        q: `Does ${N} search the web for me?`,
+        a: `<p>Only if you give it a search provider. With a Brave Search API key configured, agents get a <code>web_search</code> tool and you can add search monitors. Those queries go to Brave.</p> <p>Without a key, your agent uses its own search and passes the domains to ${N}. The other web tools still work.</p>`,
+      },
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Data and security',
+    lead: 'Who can see what, and what an agent is able to change.',
+    link: { href: '/security/', label: 'Read how security works' },
+    items: [
+      {
+        q: 'Where does my data live, and who can see it?',
+        a: `<p>In your own AWS account: records in one DynamoDB table, page snapshots in one S3 bucket. We have no access to either.</p> <p>An API key sees only its own tenant, within its scopes. People with access to that AWS account can reach the data directly, so grant it with care. What your agent reads also goes to the model behind it, on the terms you have with that provider.</p>`,
+      },
+      {
+        q: 'Can several clients or teams share one install?',
+        a: `<p>Yes. Give each one its own tenant. The tenant always comes from the verified API key, never from the request, so a key for one client cannot read another client's records. Rate limits and monitor quotas are counted per tenant.</p> <p>There are no user roles inside a tenant: what a key may do depends on its scopes. For a harder wall, deploy a separate stack in another AWS account. The <a href="/use-cases/agencies/">agencies page</a> shows the setup.</p>`,
+      },
+      {
+        q: 'Does it respect robots.txt?',
+        a: `<p>Always. ${N} checks a site's robots.txt before it fetches a page, and again after every redirect. No setting turns that off.</p> <p>If robots.txt returns a server error or does not load, ${N} does not fetch the page.</p>`,
+      },
+      {
+        q: 'Can an agent overwrite or delete my data?',
+        a: `<p>Not by accident. Agent upserts only fill empty fields, and every item comes back with a status such as <code>updated</code>, <code>unchanged</code> or <code>conflict</code>. Replacing a value takes a deliberate call, such as <code>update_record</code>.</p> <p>Records can be archived and restored. Deleting one for good needs a key with the <code>delete</code> scope, and your agent's key can go without it.</p>`,
+      },
+    ],
+  },
+  {
+    id: 'hosting',
+    title: 'Hosting and cost',
+    lead: 'Your account, so your data and your bill.',
+    link: { href: '/self-hosting/', label: 'Read the self-hosting guide' },
+    items: [
+      {
+        q: `Is ${N} a hosted service, or do I run it myself?`,
+        a: `<p>You run it. ${N} deploys to your own AWS account with the AWS CDK, one stack per stage, such as dev and prod. There is no hosted version.</p> <p>It is serverless, so there is no machine to keep running, no VPC and no NAT gateway.</p>`,
+      },
+      {
+        q: 'What does it cost to run?',
+        a: `<p>What AWS charges for your usage: Lambda, DynamoDB, S3, queues, events and logs. No server is billed by the hour, so the cost follows what your agents and monitors do. We give no figures, because they depend on your volume.</p> <p>${N} has no published price. Your agent's model usage, and Brave Search if you turn it on, are billed by those providers.</p>`,
+      },
+      {
+        q: 'What do I need to deploy it?',
+        a: `<p>An AWS account, with credentials for it on your machine, and Node.js 22.12 or newer. You prepare the account for the AWS CDK once, run the deploy command and create your first API key.</p> <p>The <a href="/self-hosting/">self-hosting guide</a> covers each step.</p>`,
+      },
+    ],
+  },
+  {
+    id: 'early-access',
+    title: 'Early access',
+    lead: 'Where things stand today.',
+    link: { href: '/early-access/', label: 'Go to the early access form' },
+    items: [
+      // STATUS
+      {
+        q: 'Is everything described here ready today?',
+        a: `<p>No. ${N} is in early access and still being built. This site describes the design we are building to, and some of the tools and monitor types are still being finished.</p> <p>When a place opens for you, we tell you what is ready and what is not, so you can judge before you deploy.</p>`,
+      },
+      {
+        q: 'How do I get access, and can I see the code?',
+        a: `<p>Send the <a href="/early-access/">early access form</a> and tell us what you want your agents to do. We reply by email when a place opens. We cannot promise a date, and there is no newsletter.</p> <p>Early access members get the code. The repository is not public.</p>`,
+      },
+    ],
+  },
+];
+
+const allQuestions = topics.flatMap((topic) => topic.items);
+
+const shortVersion = [
+  { term: 'Hosting', value: 'Self-hosted, in your own AWS account' },
+  { term: 'Agents', value: 'Claude, or any agent that can send an API key over MCP or REST' },
+  { term: 'Model calls', value: 'None. Your agent does the thinking' },
+  { term: 'Web access', value: 'Public pages only, robots.txt always honored' },
+  { term: 'Running cost', value: 'Your AWS usage. No published price' },
+  { term: 'Status', value: 'Early access, still being built' },
+];
+---
+
+<BaseLayout jsonLd={faqPage(allQuestions, route)}>
+  <PageHero
+    eyebrow="FAQ"
+    title={`${N} FAQ: short answers, limits included`}
+    lead="Where it runs, which agents it works with, what it costs to run and what it will not do. Pick a topic, or start at the top."
+  >
+    <nav aria-label="FAQ topics" class="flex flex-wrap gap-2">
+      {
+        topics.map((topic) => (
+          <Button href={`#${topic.id}`} variant="secondary" size="sm">
+            {topic.title}
+          </Button>
+        ))
+      }
+    </nav>
+    <FactSheet slot="aside" title="The short version" rows={shortVersion} />
+  </PageHero>
+
+  {topics.map((topic, i) => <FaqTopic {...topic} tone={i % 2 === 0 ? 'light' : 'muted'} open={i === 0 ? 0 : undefined} />)}
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="Keep reading" paths={['/how-it-works/', '/tools/', '/use-cases/', '/about/']} />
+  </Section>
+
+  <CTABand
+    title="Did we miss your question?"
+    lead="Ask it in the early access form, next to the job you want your agents to do."
+  />
+</BaseLayout>

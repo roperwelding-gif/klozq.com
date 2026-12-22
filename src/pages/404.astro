@@ -1,0 +1,23 @@
+---
+// Served for any missing URL (Render serves /404.html with status 404).
+// noindex and no canonical; links are root-relative so they work at any depth.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+---
+
+<BaseLayout route="/404">
+  <PageHero
+    eyebrow="Error 404"
+    title="Page not found"
+    lead="That address is not on this site. The page may have moved, or the link may have a typo. You can pick up the trail from any of these."
+  >
+    <Button href="/" icon="arrow-right">Go to the home page</Button>
+    <Button href="/how-it-works/" variant="secondary">See how it works</Button>
+  </PageHero>
+  <Section tone="light" spacing="tight">
+    <RelatedLinks title="Good places to start" paths={['/features/', '/integrations/', '/faq/', '/blog/']} />
+  </Section>
+</BaseLayout>

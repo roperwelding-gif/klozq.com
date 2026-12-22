@@ -1,0 +1,75 @@
+---
+// Blog post layout: hero (category, date, reading time, h1, standfirst),
+// the article in Prose, related posts and the closing CTA. Adds BlogPosting
+// JSON-LD (author and publisher are the Organization; image is the post's
+// share card) and article:* meta tags.
+//
+//   <PostLayout slug="agent-native-crm"> ...article HTML... </PostLayout>
+//
+// Metadata lives in src/data/posts.ts; the SEO entry in src/data/seo/blog.ts.
+import BaseLayout from './BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import CTABand from '~/components/CTABand.astro';
+import Prose from '~/components/Prose.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import { post, postPath } from '~/data/posts';
+import { getSEO } from '~/data/seo';
+import { ogCardFor } from '~/lib/og';
+import { blogPosting } from '~/lib/schema';
+
+interface Props {
+  slug: string;
+  /** Word count of the finished article, for BlogPosting. */
+  wordCount?: number;
+}
+
+const { slug, wordCount } = Astro.props;
+const p = post(slug);
+const route = postPath(slug);
+const seo = getSEO(route);
+const card = ogCardFor(route);
+const ld = blogPosting({
+  route,
+  headline: p.title,
+  description: seo.description,
+  datePublished: p.date,
+  dateModified: p.updated,
+  image: card.path,
+  section: p.category,
+  wordCount,
+});
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const date = (iso: string) => fmt.format(new Date(`${iso}T00:00:00Z`));
+// Keep hyphenated words such as "agent-native" on one line of the h1.
+const titleParts = p.title.split(/(\S+-\S+)/);
+---
+
+<BaseLayout route={route} jsonLd={ld} article={{ published: p.date, modified: p.updated, section: p.category }}>
+  <article aria-labelledby="page-title">
+    <header class="tone-dark glow">
+      <div class="wrap-narrow grid gap-5 pb-14 pt-10 sm:pb-16">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.875rem] text-muted">
+          <Badge tone="accent">{p.category}</Badge>
+          <time datetime={p.date}>{date(p.date)}</time>
+          {p.updated !== p.date && <span>Updated <time datetime={p.updated}>{date(p.updated)}</time></span>}
+          <span aria-hidden="true">·</span>
+          <span>{p.readMinutes} min read</span>
+        </p>
+        <h1 id="page-title" class="h1">{titleParts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}</h1>
+        <p class="lead">{p.standfirst}</p>
+      </div>
+    </header>
+    <div class="tone-light section-tight">
+      <div class="wrap-narrow">
+        <Prose>
+          <slot />
+        </Prose>
+      </div>
+    </div>
+  </article>
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks title="Related reading" paths={[...p.related.map(postPath), '/blog/']} />
+  </Section>
+  <CTABand />
+</BaseLayout>

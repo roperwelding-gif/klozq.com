@@ -1,0 +1,672 @@
+# Components and conventions
+
+Everything a page needs is in `src/components/`, `src/layouts/`, `src/data/` and `src/lib/`. The shared pieces sit directly in `src/components/` and are documented one by one below. Each group of pages also has a folder of its own there (`core/`, `features/`, `integrations/`, `usecases/`, `blog/`, `company/`): see [Page-group components](#page-group-components). Build pages from these pieces; if something is missing, add a component (and a line in this file) rather than one-off markup in a page.
+
+Imports use the `~/` alias for `src/`:
+
+```astro
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Section from '~/components/Section.astro';
+import { SITE } from '~/data/site';
+---
+```
+
+## Ground rules
+
+- **One layout.** Every page renders inside `BaseLayout` (posts inside `PostLayout`, which wraps it). Never add `<main>`, `<header>`, `<footer>`, `<html>` or `<head>` content in a page.
+- **One `<h1>`**, from `PageHero` (or `PostLayout`). It must contain the page's primary keyword from its SEO entry. Then `h2` per section (`Section title`), `h3` inside. Never skip a level.
+- **Links** are root-relative and end with `/`: `/features/lead-sourcing/`, `/tools/#capture_company`. Link text says where it goes ("Read the self-hosting guide", not "click here"). Every page links to its hub and 2 to 4 related pages; hubs link every spoke.
+- **The name** is `SITE.name` (in copy: `` `${SITE.name} stores...` ``), never the literal. Machine identifiers use `SITE.slug`; env var examples use `ENV_PREFIX` (`KLOZQ_API_KEY`).
+- **Voice:** short, plain sentences, benefit first, then the mechanism with the real tool name. No en or em dashes (use a comma, colon, period or " · "). Nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product docs support.
+- **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
+- **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
+- **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`.
+
+## How to add or change a page
+
+To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add one, do all four:
+
+1. **Route entry.** Add the path (with trailing slash) to `NAV` in `src/data/nav.ts` with `label`, `group`, `blurb`, `icon` and `parent` (its hub). Add it to `MENUS` or `FOOTER_COLUMNS` if it belongs there, and link it from its hub.
+2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, self-hosting), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, early access, legal, utility pages). Fields (see `src/data/seo/types.ts`):
+   - `title`: the full `<title>` must be 50 to 60 characters and contain `primaryKeyword`. The suffix " · klozq" is added unless the title already names klozq
+   - `description`: 140 to 155 characters, unique, with a reason to click
+   - `primaryKeyword`: unique across the site (record it in `src/data/seo/KEYWORDS.md`)
+   - `section` (share-card eyebrow), `og` (share-card headline, at most 60 characters), `linkText` and `llms` (its line in `/llms.txt`), `updated` (YYYY-MM-DD; change it when the content really changes)
+3. **The page.** Create `src/pages/<route>.astro`. For a blog post, add its metadata to `src/data/posts.ts` and write the article inside `PostLayout`.
+
+   ```astro
+   ---
+   import BaseLayout from '~/layouts/BaseLayout.astro';
+   import PageHero from '~/components/PageHero.astro';
+   import Section from '~/components/Section.astro';
+   import FeatureList from '~/components/FeatureList.astro';
+   import RelatedLinks from '~/components/RelatedLinks.astro';
+   import CTABand from '~/components/CTABand.astro';
+   import Button from '~/components/Button.astro';
+   import { SITE } from '~/data/site';
+   import { getSEO } from '~/data/seo';
+   import { techArticle } from '~/lib/schema';
+
+   const route = '/self-hosting/';
+   const seo = getSEO(route);
+   const h1 = 'Self-hosted lead intelligence in your AWS account';
+   ---
+
+   <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+     <PageHero
+       eyebrow="Self-hosting"
+       title={h1}
+       lead={`${SITE.name} deploys with the AWS CDK, one stack per stage.`}
+     >
+       <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+     </PageHero>
+
+     <Section tone="light" title="What gets deployed">
+       <FeatureList items={[{ title: 'One API Lambda', body: 'Serves REST `/v1` and the `/mcp` server.', icon: 'bolt' }]} />
+     </Section>
+
+     <Section tone="muted" spacing="tight">
+       <RelatedLinks paths={['/how-it-works/', '/security/', '/integrations/']} />
+     </Section>
+
+     <CTABand />
+   </BaseLayout>
+   ```
+
+   - `BaseLayout` finds the route and breadcrumbs from the URL (Home > hub > page, from `nav.ts`). Pass `breadcrumbs={[...]}` only to override (the last crumb must be the page), and `crumbsTone` when the first section is not dark.
+   - Add structured data with the helpers in `src/lib/schema.ts` (below). Only what is true. A `headline` is the page's h1, word for word.
+   - Tool names in copy: `<ToolChip name="capture_company" />`, or backticks inside `FeatureList`/`Steps` bodies.
+   - If the page leans on something the product cannot do yet, say so, and put a comment that starts with `STATUS` next to the sentence (README.md, "Keeping the status notes true").
+4. **Check.**
+
+   ```bash
+   npm run check            # 0 errors
+   STRICT=1 npm run build   # what Render runs; must pass
+   ```
+
+   The postbuild guard (`scripts/check-seo.mjs`) compares the built page with its SEO entry (title, description, keyword in title and h1, canonical, share card, JSON-LD, breadcrumbs) and checks links, fragments, heading order, images and scripts. Look at the page at 390px and 1440px wide (`npm run preview`).
+
+## Layouts
+
+### BaseLayout (`src/layouts/BaseLayout.astro`)
+
+The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. Loads analytics only when `PUBLIC_GTM_ID` is set.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `route` | `string` | from the URL | SEO route, e.g. `'/features/'` |
+| `seo` | `Partial<PageSEO>` | none | Overrides merged over the route's SEO entry (rarely needed) |
+| `jsonLd` | `JsonLd \| JsonLd[]` | none | Page-level structured data. Organization is always added; WebSite on home; BreadcrumbList on indexable pages except home |
+| `breadcrumbs` | `Crumb[] \| false` | from `nav.ts` | Override the trail, or `false` to hide it. Never shown on home |
+| `crumbsTone` | `'dark' \| 'light' \| 'muted'` | `'dark'` | Match the first section under it |
+| `article` | `{ published, modified, section? }` | none | `article:*` meta tags (PostLayout sets it) |
+
+```astro
+<BaseLayout jsonLd={collectionPage({ route: '/features/', name: 'Features', description: seo.description })}>
+  ...sections...
+</BaseLayout>
+```
+
+### PostLayout (`src/layouts/PostLayout.astro`)
+
+Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds BlogPosting JSON-LD (author and publisher = the Organization, image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `slug` | `string` | required | Key in `POSTS` |
+| `wordCount` | `number` | none | Words in the article, without the contents list and button labels. Change it together with `readMinutes` in `posts.ts` (words divided by 230, rounded) |
+
+```astro
+<PostLayout slug="agent-native-crm" wordCount={1450}>
+  <p>Opening paragraph...</p>
+  <h2>What changes when the user is an agent</h2>
+  <p>...</p>
+</PostLayout>
+```
+
+Inside a post, headings start at `h2`. Plain HTML gets the `prose` styles; components such as `CodeBlock`, `Callout` and the ones in `blog/` work too. A post shows an update date only when `updated` differs from `date`, so change `updated` only when the content really changed.
+
+## Page structure
+
+### PageHero
+
+The top section and the page's only `<h1>`. Dark by default.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` | none | The h1 text; must contain the primary keyword. Or use the `title` slot for rich content |
+| `eyebrow` | `string` | none | Small label above |
+| `lead` | `string` | none | Paragraph under the h1 |
+| `tone` | `'dark' \| 'light' \| 'muted'` | `'dark'` | Set `crumbsTone` on BaseLayout to match |
+| `size` | `'lg' \| 'md'` | `'md'` | `lg` = display size (home only) |
+| `align` | `'left' \| 'center'` | `'left'` | Centered only without an aside |
+| `glow` | `boolean` | `true` when dark | Subtle violet glow |
+| `class` | `string` | none | |
+
+Slots: default = actions (Buttons), `aside` = right column (Terminal, CodeBlock, diagram), `meta` = a line under the actions, `title` = rich h1 content.
+
+```astro
+<PageHero eyebrow="Integrations" title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
+  <Button href="/early-access/" icon="arrow-right">Get early access</Button>
+  <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
+  <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
+</PageHero>
+```
+
+### Section
+
+A full-width band with an optional heading block.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `tone` | `'light' \| 'muted' \| 'dark'` | `'light'` | |
+| `id` | `string` | none | Anchor id for the section. The heading's id is `<id>-title`, or `<slug of title>-title` without an id |
+| `eyebrow` | `string` | none | |
+| `title` | `string` | none | The section heading |
+| `lead` | `string` | none | |
+| `headingLevel` | `2 \| 3` | `2` | |
+| `align` | `'left' \| 'center'` | `'left'` | Heading block alignment |
+| `width` | `'default' \| 'narrow'` | `'default'` | `narrow` = 46rem column for reading |
+| `spacing` | `'default' \| 'tight'` | `'default'` | |
+| `glow` | `boolean` | `false` | |
+| `class` | `string` | none | |
+
+Slots: default = content, `head` = extra content inside the heading block (a link under the lead, for example).
+
+```astro
+<Section tone="muted" eyebrow="Security" title="Keys, scopes and tenants" lead="What a key can see is decided by the server.">
+  <FeatureList items={items} cols={3} />
+</Section>
+```
+
+### Grid
+
+One column on phones, two from 640px, `cols` from 1024px.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `cols` | `2 \| 3 \| 4` | `3` | |
+| `gap` | `'md' \| 'lg'` | `'md'` | |
+| `as` | `'div' \| 'ul'` | `'div'` | Use `ul` for lists of cards and give each Card `as="li"` |
+| `class` | `string` | none | |
+
+```astro
+<Grid cols={3} as="ul">
+  <Card as="li" href="/features/lead-sourcing/" icon="target" title="Lead sourcing" cta="Read more">
+    <p>Skip companies you have, capture the rest in one call.</p>
+  </Card>
+</Grid>
+```
+
+### Card
+
+A bordered surface. With `href`, the heading is the link and the whole card is clickable; do not put other links inside a linked card.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` | required | Heading text (and link text with `href`) |
+| `href` | `string` | none | Makes the card a link |
+| `icon` | `IconName` | none | Shown in a tinted tile |
+| `eyebrow` | `string` | none | |
+| `headingLevel` | `2 \| 3 \| 4` | `3` | |
+| `cta` | `string` | none | Visual "Read more" line on linked cards |
+| `as` | `'div' \| 'li' \| 'article'` | `'div'` | |
+| `class` | `string` | none | |
+
+Slot: default = body.
+
+### CTABand
+
+The closing dark band with a heading, a line and two buttons. Use once, as the last section. Defaults are the standard early access ask.
+
+| Prop | Type | Default |
+|---|---|---|
+| `title` | `string` | "Give your agent hands and a memory" |
+| `lead` | `string` | early access line using `SITE.name` |
+| `primary` | `{ href, label }` | Get early access, `SITE.earlyAccessPath` |
+| `secondary` | `{ href, label } \| null` | See how it works, `/how-it-works/` |
+| `headingLevel` | `2 \| 3` | `2` |
+
+```astro
+<CTABand />
+<CTABand title="Run it in your own account" secondary={{ href: '/self-hosting/', label: 'Read the self-hosting guide' }} />
+```
+
+### RelatedLinks
+
+Cards for 2 to 4 other pages, built from `nav.ts` (label, blurb, icon), so the link text is always the page's own name. Renders a heading and a list, three or four across on wide screens; place it inside a `Section`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `paths` | `string[]` | required | Routes in `nav.ts` (unknown paths fail the build) |
+| `title` | `string` | `'Related'` | |
+| `headingLevel` | `2 \| 3` | `2` | Cards use the next level |
+| `class` | `string` | none | |
+
+```astro
+<Section tone="light" spacing="tight">
+  <RelatedLinks paths={['/features/', '/features/lead-enrichment/', '/integrations/claude-code/']} />
+</Section>
+```
+
+### Prose
+
+Long-form text styles (headings, lists, tables, blockquotes, inline code) for articles and legal pages.
+
+```astro
+<Section tone="light" width="narrow">
+  <Prose>
+    <h2>Data we collect</h2>
+    <p>...</p>
+  </Prose>
+</Section>
+```
+
+## Content
+
+### FeatureList
+
+Icon, title and a short body, in one to three columns. Items are `FeatureItem` (`src/lib/types.ts`): `{ title, body?, icon?, href?, tools? }`. Bodies are plain text; `backticks` become code. `tools` renders ToolChips.
+
+| Prop | Type | Default |
+|---|---|---|
+| `items` | `FeatureItem[]` | required |
+| `cols` | `1 \| 2 \| 3` | `2` |
+| `headingLevel` | `3 \| 4` | `3` |
+| `class` | `string` | none |
+
+```astro
+<FeatureList
+  cols={3}
+  items={[
+    { icon: 'radar', title: 'Monitors run on a schedule', body: 'Hourly, daily or weekly, without the agent.', tools: ['save_monitor', 'run_monitor'] },
+    { icon: 'bell', title: 'Signals to triage', body: 'Read them with `list_signals`, then mark them handled.' },
+  ]}
+/>
+```
+
+### Steps
+
+A numbered sequence. Items are `Step`: `{ title, body, tools? }`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `steps` | `Step[]` | required | |
+| `variant` | `'vertical' \| 'horizontal'` | `'vertical'` | `horizontal` = up to five across on wide screens |
+| `headingLevel` | `3 \| 4` | `3` | |
+| `class` | `string` | none | |
+
+```astro
+<Steps steps={[
+  { title: 'Skip what you have', body: '`lookup_domains` checks up to 100 domains per call.', tools: ['lookup_domains'] },
+  { title: 'Capture and score', body: 'One call analyzes, stores, enriches and scores.' },
+]} />
+```
+
+### FAQ
+
+Questions as `<details>`/`<summary>`; works without JavaScript. Items are `FAQItem`: `{ q, a }` where `a` is HTML written in the repo (`<p>`, `<a>`, `<code>`, `<ul>`).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `FAQItem[]` | required | |
+| `schema` | `boolean` | `false` | Emit FAQPage JSON-LD. Use on `/faq/` only (one FAQPage per page) |
+| `open` | `number` | none | Index of an item rendered open |
+| `class` | `string` | none | |
+
+```astro
+<FAQ schema items={[{ q: 'Does it call an LLM?', a: '<p>No. Your agent does the reasoning.</p>' }]} />
+```
+
+### Callout
+
+A boxed aside.
+
+| Prop | Type | Default |
+|---|---|---|
+| `type` | `'note' \| 'warning' \| 'success'` | `'note'` |
+| `title` | `string` | none |
+| `class` | `string` | none |
+
+```astro
+<Callout type="warning" title="Beta">
+  <p>The Messages API MCP connector is in beta.</p>
+</Callout>
+```
+
+### CodeBlock
+
+Highlighted code (Astro `<Code>`, themed by CSS variables) with a language label and a copy button that appears only where the Clipboard API works.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `code` | `string` | required | Trimmed before rendering |
+| `lang` | `string` | `'bash'` | Shiki id: `bash`, `json`, `ts`, `http`, `yaml`, `python`, `text` |
+| `label` | `string` | readable name of `lang` | |
+| `title` | `string` | none | File name or context before the label |
+| `copy` | `boolean` | `true` | `false` for output that nobody pastes |
+| `wrap` | `boolean` | `false` | Wrap long lines instead of scrolling. For prose such as system prompts, not for code |
+| `class` | `string` | none | |
+
+Name a shell or file block with `title`: screen readers hear it in the name of the copy button.
+
+```astro
+<CodeBlock lang="json" title="POST /v1/tools/lookup_domains" code={JSON.stringify({ domains: ['example.com'] }, null, 2)} />
+```
+
+### Terminal
+
+An illustrative terminal or agent session, always labelled "Example". Lines are `TerminalLine`:
+
+- `{ kind: 'command', text }`: a shell command after `$`
+- `{ kind: 'comment', text }`: a muted note
+- `{ kind: 'prompt', text, who? }`: what the person asks (`who` defaults to "you")
+- `{ kind: 'call', tool, detail? }`: a tool call and a short result
+- `{ kind: 'reply', text, who? }`: the agent's answer (`who` defaults to "agent")
+- `{ kind: 'output', text }`: plain output
+
+| Prop | Type | Default |
+|---|---|---|
+| `lines` | `TerminalLine[]` | required |
+| `title` | `string` | `'terminal'` |
+| `caption` | `string` | none |
+| `class` | `string` | none |
+
+```astro
+<Terminal lines={[
+  { kind: 'prompt', text: 'Which of these do we already have?' },
+  { kind: 'call', tool: 'lookup_domains', detail: '12 domains · 3 stored · 9 new' },
+  { kind: 'reply', text: 'Nine are new. Want me to capture them?' },
+]} />
+```
+
+Sessions must be believable and match the real tools and limits in `src/data/tools.ts`. The terminal keeps its dark colors on light and muted sections, so it can sit in any tone.
+
+### ArchitectureDiagram
+
+The deployment at a glance, in plain HTML (reflows on phones, reads in order): agents, MCP or REST, the stack in your AWS account (API Gateway HTTP API, API Lambda, DynamoDB, S3, EventBridge, SQS and workers, the 10-minute monitor schedule), safe fetching, the public web.
+
+| Prop | Type | Default |
+|---|---|---|
+| `caption` | `string` | "One CDK stack per stage, in your AWS account. No VPC, no NAT gateway, no idle servers." |
+| `class` | `string` | none |
+
+```astro
+<ArchitectureDiagram />
+```
+
+## Tools
+
+### ToolChip
+
+A tool name as a chip linking to its row in the tool reference (`/tools/#<name>`), with the tool's purpose as a tooltip. Unknown names fail the build.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `string` | required | Exact tool name from `tools.ts` |
+| `link` | `boolean` | `true` | `false` renders plain code (use on `/tools/` itself) |
+| `class` | `string` | none | |
+
+```astro
+<ToolChip name="capture_company" />
+```
+
+### ToolTable
+
+The tool reference table from `src/data/tools.ts`: name, purpose, scopes and hints. Each row has `id=<tool name>`, which is what ToolChip links land on. Tools listed in `src/data/status.ts` carry a "Still being finished" mark. Columns keep the same widths from one group to the next; rows stack into blocks on phones.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `group` | `ToolGroup` | none | One group: 'Records and search', 'Sourcing', 'Enrichment', 'Monitoring and signals', 'Competitive research', 'CRM workflow', 'Admin and privacy' |
+| `names` | `string[]` | none | Specific tools, in this order |
+| `headingLevel` | `2 \| 3` | `2` | Group headings when rendering all groups |
+| `class` | `string` | none | |
+
+With neither `group` nor `names` it renders every group with headings (the `/tools/` page). Render each tool's row only once per page, or the ids repeat.
+
+```astro
+<ToolTable />
+<ToolTable group="Sourcing" />
+<ToolTable names={['lookup_domains', 'capture_company']} />
+```
+
+## Primitives
+
+### Button
+
+`<a>` with `href`, otherwise `<button>`.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `href` | `string` | none | Internal hrefs end with `/` |
+| `variant` | `'primary' \| 'secondary' \| 'ghost'` | `'primary'` | One primary per group of actions |
+| `size` | `'md' \| 'sm'` | `'md'` | |
+| `icon` | `IconName \| null` | `'arrow-right'` on ghost, else none | Trailing icon |
+| `iconStart` | `IconName` | none | Leading icon |
+| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Buttons only |
+| `disabled` | `boolean` | `false` | |
+| `class`, `data-*`, `aria-label`, `aria-describedby` | | | Passed through |
+
+```astro
+<Button href="/early-access/" icon="arrow-right">Get early access</Button>
+<Button href="/how-it-works/" variant="secondary">See how it works</Button>
+<Button href="/tools/" variant="ghost" size="sm">Browse the tool reference</Button>
+```
+
+### Badge
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `tone` | `'neutral' \| 'accent' \| 'success' \| 'warning'` | `'neutral'` | |
+| `mono` | `boolean` | `false` | Monospace, for scopes and identifiers |
+| `dot` | `boolean` | `false` | Leading status dot |
+| `class`, `data-*` | | | |
+
+```astro
+<Badge tone="accent" dot>{SITE.status}</Badge>
+<Badge mono>write</Badge>
+```
+
+### Icon
+
+A 24x24 line icon (1.5px stroke, `currentColor`) from `src/lib/icons.ts`. Decorative unless `label` is set.
+
+| Prop | Type | Default |
+|---|---|---|
+| `name` | `IconName` | required |
+| `size` | `number` (px) | `20` |
+| `label` | `string` | none (aria-hidden) |
+| `strokeWidth` | `number` | `1.5` |
+| `class`, `data-*` | | |
+
+Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, menu, copy, external, link, search, info, help, alert, check-circle, ban, home, grid, loop, cloud, shield, target, layers, radar, compass, database, plug, terminal, window, code, braces, wrench, users, user, workflow, briefcase, book, file, key, lock, globe, eye-off, bell, clock, history, list, mail, trash, calendar, fingerprint, gateway, bolt, bucket, queue, events, agent. Add new ones to `ICONS` in the same style (24 grid, round caps and joins, no fills).
+
+```astro
+<Icon name="shield" size={22} />
+```
+
+### Logo and Mark
+
+`Logo`: the white lightning bolt plus the live-text wordmark from `SITE.name` (the bolt takes the heading color on light backgrounds). Props: `href` (`'/'`, or `null` for a plain lockup), `size` (`'sm' | 'md' | 'lg'`, default `'md'`), `class`. `Mark`: the lightning bolt alone (`src/lib/mark.mjs`). Props: `size` (px, default 28), `background` (`'rounded'` violet tile or `'none'`), `color` (white by default, or `'currentColor'`), `title` (accessible name; omit next to a visible wordmark), `class`. Nav and Footer already use them.
+
+## Forms
+
+### EarlyAccessForm
+
+The early access form: name, work email, company, "What do you want your agents to do?", a honeypot. Client-side validation; posts JSON to Web3Forms from `src/scripts/early-access.ts`; success goes to `/thanks/`; errors show inline in a live region. The key comes only from `PUBLIC_WEB3FORMS_KEY` at build time; without it the form renders disabled with a note. Without JavaScript the submit button stays disabled and a note says why. It is on `/early-access/`, in a `tone-light` card inside the dark hero. Anywhere else, put it in a card on a light section. `/privacy/` lists what the form sends: change both together.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `id` | `string` | `'early-access'` | Prefix for element ids, if the form appears twice on a page |
+| `class` | `string` | none | |
+
+```astro
+<Section tone="light" width="narrow" title="Request early access">
+  <div class="card p-6 sm:p-8"><EarlyAccessForm /></div>
+</Section>
+```
+
+## Site chrome (used by the layouts)
+
+- **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Blog, FAQ), the early access button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus).
+- **Footer**: brand row (logo, tagline, status badge), six columns from `FOOTER_COLUMNS` (Product, Features, Integrations, Use cases, Resources, Company and legal), year and the trademark line from `SITE.trademark`. `#footer-nav` is the no-JS menu target.
+- **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
+- **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
+
+## Page-group components
+
+Each folder belongs to one group of pages. Use a component from another folder when it fits, and move it up to `src/components/` once three groups share it. The comment and the `Props` at the top of each file are the reference; these tables say what is there.
+
+**Pick a table.** Six of them grew side by side, one per group. They look alike and all stack into labelled blocks on phones. For a new page:
+
+| You need | Use |
+|---|---|
+| Plain text cells, with `` `backticks` `` for code | `usecases/SpecTable` |
+| Links, bold text or other HTML in the cells, or short values side by side on phones | `integrations/CompareTable` |
+| ToolChips in the cells | `features/DataTable` |
+| A table inside a blog post | `blog/DataTable` |
+| The tool reference | `ToolTable` |
+
+`core/SpecTable` and `company/DataTable` serve `/self-hosting/` and `/privacy/`. Do not add new uses.
+
+**`core/`: how it works, self-hosting, security**
+
+| Component | What it is for |
+|---|---|
+| `JumpLinks` | "On this page" links in the `meta` slot of a `PageHero` |
+| `GuideStep` | One numbered step of the self-hosting guide, with free content |
+| `SpecTable` | The self-hosting tables |
+| `LoopLanes`, `RoleSplit` | What the agent does and what klozq does, step by step or at a glance |
+| `RecordCard`, `FillExample` | One example record, and what a fill-only write does to it |
+| `StackInventory` | What one deploy creates |
+
+**`features/`: the feature pages**
+
+| Component | What it is for |
+|---|---|
+| `ExampleCard` | The frame around invented data. It always carries the "Example" badge; build new illustrations on it |
+| `DataTable`, `SpecGrid` | Reference table with ToolChips; short term and definition pairs |
+| `CallPanels`, `EvidenceList` | Tool calls in order; a shortlist with reasons and evidence |
+| `ScoreCard`, `SignalInbox`, `Battlecard`, `IncumbentMatches`, `ConvertFlow`, `RecordCard` | One illustration each: ICP score, signals, battlecard, incumbents, lead conversion, a full record |
+| `JobRows` | The five jobs on `/features/` |
+
+**`integrations/`: the guides and the tool reference**
+
+| Component | What it is for |
+|---|---|
+| `Guide` with `GuideStep` | Numbered steps with text on the left and code on the right |
+| `CodeTabs` | One example in several languages: tabs with JavaScript, headings without |
+| `CompareTable` | Comparison and reference tables |
+| `Fixes` | Troubleshooting: what you see, and what to do |
+| `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector |
+| `ConnectMap`, `KeyMeters`, `ToolDirectory` | The ways to connect, what each key preset can see, the tool groups |
+
+**`usecases/`: the use-case pages, also used on security**
+
+| Component | What it is for |
+|---|---|
+| `SpecTable` | The default table |
+| `FactList`, `CheckList`, `SplitList` | Facts with hairlines; numbered checks; two short lists side by side |
+| `Prompt` | A prompt to copy (in a post, use `blog/Prompt`) |
+| `RequestPath`, `TenantLanes`, `WeekPlan`, `Routine`, `ScoreCard`, `EvidenceCard` | One illustration each: a request, tenants and keys, a week, prompts by day, ICP scores, a list member |
+
+**`blog/`: posts and the index**
+
+| Component | What it is for |
+|---|---|
+| `Toc` | "On this page"; give each `h2` the matching `id` |
+| `Prompt`, `DataTable` | A prompt to copy; a table that may be wider than the text |
+| `FetchPath`, `SignalStacks`, `MessagePair` | One figure each |
+| `PostCard` | A post on `/blog/` |
+
+**`company/`: FAQ, about, early access, legal**
+
+| Component | What it is for |
+|---|---|
+| `NumberedRows` | Numbered clauses or rules: heading on the left, text on the right |
+| `PairList` | Two lists that belong together (`usecases/SplitList` does the same job) |
+| `FaqTopic`, `FactSheet` | One topic on `/faq/`; short answers in its hero |
+| `ContentsNav`, `DataTable` | Contents and table of `/privacy/` |
+
+## Data modules
+
+| Module | What it holds | Use it for |
+|---|---|---|
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, motto, description, logo, `sameAs: []`, `twitter: null`, `earlyAccessPath`, status, lang, locale, themeColor, trademark), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
+| `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
+| `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
+| `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
+| `src/data/tools.ts` | `TOOLS` (35, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor`, `toolsByScopeSet` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
+| `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
+| `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
+
+## Helpers
+
+| Module | Exports |
+|---|---|
+| `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
+| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route |
+| `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `escapeHtml`, `slugify` |
+| `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
+| `src/lib/icons.ts` | `ICONS`, `IconName`, `hasIcon` |
+| `src/lib/mark.mjs` | `markSvg`, `markGlyph`, `MARK_COLORS`: the brand mark for components, share cards and `npm run icons` |
+
+Typical structured data per page type:
+
+```ts
+softwareApplication()                                    // home (already there)
+collectionPage({ route, name, description, items: itemList(spokesOf(route).map((i) => ({ name: i.label, path: i.path }))) }) // hubs
+techArticle({ route, headline, description, dateModified })  // guides and reference pages; headline = the h1
+faqPage(items, '/faq/')                                  // or <FAQ schema items={items} /> on /faq/
+```
+
+## CSS
+
+Design tokens live as CSS custom properties in `src/styles/global.css` and as Tailwind theme values in `tailwind.config.mjs`.
+
+**Palette.** Ink (navy) `ink-950 #0B1020` to `ink-100 #F2F3FA`; violet `violet-50 #F3F1FF` to `violet-900 #2E2480` with the brand at `violet-500 #7C6CFF`; `paper #F6F6FB` (light background), `mist #ECEDF4` (muted background). Accessible text pairs: `violet-700` on paper and white, `violet-300` on ink, for links and accents (both AA).
+
+**Tones.** `.tone-light`, `.tone-muted` and `.tone-dark` set the background and a family of variables. Tone-aware Tailwind colors follow the nearest tone, so one component works everywhere: `bg-canvas`, `bg-surface`, `bg-surface-2`, `border-line`, `border-line-strong`, `text-fg` (headings), `text-body`, `text-muted`, `text-link`, `text-accent`. Prefer these over raw palette colors inside components. Error text uses `var(--error)`, which has a readable shade for every tone.
+
+**Type.** Headings use Space Grotesk 700 (`font-display`); body text uses the system sans stack (`font-sans`); code uses JetBrains Mono (`font-mono`).
+
+| Class | Use |
+|---|---|
+| `.wrap` / `.wrap-narrow` | Page container, 75rem / 46rem, with side padding |
+| `.section` / `.section-tight` | Vertical band padding (Section sets it) |
+| `.section-head` (`.is-center`) | Eyebrow + heading + lead block |
+| `.eyebrow` | Small monospace upper-case label in the accent color |
+| `.display`, `.h1`, `.h2`, `.h3` | Type scale: home h1, page h1, section h2, card/item h3 |
+| `.lead` | Larger intro paragraph |
+| `.muted`, `.mono` | Muted text color, monospace |
+| `.link-arrow` | Standalone link with an arrow icon: `<a class="link-arrow" href="/faq/">Read all questions <Icon name="arrow-right" size={16} /></a>` |
+| `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-sm` | Buttons (use the Button component) |
+| `.card`, `.card.is-link`, `.card-title`, `.card-cta`, `.icon-tile` | Card surfaces (use Card) |
+| `.badge`, `.badge-accent`, `.badge-success`, `.badge-warning`, `.badge-mono`, `.badge-dot` | Labels (use Badge) |
+| `.chip` | Monospace chip (ToolChip) |
+| `.callout`, `.callout-note`, `.callout-warning`, `.callout-success` | Asides (use Callout) |
+| `.glow` | Subtle radial violet glow behind a dark section |
+| `.prose` | Long-form text (use Prose) |
+| `.faq` | Question list (use FAQ) |
+| `.field`, `.input`, `.field-error`, `.form-status` | Form controls (EarlyAccessForm) |
+| `.code-block`, `.terminal` | Code and session surfaces (CodeBlock, Terminal) |
+| `.skip-link`, `.crumbs`, `.crumb-strip` | Layout internals |
+
+A global rule underlines links that sit directly in a paragraph, a definition or a table cell, and in the lists of articles and FAQ answers, unless they carry a class. Give a link a class only when it is not part of a sentence (`.link-arrow`, a card title).
+
+Tailwind extras: `max-w-wrap` (75rem), `max-w-prose` (42rem), `rounded-card` (1rem). Use Tailwind utilities for layout (grid, flex, gap, spacing, responsive variants).
+
+Tailwind keeps only class names it can find literally in `src/`. Never build a class name from pieces (`` `btn-${variant}` ``): map props to complete class names (see `Button.astro`), or add the class to `safelist` in `tailwind.config.mjs`.
+
+Scoped `<style>` in a component reaches child components only if the child passes its attributes through (`Icon`, `Badge` and `Logo` do). Otherwise use `:global()` inside a scoped selector, as `FeatureList` does for `code`.
+
+Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
+
+## Before you call a page done
+
+- [ ] The h1 and title contain the primary keyword; the SEO entry's `updated` date is today if the content changed
+- [ ] Every claim is true in the product's code today, or the page says that the part is unfinished; no dashes; no invented numbers, names or quotes
+- [ ] The page links to its hub and 2 to 4 related pages with descriptive text; hubs link every spoke
+- [ ] Structured data added with the helpers, only where true
+- [ ] `npm run check` and `STRICT=1 npm run build` pass, and the page reads well at 390px and 1440px

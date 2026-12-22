@@ -1,0 +1,265 @@
+---
+// claude.ai and Claude Desktop guide. Primary keyword: "Claude custom
+// connector" (src/data/seo/integrations.ts). Client facts:
+// claude.com/docs/connectors/custom and .../connectors/building/authentication,
+// read on 2026-12-21. They list request-header authentication on every plan and
+// describe a dialog with more than one form, so the page covers both.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Badge from '~/components/Badge.astro';
+import Button from '~/components/Button.astro';
+import Callout from '~/components/Callout.astro';
+import CTABand from '~/components/CTABand.astro';
+import FAQ from '~/components/FAQ.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Steps from '~/components/Steps.astro';
+import Terminal from '~/components/Terminal.astro';
+import ClickPath from '~/components/integrations/ClickPath.astro';
+import ConnectorFields from '~/components/integrations/ConnectorFields.astro';
+import Guide from '~/components/integrations/Guide.astro';
+import GuideStep from '~/components/integrations/GuideStep.astro';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { TOOLS, type Scope } from '~/data/tools';
+import { techArticle } from '~/lib/schema';
+import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/integrations/claude-desktop/';
+const seo = getSEO(route);
+const h1 = `Add ${N} as a Claude custom connector`;
+
+const toolCount = (scopes: Scope[]) => TOOLS.filter((t) => t.scopes.every((s) => scopes.includes(s))).length;
+
+const chat: TerminalLine[] = [
+  { kind: 'prompt', text: 'Which tier A accounts have a new signal this week?' },
+  { kind: 'call', tool: 'list_signals', detail: '6 new since Monday · 4 accounts' },
+  { kind: 'call', tool: 'find_records', detail: 'accounts in tier A · 19 found' },
+  {
+    kind: 'reply',
+    text: 'Two of them. Example Freight posted five engineering jobs, and Example Cargo changed its pricing page on Tuesday. Want a follow-up task for each?',
+  },
+  { kind: 'prompt', text: 'Yes, due tomorrow.' },
+  { kind: 'call', tool: 'log_activity ×2', detail: '2 tasks created · due tomorrow' },
+  { kind: 'reply', text: 'Both tasks are on the timelines of their accounts.' },
+];
+
+const needs: FeatureItem[] = [
+  {
+    icon: 'globe',
+    title: 'The public MCP URL',
+    body: "It is the `McpUrl` output of your deployment. Claude connects from Anthropic's servers, even when you type in the desktop app, so it cannot reach a server on your own computer.",
+  },
+  {
+    icon: 'key',
+    title: 'A key made for the connector',
+    body: 'Do not reuse the one from your terminal. A separate key can have its own scopes, and you can revoke it without breaking anything else.',
+  },
+  {
+    icon: 'users',
+    title: 'The right to add it',
+    body: 'On a personal plan you add the connector yourself. On Team and Enterprise plans an Owner adds it once for the organization.',
+  },
+];
+
+const access: Array<{ title: string; scopes: Scope[]; can: string; cannot: string }> = [
+  {
+    title: 'A connector for questions',
+    scopes: ['read'],
+    can: 'Search records, open dossiers, read signals and run pipeline reports.',
+    cannot: 'Change anything, or fetch a web page.',
+  },
+  {
+    title: 'A connector for prospecting',
+    scopes: ['read', 'write', 'web'],
+    can: 'Do all of that, and also capture companies, enrich them, set up monitors and move deals.',
+    cannot: 'Delete a record for good, erase a person or make API keys.',
+  },
+];
+
+const rotation: Step[] = [
+  {
+    title: 'Make the new key',
+    body: 'Same scopes, new token. Keys expire after 180 days unless you choose another date, so put the next one in your calendar.',
+  },
+  {
+    title: 'Remove the connector',
+    body: 'Claude does not let you edit the authentication of a connector once it is added, so the old one has to go.',
+  },
+  {
+    title: 'Add it again',
+    body: 'Same URL, new key, same test question. On a Team or Enterprise plan this is the job of an Owner.',
+  },
+  {
+    title: 'Revoke the old key',
+    body: '`POST /v1/api-keys/{id}/revoke` stops it within about 30 seconds.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'The connection fails. What should I check?',
+    a: `<p>First the prefix. The header needs the word <code>Bearer</code> exactly once: the dialog adds it, or you type it, never both.</p>
+<p>Then the URL, which must be public and end in <code>/mcp</code>. Then the key itself: ${N} answers <code>401</code> when it is mistyped, expired or revoked.</p>`,
+  },
+  // STATUS
+  {
+    q: 'A tool is missing. Why?',
+    a: `<p>Claude sees only what the key's scopes cover. If the scopes are right, it may be us: ${N} is in early access and some tools are still being finished.</p>`,
+  },
+  {
+    q: 'Can everyone sign in with their own account?',
+    a: `<p>Not yet. That takes OAuth, which is planned. Until then a connector carries one key for everybody who uses it. Developers can each have their own key today in <a href="/integrations/claude-code/">Claude Code</a>.</p>`,
+  },
+  {
+    q: 'Can I stop Claude from using some of the tools?',
+    a: "<p>Yes, in two places. The key's scopes decide which tools the connector gets at all. On the connector's page in Claude, tool permissions let you block single tools on top of that.</p>",
+  },
+  {
+    q: 'Do I add it twice, for the web and for the desktop app?',
+    a: '<p>No. Connectors belong to your Claude account, so the one you add on claude.ai is there in Claude Desktop as well.</p>',
+  },
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero
+    eyebrow="claude.ai and Claude Desktop"
+    title={h1}
+    lead={`Ask about your pipeline in the chat you already have open. One custom connector gives claude.ai and Claude Desktop the ${N} tools, with nothing to install and no code to write.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="#steps" variant="secondary">See the steps</Button>
+    <Terminal slot="aside" lines={chat} title="chat" />
+  </PageHero>
+
+  <Section tone="light" eyebrow="Before you start" title="Have three things ready">
+    <FeatureList items={needs} cols={3} />
+  </Section>
+
+  <Section tone="muted" id="steps">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
+      <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
+        <p class="eyebrow">Set it up</p>
+        <h2 class="h2">Four steps, most of them clicks</h2>
+        <p class="lead">
+          The names in the dialog differ a little between accounts. The header that has to come out at the end is always the same.
+        </p>
+        <Callout type="note" title="No place for a key?" class="mt-2">
+          <p>
+            If your dialog has neither an API key choice nor request headers, your account cannot send the key yet. Use
+            <a href="/integrations/claude-code/">Claude Code</a> or <a href="/integrations/claude-api/">the Claude API</a> meanwhile.
+          </p>
+        </Callout>
+        {/* STATUS: drop this once the connector has been tested against a real deploy. */}
+        <Callout type="warning" title="One thing we have not tested" class="mt-2">
+          <p>These steps follow Anthropic's documentation. We have not run this connection end to end yet.</p>
+        </Callout>
+      </div>
+      <Guide>
+        <GuideStep n={1} title="Open the connector settings">
+          <p>On your own plan:</p>
+          <ClickPath steps={['Customize', 'Connectors', 'Add', 'Add custom connector']} />
+          <p>For an organization, as an Owner:</p>
+          <ClickPath steps={['Organization settings', 'Connectors', 'Add']} />
+          <p>Then pick the option that adds a custom connector.</p>
+        </GuideStep>
+        <GuideStep n={2} title="Enter the MCP URL">
+          <p>
+            Paste the <code>McpUrl</code> output, including the <code>/mcp</code> at the end, and name the connector {N}. If the dialog
+            asks for a type, choose Web. If it shows Continue, go on.
+          </p>
+        </GuideStep>
+        <GuideStep n={3} title="Give it the key">
+          <p>
+            Look for <strong>API key</strong> first. If it is not offered, choose <strong>No sign-in</strong> and open
+            <strong>Request headers</strong>, which may sit under Advanced.
+          </p>
+          <ConnectorFields class="mt-2" />
+        </GuideStep>
+        <GuideStep n={4} title="Add it, then ask a harmless question">
+          <p>
+            In a chat, open the <strong>+</strong> menu, find {N} under Connectors and switch it on. Then ask: "Which accounts do we have
+            in {N}?" Claude should call <code>find_records</code> and answer from your data.
+          </p>
+          <p>Claude can ask for permission before it uses a tool. Allow it once, or always for the tools you trust.</p>
+        </GuideStep>
+      </Guide>
+    </div>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="Teams"
+    title="One connector, one key, everyone on it"
+    lead={`On Team and Enterprise plans, everyone who uses the connector shares its key. So decide first what the least careful person in the room should be able to do.`}
+  >
+    <div class="grid gap-5 md:grid-cols-2">
+      {
+        access.map((a) => (
+          <div class="card gap-4 p-6 sm:p-7">
+            <h3 class="h3">{a.title}</h3>
+            <p class="flex flex-wrap items-center gap-2">
+              <span class="sr-only">Scopes:</span>
+              {a.scopes.map((s) => (
+                <Badge tone="accent" mono>
+                  {s}
+                </Badge>
+              ))}
+              <span class="text-[0.875rem] text-muted">up to {toolCount(a.scopes)} tools</span>
+            </p>
+            <dl class="grid gap-3 text-[0.9375rem] leading-relaxed">
+              <div>
+                <dt class="font-semibold text-fg">Claude can</dt>
+                <dd class="m-0">{a.can}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-fg">Claude cannot</dt>
+                <dd class="m-0">{a.cannot}</dd>
+              </div>
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-8 max-w-3xl text-body">
+      {N} sees a key, not a person. Records created through the connector name that key as their author, whoever was typing. If you need to
+      know who asked, give people keys of their own in Claude Code.
+    </p>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Rotation"
+    title="Changing the key later"
+    lead="The URL and the key are final once a connector is added, so a new key means a new connector. With the default expiry that is about twice a year."
+  >
+    <Steps steps={rotation} variant="horizontal" />
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+      <div class="section-head mb-0 content-start">
+        <p class="eyebrow">Good to know</p>
+        <h2 class="h2">Questions about the connector</h2>
+      </div>
+      <FAQ items={faqs} open={0} />
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks
+      title="Read next"
+      paths={['/integrations/', '/integrations/claude-code/', '/features/agent-crm/', '/security/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Put your pipeline in the chat"
+    lead={`${N} is in early access and runs in your own AWS account. Tell us what your team wants to ask it first.`}
+    secondary={{ href: '/tools/', label: 'Browse the tool reference' }}
+  />
+</BaseLayout>

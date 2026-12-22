@@ -1,0 +1,97 @@
+---
+// A numbered sequence. 'vertical' (default) for guides; 'horizontal' for a
+// short loop of up to five steps across the page on wide screens.
+import ToolChip from './ToolChip.astro';
+import { rich } from '~/lib/text';
+import type { Step } from '~/lib/types';
+
+interface Props {
+  steps: Step[];
+  variant?: 'vertical' | 'horizontal';
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { steps, variant = 'vertical', headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<ol class:list={['steps m-0 list-none p-0', `steps-${variant}`, className]} role="list">
+  {
+    steps.map((step, i) => (
+      <li class="step">
+        <span class="step-num" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        <div class="grid content-start gap-2">
+          <Heading class="h3 text-[1.0625rem]">{step.title}</Heading>
+          <p class="step-body text-[0.9375rem] leading-relaxed text-body" set:html={rich(step.body)} />
+          {step.tools && step.tools.length > 0 && (
+            <p class="flex flex-wrap gap-1.5 pt-1">
+              {step.tools.map((name) => (
+                <ToolChip name={name} />
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    align-content: start;
+    gap: 1rem;
+  }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--accent-text);
+  }
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.375rem - 0.5px);
+    top: 3.25rem;
+    bottom: -1.25rem;
+    border-left: 1px dashed var(--border-strong);
+  }
+  @media (min-width: 1024px) {
+    .steps-horizontal {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    .steps-horizontal .step {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .steps-horizontal .step:not(:last-child)::before {
+      top: 1.375rem;
+      bottom: auto;
+      left: 3.5rem;
+      right: -0.75rem;
+      border-left: 0;
+      border-top: 1px dashed var(--border-strong);
+    }
+  }
+  .step-body :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+</style>

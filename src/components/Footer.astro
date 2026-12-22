@@ -1,0 +1,73 @@
+---
+// Site footer: brand block, six link columns (FOOTER_COLUMNS in
+// src/data/nav.ts) and the legal line. #footer-nav is also the no-JavaScript
+// target of the header's "Menu" link on small screens.
+import { FOOTER_COLUMNS, menuLabel } from '~/data/nav';
+import { LEGAL, SITE } from '~/data/site';
+import Badge from './Badge.astro';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer tone-dark border-t border-line">
+  <div class="wrap grid gap-12 py-14">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Logo size="md" />
+        <p class="text-[0.9375rem] text-body">{SITE.tagline}.</p>
+      </div>
+      <p><Badge tone="accent" dot>{SITE.status}</Badge></p>
+    </div>
+    <nav id="footer-nav" aria-label="Footer" class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:grid-cols-6">
+      {
+        FOOTER_COLUMNS.map((col, i) => (
+          <div class="grid content-start gap-3">
+            <p id={`footer-col-${i}`} class="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">
+              {col.title}
+            </p>
+            <ul class="grid gap-2" role="list" aria-labelledby={`footer-col-${i}`}>
+              {col.links.map((link) => (
+                <li>
+                  <a href={link.path} class="footer-link">
+                    {link.label ?? menuLabel(link.path)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="border-t border-line">
+    <div class="wrap flex flex-col gap-2 py-6 text-[0.8125rem] text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        &copy; {year} {SITE.name}. {SITE.status}.
+        {LEGAL.email && <a class="footer-mail" href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>}
+      </p>
+      <p>{SITE.trademark}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-link {
+    display: inline-block;
+    color: var(--text-body);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+  .footer-link:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .footer-mail {
+    margin-left: 0.35em;
+    color: var(--text-body);
+  }
+  .footer-mail:hover {
+    color: var(--text);
+  }
+</style>

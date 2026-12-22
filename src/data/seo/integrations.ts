@@ -1,0 +1,78 @@
+// SEO entries for the Integrations hub, the four guides and the tool reference.
+// Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
+import { SITE } from '../site';
+import type { SEOMap } from './types';
+
+const N = SITE.name;
+
+export const integrationsSEO: SEOMap = {
+  '/integrations/': {
+    title: 'MCP server for sales: connect Claude or any agent',
+    description:
+      'Connect an MCP server for sales to Claude Code, claude.ai, the Claude API or any agent over REST. Compare the four ways and give each agent its own key.',
+    primaryKeyword: 'MCP server for sales',
+    keywords: ['MCP integrations', 'remote MCP server', 'agent framework integration'],
+    section: 'Integrations',
+    linkText: 'Integrations',
+    llms: 'how agents connect: Claude Code, claude.ai and Claude Desktop custom connectors, the Claude Messages API MCP connector, and REST tools plus OpenAPI for any other framework; a side-by-side table (where the key lives, prompts, public URL), one API key per agent, and what the agent, analyst and operator presets can see',
+    og: 'Connect Claude or any agent over MCP or REST.',
+    updated: '2026-12-21',
+  },
+  '/integrations/claude-code/': {
+    title: 'Claude Code lead generation: set up the MCP server',
+    description:
+      'Claude Code lead generation in one command: add the MCP server with claude mcp add or a shared .mcp.json, then run its prompts as slash commands.',
+    primaryKeyword: 'Claude Code lead generation',
+    keywords: ['claude mcp add', '.mcp.json', 'Claude Code MCP server', 'slash command prompts'],
+    section: 'Claude Code',
+    linkText: 'Claude Code guide',
+    llms: 'connecting Claude Code with claude mcp add (local, user or project scope) or a committed .mcp.json that reads the key from each developer environment; the five prompts as slash commands with their arguments; a first prospecting session; fixes for a 401, a missing variable, pending approval and missing tools',
+    og: 'Prospect from your terminal with Claude Code.',
+    updated: '2026-12-21',
+  },
+  '/integrations/claude-desktop/': {
+    title: 'Claude custom connector for claude.ai and Desktop',
+    description: `Add ${N} as a Claude custom connector in claude.ai or Claude Desktop: what to enter in each form of the dialog, which key to use and how to rotate it.`,
+    primaryKeyword: 'Claude custom connector',
+    keywords: ['claude.ai connector', 'Claude Desktop MCP', 'remote MCP connector'],
+    section: 'claude.ai and Claude Desktop',
+    linkText: 'claude.ai and Claude Desktop guide',
+    llms: 'adding a custom connector in claude.ai or Claude Desktop: the public MCP URL and a dedicated key, sent as "Authorization: Bearer" (choose API key and paste the key, or type "Bearer " and the key under Request headers); on Team and Enterprise plans an Owner adds it and everyone shares the key; rotate by removing the connector and adding it again',
+    og: `Add ${N} to claude.ai as a custom connector.`,
+    updated: '2026-12-21',
+  },
+  '/integrations/claude-api/': {
+    title: 'Claude API MCP connector: prospecting from your code',
+    description: `Point the Claude API MCP connector at ${N}: TypeScript, Python and curl examples, how to handle pause_turn and refusals, and how to limit the tools.`,
+    primaryKeyword: 'Claude API MCP connector',
+    keywords: ['Messages API mcp_servers', 'mcp_toolset', 'Anthropic SDK MCP'],
+    section: 'Claude API',
+    linkText: 'Claude API guide',
+    llms: `using the Claude Messages API MCP connector (a beta: mcp_servers plus an mcp_toolset) from TypeScript, Python or curl; handling pause_turn and refusal; limiting tools with toolset configs or narrower key scopes; limits: tools only, no prompts, the McpUrl must be public, and a ${N} key as authorization_token is untested`,
+    og: `Give Claude your ${N} tools from your own code.`,
+    updated: '2026-12-21',
+  },
+  '/integrations/rest-api/': {
+    title: 'OpenAPI tools for AI agents, plus a full REST API',
+    description:
+      'OpenAPI tools for AI agents without MCP: list them with GET /v1/tools, run one with POST /v1/tools/{name}, or import /v1/openapi-tools.json.',
+    primaryKeyword: 'OpenAPI tools for AI agents',
+    keywords: ['REST tools', 'function calling', 'openapi-tools.json', 'agent framework'],
+    section: 'REST and OpenAPI',
+    linkText: 'REST and OpenAPI guide',
+    llms: 'the REST tool surface for harnesses without MCP: GET /v1/tools, POST /v1/tools/{name} with Idempotency-Key support, /v1/openapi-tools.json (one operation per tool) and /v1/openapi.json for the full REST API; the result and error envelopes, status codes, a tool-calling loop in TypeScript and a system prompt with the rules MCP clients receive from the server',
+    og: 'The same tools over REST, for any framework.',
+    updated: '2026-12-21',
+  },
+  '/tools/': {
+    title: 'MCP tools reference: 35 tools, 5 prompts and scopes',
+    description: `MCP tools reference for ${N}: all 35 tools grouped by job, with their scopes, hints and purpose, plus the five workflow prompts and the key presets.`,
+    primaryKeyword: 'MCP tools reference',
+    keywords: ['MCP tool list', 'API key scopes', 'MCP prompts'],
+    section: 'Tool reference',
+    linkText: 'MCP tool reference',
+    llms: 'all 35 MCP tools with scopes (read, write, web, delete, admin), hints and purpose, grouped by job; the key presets (agent, analyst, operator) and how many tools each sees; the 5 prompts with arguments and scopes; web_search exists only when a Brave Search API key is configured',
+    og: '35 tools and 5 prompts, scoped per key.',
+    updated: '2026-12-21',
+  },
+};

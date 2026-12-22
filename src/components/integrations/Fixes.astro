@@ -1,0 +1,66 @@
+---
+// Troubleshooting: what you see, why it happens, what to do. Each symptom is a
+// heading so people (and searches) can find it. `body` is HTML written in the
+// repo (<p>, <code>, <a>, <ul>).
+interface Fix {
+  /** The symptom, in the reader's words. Backtick-free plain text. */
+  see: string;
+  body: string;
+}
+
+interface Props {
+  items: Fix[];
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { items, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+---
+
+<ul class:list={['fixes', className]} role="list">
+  {
+    items.map((item) => (
+      <li class="fix">
+        <Heading class="h3 fix-see">{item.see}</Heading>
+        <div class="fix-body" set:html={item.body} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .fixes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border-strong);
+  }
+  .fix {
+    display: grid;
+    gap: 0.5rem 3rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .fix-see {
+    font-size: 1.0625rem;
+  }
+  .fix-body {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 44rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--text-body);
+  }
+  .fix-body :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 768px) {
+    .fix {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    }
+  }
+</style>

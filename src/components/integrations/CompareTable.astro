@@ -1,0 +1,174 @@
+---
+// A small comparison or reference table: a heading column plus one or more
+// value columns, on a bordered surface. Under 48rem every row becomes a block
+// with a label per value, so nothing scrolls sideways.
+//
+// `head` and `cells` are HTML written in the repo (<code>, <a>, <strong>).
+interface Row {
+  head: string;
+  cells: string[];
+}
+
+interface Props {
+  /** Column headings; the first one heads the row-heading column. */
+  columns: string[];
+  rows: Row[];
+  /** Accessible name of the table, for screen readers. */
+  caption: string;
+  /** A line of plain text under the table. */
+  note?: string;
+  /** Width of the heading column on wide screens. */
+  headWidth?: string;
+  /**
+   * On phones, show the cells from this index on side by side (short values
+   * such as counts and Yes or No) instead of one under the other.
+   */
+  inlineFrom?: number;
+  class?: string;
+}
+
+const { columns, rows, caption, note, headWidth = '22%', inlineFrom, class: className } = Astro.props;
+const inlineCount = inlineFrom === undefined ? 1 : columns.length - 1 - inlineFrom;
+for (const row of rows) {
+  if (row.cells.length !== columns.length - 1) {
+    throw new Error(`[CompareTable] row "${row.head}" has ${row.cells.length} cells, expected ${columns.length - 1}`);
+  }
+}
+---
+
+<div class:list={['compare', className]}>
+  <table role="table" style={`--head-width: ${headWidth}; --inline: ${inlineCount}`}>
+    <caption class="sr-only">{caption}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        {
+          columns.map((c) => (
+            <th scope="col" role="columnheader">
+              {c}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((row) => (
+          <tr role="row">
+            <th scope="row" role="rowheader" set:html={row.head} />
+            {row.cells.map((cell, i) => (
+              <td role="cell" data-label={columns[i + 1]} class:list={[inlineFrom !== undefined && i >= inlineFrom && 'is-inline']}>
+                <span set:html={cell} />
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  {note && <p class="compare-note">{note}</p>}
+</div>
+
+<style>
+  .compare {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  th,
+  td {
+    padding: 0.9375rem 1.25rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody tr {
+    border-top: 1px solid var(--border);
+  }
+  thead th {
+    background: var(--surface-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  thead th:first-child {
+    width: var(--head-width);
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--text);
+  }
+  td {
+    color: var(--text-body);
+  }
+  .compare :global(code) {
+    font-size: 0.875em;
+    font-weight: 400;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 48rem) {
+    .compare :global(tbody th code) {
+      white-space: nowrap;
+    }
+  }
+  .compare-note {
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+  @media (max-width: 47.99rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: repeat(var(--inline), minmax(0, 1fr));
+      gap: 0.625rem;
+      padding: 1.125rem 1.25rem;
+    }
+    tbody tr:first-child {
+      border-top: 0;
+    }
+    tbody th,
+    td {
+      display: block;
+      grid-column: 1 / -1;
+      padding: 0;
+    }
+    td.is-inline {
+      grid-column: auto;
+    }
+    tbody th {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 700;
+    }
+    .compare :global(tbody th code) {
+      font-size: 0.8125rem;
+    }
+    td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.125rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+// Visible breadcrumb trail. BaseLayout renders it (and the matching
+// BreadcrumbList JSON-LD) on every page except home; pages rarely use it
+// directly.
+import type { Crumb } from '~/data/nav';
+import Icon from './Icon.astro';
+
+interface Props {
+  trail: Crumb[];
+  class?: string;
+}
+
+const { trail, class: className } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['crumbs', className]}>
+  <ol>
+    {
+      trail.map((crumb, i) => (
+        <li>
+          {i > 0 && <Icon name="chevron-right" size={14} class="opacity-70" />}
+          {i === trail.length - 1 ? (
+            <span aria-current="page">{crumb.name}</span>
+          ) : (
+            <a href={crumb.path}>{crumb.name}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

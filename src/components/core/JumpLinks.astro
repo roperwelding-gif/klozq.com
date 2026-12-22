@@ -1,0 +1,60 @@
+---
+// "On this page" links for long pages. Sits in a PageHero's `meta` slot.
+interface Props {
+  /** Section ids on the same page, in order. */
+  links: Array<{ id: string; label: string }>;
+  class?: string;
+}
+
+const { links, class: className, ...rest } = Astro.props;
+---
+
+<nav class:list={['jump', className]} aria-label="On this page" {...rest}>
+  <p class="jump-label">On this page</p>
+  <ul role="list">
+    {
+      links.map((l) => (
+        <li>
+          <a href={`#${l.id}`}>{l.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .jump {
+    display: grid;
+    gap: 0.625rem;
+    padding-top: 0.5rem;
+  }
+  .jump-label {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-flex;
+    padding: 0.3125rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--text-body);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  a:hover {
+    border-color: var(--accent-text);
+    color: var(--text);
+  }
+</style>

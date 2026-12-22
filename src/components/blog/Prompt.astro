@@ -1,0 +1,85 @@
+---
+// A prompt the reader can paste into their agent. The text wraps instead of
+// scrolling, and the copy button is the one CodeBlock uses
+// (src/scripts/copy-code.ts): it appears only where the Clipboard API works.
+import Icon from '~/components/Icon.astro';
+
+interface Props {
+  text: string;
+  label?: string;
+}
+
+const { text, label = 'Prompt' } = Astro.props;
+---
+
+<figure class="prompt" data-code-block>
+  <figcaption>
+    <span class="prompt-label"><Icon name="agent" size={16} />{label}</span>
+    <button type="button" class="prompt-copy" data-copy hidden>
+      <Icon name="copy" size={14} />
+      <span data-copy-label aria-live="polite">Copy</span><span class="sr-only"> prompt: {text.trim().slice(0, 40)}</span>
+    </button>
+  </figcaption>
+  <pre>{text.trim()}</pre>
+</figure>
+
+<script>
+  import '~/scripts/copy-code';
+</script>
+
+<style>
+  .prompt {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--violet-500);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .prompt figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem 0 1.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .prompt-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .prompt-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--text-body);
+    font: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  .prompt-copy:hover {
+    border-color: var(--accent-text);
+    color: var(--accent-text);
+  }
+  .prompt pre {
+    margin: 0;
+    padding: 0.375rem 1.25rem 1.125rem 1.125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// A path through someone's settings, e.g. Customize > Connectors > Add. Screen
+// readers hear "Customize, then Connectors, then Add".
+import Icon from '../Icon.astro';
+
+interface Props {
+  steps: string[];
+  class?: string;
+}
+
+const { steps, class: className } = Astro.props;
+---
+
+<span class:list={['click-path', className]}>
+  {
+    steps.map((step, i) => (
+      <>
+        {i > 0 && <Icon name="chevron-right" size={14} />}
+        <span class="click">
+          {i > 0 && <span class="sr-only">, then </span>}
+          {step}
+        </span>
+      </>
+    ))
+  }
+</span>
+
+<style>
+  .click-path {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.3125rem;
+  }
+  .click-path :global(svg) {
+    flex: none;
+    color: var(--text-muted);
+  }
+  .click {
+    padding: 0.125rem 0.5625rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4375rem;
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--text);
+  }
+</style>

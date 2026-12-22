@@ -1,0 +1,22 @@
+/* Rich text inside the company components (FAQ answers, numbered clauses,
+   the privacy policy): underlined links, list bullets and inline code. The
+   text around these links is close to them in color, so the underline is what
+   makes a link recognizable. */
+.rich-copy a:not(.chip) {
+  text-decoration-line: underline;
+}
+.rich-copy ul {
+  display: grid;
+  gap: 0.4375rem;
+  margin: 0;
+  padding-left: 1.125rem;
+  list-style: disc;
+}
+.rich-copy li::marker {
+  color: var(--text-muted);
+}
+.rich-copy code {
+  font-size: 0.875em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}

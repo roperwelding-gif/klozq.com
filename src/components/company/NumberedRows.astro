@@ -1,0 +1,92 @@
+---
+// Numbered rows with the heading on the left and the text on the right: the
+// rules on /about/ and the clauses on /terms/. Bodies are HTML written in the
+// repo, like FAQ answers.
+import ToolChip from '~/components/ToolChip.astro';
+import './rich-copy.css';
+
+interface Row {
+  title: string;
+  /** Body HTML (<p>, <ul>, <a>, <code>). */
+  body: string;
+  /** Tool names rendered as chips under the text. */
+  tools?: string[];
+  /** Anchor id for the row. */
+  id?: string;
+}
+
+interface Props {
+  rows: Row[];
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { rows, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<ol class:list={['rows', className]} role="list">
+  {
+    rows.map((row, i) => (
+      <li id={row.id} class="row">
+        <div class="row-head">
+          <span class="row-num" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <Heading class="h3 row-title">{row.title}</Heading>
+        </div>
+        <div class="row-body rich-copy">
+          <Fragment set:html={row.body} />
+          {row.tools && row.tools.length > 0 && (
+            <p class="flex flex-wrap gap-1.5 pt-1">
+              {row.tools.map((name) => (
+                <ToolChip name={name} />
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border-strong);
+  }
+  .row {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .row-head {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .row-num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--accent-text);
+  }
+  .row-title {
+    font-size: 1.25rem;
+  }
+  .row-body {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 42rem;
+    color: var(--text-body);
+  }
+  @media (min-width: 1024px) {
+    .row {
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: 4rem;
+      padding-block: 2rem;
+    }
+  }
+</style>

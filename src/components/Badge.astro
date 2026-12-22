@@ -1,0 +1,18 @@
+---
+// Small label: statuses, scopes, categories.
+interface Props {
+  tone?: 'neutral' | 'accent' | 'success' | 'warning';
+  /** Monospace text, for scopes and identifiers. */
+  mono?: boolean;
+  /** Leading status dot. */
+  dot?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { tone = 'neutral', mono = false, dot = false, class: className, ...rest } = Astro.props;
+// Literal class names, so Tailwind's content scan keeps them in the CSS.
+const TONES = { neutral: '', accent: 'badge-accent', success: 'badge-success', warning: 'badge-warning' } as const;
+---
+
+<span class:list={['badge', TONES[tone], mono && 'badge-mono', dot && 'badge-dot', className]} {...rest}><slot /></span>

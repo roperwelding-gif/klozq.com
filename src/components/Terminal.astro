@@ -1,0 +1,65 @@
+---
+// An illustrative terminal or agent session. Always labelled "Example": it
+// shows what a session looks like, not a recording of one.
+import Badge from './Badge.astro';
+import type { TerminalLine } from '~/lib/types';
+
+interface Props {
+  lines: TerminalLine[];
+  /** Small title on the right of the header, e.g. "terminal". */
+  title?: string;
+  /** Visible caption under the session. */
+  caption?: string;
+  class?: string;
+}
+
+const { lines, title = 'terminal', caption, class: className } = Astro.props;
+---
+
+<figure class:list={['terminal', className]} aria-label={caption ? undefined : `Example ${title} session`}>
+  <div class="terminal-head">
+    <Badge tone="accent" mono>Example</Badge>
+    <span class="font-mono text-xs text-ink-400">{title}</span>
+  </div>
+  <div class="terminal-body">
+    {
+      lines.map((line) => {
+        switch (line.kind) {
+          case 'command':
+            return (
+              <p>
+                <span class="t-prompt">$ </span>
+                <span class="t-command">{line.text}</span>
+              </p>
+            );
+          case 'comment':
+            return <p class="t-comment">{line.text}</p>;
+          case 'prompt':
+            return (
+              <p class="pt-2">
+                <span class="t-role">{line.who ?? 'you'}</span>
+                <span class="t-user">{line.text}</span>
+              </p>
+            );
+          case 'call':
+            return (
+              <p class="t-call">
+                <span class="t-tool">{line.tool}</span>
+                {line.detail && <span class="t-detail">{line.detail}</span>}
+              </p>
+            );
+          case 'reply':
+            return (
+              <p class="pt-2">
+                <span class="t-role">{line.who ?? 'agent'}</span>
+                <span class="t-reply">{line.text}</span>
+              </p>
+            );
+          default:
+            return <p class="t-detail">{line.text}</p>;
+        }
+      })
+    }
+  </div>
+  {caption && <figcaption class="border-t border-[#222b4a] px-4 py-3 text-xs text-ink-400">{caption}</figcaption>}
+</figure>

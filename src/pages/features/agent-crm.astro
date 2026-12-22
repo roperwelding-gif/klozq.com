@@ -1,0 +1,314 @@
+---
+// Agent CRM. Primary keyword: "CRM for AI agents" (src/data/seo/features.ts).
+// Sources of truth: docs/DESIGN.md sections 3.5, 3.7, 5.5, 10, 14.4, 14.5 and
+// 15, and src/modules/{leads,opportunities,activities,reports,changes} in the
+// product repository. The upsert result was checked against the running API.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import ConvertFlow from '~/components/features/ConvertFlow.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import { SITE } from '~/data/site';
+import { rich } from '~/lib/text';
+import type { TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+const session: TerminalLine[] = [
+  {
+    kind: 'prompt',
+    text: 'Good call with the operations lead at Tarnbridge. Convert the lead, open a deal for 24,000 euros and remind me to send a proposal on Friday.',
+  },
+  { kind: 'call', tool: 'convert_lead', detail: 'account matched by domain · contact and deal created' },
+  { kind: 'call', tool: 'log_activity', detail: 'call · on the contact, the account and the deal' },
+  { kind: 'call', tool: 'save_opportunity', detail: 'qualification · 25% · pipeline' },
+  { kind: 'call', tool: 'log_activity', detail: 'task · send the proposal · due Friday' },
+  {
+    kind: 'reply',
+    text: 'Done. Tarnbridge was already an account, so I used it instead of adding a second one. The deal closes on 20 January unless you tell me otherwise.',
+  },
+];
+
+const stageRules = [
+  'Move the stage, and probability and forecast follow, unless the same request sets them.',
+  'Close a deal, and it gets a close date. Reopen it, and the win or loss reason is cleared.',
+  'Win a deal, and its account becomes a customer, unless it is already a partner.',
+  'Every move is kept: from, to, when, which key, the amount and the close date.',
+];
+
+const details = [
+  {
+    title: 'Writes fill, they do not overwrite',
+    body: 'Upserts set empty fields and extend tags and sources. Changing a value takes `update_record`, and `ifVersion` stops it from undoing a newer change.',
+  },
+  {
+    title: 'Every item gets a status',
+    body: '`created`, `updated`, `unchanged`, `conflict`, `suppressed` and a few more. Send 25 people, and your agent knows what happened to each.',
+  },
+  {
+    title: 'Retries do not double up',
+    body: 'Upserts match on domain, email, LinkedIn URL, or name and company. REST creates also take an `Idempotency-Key`, remembered for 24 hours.',
+  },
+  {
+    title: 'Answers stay short',
+    body: 'Lists return compact records, 20 at a time by default. `get_dossier` brings a record with everything around it in one call.',
+  },
+];
+
+// Hand-formatted to stay short; JSON.parse fails the build if it goes wrong.
+const upsertResult = `{
+  "results": [
+    { "index": 0, "status": "created",
+      "id": "lead_01MADCR4B7ZQ2M9XH5V8TNC3YP" },
+    { "index": 1, "status": "updated",
+      "id": "lead_01M7V6S1DF0K8W3GXR5J7MZQ2H",
+      "matchedOn": "email", "changedFields": ["phone"] },
+    { "index": 2, "status": "exists_as_contact",
+      "id": "cont_01M5QT5N2CE7Y4RVWH8BQ6XJ0M",
+      "matchedOn": "email" },
+    { "index": 3, "status": "suppressed" }
+  ]
+}`;
+JSON.parse(upsertResult);
+
+const reports = [
+  { term: '`pipeline`', text: 'Open and weighted amounts by stage, a forecast, and what closed, per currency.' },
+  { term: '`lead_funnel`', text: 'Leads by status and source, the conversion rate, and why leads were unqualified.' },
+  { term: '`competitors`', text: 'Won and lost deals per competitor, by count and by amount.' },
+  { term: '`pipeline_changes`', text: 'New deals, stage moves, wins, losses, pushed close dates and changed amounts.' },
+  { term: '`signal_digest`', text: 'Signals by type and strength, the busiest targets and the strongest 20.' },
+  { term: 'All of them', text: 'Never cut short. A range that is too large is refused, with a hint to narrow it.' },
+];
+
+const absent = [
+  'A web app. Your agent, or your own code, is the interface.',
+  'Email sending. It records outreach, it does not send it.',
+  'Custom pipelines. The six stages are fixed.',
+  'Bulk export, full-text search and roles inside a tenant.',
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Agent CRM"
+    title="A CRM for AI agents, with the rules built in"
+    lead={`A CRM for AI agents has to expect a caller that retries, guesses and moves fast. ${N} puts accounts, contacts, leads and deals behind tools that enforce the rules and report on every item.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="/blog/agent-native-crm/" variant="secondary">What is an agent-native CRM?</Button>
+    <Terminal slot="aside" lines={session} title="agent session" />
+  </PageHero>
+
+  <Section
+    tone="light"
+    eyebrow="Records"
+    title="Six records, linked from the start"
+    lead="Each one knows its owner, who changed it last and what it belongs to. The agent never fills in a form. Nobody does."
+  >
+    <DataTable
+      label="CRM records"
+      columns={['Record', 'What it is', 'Written with']}
+      widths={['14%', '46%', '40%']}
+      rows={[
+        ['Account', 'A company at any stage, one per domain', { tools: ['capture_company', 'upsert_accounts'] }],
+        ['Lead', "A person before qualification, linked to their company's account by domain", { tools: ['upsert_leads'] }],
+        ['Contact', 'A person at an account, with do-not-contact, email opt-out and lawful basis', { tools: ['upsert_contacts', 'convert_lead'] }],
+        ['Opportunity', 'A deal with an amount, a stage, a close date, a next step and named competitors', { tools: ['save_opportunity', 'convert_lead'] }],
+        ['Activity', 'A call, email, meeting, note or task, shown on the timeline of every record it names', { tools: ['log_activity'] }],
+        ['List', 'A shortlist with a reason and evidence for each member', { tools: ['save_list', 'update_list_members'] }],
+      ]}
+    />
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="Conversion"
+    title="From lead to deal in one step"
+    lead="convert_lead writes everything or nothing. Call it twice, and the second call returns the first result."
+  >
+    <ConvertFlow
+      lead={{
+        title: 'A qualified lead',
+        text: 'A person with a title, a company domain, sources, and any do-not-contact or opt-out flag.',
+      }}
+      results={[
+        {
+          icon: 'briefcase',
+          title: 'Account',
+          note: 'matched or created',
+          text: "The lead's account, or the one that owns the domain. A new one is created only when neither exists.",
+        },
+        {
+          icon: 'user',
+          title: 'Contact',
+          note: 'created or linked',
+          text: 'A new contact inherits the sources, do-not-contact, email opt-out and lawful basis. Or link one you already have.',
+        },
+        {
+          icon: 'target',
+          title: 'Opportunity',
+          note: 'if you ask',
+          text: 'Starts in prospecting and closes in 30 days, unless you say otherwise.',
+        },
+      ]}
+    />
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Deals</p>
+        <h2 class="h2">Stages that keep themselves straight</h2>
+        <p>
+          The stage rules live in the server, so the pipeline adds up no matter which agent touched it. The weighted numbers come from {N}, not from the
+          model.
+        </p>
+        <ul class="rules m-0 list-none p-0" role="list">
+          {
+            stageRules.map((r) => (
+              <li>
+                <Icon name="check" size={18} class="text-accent" />
+                {r}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <DataTable
+        class="self-start"
+        stack={false}
+        label="Stage defaults"
+        columns={['Stage', 'Probability', 'Forecast']}
+        widths={['42%', '32%', '26%']}
+        rows={[
+          ['`prospecting`', '10%', '`pipeline`'],
+          ['`qualification`', '25%', '`pipeline`'],
+          ['`proposal`', '50%', '`best_case`'],
+          ['`negotiation`', '75%', '`commit`'],
+          ['`closed_won`', '100%, fixed', '`closed`'],
+          ['`closed_lost`', '0%, fixed', '`omitted`'],
+        ]}
+      />
+    </div>
+  </Section>
+
+  <Section
+    tone="dark"
+    glow
+    eyebrow="Made for agents"
+    title="Built for a caller that retries"
+    lead="People notice when they save something twice. Software does not, so the tools have to."
+  >
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+      <ul class="details m-0 list-none p-0" role="list">
+        {
+          details.map((d) => (
+            <li>
+              <h3 class="h3">{d.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-body" set:html={rich(d.body)} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="grid content-start gap-4 self-start lg:sticky lg:top-24">
+        <CodeBlock lang="json" title="upsert_leads" label="Example result, shortened" code={upsertResult} copy={false} />
+        <p class="text-[0.875rem] text-muted">
+          Four people, four answers. The last one is on your suppression list, so nothing was stored.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Reports"
+    title="Five reports, never half an answer"
+    lead="One tool, get_report, runs them all. Pipeline, funnel and competitors cover this quarter by default, the other two the last seven days."
+  >
+    <SpecGrid items={reports} />
+  </Section>
+
+  <Section tone="muted">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Change log</p>
+        <h2 class="h2">Every change leaves a trace</h2>
+        <p>
+          Records changed by any agent or person are logged with the time, the fields and the key that wrote them. Deletes are logged too, without the key. The log is kept for 400 days.
+        </p>
+        <p>
+          The same changes go out as EventBridge events in your own AWS account, with ids and field names but no record contents. Add a rule, and a won
+          deal can start whatever should happen next.
+        </p>
+        <p>
+          <a href="/use-cases/gtm-engineering/" class="link-arrow">
+            Build on the events <Icon name="arrow-right" size={16} />
+          </a>
+        </p>
+      </div>
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Limits</p>
+        <h2 class="h2">What you will not find</h2>
+        <ul class="absent m-0 list-none p-0" role="list">
+          {absent.map((a) => <li>{a}</li>)}
+        </ul>
+        {/* STATUS */}
+        <p>{N} is in early access, and some of these tools are still being finished.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks
+      paths={['/features/', '/blog/agent-native-crm/', '/features/competitive-intelligence/', '/security/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Give your agent a CRM it can work in"
+    lead={`${N} is in early access and runs in your own AWS account. Tell us where your pipeline lives today, and what you would hand to an agent.`}
+  />
+</BaseLayout>
+
+<style>
+  .rules {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .rules li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .rules li :global(svg) {
+    margin-top: 0.25rem;
+  }
+  .details > li {
+    display: grid;
+    gap: 0.375rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .details > li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .details :global(code) {
+    font-size: 0.875em;
+    color: var(--text);
+  }
+  .absent li {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .absent li:last-child {
+    border-bottom: 1px solid var(--border-strong);
+  }
+</style>

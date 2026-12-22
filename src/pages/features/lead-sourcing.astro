@@ -1,0 +1,315 @@
+---
+// Lead sourcing. Primary keyword: "AI lead sourcing" (src/data/seo/features.ts).
+// Sources of truth: docs/DESIGN.md sections 5.7, 5.8, 6.5, 6.6, 6.8, 10.4 and
+// 14.6, and src/modules/{records,leads,lists,web} in the product repository.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import Card from '~/components/Card.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Grid from '~/components/Grid.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import Terminal from '~/components/Terminal.astro';
+import ToolChip from '~/components/ToolChip.astro';
+import CallPanels from '~/components/features/CallPanels.astro';
+import EvidenceList from '~/components/features/EvidenceList.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import { SITE } from '~/data/site';
+import type { FeatureItem, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+
+const session: TerminalLine[] = [
+  {
+    kind: 'prompt',
+    text: 'Here are 25 domains from the trade show. Add the ones we do not have and shortlist the good fits.',
+  },
+  { kind: 'call', tool: 'lookup_domains', detail: '14 new · 10 already stored · 1 not a domain' },
+  { kind: 'call', tool: 'capture_company ×14', detail: '13 created · 1 blocked by robots.txt' },
+  { kind: 'call', tool: 'save_list', detail: '"Trade show, first calls" created' },
+  { kind: 'call', tool: 'update_list_members', detail: '8 added, each with a reason and evidence' },
+  {
+    kind: 'reply',
+    text: 'Thirteen new accounts: 3 in tier A, 5 in B, 2 in C, 1 in D, and 2 that publish too little to score. The A and B tiers are on the list. One site does not allow crawling, so I left it alone.',
+  },
+];
+
+const questions = [
+  { q: 'Do we have it already?', a: 'Looked up before any work is done.' },
+  { q: 'What does it do?', a: 'Read from its own website, with a snapshot of every page used.' },
+  { q: 'Does it fit?', a: 'Scored against your ideal customer profile, from tier A to D. Too little data gets its own answer, not a guess.' },
+  { q: 'Why is it on the list?', a: 'A reason and the evidence, stored with it.' },
+];
+
+const calls = [
+  {
+    title: 'Skip what you have',
+    tool: 'lookup_domains',
+    give: 'Up to 100 domains or URLs, as messy as you found them.',
+    get: 'The clean domain for each, and the account or competitor that already holds it. Accounts come with their lifecycle stage and ICP tier. Alias domains count, and archived accounts are flagged.',
+  },
+  {
+    title: 'Capture what is new',
+    tool: 'capture_company',
+    give: 'One domain or URL, and a list to put it on if you like.',
+    get: 'A stored account with its score, open roles, top technologies, key pages and incumbents. New companies start as candidates.',
+  },
+  {
+    title: 'Add the people',
+    tool: 'upsert_leads',
+    give: 'Up to 25 people per call, with a title, the company domain and where you found them.',
+    get: 'A status for each person. Matching runs on email, LinkedIn URL, or name and company domain, so a second pass updates people instead of repeating them. Each lead links to its company\'s account by domain.',
+  },
+];
+
+const analysis = [
+  { term: 'Identity', text: 'Name, description and links to social profiles' },
+  { term: 'Contact points', text: 'The address, phone numbers and linked email addresses, plus shared mailboxes such as sales@ in the text' },
+  { term: 'Size', text: 'Founding year and headcount, when the site states them' },
+  { term: 'Technologies', text: 'Analytics, CRM, chat, CMS and other tools it can recognize' },
+  { term: 'Key pages', text: 'Pricing, careers, customers, docs, changelog and more' },
+  { term: 'Feeds', text: 'RSS and Atom feeds you can monitor later' },
+  { term: 'Hiring', text: 'Open roles by department, from public job boards' },
+  { term: 'Incumbents', text: 'Your competitors, when the site gives them away' },
+  { term: 'Snapshots', text: 'A dated copy of each page, kept for 365 days by default' },
+];
+
+const prompts = [
+  {
+    name: 'prospect_for_icp',
+    title: 'Find companies that fit',
+    steps: [
+      'Read your ICP profile',
+      'Search for candidates and collect their domains',
+      'Drop the ones you already have',
+      'Capture, enrich and score the rest',
+      'Shortlist the best, with reasons and evidence',
+    ],
+    options: 'Ask for 1 to 50 companies (10 by default), a region, or a different profile.',
+  },
+  {
+    name: 'find_people_at_account',
+    title: 'Find the people at one of them',
+    steps: [
+      'Open the account and the people already stored',
+      'Read its public team, leadership and press pages',
+      'Store each person as a lead, with a title and sources',
+      'Report who was found and what was skipped',
+    ],
+    options: 'Name the roles you want, or let it use the personas in your ICP profile.',
+  },
+];
+
+const limits: FeatureItem[] = [
+  {
+    icon: 'mail',
+    title: 'Find email addresses',
+    body: `${N} does not find or verify emails. It stores the ones you or your data provider bring.`,
+  },
+  {
+    icon: 'lock',
+    title: 'Read LinkedIn',
+    body: 'LinkedIn is blocked, nothing behind a login is read, and robots.txt is always honored.',
+  },
+  {
+    icon: 'code',
+    title: 'Run JavaScript',
+    body: 'Pages are read as HTML. A site that only renders in a browser gives up very little.',
+  },
+  {
+    icon: 'search',
+    title: 'Search on its own',
+    body: 'Your agent brings its own web search. `web_search` appears only when you add a Brave Search API key.',
+  },
+];
+---
+
+<BaseLayout>
+  <PageHero
+    eyebrow="Lead sourcing"
+    title="AI lead sourcing that checks before it adds"
+    lead={`AI lead sourcing falls apart when the agent forgets what it found last week. ${N} looks every domain up in your records first, then captures the new ones with a score, their sources and a reason to be on the list.`}
+  >
+    <Button href={SITE.earlyAccessPath} icon="arrow-right">Get early access</Button>
+    <Button href="/blog/source-b2b-leads-with-claude/" variant="secondary">Read the step-by-step guide</Button>
+    <Terminal slot="aside" lines={session} title="agent session" />
+  </PageHero>
+
+  <Section tone="light">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">The gap</p>
+        <h2 class="h2">Finding companies is the easy part</h2>
+        <p class="lead">
+          Your agent can search all day. Left alone, it will find the same company on Monday and again on Thursday, and be delighted both times.
+        </p>
+        <p>So every company answers four questions before it reaches your list.</p>
+      </div>
+      <ol class="questions m-0 list-none p-0" role="list">
+        {
+          questions.map((item) => (
+            <li>
+              <h3 class="h3">{item.q}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-body">{item.a}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </Section>
+
+  <Section
+    tone="muted"
+    eyebrow="The calls"
+    title="Three calls, from a domain to a person"
+    lead="Each one takes plain input and says what happened to every item in it."
+  >
+    <CallPanels calls={calls} />
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="The analysis"
+    title="What a capture reads"
+    lead="It starts at the homepage, reads up to four key pages (pricing, about, careers and customers come first) and checks the company's public job board."
+  >
+    <SpecGrid items={analysis} />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      If time runs out, you get what was read so far, marked <code class="text-[0.9em] text-fg">complete: false</code>. The
+      <a href="/features/lead-enrichment/">lead enrichment page</a> covers how scores work and how to add data from elsewhere.
+    </p>
+  </Section>
+
+  <Section tone="dark" glow>
+    <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+      <div class="grid content-start gap-5">
+        <p class="eyebrow">Lists</p>
+        <h2 class="h2">A list that remembers why</h2>
+        <p>
+          In a month, nobody will recall why a company was picked. The list will. Give each member a reason, up to five evidence links and a score of
+          your own. Read them back with <code class="whitespace-nowrap text-[0.9em] text-fg">GET /v1/lists/&#123;id&#125;/members</code>. There is no MCP tool for that yet.
+        </p>
+        <p>
+          Point the evidence at a snapshot, and it still opens after the page has changed, for 365 days by default. If your agent read a page with its own tools,
+          <code class="text-[0.9em] text-fg">save_page</code> keeps a copy to cite. A list holds one type of record: accounts, leads, contacts or
+          competitors.
+        </p>
+        <p class="flex flex-wrap gap-1.5">
+          <ToolChip name="save_list" />
+          <ToolChip name="update_list_members" />
+          <ToolChip name="save_page" />
+        </p>
+      </div>
+      <EvidenceList
+        title="3 of 8 members"
+        listName="Trade show, first calls"
+        criteria="Tier A and B, met in November"
+        members={[
+          {
+            name: 'Fernlight Freight',
+            fit: 'tier A · 86',
+            reason: 'Plans docks in spreadsheets, and says so in a job ad.',
+            evidence: [{ url: 'fernlight.example/careers/dock-planner', note: 'snapshot kept' }],
+          },
+          {
+            name: 'Ospreytally',
+            fit: 'tier A · 81',
+            reason: 'Opened a second warehouse in October. New operations lead.',
+            evidence: [
+              { url: 'ospreytally.example/news/second-site', note: 'snapshot kept' },
+              { url: 'ospreytally.example/team', note: 'snapshot kept' },
+            ],
+          },
+          {
+            name: 'Brindlecart',
+            fit: 'tier B · 74',
+            reason: 'Bigger than our usual customer, but six roles are open.',
+            evidence: [{ url: 'brindlecart.example/careers', note: 'snapshot kept' }],
+          },
+        ]}
+      />
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    eyebrow="Prompts"
+    title="Or hand over the whole loop"
+    lead="Two built-in prompts run the steps in order, so you can ask for the outcome instead."
+  >
+    <Grid cols={2} gap="lg">
+      {
+        prompts.map((p) => (
+          <Card title={p.title} eyebrow={p.name} class="prompt-card">
+            <ol class="prompt-steps m-0 list-none p-0" role="list">
+              {p.steps.map((s, i) => (
+                <li>
+                  <span class="prompt-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+            <p class="text-muted">{p.options}</p>
+          </Card>
+        ))
+      }
+    </Grid>
+  </Section>
+
+  {/* STATUS: the lead says that some sourcing tools are unfinished. */}
+  <Section
+    tone="muted"
+    eyebrow="Limits"
+    title="What it will not do"
+    lead={`${N} is in early access, and some of the sourcing tools are still being finished. These four limits are there by design.`}
+  >
+    <FeatureList items={limits} cols={2} />
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks
+      paths={['/features/', '/features/lead-enrichment/', '/blog/source-b2b-leads-with-claude/', '/use-cases/founder-led-sales/']}
+    />
+  </Section>
+
+  <CTABand
+    title="Build a list you can explain"
+    lead={`${N} is in early access and runs in your own AWS account. Tell us who you sell to and how you find them today.`}
+  />
+</BaseLayout>
+
+<style>
+  :global(.prompt-card .eyebrow) {
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .prompt-steps {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .prompt-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .prompt-num {
+    min-width: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.85;
+    color: var(--accent-text);
+  }
+  .questions > li {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.125rem 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .questions > li:last-child {
+    border-bottom: 1px solid var(--border-strong);
+  }
+</style>
