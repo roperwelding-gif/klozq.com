@@ -29,6 +29,7 @@ export const apiSEO: SEOMap = {
     linkText: 'API requests and pagination',
     llms: 'the rules all REST calls share: the Authorization header, JSON bodies, ids and times, the fields every record has, lists with cursors, Idempotency-Key, versions with ETag and If-Match, PATCH and DELETE',
     og: 'API requests and pagination',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/errors/': {
@@ -40,6 +41,7 @@ export const apiSEO: SEOMap = {
     linkText: 'API error codes and limits',
     llms: 'the error answer of the REST API, every error code with its HTTP status and what to do about it, the limits per minute and per day, and which calls are safe to retry',
     og: 'API error codes and rate limits',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/companies/': {
@@ -51,6 +53,7 @@ export const apiSEO: SEOMap = {
     linkText: 'Company search API',
     llms: 'the REST endpoints that find companies (by description, lookalikes, on the map, by technology, by open jobs) and that search and research the web, with every field and an example each',
     og: 'Company search API',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/scraping/': {
@@ -62,6 +65,7 @@ export const apiSEO: SEOMap = {
     linkText: 'Scrape and crawl API',
     llms: 'the REST endpoints that fetch or scrape a page, map a site, start, follow and stop a crawl, and list, read and delete page copies (snapshots), with every field and an example each',
     og: 'Web crawler API and scrape endpoints',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/enrichment/': {
@@ -73,6 +77,7 @@ export const apiSEO: SEOMap = {
     linkText: 'Enrichment and ICP scoring API',
     llms: 'the REST endpoints that analyze a company website, enrich companies, estimate search traffic, manage ICP profiles and score companies and people against one, with every field and an example each',
     og: 'Company enrichment and lead scoring API',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/people/': {
@@ -84,6 +89,7 @@ export const apiSEO: SEOMap = {
     linkText: 'People and email finder API',
     llms: 'the REST endpoints that find people by job title or description, look up or check work emails, and look up phone numbers, with every field and an example each',
     og: 'People, phone and email finder API',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/monitoring/': {
@@ -95,6 +101,7 @@ export const apiSEO: SEOMap = {
     linkText: 'Website monitoring API',
     llms: 'the REST endpoints that save, list, change, run and delete monitors, set up monitors for a company, and list and triage signals, with the kinds of monitor, the records, every field and an example each',
     og: 'Website change monitoring API',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
   '/api/account/': {
@@ -106,6 +113,7 @@ export const apiSEO: SEOMap = {
     linkText: 'API keys and usage endpoints',
     llms: 'the REST endpoints for usage and credits, testing a key, managing API keys, listing and calling the tools over REST, the MCP endpoint, the health check and the two OpenAPI files',
     og: 'API keys and usage endpoints',
+    published: '2026-12-23',
     updated: '2026-12-23',
   },
 };

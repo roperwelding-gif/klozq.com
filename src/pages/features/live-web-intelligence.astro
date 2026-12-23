@@ -16,11 +16,15 @@ import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
+import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { webPage } from '~/lib/schema';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/features/live-web-intelligence/';
+const seo = getSEO(route);
 const toolNote = stillBeingFinished();
 
 // The same company and dates as on the other pages.
@@ -106,7 +110,7 @@ const current = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title="Live web data for AI agents"
     lead={`${N} provides live web data for AI agents. It reads company websites and news when your agent asks. Your agent gets the text or a company profile, with the link and the time it was read.`}

@@ -18,10 +18,14 @@ import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
+import { webPage } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/bot/';
+const seo = getSEO(route);
 const BOT = 'klozqBot';
 const names = `User-agent: ${BOT}`;
 
@@ -52,7 +56,7 @@ const visits: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title={`The ${BOT} web crawler`}
     lead={`${BOT} is the crawler of ${N}, sales software for AI agents. It opens a public page when someone asks ${N} about a company, or to check whether a page they follow has changed.`}

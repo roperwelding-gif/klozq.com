@@ -26,6 +26,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Connect your CRM',
     llms: `how an agent that is connected to ${N} and to a CRM leaves out the companies you already have and adds new ones, which CRMs work, what goes into the CRM, three prompts to copy, and what ${N} can see`,
     og: 'Push leads to any CRM with your AI agent',
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/integrations/claude-code/': {
@@ -37,6 +38,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Claude Code guide',
     llms: `how to add ${N} to Claude Code, connect a CRM and run the five prompts as slash commands. It also covers sharing the setup with a team through .mcp.json, and fixes for common errors`,
     og: `Claude Code lead generation with ${N}`,
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/integrations/claude-desktop/': {
@@ -48,6 +50,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'claude.ai and Claude Desktop guide',
     llms: `how to add ${N} to claude.ai or Claude Desktop as a custom connector, with what to enter in the dialog, how team plans share a key and how to change the key. The steps follow Anthropic's documentation and haven't been tested end to end yet`,
     og: `Add ${N} as a Claude custom connector`,
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/integrations/claude-api/': {
@@ -59,6 +62,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Claude API guide',
     llms: `how to use ${N} from your own code through Anthropic's MCP connector, with examples in TypeScript, Python and curl, how to add your CRM to the same request, handle pause_turn and refusal, and limit the tools. The connector is in beta at Anthropic, and it hasn't been tested with a ${N} key yet`,
     og: `Use ${N} with the Claude API MCP connector`,
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/integrations/rest-api/': {
@@ -70,6 +74,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'REST and OpenAPI guide',
     llms: `how to call the ${N} tools over REST, with the endpoints, example answers, error codes, an agent loop in TypeScript, a system prompt and the current limits`,
     og: 'OpenAPI tools for AI agents',
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/tools/': {
@@ -81,6 +86,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'MCP tool reference',
     llms: `all 40 MCP tools with what each one does and returns, its scopes and its hints, the suggested scopes for an API key, and the 5 prompts with their arguments. A tool is listed only while the data source behind it is switched on`,
     og: 'Lead generation MCP server tools',
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
 };

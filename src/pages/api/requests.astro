@@ -123,7 +123,7 @@ const merges = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
     lead={`Every call of the ${N} API follows the same rules. This page covers the key, JSON bodies, lists with cursors, safe retries and versions.`}

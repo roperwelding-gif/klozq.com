@@ -238,7 +238,7 @@ const limits = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
     lead={`${N} gives Claude tools to find and research companies. Your code sends one request to the Claude API, and Anthropic's MCP connector lets Claude use those tools.`}

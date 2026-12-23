@@ -8,11 +8,24 @@ import { FOUNDER } from './site';
 export interface Author {
   name: string;
   role: string;
-  /** Where the site says who this is, e.g. '/about/#founder'. With one, the byline links there. */
+  /**
+   * Where this site says who the person is, e.g. '/about/#founder'. With one,
+   * the byline links there, and BlogPosting gives it as the author's `@id`
+   * and `url`.
+   */
   path?: string;
+  /**
+   * A public page about this person elsewhere, as a full https address: a
+   * profile or an author page. For an author without a `path`, BlogPosting
+   * gives it as the author's `url`. With a `path`, it counts as one of the
+   * profiles in `sameAs`. Real pages only; without one the key is left out.
+   * Add the address to BYLINES in scripts/check-seo.mjs too, or a first name
+   * in it fails the build.
+   */
+  url?: string;
   /** A few sentences about the person, shown at the end of their posts once it is set. */
   bio?: string | null;
-  /** Their own public profiles, as full URLs. */
+  /** Their other public profiles, as full https addresses. The same rule about BYLINES applies. */
   sameAs?: readonly string[];
 }
 

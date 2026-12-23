@@ -29,6 +29,7 @@ export const coreSEO: SEOMap = {
     linkText: 'How it works',
     llms: `how the agent, ${N} and the CRM work together in eight steps with the tools for each step, the three ways web pages are read, monitoring, what is stored and for how long, and the limits today`,
     og: `How ${N} works`,
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/get-started/': {
@@ -40,6 +41,7 @@ export const coreSEO: SEOMap = {
     linkText: 'Get started',
     llms: 'the setup in nine steps with the commands and prompts to use, from checking your API key to adding the first leads to your CRM and watching a page, and what is missing or limited during the beta',
     og: `Get started with ${N}`,
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
 };

@@ -37,9 +37,12 @@ import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { APP_HOST, SIGN_IN } from '~/lib/app';
+import { webPage } from '~/lib/schema';
 
 const N = SITE.name;
-const updated = getSEO('/privacy/').updated!;
+const route = '/privacy/';
+const seo = getSEO(route);
+const updated = seo.updated!;
 const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${updated}T00:00:00Z`),
 );
@@ -67,7 +70,7 @@ const contents = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title={`${N} privacy policy`}
     lead={`This policy covers the website and your ${N} account. You can read every page of the website without saying who you are. We keep your email address when you make an account. If you accept cookies on the website, we also record which pages you read.`}

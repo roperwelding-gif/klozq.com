@@ -13,11 +13,16 @@ import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
 import FactList from '~/components/usecases/FactList.astro';
 import Prompt from '~/components/usecases/Prompt.astro';
+import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { techArticle } from '~/lib/schema';
 import type { TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/use-cases/founder-led-sales/';
+const seo = getSEO(route);
+const h1 = 'Founder-led sales with an AI agent';
 const toolNote = stillBeingFinished();
 
 const session: TerminalLine[] = [
@@ -63,9 +68,17 @@ const routine = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout
+  jsonLd={techArticle({
+    route,
+    headline: h1,
+    description: seo.description,
+    datePublished: seo.published,
+    dateModified: seo.updated!,
+  })}
+>
   <PageHero
-    title="Founder-led sales with an AI agent"
+    title={h1}
     lead={`This is a weekly routine for founder-led sales. Your agent finds, scores and watches companies with ${N}, and you pick the ones to contact. Each step has a prompt to copy.`}
   >
     <SignInButton />

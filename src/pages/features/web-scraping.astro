@@ -19,11 +19,15 @@ import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
+import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { webPage } from '~/lib/schema';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/features/web-scraping/';
+const seo = getSEO(route);
 const toolNote = stillBeingFinished('Scraping and crawling are', ['scrape_page', 'map_site', 'crawl_site', 'get_crawl']);
 
 // 38 exhibitors, 12 known, 26 new.
@@ -220,7 +224,7 @@ const limits = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title="Web scraping API for AI agents"
     lead={`${N} is a web scraping API for AI agents, over MCP or REST. It reads one page or crawls a whole website, and returns clean text, rows of data or a screenshot.`}

@@ -209,6 +209,11 @@ export function validateSEO(): string[] {
     if (e.updated && !/^\d{4}-\d{2}-\d{2}$/.test(e.updated)) {
       w.push(`[seo] ${route} updated must be YYYY-MM-DD, got "${e.updated}"`);
     }
+    if (e.published && !/^\d{4}-\d{2}-\d{2}$/.test(e.published)) {
+      w.push(`[seo] ${route} published must be YYYY-MM-DD, got "${e.published}"`);
+    } else if (e.published && e.updated && e.published > e.updated) {
+      w.push(`[seo] ${route} published (${e.published}) is later than updated (${e.updated})`);
+    }
 
     for (const [field, text] of Object.entries({
       title: e.title,

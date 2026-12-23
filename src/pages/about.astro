@@ -5,7 +5,8 @@
 // founder's name and role, which stand on the blog posts, and then whatever
 // FOUNDER, LEGAL and SITE.sameAs in src/data/site.ts hold. No team size,
 // funding, location or history: none of that is published, so never add it.
-// The posts link their byline to #founder, so keep that id.
+// The posts link their byline to #founder, so keep that id. In the JSON-LD the
+// page is about the Organization, and the founder is a node of its own next to it.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CTABand from '~/components/CTABand.astro';
@@ -15,14 +16,15 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { POSTS } from '~/data/posts';
-import { getSEO } from '~/data/seo';
+import { getSEO, orgRef } from '~/data/seo';
 import { FOUNDER, LEGAL, SITE, profileLabel } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
-import { aboutPage, person } from '~/lib/schema';
+import { person, webPage } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 const route = '/about/';
+const seo = getSEO(route);
 const h1 = `About ${N}`;
 const toolNote = stillBeingFinished();
 
@@ -61,7 +63,19 @@ const principles: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout jsonLd={[aboutPage({ route, name: h1, description: getSEO(route).description }), person()]}>
+<BaseLayout
+  jsonLd={[
+    webPage({
+      route,
+      type: 'AboutPage',
+      name: seo.pageTitle,
+      description: seo.description,
+      dateModified: seo.updated,
+      mainEntity: orgRef(),
+    }),
+    person(),
+  ]}
+>
   <PageHero
     title={h1}
     lead={`${N} is GTM sales software with an API and an MCP server. It gives AI agents the tools to find companies on the web, research them and watch them for changes.`}

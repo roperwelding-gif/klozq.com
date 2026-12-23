@@ -1,10 +1,11 @@
 // JSON-LD helpers. Every node states only what is true today: no ratings, no
-// offers or prices, no review counts, no sameAs profiles that do not exist,
-// and no legal name, address or bio before the owner has filled them in.
+// review counts, no price that the page does not state, no sameAs profiles
+// that do not exist, and no legal name, address or bio before the owner has
+// filled them in.
 // Pass the results to BaseLayout's `jsonLd` prop (one object or an array).
-// The Organization node (and WebSite on the home page) is added for you.
+// The Organization and WebSite nodes are added for you, on every page.
 import { SITE, ORG_ID, WEBSITE_ID, orgRef, breadcrumb, canonicalFor } from '~/data/seo';
-import { FOUNDER, LEGAL } from '~/data/site';
+import { CREDIT_PACKS, FOUNDER, LEGAL } from '~/data/site';
 import type { Crumb } from '~/data/nav';
 import type { Author } from '~/data/posts';
 import { ogCardFor } from './og';
@@ -32,19 +33,23 @@ const orgAuthor = (): JsonLd => ({ '@type': 'Organization', ...orgRef(), name: S
 
 /**
  * A person as a node inside another one: the author of a post, or the founder.
- * The @id and the url are the place on the site that says who they are, so
- * every post by the same person points at one node. Only what is set: no
+ * With a `path`, the @id and the url are the place on this site that says who
+ * they are, so every post by the same person points at one node, and a `url`
+ * elsewhere counts as one of their profiles. Without a `path`, that `url` is
+ * the page about them. Only what is set: no url without a real page, no
  * description while there is no bio, and no profile that does not exist.
  */
 function personNode(a: Author): JsonLd {
+  const here = a.path ? absoluteUrl(a.path) : undefined;
   const node: JsonLd = { '@type': 'Person' };
-  if (a.path) node['@id'] = absoluteUrl(a.path);
+  if (here) node['@id'] = here;
   node.name = a.name;
+  if (here ?? a.url) node.url = here ?? a.url;
   node.jobTitle = a.role;
-  if (a.path) node.url = absoluteUrl(a.path);
   if (a.bio) node.description = a.bio;
   node.worksFor = orgRef();
-  if (a.sameAs && a.sameAs.length > 0) node.sameAs = [...a.sameAs];
+  const profiles = [...new Set([...(here && a.url ? [a.url] : []), ...(a.sameAs ?? [])])];
+  if (profiles.length > 0) node.sameAs = profiles;
   return node;
 }
 
@@ -81,7 +86,11 @@ export function organization(): JsonLd {
   return node;
 }
 
-/** The WebSite node, rendered on the home page by SEO.astro. No SearchAction: the site has no search. */
+/**
+ * The one WebSite node, rendered on every page by SEO.astro, so that a page
+ * node's `isPartOf` finds it in the same document. No SearchAction: the site
+ * has no search.
+ */
 export function website(): JsonLd {
   return {
     '@context': CONTEXT,
@@ -100,8 +109,10 @@ export function breadcrumbList(trail: Crumb[]): JsonLd {
 }
 
 /**
- * The product as a SoftwareApplication. Deliberately without `offers` and
- * `aggregateRating`: there is no price and there are no ratings.
+ * The product as a SoftwareApplication. Its offers are the credit packs of
+ * CREDIT_PACKS, which the home page names in its answer about price. Use it
+ * only on a page that states those prices: check-seo compares the two.
+ * Deliberately without `aggregateRating` and `review`: there are no ratings.
  */
 export function softwareApplication(opts: { route?: string; description?: string } = {}): JsonLd {
   return {
@@ -113,6 +124,12 @@ export function softwareApplication(opts: { route?: string; description?: string
     description: opts.description ?? SITE.description,
     url: canonicalFor(opts.route ?? '/'),
     publisher: orgRef(),
+    offers: CREDIT_PACKS.prices.map((price) => ({
+      '@type': 'Offer',
+      name: `Credit pack, ${(price * CREDIT_PACKS.creditsPerDollar).toLocaleString('en-US')} credits`,
+      price,
+      priceCurrency: CREDIT_PACKS.currency,
+    })),
   };
 }
 
@@ -165,18 +182,38 @@ export function blogPosting(p: {
   return node;
 }
 
-/** AboutPage for /about/: the page is about the Organization. Add person() next to it for the founder. */
-export function aboutPage(p: { route: string; name: string; description: string }): JsonLd {
-  return {
+/**
+ * WebPage for a page that is not an article, a hub or the FAQ: the feature
+ * pages, /about/ (as an AboutPage), /bot/ and the legal pages. `name` is the
+ * page title of the SEO entry, as on the hubs. The image is the page's share
+ * card. `mainEntity` is the node the whole page is about, when there is one
+ * (/about/ points to the Organization, and carries person() next to it for
+ * the founder).
+ */
+export function webPage(p: {
+  route: string;
+  name: string;
+  description: string;
+  dateModified?: string;
+  type?: 'WebPage' | 'AboutPage';
+  mainEntity?: JsonLd;
+}): JsonLd {
+  const url = canonicalFor(p.route);
+  const node: JsonLd = {
     '@context': CONTEXT,
-    '@type': 'AboutPage',
+    '@type': p.type ?? 'WebPage',
+    '@id': url,
     name: p.name,
     description: p.description,
-    url: canonicalFor(p.route),
-    isPartOf: { '@id': WEBSITE_ID },
-    about: orgRef(),
+    url,
     inLanguage: SITE.lang,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: orgRef(),
+    image: absoluteUrl(ogCardFor(p.route).path),
   };
+  if (p.mainEntity) node.mainEntity = p.mainEntity;
+  if (p.dateModified) node.dateModified = p.dateModified;
+  return node;
 }
 
 /** CollectionPage for a hub (/features/, /integrations/, /use-cases/, /blog/). */
@@ -211,12 +248,14 @@ export function itemList(items: ReadonlyArray<{ name: string; path?: string; url
 /**
  * TechArticle for guides and reference pages (integration guides, /tools/,
  * /get-started/). `headline` is the page's h1, word for word. The image is the
- * page's share card unless another one is given.
+ * page's share card unless another one is given. `datePublished` is the
+ * `published` date of the SEO entry; without one the key is left out.
  */
 export function techArticle(p: {
   route: string;
   headline: string;
   description: string;
+  datePublished?: string;
   dateModified: string;
   image?: string;
   proficiencyLevel?: 'Beginner' | 'Expert';
@@ -227,6 +266,7 @@ export function techArticle(p: {
     '@type': 'TechArticle',
     headline: p.headline,
     description: p.description,
+    ...(p.datePublished ? { datePublished: p.datePublished } : {}),
     dateModified: p.dateModified,
     author: orgAuthor(),
     publisher: orgRef(),
