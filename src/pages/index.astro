@@ -13,36 +13,20 @@ import FAQ from '~/components/FAQ.astro';
 import FeatureList from '~/components/FeatureList.astro';
 import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
+import LayerStack from '~/components/LayerStack.astro';
 import PageHero from '~/components/PageHero.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
-import Terminal from '~/components/Terminal.astro';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { PROMPTS, TOOLS } from '~/data/tools';
 import { softwareApplication } from '~/lib/schema';
 import type { IconName } from '~/lib/icons';
-import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+import type { FeatureItem, Step } from '~/lib/types';
 
 const N = SITE.name;
 const toolNote = stillBeingFinished();
-
-// The counts add up: 16 + 4 new companies, 20 scored, 5 + 7 added.
-const session: TerminalLine[] = [
-  {
-    kind: 'prompt',
-    text: 'Find logistics software companies in Germany that fit our ideal customer profile. Leave out everyone who is already in HubSpot.',
-  },
-  { kind: 'call', tool: 'your CRM: search', detail: '41 logistics companies found' },
-  { kind: 'call', tool: 'find_companies', detail: '16 new, 9 already in your CRM' },
-  { kind: 'call', tool: 'scrape_page', detail: 'exhibitor list, 38 rows, 4 more new ones' },
-  { kind: 'call', tool: 'analyze_company ×20', detail: 'technologies, open roles, contacts' },
-  { kind: 'call', tool: 'evaluate_icp', detail: '20 scored, 5 in tier A, 7 in tier B' },
-  { kind: 'reply', text: '12 of the 20 are a good fit. Shall I add them to HubSpot with their score and source?' },
-  { kind: 'prompt', text: 'Yes, go ahead.' },
-  { kind: 'call', tool: 'your CRM: create', detail: '12 companies added' },
-];
 
 const features: Array<{ href: string; title: string; icon: IconName; body: string }> = [
   {
@@ -183,7 +167,7 @@ const faqs = [
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Nothing to install</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} tools and {PROMPTS.length} prompts</li>
     </ul>
-    <Terminal slot="aside" lines={session} title={`Claude, with ${N} and a CRM`} />
+    <LayerStack slot="aside" />
   </PageHero>
 
   <Section
