@@ -59,7 +59,7 @@ export const POSTS: readonly Post[] = [
     title: 'Web scraping for lead generation from public lists',
     excerpt: 'Seven kinds of public lists, four ways to read them and five things that break a scrape.',
     standfirst:
-      'Use this guide to turn a public list, such as a member directory, into leads. It covers where to look, how to get every row and what to do with the rows.',
+      'Use this guide to web scraping for lead generation when your leads are on a public list, such as a member directory. It covers where to look, how to get every row and what to do with the rows.',
     category: 'Guides',
     date: '2026-12-23',
     updated: '2026-12-23',
