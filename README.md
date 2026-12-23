@@ -52,6 +52,7 @@ klozq-site/
 ├── site.config.mjs         # SITE_URL and isStrictBuild(), shared by config, scripts and src
 ├── render.yaml             # Render Blueprint: build, env vars, security and cache headers
 ├── tailwind.config.mjs     # colors, fonts and widths (mirrors the CSS tokens)
+├── CLAUDE.md               # notes that Claude Code reads at the start of every session
 ├── COMPONENTS.md           # component reference and the page workflow
 ├── DEPLOY.md               # how to put the site online, for the owner
 ├── public/                 # favicons, logo.png, IndexNow key file
