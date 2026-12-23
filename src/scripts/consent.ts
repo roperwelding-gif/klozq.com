@@ -159,7 +159,7 @@ if (question) {
       if (now) {
         now.hidden = answer === null;
         // Also the description of the question, so empty when there is no answer.
-        now.textContent = answer === null ? '' : `Now: Google Analytics is ${answer === 'yes' ? 'on' : 'off'}.`;
+        now.textContent = answer === null ? '' : `Now: analytics are ${answer === 'yes' ? 'on' : 'off'}.`;
       }
       question.hidden = false;
       question.focus();

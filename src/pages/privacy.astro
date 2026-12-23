@@ -9,8 +9,7 @@
 //   copy at the form service (DEPLOY.md, step 7).
 // - The host.
 // - Cookies and analytics: src/scripts/consent.ts, src/components/CookieConsent.astro,
-//   the tags in Google Tag Manager and the settings in Google Analytics
-//   (README, "Analytics").
+//   the tags and the settings of the analytics service (README, "Analytics").
 // - Who "we" are and the legal basis: LEGAL in src/data/site.ts. Only the owner
 //   can fill that in. Until then the page names nobody.
 // - The section "account": what the app stores, mails and sets as a cookie
@@ -18,8 +17,11 @@
 //   app invites nobody while this page does not name its address (APP_HOST).
 //   Anybody can make an account (§18.3), so the section also says what is kept
 //   before there is one, and that a code can reach somebody who never asked.
-//   Credits are sold through Stripe, which is the seller (docs/DESIGN.md §19.3).
-//   "account", "who" and "cookies" say what Stripe gets and what we keep.
+//   Credits are sold through the payment company, which is the seller
+//   (docs/DESIGN.md §19.3). "account", "who" and "cookies" say what it gets and
+//   what we keep.
+// - No company that works for us is named on the website, here included. The
+//   page says what each one does and gets, and that we name them on request.
 // - The section "service": the same as /security/#data and
 //   /security/#companies.
 // The owner has published no data processing agreement and no other contract
@@ -80,7 +82,7 @@ const contents = [
         <Prose>
           <h2 id="account">What your account keeps</h2>
           <p>
-            Anybody can make an account in the {N} app, at <a href={SIGN_IN}>{APP_HOST}</a>. You type your email address, and we email you a code. Until you enter that code, we store only a scrambled form of the address. Resend, which sends the email, does get the address.
+            Anybody can make an account in the {N} app, at <a href={SIGN_IN}>{APP_HOST}</a>. You type your email address, and we email you a code. Until you enter that code, we store only a scrambled form of the address. The company that sends the email for us does get the address.
           </p>
           <p>
             From the moment you enter the code, we keep your address. Next you name your company and accept the terms, and that makes the account. If you don't do that within 24 hours, the sign-up ends. We then delete your address within a few days, and backups keep it for 14 days more.
@@ -90,7 +92,7 @@ const contents = [
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
             <li>what your workspace used each day, for 13 months</li>
-            <li>how many credits you have, and for each purchase the date, the amount, the number of credits and Stripe's number for the payment</li>
+            <li>how many credits you have, and for each purchase the date, the amount, the number of credits and the number of the payment</li>
           </ul>
           <p>
             You sign in with a code we email you. A code works once, for 30 minutes. A sign-in lasts 14 days, and we keep a record of it for 180 days, so the app recognizes your browser. If we invite you, the invite waits for 30 days.
@@ -113,7 +115,7 @@ const contents = [
             Until the beta opened to everybody, this website had a form for a waitlist. The form is gone, and nobody can join the list any more.
           </p>
           <p>
-            If you left your email address there, we still have it, unless you asked us to remove it. Web3Forms, the service that received the form, may have stored your IP address, your browser type and the time with it.
+            If you left your email address there, we still have it, unless you asked us to remove it. The service that received the form may have stored your IP address, your browser type and the time with it.
           </p>
           <p>
             <a href="#time">How long we keep your data</a> says how you get off the list.
@@ -129,46 +131,46 @@ const contents = [
           <p>Two companies work for this website:</p>
           <ul>
             <li>
-              <strong>Render</strong> hosts the site. It gets your IP address, the page address and your browser type, to send you the page and protect the site from abuse. Render decides how long it keeps them and gives us no visitor logs. Read the <a href="https://render.com/privacy">Render privacy policy</a>.
+              <strong>A hosting company</strong> hosts the site. It gets your IP address, the page address and your browser type, to send you the page and protect the site from abuse. It decides how long it keeps them and gives us no visitor logs.
             </li>
-            <li><strong>Google</strong> counts visits, but only if you accept cookies.</li>
+            <li><strong>An analytics service</strong> counts visits, but only if you accept cookies.</li>
           </ul>
           <p>Three more work for your account:</p>
           <ul>
-            <li><strong>Amazon Web Services</strong> hosts the app and stores your account.</li>
+            <li><strong>A cloud hosting company</strong> hosts the app and stores your account.</li>
             <li>
-              <strong>Resend</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes, and keeps them for 30 days. Read the <a href="https://resend.com/legal/privacy-policy">Resend privacy policy</a>.
+              <strong>An email service</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes, and keeps them for 30 days.
             </li>
             <li>
-              <strong>Stripe</strong> sells the credits and takes the payment. You pay on a page of Stripe, so your card number goes to Stripe and never comes to us. From us Stripe gets the amount, the number of credits and the id of your workspace. When you've paid, it sends us a message that can include your name, email address and billing address. We keep only what's listed under <a href="#account">What your account keeps</a>. Read the <a href="https://stripe.com/privacy">Stripe privacy policy</a>.
+              <strong>A payment company</strong> sells the credits and takes the payment. You pay on a page of that company, so your card number goes there and never comes to us. From us it gets the amount, the number of credits and the id of your workspace. When you've paid, it sends us a message that can include your name, email address and billing address. We keep only what's listed under <a href="#account">What your account keeps</a>. The checkout page names the company and links to its privacy policy.
             </li>
           </ul>
           <p>
-            <strong>Web3Forms</strong> received the waitlist form and emailed it to our inbox. It may have checked your IP and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
+            <strong>A form service</strong> received the waitlist form and emailed it to our inbox. It may have checked your IP and email address with spam filtering services.
           </p>
           <p>
-            Our email provider stores what arrives in our inbox, including your email address. These companies may process data in countries other than yours.
+            Our email provider stores what arrives in our inbox, including your email address. These companies may process data in countries other than yours. To learn which companies they are, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
           </p>
 
           <h2 id="cookies">Cookies and analytics</h2>
           <p>
-            The website loads nothing from Google and sets no cookies until you press "Accept". If you press "No thanks", everything works the same.
+            The website loads no analytics and sets no cookies until you press "Accept". If you press "No thanks", everything works the same.
           </p>
           <p>
-            If you accept, your browser loads Google Tag Manager and Google Analytics. They count visits and show us which pages people read and how they found us, so we can improve the site. We use them only with your consent, and not for ads.
+            If you accept, your browser loads the scripts of an analytics service. They count visits and show us which pages people read and how they found us, so we can improve the site. We use them only with your consent, and not for ads.
           </p>
           <ul>
             <li>
-              <strong>What Google gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are.
+              <strong>What the analytics service gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are.
             </li>
             <li>
               <strong>The cookies.</strong> Their names start with <code>_ga</code>. They hold a random number that shows which visits come from the same browser, and they keep track of your current visit. They last up to two years after your last visit.
             </li>
             <li>
-              <strong>How long.</strong> Google keeps the details of your visits for up to 14 months after the last one. Totals, such as visits per page, stay longer.
+              <strong>How long.</strong> The analytics service keeps the details of your visits for up to 14 months after the last one. Totals, such as visits per page, stay longer.
             </li>
             <li>
-              <strong>Where.</strong> Google may process the data in other countries, such as the United States. Read its <a href="https://policies.google.com/privacy/frameworks">rules for data transfers</a>, <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites like this</a> and the <a href="https://policies.google.com/privacy">Google privacy policy</a>.
+              <strong>Where.</strong> The analytics service may process the data in other countries, such as the United States.
             </li>
           </ul>
           <p>
@@ -178,7 +180,7 @@ const contents = [
             Your answer stays in your browser and doesn't come to us. We ask again after six months. The website loads nothing else from other companies, such as fonts or images.
           </p>
           <p>
-            The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies. To buy credits you go to a page of Stripe, which sets its own cookies.
+            The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies. To buy credits you go to a page of the payment company, which sets its own cookies.
           </p>
 
           <h2 id="time">How long we keep your data</h2>
@@ -187,7 +189,7 @@ const contents = [
             We keep an address from the waitlist until you ask us to take it off the list. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough. We also delete the list when the beta is over and we no longer need it.
           </p>
           <p>
-            Web3Forms keeps its own copy, with the technical details. Its policy says for up to three years. When you leave the list, we ask Web3Forms to delete that copy too.
+            The form service keeps its own copy, with the technical details. Its policy says for up to three years. When you leave the list, we ask it to delete that copy too.
           </p>
 
           <h2 id="rights">Your choices and rights</h2>
@@ -199,7 +201,7 @@ const contents = [
             <li>stop using it while we look into a concern of yours</li>
           </ul>
           <p>
-            The visits we count don't carry your name or email address. To have yours deleted, send us the value of the <code>_ga</code> cookie in your browser before you turn cookies off. On a computer, you'll find it in your browser's developer tools, under Cookies. With that value we can find your visits in Google Analytics and delete the details. Totals stay.
+            The visits we count don't carry your name or email address. To have yours deleted, send us the value of the <code>_ga</code> cookie in your browser before you turn cookies off. On a computer, you'll find it in your browser's developer tools, under Cookies. With that value we can find your visits in the analytics service and delete the details. Totals stay.
           </p>
           <p>
             Depending on where you live, the law may give you these rights and others, such as the right to complain to your data protection authority.
@@ -234,7 +236,7 @@ const contents = [
               <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors and a fingerprint of each API key, signals for 90 days and page copies for 30 days. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Who can reach it.</strong> {N} keeps the data in its own AWS account. You get a separate workspace, and an API key reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
+              <strong>Who can reach it.</strong> {N} keeps the data in its own cloud account. You get a separate workspace, and an API key reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
             </li>
             <li>
               <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key, the workspace and the account. They don't hold request or answer content, API keys, email addresses or page text.
@@ -245,24 +247,25 @@ const contents = [
           </ul>
           <p>Seven other companies do part of the work:</p>
           <ul>
-            <li><strong>Amazon Web Services</strong> hosts the service.</li>
-            <li><strong>Brave Search</strong> gets the search queries when {N} searches the web.</li>
+            <li><strong>A cloud hosting company</strong> hosts the service.</li>
+            <li><strong>A search engine</strong> gets the search queries when {N} searches the web.</li>
             <li>
-              <strong>Findymail</strong> gets company domains, job titles, a person's name or LinkedIn link, or an address to check, when your agent looks up people, emails, phone numbers, company size or similar companies.
+              <strong>A contact data provider</strong> gets company domains, job titles, a person's name or LinkedIn link, or an address to check, when your agent looks up people, emails, phone numbers, company size or similar companies.
             </li>
             <li>
-              <strong>DataForSEO</strong> gets a category and a place, the name of a technology, a job title or company domains, when your agent asks for local businesses, companies by technology or job ad, or search traffic. It keeps a job search for some days.
+              <strong>A business data provider</strong> gets a category and a place, the name of a technology, a job title or company domains, when your agent asks for local businesses, companies by technology or job ad, or search traffic. It keeps a job search for some days.
             </li>
             <li>
-              <strong>Exa</strong> gets a question, a description of people, a research task with the companies to leave out, or a company domain, when your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding. It can keep these and use them to improve its service.
+              <strong>A research provider</strong> gets a question, a description of people, a research task with the companies to leave out, or a company domain, when your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding. It can keep these and use them to improve its service.
             </li>
             <li>
-              <strong>The Hog</strong> gets a person's LinkedIn link or email address, a company domain or the link to its LinkedIn page, a research task with its start pages, a description of companies, or the address of an image, when your agent looks up contact details by link, reads a LinkedIn page, profile or posts, asks for search keywords, finds companies by signal, starts research in a form of its own or checks an image. It reads public LinkedIn pages for those tools, which {N} itself never opens. It can keep what it gets.
+              <strong>A second data provider</strong> gets a person's LinkedIn link or email address, a company domain or the link to its LinkedIn page, a research task with its start pages, a description of companies, or the address of an image, when your agent looks up contact details by link, reads a LinkedIn page, profile or posts, asks for search keywords, finds companies by signal, starts research in a form of its own or checks an image. It reads public LinkedIn pages for those tools, which {N} itself never opens. It can keep what it gets.
             </li>
             <li>
-              <strong>Firecrawl</strong>, a company in the United States, scrapes, maps and crawls websites and opens pages in a browser. It gets the address and options, and keeps a record that can include the content.
+              <strong>A scraping service</strong>, a company in the United States, scrapes, maps and crawls websites and opens pages in a browser. It gets the address and options, and keeps a record that can include the content.
             </li>
           </ul>
+          <p>To learn which companies these are, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.</p>
           <p>What your agent and your CRM do with your data is between you and their makers.</p>
           {toolNote && <p class="fine-print">{toolNote}</p>}
 

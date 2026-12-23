@@ -10,7 +10,7 @@
 // The app (app.klozq.com) asks people to accept this page when they make an
 // account. Anybody can make one, without an invitation, so strangers accept
 // these terms. "account" says only what the app does: docs/DESIGN.md §18 of
-// the product's code. Credits are sold in the app, with Stripe as the seller.
+// the product's code. Credits are sold in the app, with the payment company as the seller.
 // "credits" says only what the app does: docs/DESIGN.md §19. No lawyer has
 // read "account" and "credits" yet.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -57,8 +57,8 @@ const clauses = [
     id: 'credits',
     title: 'Buying credits',
     body: `<p>Some calls cost credits. The app lists what each call costs and takes that off your balance when your agent makes the call. At zero, those calls stop until you buy more. Prices can change, and the app shows the current list.</p>
-      <p>You buy credits in the app, in packs. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. You pay for a pack once, and it doesn't renew. Stripe is the seller. It takes the payment and adds sales tax where it applies.</p>
-      <p>Credits don't expire. Payments for credits aren't refunded, unless the law or Stripe, as the seller, says otherwise. If a payment is refunded, we take its credits off your balance. Credits that are left when an account is deleted aren't paid back.</p>`,
+      <p>You buy credits in the app, in packs. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. You pay for a pack once, and it doesn't renew. Our payment company is the seller, and the checkout page names it. It takes the payment and adds sales tax where it applies.</p>
+      <p>Credits don't expire. Payments for credits aren't refunded, unless the law or the payment company, as the seller, says otherwise. If a payment is refunded, we take its credits off your balance. Credits that are left when an account is deleted aren't paid back.</p>`,
   },
   {
     id: 'your-use',
@@ -81,7 +81,7 @@ const clauses = [
   {
     id: 'trademarks',
     title: 'Names and trademarks',
-    body: `<p>Claude is a trademark of Anthropic, PBC. AWS, Brave, Google, LinkedIn, the names of CRMs and the other names on this website belong to their owners. We use them to say what ${N} runs on, works with or doesn't open.</p>
+    body: `<p>Claude is a trademark of Anthropic, PBC. Google, LinkedIn, the names of CRMs and the other names on this website belong to their owners. We use them to say what ${N} works with, reads or doesn't open.</p>
       <p>None of these companies sponsors or endorses ${N}. The ${N} name, and the text and design of this website, are ours.</p>`,
   },
   {

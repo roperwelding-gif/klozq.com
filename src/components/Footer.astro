@@ -87,7 +87,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
 
       <div class="foot-base">
         <p>
-          &copy; {year} {SITE.name} &middot; Runs on AWS &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
+          &copy; {year} {SITE.name} &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
           {GTM_ID && <button type="button" class="foot-cookies" data-consent-open hidden>Cookie settings</button>}
           <span class="foot-trademark">{SITE.trademark}</span>
         </p>

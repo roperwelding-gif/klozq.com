@@ -340,7 +340,7 @@ export const companies: GroupDoc = {
             body: {
               query: 'Fernlight Freight funding',
               freshness: 'month',
-              provider: 'brave',
+              provider: 'search',
               results: [
                 {
                   title: 'Fernlight Freight raises a Series A',
@@ -348,7 +348,7 @@ export const companies: GroupDoc = {
                   snippet: 'The dock planning company will use the money to open an office in Antwerp.',
                   publishedAt: '2026-12-09T08:00:00.000Z',
                   site: 'news.example',
-                  source: 'brave',
+                  source: 'search',
                 },
               ],
               fetchedAt: '2026-12-22T09:30:00.412Z',

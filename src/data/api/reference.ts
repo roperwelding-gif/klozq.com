@@ -87,7 +87,7 @@ function tidy(text: string): string {
 /** Words that may not reach a page from the document or a note. */
 const BANNED: Array<[RegExp, string]> = [
   [/[\u2013\u2014]/, 'an en or em dash'],
-  [/\b(Brave|Firecrawl|Findymail|DataForSEO|Exa|DynamoDB|Stripe|Lambda)\b/, 'the name of a provider'],
+  [/\b(Brave|Firecrawl|Findymail|DataForSEO|Exa|Hog|Resend|Web3Forms|DynamoDB|Stripe|Lambda|AWS)\b/, 'the name of a provider'],
   [/\btenants?\b/i, '"tenant" (say "workspace")'],
   [/\bfree\b/i, '"free"'],
   [/\u00b7/, 'a middle dot'],
