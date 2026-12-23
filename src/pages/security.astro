@@ -4,12 +4,13 @@
 // What has to follow reality:
 // - Leads aren't stored, and klozq never connects to a CRM. Page copies,
 //   signals and monitors can name people, so the page says that too.
-// - klozq is hosted in its own AWS account. The people who run it can
+// - klozq is hosted in its own cloud account. The people who run it can
 //   technically reach stored data, and the page keeps saying so.
 // - Times, limits and checks come from the product's code and from its
 //   infrastructure code. Look there before you change one. The checks under
 //   "fetching" are those of klozq's own fetcher. Pages that need a browser are
-//   opened by Firecrawl, named only here, on /privacy/, /bot/ and in /llms.txt.
+//   opened by a scraping service. No company that works for klozq is named on
+//   the website: say what it does and gets, never who it is.
 // - The stored data and the companies are the same as on /privacy/.
 // Never add a certification, an access policy, a data location or an uptime
 // figure.
@@ -87,7 +88,7 @@ const access: FeatureItem[] = [
   },
   {
     title: `The people who run ${N}`,
-    body: `${N} is hosted in its own AWS account. The people who run it can technically reach what's stored.`,
+    body: `${N} is hosted in its own cloud account. The people who run it can technically reach what's stored.`,
   },
 ];
 
@@ -147,7 +148,7 @@ const people: FeatureItem[] = [
   },
   {
     title: 'Where people data comes from',
-    body: `People, emails and phone numbers come from Findymail, and people found by a description from Exa. A result can include a link to a LinkedIn profile, which ${N} itself doesn't open. Contact details by LinkedIn link, and the text of public LinkedIn pages, profiles and posts, come from The Hog, which reads them. People who asked not to be returned are left out of all of it.`,
+    body: `People, emails and phone numbers come from data providers. A result can include a link to a LinkedIn profile, which ${N} itself doesn't open. Contact details by LinkedIn link, and the text of public LinkedIn pages, profiles and posts, come from a data provider that reads them. People who asked not to be returned are left out of all of it.`,
   },
   {
     title: 'Phone numbers',
@@ -160,32 +161,32 @@ const people: FeatureItem[] = [
 ];
 
 const companies = [
-  ['Amazon Web Services', `Everything ${N} stores or passes on, because ${N} is hosted there`, 'Always'],
-  ['Resend (United States)', 'Your email address and the text of our emails, with your sign-in codes. It keeps them for 30 days.', 'When we email you'],
-  ['Stripe', 'What you type on its checkout page, such as your card and address. From us it gets the amount, the number of credits and the id of your workspace.', 'When you buy credits'],
-  ['Brave Search', 'The search queries', `When ${N} searches the web`],
+  ['A cloud hosting company', `Everything ${N} stores or passes on, because ${N} is hosted there`, 'Always'],
+  ['An email service (United States)', 'Your email address and the text of our emails, with your sign-in codes. It keeps them for 30 days.', 'When we email you'],
+  ['A payment company', 'What you type on its checkout page, such as your card and address. From us it gets the amount, the number of credits and the id of your workspace.', 'When you buy credits'],
+  ['A search engine', 'The search queries', `When ${N} searches the web`],
   [
-    'Findymail',
+    'A contact data provider',
     "Company domains, job titles, a person's name or LinkedIn link, or an email address to check",
     'When your agent looks up people, emails, phone numbers, company size or similar companies',
   ],
   [
-    'DataForSEO',
+    'A business data provider',
     'A category and a place, the name of a technology, a job title or company domains. It keeps a job search for some days.',
     'When your agent asks for local businesses, companies by technology or job ad, or search traffic',
   ],
   [
-    'Exa',
+    'A research provider',
     'A question, a description of people, a research task with the companies to leave out, or a company domain. It can keep these and use them to improve its service.',
     'When your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding',
   ],
   [
-    'The Hog',
+    'A second data provider',
     "A person's LinkedIn link or email address, a company domain or the link to its LinkedIn page, a research task with its start pages, a description of companies, or the address of an image. It can keep these.",
     'When your agent looks up contact details by link, reads a LinkedIn page, profile or posts, asks for search keywords, finds companies by signal, starts research in a form of its own or checks an image',
   ],
   [
-    'Firecrawl (United States)',
+    'A scraping service (United States)',
     'The address of a page and how to read it. It keeps a record that can include the content.',
     'When a page is scraped, mapped, crawled or opened in a browser',
   ],
@@ -205,7 +206,7 @@ const operations: FeatureItem[] = [
     body: 'The database, page copies and queues are encrypted at rest. Page copies and queues can only be reached over TLS.',
   },
   {
-    title: 'AWS setup',
+    title: 'Cloud setup',
     body: 'Each function has its own role with limited rights. A tool (cdk-nag) checks the setup against security rules, and a new finding stops the release.',
   },
 ];
@@ -277,10 +278,10 @@ const missing = [
       <div class="grid content-start gap-4 self-start lg:sticky lg:top-28">
         <h3 class="h3">Pages that need a browser</h3>
         <p>
-          Another company, Firecrawl, opens pages that need JavaScript and does the crawling, outside the network that holds your data.
+          Another company, a scraping service, opens pages that need JavaScript and does the crawling, outside the network that holds your data.
         </p>
         <p>
-          {N} checks the address and robots.txt before a page is opened. In a crawl it does this for the starting address, and Firecrawl
+          {N} checks the address and robots.txt before a page is opened. In a crawl it does this for the starting address, and the scraping service
           follows robots.txt on every page it finds. The DNS and redirect checks apply only to pages {N} opens itself.
         </p>
       </div>
@@ -314,14 +315,17 @@ const missing = [
   <Section id="companies" tone="light" title="Companies that handle data">
     <SpecTable
       caption="Companies that handle data"
-      columns={['Company', 'What it gets', 'When']}
+      columns={['Kind of company', 'What it gets', 'When']}
       rows={companies}
       widths={['24%', '46%', '30%']}
     />
     <div class="mt-6 grid max-w-prose gap-4">
       <p>
-        Answers and research jobs are written by an AI model at Exa, and research in a form of your own and the check of an image by one at The Hog. {N} uses no other AI model. Your agent has its own, on the terms you have with
+        Answers and research jobs are written by an AI model at the research provider, and research in a form of your own and the check of an image by one at the second data provider. {N} uses no other AI model. Your agent has its own, on the terms you have with
         its provider.
+      </p>
+      <p>
+        To learn which companies these are, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
       </p>
       {toolNote && <p class="fine-print">{toolNote}</p>}
     </div>

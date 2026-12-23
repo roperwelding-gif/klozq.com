@@ -9,8 +9,9 @@
 //
 // STATUS: the service
 // checks robots.txt for klozqBot at the address where a crawl starts, and
-// Firecrawl checks every page it finds for FirecrawlAgent, so the examples name
-// both. When requests carry our own signing key, FirecrawlAgent goes.
+// the scraping service checks every page it finds under its own name. The
+// website names no company that works for klozq, so the page gives that name
+// only on request.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import FeatureList from '~/components/FeatureList.astro';
@@ -22,10 +23,7 @@ import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
 const BOT = 'klozqBot';
-const BROWSER_BOT = 'FirecrawlAgent';
-
-const names = `User-agent: ${BOT}
-User-agent: ${BROWSER_BOT}`;
+const names = `User-agent: ${BOT}`;
 
 const blockAll = `${names}
 Disallow: /`;
@@ -73,8 +71,9 @@ const visits: FeatureItem[] = [
     </div>
     <div class="mt-8 grid max-w-prose gap-4">
       <p>
-        {N} uses another company, Firecrawl, to open pages that need a browser and to crawl whole websites. Its crawler follows the rules for
-        <code>{BROWSER_BOT}</code>, so name both. The second name can also keep out other companies that use Firecrawl.
+        {N} checks these rules before it opens a page and before it starts a crawl. Inside a crawl, the other pages are fetched by a
+        scraping service that follows your robots.txt under its own name. To keep that out too, write to
+        <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> and we'll give you the name.
       </p>
       <p>
         In your logs, {BOT} shows up as <code>{`${BOT}/1.0 (+${SITE.url}/bot/)`}</code>. A visitor that uses the name but ignores your robots.txt
