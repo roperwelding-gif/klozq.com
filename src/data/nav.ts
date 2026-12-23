@@ -562,7 +562,6 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn]
       { path: '/about/' },
       { path: '/blog/' },
       { path: '/faq/' },
-      { path: '/llms.txt', label: 'llms.txt' },
     ],
   },
   {
