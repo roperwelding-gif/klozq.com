@@ -219,7 +219,7 @@ One column on phones, two from 640px, `cols` from 1024px.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `cols` | `2 \| 3 \| 4` | `3` | |
+| `cols` | `2 \| 3 \| 4` | `3` | With `3`, no card stands alone on the last row: when one would be left over, the last four cards share two rows of two. Seven cards are rows of 3, 2 and 2 |
 | `gap` | `'md' \| 'lg'` | `'md'` | |
 | `as` | `'div' \| 'ul'` | `'div'` | Use `ul` for lists of cards and give each Card `as="li"` |
 | `class` | `string` | none | |

@@ -1,4 +1,4 @@
-// SEO entries for the Features hub and the six feature pages.
+// SEO entries for the Features hub and the seven feature pages.
 // Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
 import { SITE } from '../site';
 import type { SEOMap } from './types';
@@ -8,12 +8,12 @@ const N = SITE.name;
 export const featuresSEO: SEOMap = {
   '/features/': {
     title: 'Lead intelligence software features, with examples',
-    description: `${N} is lead intelligence software for AI agents. See its six features, what you get from each one and an example of what to ask your agent.`,
+    description: `${N} is lead intelligence software for AI agents. See its seven features, what you get from each one and an example of what to ask your agent.`,
     primaryKeyword: 'lead intelligence software',
     keywords: ['lead intelligence platform', 'AI prospecting tools', 'sales agent tools', 'MCP tools for sales'],
     section: 'Features',
     linkText: 'Features',
-    llms: 'the six features (live web intelligence, lead sourcing, web scraping and crawling, lead enrichment, signal monitoring and competitive intelligence) with an example question for each',
+    llms: 'the seven features (live web intelligence, lead sourcing, web scraping and crawling, lead enrichment, ICP scoring, signal monitoring and competitive intelligence) with an example question for each',
     og: 'Lead intelligence software features',
     updated: '2026-12-23',
   },
@@ -55,11 +55,22 @@ export const featuresSEO: SEOMap = {
     description:
       'A lead enrichment API that turns a website into a company profile, finds people, work emails and company size, and gives each lead a fit score.',
     primaryKeyword: 'lead enrichment API',
-    keywords: ['analyze_company', 'work email finder', 'find people by job title', 'company size data', 'ICP scoring', 'evaluate_icp', 'technographics'],
+    keywords: ['analyze_company', 'work email finder', 'find people by job title', 'company size data', 'technographics'],
     section: 'Lead enrichment',
     linkText: 'Lead enrichment',
-    llms: 'what a company profile contains, how people, work emails, phone numbers, company size, revenue, funding and search traffic are looked up, how the fit score, its tiers and its coverage work, and one API call with its answer',
+    llms: 'what a company profile contains, how people, work emails, phone numbers, company size, revenue, funding and search traffic are looked up, and one API call with its answer',
     og: 'Lead enrichment API for companies and people',
+    updated: '2026-12-23',
+  },
+  '/features/icp-scoring/': {
+    title: 'ICP scoring with a reason for every criterion',
+    description: `ICP scoring for AI agents. ${N} compares companies and people with your ideal customer profile and returns a score from 0 to 100, a tier and the reasons.`,
+    primaryKeyword: 'ICP scoring',
+    keywords: ['ICP fit score', 'account scoring', 'ICP scoring tool', 'score companies against an ICP', 'evaluate_icp'],
+    section: 'ICP scoring',
+    linkText: 'ICP scoring',
+    llms: 'what an ideal customer profile contains, how the score is calculated from the criteria that have facts, the default weights, the tiers and the coverage, how people are scored, the MCP tools and REST endpoints, one scoring call with its answer, and the limits',
+    og: 'ICP scoring with a reason for every criterion',
     updated: '2026-12-23',
   },
   '/features/signal-monitoring/': {

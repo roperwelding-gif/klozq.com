@@ -1,0 +1,285 @@
+---
+// ICP scoring. Primary keyword: "ICP scoring" (src/data/seo/features.ts).
+// This page owns how the fit score works: the profile, the calculation, the
+// weights, the tiers and the coverage. Other pages give one sentence and a
+// link. The facts are those of the API reference (src/data/api/enrichment.ts).
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import Steps from '~/components/Steps.astro';
+import Terminal from '~/components/Terminal.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { webPage } from '~/lib/schema';
+import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/features/icp-scoring/';
+const seo = getSEO(route);
+const toolNote = stillBeingFinished('ICP scoring is', ['save_icp_profile', 'get_icp_profile', 'evaluate_icp']);
+
+// 20 companies fit in one call. The one that blocks crawlers has too few facts.
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: 'Which of these 20 companies fit us best?' },
+  { kind: 'call', tool: 'your CRM: search', detail: '20 companies, added this month' },
+  { kind: 'call', tool: 'analyze_company ×20', detail: '19 websites read, 1 blocks crawlers' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '4 in tier A, 7 in tier B, 1 with too little data' },
+  { kind: 'reply', text: 'Four are in tier A. Fernlight Freight is at the top with 92. Shall I add the scores to your CRM?' },
+];
+
+const steps: Step[] = [
+  {
+    title: 'Save your profile',
+    body: 'Describe your best customers, and your agent saves them as an ICP profile. You can keep several, for example one for each market.',
+    tools: ['save_icp_profile'],
+  },
+  {
+    title: 'Collect the facts',
+    body: 'Your agent reads each website or takes the fields from your CRM. Only the facts it sends are scored.',
+    tools: ['analyze_company', 'enrich_company'],
+  },
+  {
+    title: 'Score the list',
+    body: 'Your agent sends the list. Each company and person comes back with a score, a tier, the coverage and the reasons.',
+    tools: ['evaluate_icp'],
+  },
+];
+
+const profile = [
+  { term: 'Industries', text: 'The industries that fit, in your own words' },
+  { term: 'Size', text: 'The smallest and the largest number of employees' },
+  { term: 'Revenue', text: 'The lowest and the highest yearly revenue, in US dollars' },
+  { term: 'Location', text: 'Countries, regions or cities. One match is enough.' },
+  { term: 'Funding', text: 'The funding stages that fit' },
+  { term: 'Hiring', text: 'A number of open roles, and the departments that should be hiring' },
+  { term: 'Technologies', text: 'Tools to find on the website, and tools that set this criterion to 0' },
+  { term: 'Keywords', text: 'Words to find in the description, industry, tags and technologies of a company' },
+  { term: 'Personas', text: 'The people you want to reach, by job title, level and department' },
+];
+
+// The example of the lead scoring guide: default weights, and the matches the
+// scoring rules give for these facts.
+const criteria: Criterion[] = [
+  { name: 'Industry', weight: 20, match: 1, reason: 'Logistics software matches logistics' },
+  { name: 'Size', weight: 15, match: 0.8448, reason: '620 employees, target 50 to 500' },
+  { name: 'Location', weight: 15, match: 1, reason: 'Germany is targeted' },
+  { name: 'Funding', weight: 10, match: null, reason: 'No funding stage found' },
+  { name: 'Hiring', weight: 10, match: 0.6, reason: '6 open roles, target 10' },
+  { name: 'Technology', weight: 15, match: 0, reason: 'Uses none of the target technologies' },
+  { name: 'Keywords', weight: 5, match: 0.5, reason: '1 of 2 found: warehouse' },
+];
+
+const settings = [
+  {
+    term: 'Weights',
+    text: 'The defaults are 20 for industry and persona, 15 for size, location and technology, 10 for revenue, funding and hiring, and 5 for keywords.',
+  },
+  { term: 'Ratios', text: "Only the ratios between the weights count. A criterion that isn't in your profile is left out." },
+  { term: 'Tiers', text: 'A starts at 80, B at 60 and C at 40. Lower scores are tier D.' },
+  { term: 'Coverage', text: 'The share of the profile that had facts, by weight. Below 50% the tier is `insufficient_data`.' },
+];
+
+const calls = [
+  ['A description of your best customers', 'A saved ICP profile', { tools: ['save_icp_profile'] }, '`POST /v1/icp-profiles`'],
+  ['The parts of a profile to change', 'The profile after the change', { tools: ['save_icp_profile'] }, '`PATCH /v1/icp-profiles/{id}`'],
+  ['Nothing, or the id of a profile', 'Profiles with their criteria, weights, tiers and competitors', { tools: ['get_icp_profile'] }, '`GET /v1/icp-profiles`'],
+  ['Companies and people, with the facts you have', 'A score, a tier, the coverage and the reasons', { tools: ['evaluate_icp'] }, '`POST /v1/icp-profiles/{id}/evaluate`'],
+];
+
+const uses: FeatureItem[] = [
+  {
+    title: 'Finding companies',
+    body: '`find_companies` searches for your primary profile when your agent gives no description.',
+    icon: 'target',
+    href: '/features/lead-sourcing/',
+  },
+  {
+    title: 'Competitors',
+    body: 'A company profile reports which competitors from your ICP profile the website gives away.',
+    icon: 'compass',
+    href: '/features/competitive-intelligence/',
+  },
+  {
+    title: 'Your CRM',
+    body: 'Your agent can save the score, the tier and the reasons with each company it adds.',
+    icon: 'database',
+    href: '/integrations/crm/',
+  },
+];
+
+const limits = [
+  { term: 'Profiles', text: 'A workspace can have 10. One of them is the primary profile.' },
+  { term: 'One call', text: 'Up to 25 companies and people together' },
+  { term: 'Facts', text: `Only the facts your agent sends are scored. ${N} looks nothing up while it scores.` },
+  { term: 'Storage', text: `${N} saves your profiles. It doesn't keep the companies you score or their scores.` },
+];
+
+// The example of the API reference, hand-formatted to stay short. JSON.parse
+// fails the build if one goes wrong.
+const request = `{
+  "companies": [
+    {
+      "domain": "fernlight.example",
+      "industry": "Software",
+      "employeeRange": "51-200",
+      "country": "NL",
+      "technologies": ["HubSpot"],
+      "description": "Dock planning software for carriers"
+    }
+  ],
+  "people": [
+    {
+      "name": "Mira Jansen",
+      "domain": "fernlight.example",
+      "title": "VP Sales",
+      "seniority": "vp"
+    }
+  ]
+}`;
+const response = `{
+  "results": [
+    {
+      "domain": "fernlight.example",
+      "score": 96,
+      "tier": "A",
+      "coverage": 1,
+      "criteria": [
+        { "name": "industry", "match": 1, "reason": "Industry \\"Software\\" matches \\"Software\\"" },
+        { "name": "size", "match": 1, "reason": "Employee range 51-200 (midpoint 125.5), inside 20 to 500" },
+        { "name": "location", "match": 1, "reason": "Country NL is targeted" },
+        { "name": "technology", "match": 1, "reason": "Uses \\"HubSpot\\"" },
+        { "name": "keywords", "match": 0.5, "reason": "1 of 2 keywords found: dock planning" }
+      ]
+    },
+    {
+      "name": "Mira Jansen",
+      "domain": "fernlight.example",
+      "score": 97,
+      "tier": "A",
+      "coverage": 1,
+      "criteria": [
+        { "name": "persona", "match": 1, "reason": "Best persona \\"Sales leader\\": 2 of 2 dimensions match" }
+      ]
+    }
+  ]
+}`;
+[request, response].forEach((json) => JSON.parse(json));
+---
+
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
+  <PageHero
+    title="ICP scoring for companies and people"
+    lead={`With ICP scoring, ${N} compares companies and people with your ideal customer profile. Each one gets a score from 0 to 100, a tier and a reason for every criterion.`}
+  >
+    <SignInButton />
+    <Button href="#calls" variant="secondary">See the API calls</Button>
+    <Terminal slot="aside" lines={session} title="scoring a list" />
+  </PageHero>
+
+  <Section tone="light" title="How it works">
+    <Steps steps={steps} variant="horizontal" />
+    {toolNote && <p class="fine-print mt-10">{toolNote}</p>}
+  </Section>
+
+  <Section tone="muted" title="What a profile contains">
+    <SpecGrid items={profile} />
+    <div class="mt-8 grid max-w-prose gap-3 text-[0.9375rem]">
+      <p>Every part is optional, and a part you leave out doesn't count. A profile can also list websites that never fit.</p>
+      <p>The primary profile is used when your agent names none.</p>
+    </div>
+    <p class="mt-8">
+      <a href="/blog/ideal-customer-profile-template/" class="link-arrow"
+        >Write your profile with our template&nbsp;<Icon name="arrow-right" size={16} /></a
+      >
+    </p>
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <div class="grid content-start gap-4">
+        <h2 class="h2 mb-2">How the score is calculated</h2>
+        <p>Each criterion in your profile gets a match from 0% to 100%, with a reason.</p>
+        <p>
+          The score is the weighted average of the criteria that have facts. A criterion without facts is unknown, and it doesn't count for or
+          against a company.
+        </p>
+        <p>
+          Size and revenue match in full inside your range. Outside it the match falls, and it reaches 0 at four times the nearest limit.
+        </p>
+        <p>The score is a calculation and doesn't use an AI model. The same facts always give the same score.</p>
+      </div>
+      <ScoreCard
+        name="Brindlecart"
+        domain="brindlecart.example"
+        criteria={criteria}
+        caption="The funding stage is missing, so the coverage is 89%."
+        class="self-start"
+      />
+    </div>
+  </Section>
+
+  <Section tone="dark" title="Weights, tiers and coverage">
+    <SpecGrid items={settings} layout="cols-4" />
+    <div class="mt-8 grid max-w-prose gap-4">
+      <p>You can change every weight, the three tier limits and the lowest coverage in each profile.</p>
+      <p>
+        A person is scored on the persona that fits best. Send the company along, and the person is scored on that company too. Companies aren't
+        scored on personas.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="calls" tone="light" title="API calls">
+    <DataTable
+      label="ICP scoring calls"
+      columns={['You send', 'You get', 'MCP tool', 'REST endpoint']}
+      widths={['24%', '30%', '18%', '28%']}
+      rows={calls}
+      compact
+    />
+
+    <h3 class="h3 mb-2 mt-14">Scoring example</h3>
+    <p class="mb-6 max-w-prose text-[0.9375rem]">
+      The request has one company and one person who works there. In the full answer, the person also has the five criteria of the company.
+    </p>
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <CodeBlock lang="json" title="POST /v1/icp-profiles/{id}/evaluate" code={request} class="self-start" />
+      <CodeBlock lang="json" title="200 OK" label="shortened" code={response} copy={false} wrap class="self-start" />
+    </div>
+    <p class="mt-8">
+      <a href="/api/enrichment/#scoring" class="link-arrow">See every field in the API reference&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section tone="muted" title="Where your profile is used">
+    <FeatureList items={uses} cols={3} />
+    <p class="mt-10 max-w-prose text-[0.9375rem]">
+      With the <code>prospect_for_icp</code> prompt, your agent finds new companies that fit your profile, scores them and offers to add the best to
+      your CRM.
+    </p>
+  </Section>
+
+  <Section tone="light" title="Limits">
+    <SpecGrid items={limits} layout="cols-4" />
+    <p class="mt-8">
+      <a href="/blog/lead-scoring-model/" class="link-arrow">How to build a scoring model of your own&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/features/', '/features/lead-enrichment/', '/features/lead-sourcing/', '/integrations/crm/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

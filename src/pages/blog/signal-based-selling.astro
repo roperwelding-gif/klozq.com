@@ -1,0 +1,169 @@
+---
+// Post: what signal-based selling is, why fit comes first, three kinds of
+// signals, six plays with a period each, ranking by strength, a weekly routine
+// and how to measure a play. Primary keyword: "signal-based selling"
+// (src/data/seo/blog.ts). No reply rates: none are known. Which pages to watch
+// is in the post on buying signals, and how monitors work is on
+// /features/signal-monitoring/.
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import MessagePair from '~/components/blog/MessagePair.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
+
+const N = SITE.name;
+const status = monitorStatus();
+
+const kinds = [
+  ['Company changes', 'New roles, a funding round, a new executive or a changed pricing page', 'Public websites, job boards and news'],
+  ['Your own data', 'A visit to your pricing page, a reply, or a trial that goes quiet', 'Your website, your inbox and your product'],
+  ['People changes', 'A buyer who moves to another company', 'Your CRM, and what people publish about their work'],
+];
+
+const plays = [
+  [
+    'Several open roles in one team',
+    'A budget was approved, and the team has a goal',
+    'The head of that team',
+    'Ask what the new people will work on first',
+    'While the roles are open',
+  ],
+  ['A new executive', 'Suppliers and tools get a review', 'The new executive', 'Wait a month, then ask about the first priorities', 'Three months'],
+  ['A funding round', 'There is money for new projects', 'The head of the area you serve', 'Ask what they plan to build first', 'Three months'],
+  [
+    '"Contact sales" replaces the prices',
+    'A move to larger customers',
+    'The head of sales',
+    'Say how you help with longer deals',
+    'Two months',
+  ],
+  ['A tool added to the website, or removed', 'A project started or just ended', 'The owner of that tool', 'Ask what led to the change', 'One month'],
+  [
+    'A new office, or a page for a new region',
+    'Entry into a market',
+    'The person who runs the region',
+    'Offer what you know about that market',
+    'Three months',
+  ],
+];
+
+const strengths = [
+  ['4 or 5', 'A funding round, a new executive, or two signals that point the same way', 'Run the play, if the company fits'],
+  ['3', 'A changed pricing page or careers page', 'Read the page, then decide'],
+  ['1 or 2', 'A routine blog post or press release', 'Leave it'],
+];
+
+const prompt = `Read the new signals in ${N}, strongest first. For each company, check our CRM for an open deal and a do-not-contact mark. Tell me which signals fit one of our plays, and draft a first message for those. Don't send anything.`;
+---
+
+<PostLayout slug="signal-based-selling" wordCount={1019}>
+  <p>
+    Signal-based selling means that you contact a company because something changed there. The change is the signal. It
+    can be a new head of sales, a funding round or a different pricing page.
+  </p>
+  <p>
+    The usual way is to work through a fixed list from top to bottom. The list says who could buy. A signal adds a
+    reason to write this week.
+  </p>
+
+  <h2 id="fit">Fit comes first</h2>
+  <p>
+    A signal only matters at a company that could become a customer. Settle that first, with an
+    <a href="/blog/ideal-customer-profile-template/">ideal customer profile</a> and a
+    <a href="/blog/lead-scoring-model/">fit score</a>.
+  </p>
+  <p>
+    Then keep the two apart. Fit changes slowly, and a signal is true for a few weeks. A company with a poor fit and a
+    lot of news is still a poor fit.
+  </p>
+
+  <h2 id="kinds">Three kinds of signals</h2>
+  <DataTable caption="Where signals come from" columns={['Kind', 'Examples', 'Where you find them']} rows={kinds} />
+  <p>
+    Start with company changes, because they're public and you need no tracking to see them. Our guides on
+    <a href="/blog/buying-signals-to-monitor/">which pages to watch</a> and on
+    <a href="/blog/hiring-signals-for-sales/">reading a job ad</a> go deeper.
+  </p>
+  <p>Signals from your own data say the most, because the company came to you. Use them first when you have them.</p>
+
+  <h2 id="plays">Six plays to copy</h2>
+  <p>
+    A play is one signal with a fixed response. Write down who you contact, what you say and how long the signal stays
+    valid.
+  </p>
+  <DataTable
+    caption="Six signals and a play for each. The periods are a starting point."
+    columns={['Signal', 'What it can mean', 'Who to contact', 'What to say', 'Valid for']}
+    rows={plays}
+    wide
+  />
+  <p>Begin with two plays that are close to what you sell. Add a third when the first two run without effort.</p>
+
+  <h2 id="strength">Rank signals by strength</h2>
+  <p>You can't act on every signal. Give each one a strength from 1 to 5, and let the number decide.</p>
+  <DataTable caption="Strength and what to do" columns={['Strength', 'Example', 'What to do']} rows={strengths} />
+  <p>Two weak signals at one company can be worth more than one strong signal. A new region page and local job ads belong together.</p>
+
+  <h2 id="routine">One sitting a week</h2>
+  <ol>
+    <li><strong>Watch.</strong> Choose 20 to 50 companies that fit, and the pages that matter for your plays.</li>
+    <li>
+      <strong>Triage.</strong> Go through the new signals once a week, strongest first. Run a play, keep the signal for
+      later or dismiss it.
+    </li>
+    <li>
+      <strong>Check your CRM.</strong> Look for an open deal, an owner and a do-not-contact mark before you write.
+    </li>
+    <li>
+      <strong>Write about their situation.</strong> Mention the public fact and what it may mean for them. Leave out how
+      you found it.
+    </li>
+    <li><strong>Log it.</strong> Add a note with the link and the name of the play. Add the reply later.</li>
+  </ol>
+  <MessagePair
+    weak="I saw that you're hiring. Growing teams love our product. Do you have 15 minutes this week?"
+    better="You have four open roles for account executives in Germany, where you had none. Who sets up German contracts and invoices for them? We take over that part."
+    caption="Two example messages about the same signal"
+  />
+
+  <h2 id="measure">Measure each play</h2>
+  <p>
+    After a month, count the signals you saw, the messages you sent and the replies you got for each play. Compare the
+    replies with your usual cold outreach.
+  </p>
+  <p>
+    A play with 20 messages and no reply needs a new message or a new signal. If no play beats your usual outreach, your
+    signals aren't close enough to what you sell.
+  </p>
+
+  <h2 id="limits">Limits of signals</h2>
+  <ul>
+    <li>
+      <strong>Everyone sees public signals.</strong> A funding round can bring a wave of messages. A specific question
+      does more for you than being first.
+    </li>
+    <li>
+      <strong>A signal isn't consent.</strong> The <a href="/blog/b2b-cold-email-rules/">rules for cold email</a> apply
+      as before.
+    </li>
+    <li><strong>Signals are rare.</strong> A short watch list gives you few of them, so keep working your list in between.</li>
+  </ul>
+
+  <h2 id="product">Signals with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. It checks the pages you choose on a schedule and saves each change as a
+    signal. Every signal has a strength from 1 to 5 and a link to its source.
+  </p>
+  <Prompt text={prompt} />
+  <p>
+    The <code>triage_signals</code> prompt goes through the new signals with you and marks each one as handled. {N}
+    doesn't see visits to your website or replies to your emails, and it sends no messages.
+  </p>
+  <p>
+    <strong><a href="/features/signal-monitoring/">See what {N} can watch</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to watch your first company</a></strong>. {ACCESS.now}
+  </p>
+  {status && <p class="fine-print">{status}</p>}
+</PostLayout>

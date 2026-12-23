@@ -55,6 +55,54 @@ export interface Post {
 
 export const POSTS: readonly Post[] = [
   {
+    slug: 'web-scraping-for-lead-generation',
+    title: 'Web scraping for lead generation from public lists',
+    excerpt: 'Seven kinds of public lists, four ways to read them and five things that break a scrape.',
+    standfirst:
+      'Use this guide to turn a public list, such as a member directory, into leads. It covers where to look, how to get every row and what to do with the rows.',
+    category: 'Guides',
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['trade-show-exhibitor-list-leads', 'is-web-scraping-legal-b2b-leads', 'ai-leads-to-crm'],
+  },
+  {
+    slug: 'signal-based-selling',
+    title: 'Signal-based selling, with six plays to copy',
+    excerpt: 'What counts as a signal, six plays with a period each, and one sitting a week.',
+    standfirst:
+      'Use this guide to start signal-based selling with a short watch list. It has six plays to copy, a way to rank signals and a routine for one sitting a week.',
+    category: 'Guides',
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['buying-signals-to-monitor', 'hiring-signals-for-sales', 'lead-scoring-model'],
+  },
+  {
+    slug: 'build-your-own-ai-sdr',
+    title: 'How to build your own AI SDR, one job at a time',
+    excerpt: 'Nine jobs, five parts to connect, instructions to copy and four stages.',
+    standfirst:
+      'Use this guide to build your own AI SDR from an agent, a research tool and your CRM. It shows which jobs to hand over, in which order, and which to keep.',
+    category: 'Guides',
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['test-ai-sales-agent', 'connect-claude-to-your-crm', 'mcp-for-sales-teams'],
+  },
+  {
+    slug: 'connect-claude-to-your-crm',
+    title: 'How to connect Claude to your CRM, with notes on seven CRMs',
+    excerpt: 'Six steps, notes on seven CRMs, safe permissions and three prompts to test with.',
+    standfirst:
+      'Use this guide to connect Claude to your CRM and to test the connection before it changes a record. It has notes on seven CRMs and routes for the others.',
+    category: 'Guides',
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['ai-leads-to-crm', 'mcp-for-sales-teams', 'test-ai-sales-agent'],
+  },
+  {
     slug: 'ideal-customer-profile-template',
     title: 'An ideal customer profile template an AI agent can check',
     excerpt: 'A template, vague and precise examples, and a test on ten companies you know.',
@@ -104,7 +152,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-23',
     updated: '2026-12-23',
     readMinutes: 5,
-    related: ['is-web-scraping-legal-b2b-leads', 'ai-leads-to-crm', 'source-b2b-leads-with-claude'],
+    related: ['web-scraping-for-lead-generation', 'is-web-scraping-legal-b2b-leads', 'ai-leads-to-crm'],
   },
   {
     slug: 'what-company-websites-tell-you',
@@ -143,7 +191,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-23',
     updated: '2026-12-23',
     readMinutes: 5,
-    related: ['buying-signals-to-monitor', 'find-lookalike-companies', 'what-company-websites-tell-you'],
+    related: ['buying-signals-to-monitor', 'signal-based-selling', 'what-company-websites-tell-you'],
   },
   {
     slug: 'sales-call-research-checklist',
@@ -208,7 +256,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-23',
     updated: '2026-12-23',
     readMinutes: 5,
-    related: ['safe-web-access-for-ai-agents', 'b2b-cold-email-rules', 'trade-show-exhibitor-list-leads'],
+    related: ['web-scraping-for-lead-generation', 'b2b-cold-email-rules', 'trade-show-exhibitor-list-leads'],
   },
   {
     slug: 'requalify-old-crm-leads',
@@ -234,7 +282,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-23',
     updated: '2026-12-23',
     readMinutes: 5,
-    related: ['test-ai-sales-agent', 'source-b2b-leads-with-claude', 'safe-web-access-for-ai-agents'],
+    related: ['test-ai-sales-agent', 'connect-claude-to-your-crm', 'build-your-own-ai-sdr'],
   },
   {
     slug: 'test-ai-sales-agent',
@@ -247,7 +295,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-23',
     updated: '2026-12-23',
     readMinutes: 5,
-    related: ['mcp-for-sales-teams', 'ai-leads-to-crm', 'safe-web-access-for-ai-agents'],
+    related: ['build-your-own-ai-sdr', 'mcp-for-sales-teams', 'ai-leads-to-crm'],
   },
   {
     slug: 'ai-leads-to-crm',
@@ -259,7 +307,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-22',
     updated: '2026-12-23',
     readMinutes: 4,
-    related: ['source-b2b-leads-with-claude', 'buying-signals-to-monitor'],
+    related: ['connect-claude-to-your-crm', 'source-b2b-leads-with-claude', 'buying-signals-to-monitor'],
   },
   {
     slug: 'source-b2b-leads-with-claude',
@@ -271,7 +319,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-21',
     updated: '2026-12-23',
     readMinutes: 5,
-    related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
+    related: ['ai-leads-to-crm', 'connect-claude-to-your-crm', 'buying-signals-to-monitor'],
   },
   {
     slug: 'buying-signals-to-monitor',
@@ -283,7 +331,7 @@ export const POSTS: readonly Post[] = [
     date: '2026-12-21',
     updated: '2026-12-22',
     readMinutes: 4,
-    related: ['source-b2b-leads-with-claude', 'ai-leads-to-crm'],
+    related: ['signal-based-selling', 'source-b2b-leads-with-claude', 'ai-leads-to-crm'],
   },
   {
     slug: 'safe-web-access-for-ai-agents',

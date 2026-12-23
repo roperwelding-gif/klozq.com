@@ -1,0 +1,155 @@
+---
+// Post: when scraping a public list beats a lead database, which pages are
+// worth reading, four methods, what breaks a scrape and how rows become leads.
+// Primary keyword: "web scraping for lead generation" (src/data/seo/blog.ts).
+// The rules are in the post on the law, the cleaning steps in the post on
+// exhibitor lists, and what the product reads on /features/web-scraping/.
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
+
+const N = SITE.name;
+const note = stillBeingFinished('Some tools are', ['scrape_page', 'crawl_site', 'analyze_company', 'evaluate_icp']);
+
+const sources = [
+  ['Trade show exhibitor lists', 'The company is active in the industry and paid to be seen', 'Country pavilions and shared stands'],
+  ['Association member directories', 'The company counts itself as part of the industry', "Lists that haven't been cleaned for years"],
+  ['Partner and reseller pages', 'The company already works with a product next to yours', 'Tiers that say more about fees than about size'],
+  ['Marketplaces and app stores', 'The company built an integration or a listing', 'One company with several listings'],
+  ['Customer pages and case studies', 'The company bought something similar', 'Logos without a link or a date'],
+  ['Public registers and award lists', 'The company has a licence, a certificate or a prize', 'People listed as if they were companies'],
+  ['Job boards', 'The company is hiring for a role you care about', 'Agencies that post for their clients'],
+];
+
+const methods = [
+  ['Copy and paste', 'Fewer than 50 rows on one page', 'The list has several pages'],
+  ['A browser extension', 'A table you can see in full in your browser', 'The details are on a separate page for each company'],
+  ['A no-code scraping tool', 'The same list every month', 'The website changes its layout'],
+  ['A scraping API, or an agent with a scraping tool', 'Many different lists that you read once each', 'Nobody checks the number of rows'],
+];
+
+const prompt = `Open [link to the member directory]. Make a table with the company name, website, city and membership type. Tell me how many rows you found and how many the page says there should be. Then leave out the companies that are already in our CRM.`;
+---
+
+<PostLayout slug="web-scraping-for-lead-generation" wordCount={985}>
+  <p>
+    Web scraping means that software reads a web page and saves parts of it as rows. In lead generation, each row is a
+    company. The page can be an exhibitor list, a member directory or a partner page.
+  </p>
+  <p>
+    A lead database is the faster route when your market is in it. Scraping is for the lists that exist on one web page
+    and nowhere else, such as the 300 members of a regional trade association.
+  </p>
+
+  <h2 id="sources">Pages worth scraping</h2>
+  <p>Good sources have one thing in common. Somebody else has already decided which companies belong on the list.</p>
+  <DataTable caption="Public sources and what each one tells you" columns={['Source', 'What it tells you', 'Watch out for']} rows={sources} wide />
+  <p>
+    Our guide to <a href="/blog/trade-show-exhibitor-list-leads/">trade show exhibitor lists</a> goes through the first of
+    these sources in detail.
+  </p>
+
+  <h2 id="fields">Fields to collect</h2>
+  <p>Collect less than the page offers. You need enough to recognize the company and to check the row later.</p>
+  <ul>
+    <li>The company name, as the page writes it</li>
+    <li>The website, reduced to the main domain</li>
+    <li>The country or the city</li>
+    <li>The category the list gives, such as the hall or the membership type</li>
+    <li>The address of the page, and the date you read it</li>
+  </ul>
+  <p>
+    Leave people for later. Names and email addresses are personal data, and you only need them for the companies you
+    choose. Our guide on <a href="/blog/is-web-scraping-legal-b2b-leads/">whether web scraping is legal</a> explains the
+    rules.
+  </p>
+
+  <h2 id="methods">Four ways to scrape</h2>
+  <DataTable caption="Methods, from the simplest to the most flexible" columns={['Method', 'Good for', 'Breaks when']} rows={methods} />
+  <p>Pick the simplest method that gets every row. A script for a list you read once costs more time than it saves.</p>
+
+  <h2 id="problems">Five things that break a scrape</h2>
+  <p>A scrape that looks complete can still miss half the list.</p>
+  <ul>
+    <li>
+      <strong>The list loads in parts.</strong> A page shows 24 companies and a "load more" button. Compare your number of
+      rows with the total the page states.
+    </li>
+    <li>
+      <strong>The page needs JavaScript.</strong> A simple tool gets an empty page. Use one that opens the page in a real
+      browser.
+    </li>
+    <li>
+      <strong>The details are one click away.</strong> The list has the names, and each profile has the website. Read the
+      profiles in a second pass.
+    </li>
+    <li>
+      <strong>The website blocks robots.</strong> When robots.txt or a bot check says no, stop there. Ask the owner for the
+      list, or find another source.
+    </li>
+    <li>
+      <strong>The layout changes.</strong> A scraper that worked in March can return half the rows in June. Check the
+      number on every run.
+    </li>
+  </ul>
+
+  <h2 id="rows-to-leads">From rows to leads</h2>
+  <p>A scraped list is a list of names. Four steps turn it into leads.</p>
+  <ol>
+    <li>
+      <strong>Clean.</strong> Merge doubles, and reduce every link to the main domain. Remove associations, pavilions and
+      other entries that aren't companies.
+    </li>
+    <li>
+      <strong>Compare with your CRM.</strong> Match on the domain, because every list writes names in its own way. Our
+      guide on <a href="/blog/ai-leads-to-crm/">avoiding duplicate leads</a> has the rules.
+    </li>
+    <li>
+      <strong>Read each website.</strong> The list says where a company was seen. Its website says what it sells, who
+      buys it and whether it's hiring.
+    </li>
+    <li>
+      <strong>Score.</strong> Hold each company against your
+      <a href="/blog/ideal-customer-profile-template/">ideal customer profile</a>, and keep the ones that fit.
+    </li>
+  </ol>
+  <p>Look for people after these steps, and only at the companies that are left.</p>
+
+  <h2 id="repeat">Read the same list again</h2>
+  <p>A list you read twice tells you more than a list you read once. Save every version with its date, and compare them.</p>
+  <ul>
+    <li>
+      <strong>New entries.</strong> A company that joins an association or books its first stand may be entering the
+      market.
+    </li>
+    <li>
+      <strong>Missing entries.</strong> A reseller that leaves a partner page may be looking for another product to sell.
+    </li>
+    <li><strong>Changed categories.</strong> A member that moves to a higher tier is investing more.</li>
+  </ul>
+  <p>Once a quarter is enough for most lists. Read the terms of the website again each time, because they change too.</p>
+
+  <h2 id="product">Scrape leads with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. Give your agent the address of a list, and say which fields you want.
+  </p>
+  <Prompt text={prompt} />
+  <p>
+    <a href="/tools/#scrape_page"><code>scrape_page</code></a> opens the page in a real browser, and it can click "load
+    more" before it reads the rows. <a href="/tools/#crawl_site"><code>crawl_site</code></a> reads a whole section of a website,
+    such as a directory with a page for each member.
+  </p>
+  <p>
+    For the companies that are new, <a href="/tools/#analyze_company"><code>analyze_company</code></a> reads each website and
+    <a href="/tools/#evaluate_icp"><code>evaluate_icp</code></a> scores it. {N} follows robots.txt, and it stops at logins and
+    bot checks.
+  </p>
+  <p>
+    <strong><a href="/features/web-scraping/">See every scraping option</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try it on a list</a></strong>. {ACCESS.now}
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>
