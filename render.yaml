@@ -61,7 +61,7 @@ services:
         value: "GTM-TX46QNJT"
 
       # The app, where people sign in, make their API keys and see their usage.
-      # "Sign up" in the header leads there, and /sign-in/ and /create-account/
+      # "Sign in" in the header leads there, and /sign-in/ and /create-account/
       # send people on to it. Without a value the site uses this same address
       # (src/lib/app.ts). README.md, "The app".
       - key: PUBLIC_APP_URL

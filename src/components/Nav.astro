@@ -1,8 +1,9 @@
 ---
-// Site header: logo, three dropdown menus, plain links, "Sign up" and the
+// Site header: logo, three dropdown menus, plain links, "Sign in" and the
 // waitlist button. Menus come from MENUS and TOP_LINKS in src/data/nav.ts.
-// "Sign up" is the one door to the app (src/lib/app.ts): it opens the page for
-// a new account, and that page has "Already have an account? Sign in".
+// "Sign in" is the one door to the app (src/lib/app.ts). There is no "Sign up":
+// the only way to a new account is the beta list, and an invite has its own
+// link to the app.
 //
 // Without JavaScript: dropdowns open on hover and keyboard focus (CSS), and
 // on small screens "Menu" is a link to the footer navigation. With
@@ -13,7 +14,7 @@
 // time, and the waitlist button stays in view at the bottom.
 import { MENUS, TOP_LINKS, isCurrent, menuLabel, navItem } from '~/data/nav';
 import { SITE } from '~/data/site';
-import { CREATE_ACCOUNT } from '~/lib/app';
+import { SIGN_IN } from '~/lib/app';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import WaitlistButton from './WaitlistButton.astro';
@@ -109,7 +110,7 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={CREATE_ACCOUNT} class="sign-up">Sign up</a>
+      <a href={SIGN_IN} class="sign-in">Sign in</a>
       <WaitlistButton size="sm" class={askToJoin ? 'hidden sm:inline-flex' : 'invisible hidden sm:inline-flex'} />
       <a href="#footer-nav" class="menu-toggle lg:hidden" data-mobile-fallback>
         <Icon name="menu" size={20} />
@@ -211,8 +212,8 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     text-decoration: none;
     cursor: pointer;
   }
-  /* "Sign up" is in the bar at every width, and only there. */
-  .sign-up {
+  /* "Sign in" is in the bar at every width, and only there. */
+  .sign-in {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
@@ -225,12 +226,12 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     text-decoration: none;
     white-space: nowrap;
   }
-  .sign-up:hover {
+  .sign-in:hover {
     border-color: var(--violet-400);
   }
-  /* On the narrowest phones the bar holds the logo, "Sign up" and the menu button. */
+  /* On the narrowest phones the bar holds the logo, "Sign in" and the menu button. */
   @media (max-width: 359px) {
-    .sign-up {
+    .sign-in {
       padding-inline: 0.375rem;
       font-size: 0.875rem;
     }
