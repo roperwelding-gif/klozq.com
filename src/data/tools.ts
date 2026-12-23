@@ -1,4 +1,4 @@
-// The MCP tool surface: the 40 tools and 5 prompts of the product, as planned
+// The MCP tool surface: the 40 tools and 17 prompts of the product, as planned
 // in its docs/BUILD-PLAN.md. There are no tools that store companies or people:
 // results go to the agent, and the agent puts them in its user's CRM. Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
@@ -373,27 +373,120 @@ export interface PromptArg {
   required?: boolean;
 }
 
+export type PromptGroup = 'Finding leads' | 'People and outreach' | 'Research' | 'Your ICP and CRM' | 'Monitoring and signals';
+
+export const PROMPT_GROUPS: ReadonlyArray<{ name: PromptGroup; blurb: string }> = [
+  { name: 'Finding leads', blurb: 'Build a list of new companies, without the ones in your CRM.' },
+  { name: 'People and outreach', blurb: 'Find who to talk to, and draft what to say.' },
+  { name: 'Research', blurb: 'Know a company or a competitor before you talk to it.' },
+  { name: 'Your ICP and CRM', blurb: 'Say who you sell to, and keep your records complete.' },
+  { name: 'Monitoring and signals', blurb: 'Watch the companies that matter and work through what changed.' },
+];
+
 export interface Prompt {
   name: string;
   title: string;
+  group: PromptGroup;
   description: string;
   arguments: PromptArg[];
+  /** Tools the prompt starts from when they are there. Without them it uses find_companies or your agent's own search. */
+  prefers?: readonly string[];
 }
+
+const ICP_ARG: PromptArg = { name: 'icpProfileId', description: 'ID of an ICP profile. The default is your primary profile.' };
 
 export const PROMPTS: readonly Prompt[] = [
   {
     name: 'prospect_for_icp',
     title: 'Prospect for the ICP',
+    group: 'Finding leads',
     description: 'Finds new companies that fit your ICP profile, leaves out the ones in your CRM, scores the rest and offers to add the best.',
     arguments: [
-      { name: 'icpProfileId', description: 'ID of an ICP profile. The default is your primary profile.' },
+      ICP_ARG,
       { name: 'count', description: 'How many companies to find, from 1 to 50. The default is 10.' },
       { name: 'region', description: 'A region or country, for example DACH or US.' },
     ],
   },
   {
+    name: 'find_lookalike_companies',
+    title: 'Find lookalike companies',
+    group: 'Finding leads',
+    description: 'Finds companies like one you know, such as your best customer, leaves out the ones in your CRM and says what each has in common with it.',
+    arguments: [
+      { name: 'domain', description: 'The domain of the company to start from.', required: true },
+      { name: 'count', description: 'How many companies to find, from 1 to 25. The default is 10.' },
+      ICP_ARG,
+    ],
+    prefers: ['find_lookalikes'],
+  },
+  {
+    name: 'prospect_by_signal',
+    title: 'Prospect by signal',
+    group: 'Finding leads',
+    description: 'Finds companies that fit your ICP profile and are hiring or just raised money, checks the signal at its source and gives a reason to write to each one now.',
+    arguments: [
+      { name: 'signal', description: 'hiring, funding or both. The default is both.' },
+      { name: 'title', description: 'For hiring: the job the companies advertise, for example Sales development representative.' },
+      { name: 'region', description: 'A region or country, for example Texas or DE.' },
+      { name: 'count', description: 'How many companies to find, from 1 to 25. The default is 10.' },
+      ICP_ARG,
+    ],
+    prefers: ['find_companies_by_signal', 'find_hiring_companies'],
+  },
+  {
+    name: 'prospect_by_technology',
+    title: 'Prospect by technology',
+    group: 'Finding leads',
+    description: 'Finds companies whose website uses a technology, such as a competitor of yours, checks that it is still there and scores them.',
+    arguments: [
+      { name: 'technology', description: 'The technology, for example Shopify, HubSpot or the name of a competitor.', required: true },
+      { name: 'country', description: 'A country, as an ISO code such as US or DE.' },
+      { name: 'count', description: 'How many companies to find, from 1 to 50. The default is 10.' },
+      ICP_ARG,
+    ],
+    prefers: ['find_companies_by_tech'],
+  },
+  {
+    name: 'local_lead_list',
+    title: 'Local lead list',
+    group: 'Finding leads',
+    description: 'Lists local businesses of one kind in one place, such as roofers in Austin, with phone number, website, address and rating, without the ones in your CRM.',
+    arguments: [
+      { name: 'category', description: 'The kind of business, for example roofing contractor or dental clinic.', required: true },
+      { name: 'place', description: 'A city with its state or country, for example Austin, Texas.', required: true },
+      { name: 'count', description: 'How many businesses to list, from 1 to 50. The default is 20.' },
+      { name: 'website', description: 'with or without: only businesses that have, or do not have, a website of their own.' },
+    ],
+    prefers: ['find_local_businesses'],
+  },
+  {
+    name: 'build_lead_list',
+    title: 'Build a lead list',
+    group: 'Finding leads',
+    description: 'Builds a finished list in one go: companies that fit your ICP profile, the right people at each and their work emails. It checks your daily limits first and asks before it looks up people.',
+    arguments: [
+      { name: 'count', description: 'How many companies, from 1 to 50. The default is 20.' },
+      { name: 'peoplePerCompany', description: 'How many people per company, from 1 to 3. The default is 2.' },
+      { name: 'region', description: 'A region or country, for example DACH or US.' },
+      ICP_ARG,
+    ],
+  },
+  {
+    name: 'research_lead_table',
+    title: 'Research a lead table',
+    group: 'Finding leads',
+    description: 'Researches a list of companies with columns you choose, such as the number of trucks, checks the facts at their sources and returns a table with a source for each one.',
+    arguments: [
+      { name: 'task', description: 'Which companies: what they do, where, and what makes one fit.', required: true },
+      { name: 'columns', description: 'Up to 10 facts to find for each company, separated by commas.', required: true },
+      { name: 'count', description: 'How many companies, from 1 to 50. The default is 20.' },
+    ],
+    prefers: ['research_leads', 'ask_web'],
+  },
+  {
     name: 'find_people_at_company',
     title: 'Find people at a company',
+    group: 'People and outreach',
     description: 'Finds the people at a company who have the roles you sell to, with their work emails and where each name comes from.',
     arguments: [
       { name: 'domain', description: "The company's domain.", required: true },
@@ -401,24 +494,92 @@ export const PROMPTS: readonly Prompt[] = [
     ],
   },
   {
+    name: 'draft_outreach',
+    title: 'Draft outreach',
+    group: 'People and outreach',
+    description: 'Researches a company and a person, picks one true reason to write now, and drafts a first email and a follow-up with a source for each fact. It sends nothing.',
+    arguments: [
+      { name: 'domain', description: "The company's domain.", required: true },
+      { name: 'person', description: 'Who to write to: a name or a link to a LinkedIn profile. The default is the best match for the roles in your ICP profile.' },
+    ],
+    prefers: ['find_linkedin_page', 'read_linkedin_posts', 'read_linkedin_profile'],
+  },
+  {
     name: 'company_deep_dive',
     title: 'Company deep dive',
+    group: 'Research',
     description: 'Researches a company before a call and sums up what it does, its people, open roles, news and recent changes.',
     arguments: [{ name: 'domain', description: "The company's domain.", required: true }],
   },
   {
     name: 'competitor_battlecard',
     title: 'Competitor battlecard',
+    group: 'Research',
     description: "Builds a battlecard from a competitor's own pages, with its positioning, pricing, recent changes and a source for each point.",
     arguments: [{ name: 'domain', description: "The competitor's domain.", required: true }],
   },
   {
+    name: 'compare_competitors',
+    title: 'Compare competitors',
+    group: 'Research',
+    description: 'Puts 2 to 5 competitors side by side: positioning, pricing, customers, hiring, search traffic and recent changes, with a source for each point.',
+    arguments: [
+      { name: 'domains', description: 'The domains of 2 to 5 competitors, separated by commas.', required: true },
+      { name: 'ourDomain', description: 'Your own website, to see which keywords they rank for and you do not.' },
+    ],
+    prefers: ['get_search_traffic', 'compare_search_keywords', 'get_search_keywords'],
+  },
+  {
+    name: 'build_icp_profile',
+    title: 'Build an ICP profile',
+    group: 'Your ICP and CRM',
+    description: 'Works out what your best customers have in common, proposes an ICP profile, saves it when you agree and checks it against those customers.',
+    arguments: [
+      { name: 'customers', description: 'The domains of 2 to 25 of your best customers, separated by commas.', required: true },
+      { name: 'name', description: 'A name for the profile, for example Mid-market logistics.' },
+    ],
+  },
+  {
+    name: 'enrich_crm_companies',
+    title: 'Enrich CRM companies',
+    group: 'Your ICP and CRM',
+    description: 'Fills the empty fields of companies in your CRM, such as industry, size, revenue and funding, and scores each one. It changes no value that is there.',
+    arguments: [
+      { name: 'segment', description: 'Which companies, in your own words, for example open deals. The default is the newest.' },
+      { name: 'count', description: 'How many companies, from 1 to 50. The default is 25.' },
+      ICP_ARG,
+    ],
+  },
+  {
+    name: 'set_up_monitoring',
+    title: 'Set up monitoring',
+    group: 'Monitoring and signals',
+    description: 'Puts monitors on the companies that matter to you, such as open deals, customers and competitors, without doubling the ones you have, and reports what it could not watch.',
+    arguments: [
+      { name: 'domains', description: 'Up to 50 company domains, separated by commas. The default is companies from your CRM.' },
+      { name: 'watch', description: 'What to watch: website, jobs, news, blog or pricing, separated by commas. The default is website, jobs and news.' },
+      { name: 'frequency', description: 'daily or weekly. The default is weekly.' },
+    ],
+  },
+  {
     name: 'triage_signals',
     title: 'Triage signals',
+    group: 'Monitoring and signals',
     description: 'Goes through new signals, asks which ones to add to your CRM and marks each signal as handled.',
     arguments: [{ name: 'since', description: 'Only signals found since this date or time. The default is all new signals.' }],
   },
+  {
+    name: 'signal_digest',
+    title: 'Signal digest',
+    group: 'Monitoring and signals',
+    description: 'Sums up what your monitors found, by company: what deserves action, what is noise and which monitors stopped. It changes nothing, so a key that only reads can use it.',
+    arguments: [{ name: 'since', description: 'Signals found since this date or time. The default is the last 7 days.' }],
+  },
 ];
+
+export function promptsInGroup(group: PromptGroup): Prompt[] {
+  return PROMPTS.filter((p) => p.group === group);
+}
 
 // --- lookups ---------------------------------------------------------------------
 
@@ -441,7 +602,13 @@ export const toolAnchor = (name: string) => name;
 // Self-check at module load: the catalog must match the product exactly.
 if (TOOLS.length !== 40) throw new Error(`[tools] expected 40 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
-if (PROMPTS.length !== 5) throw new Error(`[tools] expected 5 prompts, found ${PROMPTS.length}`);
+if (PROMPTS.length !== 17) throw new Error(`[tools] expected 17 prompts, found ${PROMPTS.length}`);
+if (new Set(PROMPTS.map((p) => p.name)).size !== PROMPTS.length) throw new Error('[tools] duplicate prompt name');
+for (const p of PROMPTS) {
+  if (BY_NAME.has(p.name)) throw new Error(`[tools] prompt ${p.name} has the name of a tool`);
+  if (!PROMPT_GROUPS.some((g) => g.name === p.group)) throw new Error(`[tools] prompt ${p.name} has unknown group ${p.group}`);
+  for (const name of p.prefers ?? []) if (!BY_NAME.has(name)) throw new Error(`[tools] prompt ${p.name} prefers unknown tool ${name}`);
+}
 for (const t of TOOLS) {
   if (!TOOL_GROUPS.some((g) => g.name === t.group)) throw new Error(`[tools] ${t.name} has unknown group ${t.group}`);
 }

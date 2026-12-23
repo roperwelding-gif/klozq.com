@@ -14,7 +14,7 @@ import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
-import { TOOLS } from '~/data/tools';
+import { PROMPTS, TOOLS } from '~/data/tools';
 import { collectionPage, itemList } from '~/lib/schema';
 
 const N = SITE.name;
@@ -96,7 +96,7 @@ const features = spokes.map((page) => {
     <div class="grid gap-6 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
       <h2 class="h2">Prompts</h2>
       <div class="grid gap-5">
-        <p class="lead">{N} comes with five prompts for longer tasks, such as researching a company before a call.</p>
+        <p class="lead">{N} comes with {PROMPTS.length} prompts for whole jobs, such as building a lead list with people and emails, or researching a company before a call.</p>
         <p>
           <a href="/tools/#prompts" class="link-arrow">See what each prompt does&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
