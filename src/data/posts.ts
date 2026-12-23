@@ -329,7 +329,7 @@ export const POSTS: readonly Post[] = [
       "Use this guide to choose which pages of a prospect's website to watch, which changes to ignore and how to act on a signal.",
     category: 'Guides',
     date: '2026-12-21',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 4,
     related: ['signal-based-selling', 'source-b2b-leads-with-claude', 'ai-leads-to-crm'],
   },

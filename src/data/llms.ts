@@ -15,10 +15,10 @@ import { PENDING_MONITORS, PENDING_TOOLS, monitorStatus } from './status';
 
 const N = SITE.name;
 const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
-const unfinished = PENDING_TOOLS.length > 0 || PENDING_MONITORS.length > 0;
+const unfinished = [PENDING_TOOLS.length > 0 ? 'tools' : '', PENDING_MONITORS.length > 0 ? 'monitors' : ''].filter(Boolean).join(' and ');
 
 export const LLMS = {
-  summary: `${N} is GTM sales software with an API and an MCP server for AI agents. It gives agents live web intelligence and context, so they can find, research, score and watch leads. It works with any CRM. Claude connects over MCP, and other agents connect over MCP or REST. It is a hosted service, so there is nothing to install.${unfinished ? ' Some of the tools and monitors described here are still being finished.' : ''}`,
+  summary: `${N} is GTM sales software with an API and an MCP server for AI agents. It gives agents live web intelligence and context, so they can find, research, score and watch leads. It works with any CRM. Claude connects over MCP, and other agents connect over MCP or REST. It is a hosted service, so there is nothing to install.${unfinished ? ` Some of the ${unfinished} described here are still being finished.` : ''}`,
 
   principle: `The agent checks who is already in the CRM, asks ${N} for companies that are not, and adds the ones the user wants. ${N} does not connect to the CRM and does not store the leads it finds.`,
 
