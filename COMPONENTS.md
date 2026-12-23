@@ -343,7 +343,7 @@ Questions as `<details>`/`<summary>`; works without JavaScript. Items are `FAQIt
 
 ### Figures
 
-A few counts side by side: a large number with a line of text under it. Only for numbers that a page of this site backs, with a link to that page next to them. The home page shows four counts of the study of 30 websites this way, read from `src/data/study.ts`. Never use it for a number nobody measured.
+A few counts side by side: a large number with a line of text under it. Only for numbers that a page of this site backs, with a link to that page next to them. The home page shows four counts of the study of 30 websites this way, read from `src/data/study.ts`: the four facts found most often. A low count stays in the post, which explains it. Alone on the home page it reads as how often the product fails. Never use it for a number nobody measured.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

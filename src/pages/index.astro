@@ -8,8 +8,9 @@
 // Three things here are about trust, and each follows its data by itself:
 // - the hero gives the number of tools that are ready next to the total
 //   (src/data/status.ts), so nobody reads the total as what works today
-// - "Tested on 30 company websites" shows counts of our own study, from
-//   src/data/study.ts, and links to the post with the method and the mistakes
+// - "Tested on 30 company websites" shows the four facts our own study found
+//   most often, from src/data/study.ts, and links to the post with the method
+//   and the mistakes
 // - the question "Who runs klozq?" names the founder, and the legal name once
 //   LEGAL in src/data/site.ts has it
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -52,12 +53,17 @@ const studyDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'lon
 );
 const unread = study.websites - study.read;
 const of = (n: number) => `${n} of ${study.read}`;
-// "Found" is what our reader reported. The post says what it missed, so the labels claim no more.
+// The four facts our reader found most often. "Found" is what it reported. The
+// post says what it missed, so the labels claim no more.
+// A low count stays in the post, which explains it. Here it reads as how often
+// the product fails: the reader found the number of employees on 1 website
+// because only 2 of the 28 state it, and the product looks it up elsewhere
+// (enrich_company).
 const studyFigures = [
+  { value: of(foundOn('Links to social profiles')), label: 'links to social profiles' },
   { value: of(foundOn('A description of what they do')), label: 'what the company does' },
   { value: of(foundOn('Phone number')), label: 'a phone number' },
-  { value: of(foundOn('Pricing page')), label: 'a pricing page' },
-  { value: of(foundOn('Number of employees')), label: 'the number of employees' },
+  { value: of(foundOn('Email address')), label: 'an email address' },
 ];
 
 const features: Array<{ href: string; title: string; icon: IconName; body: string }> = [
@@ -270,6 +276,11 @@ const faqs = [
         <p class="text-body">
           Every number is out of {study.read}, because {unread} of the {study.websites} websites couldn't be read. The study also shows what our
           reader missed.
+        </p>
+        {/* A website gives the company's contact details. The post, "Expect a team inbox, not a person": 16 of the 18. */}
+        <p class="text-body">
+          Most of the email addresses we found belong to a team. To reach a person,
+          <a href="/features/lead-enrichment/">lead enrichment</a> finds people by job title and looks up their work emails.
         </p>
         <p>
           <a href={postPath(study.slug)} class="link-arrow">Read the study of {study.websites} websites&nbsp;<Icon name="arrow-right" size={16} /></a>
