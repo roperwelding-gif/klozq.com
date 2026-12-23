@@ -154,7 +154,7 @@ People sign in, make their API keys and see their usage in an app at `app.klozq.
 
 **What the pages say has to follow the app**: the privacy policy (what an account keeps, the sign-in cookie, the emails through Resend), the terms (their part "Your account"), `/security/` (the rows about accounts, and "Signing in to the app"), and the steps that send people to the app's pages **API keys** and **Connect** (`/get-started/` and the guides under `/integrations/`). The app invites nobody while `/privacy/` does not contain its address.
 
-**Payments are off.** Before the owner switches them on in the product, `/privacy/` has to name the payment company and what it gets, the terms need a part about buying from a lawyer, and the pages that say that no prices are published change (search `src` for "prices").
+**Payments are on.** Credits are sold in the app, with Stripe as the seller. These follow the product: `/privacy/` (what an account keeps, what Stripe gets, the cookies of its checkout), the terms (their part "Buying credits", which no lawyer has read yet), `/security/` (the rows "Credits" and "Stripe"), and the answers about price on the home page, `/faq/` and `/get-started/`. The website gives no prices: they are in the app. Stripe is named only on `/privacy/`, `/security/`, `/terms/` and in `llms.txt`.
 
 ## Forms
 
