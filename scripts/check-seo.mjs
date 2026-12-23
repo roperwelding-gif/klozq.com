@@ -179,8 +179,12 @@ for (const loc of locs) {
     }
   }
   if (!types.includes('Organization')) fail(`${route}: no Organization JSON-LD`);
-  if (route === '/' && !types.includes('WebSite')) fail('/: no WebSite JSON-LD');
+  if (!types.includes('WebSite')) fail(`${route}: no WebSite JSON-LD`);
   if (route !== '/' && !types.includes('BreadcrumbList')) fail(`${route}: no BreadcrumbList JSON-LD`);
+  // Those three are the same on every page. A page also has a node of its own.
+  if (!types.some((type) => !['Organization', 'WebSite', 'BreadcrumbList'].includes(type))) {
+    fail(`${route}: no JSON-LD of its own (add one with a helper from src/lib/schema.ts)`);
+  }
   if (route !== '/' && !/<nav aria-label="Breadcrumb"/.test(html)) fail(`${route}: no visible breadcrumbs`);
 
   // Length guidance (advisory).

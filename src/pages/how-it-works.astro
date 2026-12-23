@@ -96,7 +96,7 @@ const limits = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
     lead={`You connect ${N} and your CRM to the same AI agent. The agent checks who's already in your CRM, asks ${N} for companies that aren't, and adds the ones you want.`}

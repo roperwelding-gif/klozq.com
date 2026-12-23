@@ -63,7 +63,7 @@ const notes: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
     lead={`${N} is a lead generation MCP server with ${TOOLS.length} tools and ${PROMPTS.length} prompts. This page shows what each one does and which scopes your API key needs.`}

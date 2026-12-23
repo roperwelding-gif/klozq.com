@@ -20,7 +20,10 @@ const { route, seo, jsonLd = [], article } = Astro.props;
 // /404 answers at any missing URL, so it has no canonical and no og:url.
 const canonical = route === '/404' ? null : canonicalFor(route);
 const card = ogCardFor(route);
-const nodes: JsonLd[] = [organization(), ...(route === '/' ? [website()] : []), ...jsonLd];
+// Organization and WebSite are the same two nodes on every page. Page nodes
+// point to them by @id (publisher, isPartOf), and a reader that takes one page
+// at a time finds both in it.
+const nodes: JsonLd[] = [organization(), website(), ...jsonLd];
 ---
 
 <title>{seo.title}</title>

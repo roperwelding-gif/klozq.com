@@ -154,7 +154,7 @@ const retries = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
     lead={`A call of the ${N} API that fails answers with a status, a code and a message. This page lists every code with what to do about it, and the limits of a workspace.`}

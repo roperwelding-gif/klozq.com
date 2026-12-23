@@ -14,11 +14,15 @@ import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
 import Battlecard from '~/components/features/Battlecard.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
+import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { webPage } from '~/lib/schema';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/features/competitive-intelligence/';
+const seo = getSEO(route);
 const toolNote = stillBeingFinished('Some tools are', ['scrape_page', 'crawl_site', 'get_crawl', 'map_site', 'find_companies_by_tech', 'get_search_traffic']);
 
 const session: TerminalLine[] = [
@@ -72,7 +76,7 @@ const follow: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title="AI competitive intelligence for sales teams"
     lead={`For AI competitive intelligence, ${N} shows which of your competitors a company already uses. It also reads competitors' websites, so your agent can follow their changes and write a battlecard.`}

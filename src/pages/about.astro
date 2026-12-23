@@ -9,11 +9,15 @@ import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import { getSEO, orgRef } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { webPage } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/about/';
+const seo = getSEO(route);
 const toolNote = stillBeingFinished();
 
 const principles: FeatureItem[] = [
@@ -40,7 +44,16 @@ const principles: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout
+  jsonLd={webPage({
+    route,
+    type: 'AboutPage',
+    name: seo.pageTitle,
+    description: seo.description,
+    dateModified: seo.updated,
+    mainEntity: orgRef(),
+  })}
+>
   <PageHero
     title={`About ${N}`}
     lead={`${N} is GTM sales software with an API and an MCP server. It gives AI agents the tools to find companies on the web, research them and watch them for changes.`}

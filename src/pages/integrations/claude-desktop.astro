@@ -90,7 +90,7 @@ const faqs = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1.replace('custom connector', 'custom\u00a0connector')}
     lead={`${N} finds and researches leads for AI agents. Add it once as a Claude custom connector in claude.ai or Claude Desktop, with your API key. Then ask for new leads in any chat.`}
