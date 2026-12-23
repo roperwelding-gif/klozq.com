@@ -17,7 +17,7 @@ export const companySEO: SEOMap = {
     linkText: 'FAQ',
     llms: `16 questions with short answers. They cover what ${N} does, which CRMs and agents it works with, what is stored and who can see it, what you need to start, the price (not published yet), how to get into the beta and what isn't ready yet`,
     og: 'Your CRM, your data, setup and price',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/about/': {
     title: `About ${N}, GTM sales software built for AI agents`,
@@ -49,7 +49,7 @@ export const companySEO: SEOMap = {
     linkText: 'Privacy policy',
     llms: `what this website collects, who handles it, how long it's kept and your rights. One section says what the ${N} service keeps`,
     og: `${N} privacy policy`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/terms/': {
     title: `${N} terms of use for this website and for the beta`,
@@ -59,7 +59,7 @@ export const companySEO: SEOMap = {
     linkText: 'Terms of use',
     llms: 'terms for using this website and for the beta, which is still in development and provided as is, without promises on spots, dates or availability. They also cover your responsibilities, fair use, trademarks, links, liability and changes',
     og: `${N} terms of use`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/bot/': {
     title: 'The klozqBot web crawler and how to block it in robots.txt',

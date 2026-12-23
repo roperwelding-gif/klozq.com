@@ -112,7 +112,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Lead enrichment',
     group: 'Features',
     parent: '/features/',
-    blurb: 'Company profiles, work emails and a fit score',
+    blurb: 'Company profiles, people, emails and a fit score',
     icon: 'layers',
   },
   {
@@ -186,7 +186,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Tool reference',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'All 19 tools and 5 prompts',
+    blurb: 'All 28 tools and 5 prompts',
     icon: 'wrench',
   },
 

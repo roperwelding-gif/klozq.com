@@ -28,7 +28,7 @@ const KEY = `$${ENV_PREFIX}_API_KEY`;
 const route = '/get-started/';
 const seo = getSEO(route);
 const h1 = `Get started with ${N}`;
-const toolNote = stillBeingFinished('Finding companies (step 6) and looking up emails (step 7) are', ['find_companies', 'find_emails']);
+const toolNote = stillBeingFinished('Finding companies (step 6) and finding people and emails (step 7) are', ['find_companies', 'find_people', 'find_emails']);
 
 const needs: FeatureItem[] = [
   {
@@ -115,7 +115,7 @@ const firstSearch: TerminalLine[] = [
 ];
 
 const peoplePrompt =
-  'Find who leads sales at Acme Freight and Harbor Cargo, on public pages only. Check in my CRM that we may contact them, then look up their work emails.';
+  'Find who leads sales at Acme Freight and Harbor Cargo. Check in my CRM that we may contact them, then look up their work emails.';
 
 const crmPrompt =
   "Add the five companies and the two people to my CRM. Don't create duplicates, and fill empty fields only. Add the score, the reason and the source link to each company.";
@@ -133,7 +133,7 @@ const beta: FeatureItem[] = [
   },
   {
     title: 'Limits',
-    body: 'A workspace can make 600 requests a minute, have 500 monitors and read 10,000 pages a day without a browser. If you reach a limit, the error says which one.',
+    body: 'A workspace can make 600 requests a minute, have 500 monitors and read 10,000 pages a day without a browser. Searches and lookups have daily limits too. Ask your agent what you have left.',
   },
   {
     title: 'Prices',

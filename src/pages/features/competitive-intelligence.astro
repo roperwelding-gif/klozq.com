@@ -19,7 +19,7 @@ import { stillBeingFinished } from '~/data/status';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
-const toolNote = stillBeingFinished('Some tools are', ['scrape_page', 'crawl_site', 'get_crawl', 'map_site']);
+const toolNote = stillBeingFinished('Some tools are', ['scrape_page', 'crawl_site', 'get_crawl', 'map_site', 'find_companies_by_tech', 'get_search_traffic']);
 
 const session: TerminalLine[] = [
   { kind: 'prompt', text: 'Do any of the companies in our open deals use a competitor?' },
@@ -58,6 +58,12 @@ const follow: FeatureItem[] = [
     tools: ['map_site', 'fetch_page'],
   },
   {
+    icon: 'pulse',
+    title: 'Google traffic',
+    body: "You get an estimate of a competitor's visits from Google and what it spends on ads there.",
+    tools: ['get_search_traffic'],
+  },
+  {
     icon: 'radar',
     title: 'Changes',
     body: 'A monitor checks the pricing page or news feed on a schedule and saves what changed.',
@@ -86,10 +92,14 @@ const follow: FeatureItem[] = [
       You see which sign it found. Treat it as a hint, because partners and old blog posts link to competitors too. A competitor that leaves no trace on
       the website won't be found.
     </p>
+    <p class="mt-4 max-w-prose text-[0.9375rem]">
+      You can also start with the competitor. <a href="/tools/#find_companies_by_tech"><code>find_companies_by_tech</code></a> lists companies
+      whose website uses its product.
+    </p>
   </Section>
 
   <Section tone="muted" title="Follow a competitor's website">
-    <FeatureList items={follow} cols={2} />
+    <FeatureList items={follow} cols={3} />
     {toolNote && <p class="fine-print mt-10">{toolNote}</p>}
   </Section>
 

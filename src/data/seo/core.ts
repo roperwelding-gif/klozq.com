@@ -18,7 +18,7 @@ export const coreSEO: SEOMap = {
     linkText: 'Home',
     llms: `what ${N} is and does, how it works with the CRM you already use, how agents connect, and what is stored`,
     og: 'Lead intelligence for AI agents',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/how-it-works/': {
     title: `How ${N} works with your AI agent and your own CRM`,
@@ -29,7 +29,7 @@ export const coreSEO: SEOMap = {
     linkText: 'How it works',
     llms: `how the agent, ${N} and the CRM work together in eight steps with the tools for each step, the three ways web pages are read, monitoring, what is stored and for how long, and the limits today`,
     og: `How ${N} works`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/get-started/': {
     title: `Get started with ${N} and find your first B2B leads`,
@@ -40,6 +40,6 @@ export const coreSEO: SEOMap = {
     linkText: 'Get started',
     llms: 'the setup in nine steps with the commands and prompts to use, from checking your API key to adding the first leads to your CRM and watching a page, and what is missing or limited during the beta',
     og: `Get started with ${N}`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
 };

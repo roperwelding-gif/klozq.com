@@ -40,11 +40,11 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'Can it get data from LinkedIn?',
-        a: `<p>No. ${N} never opens LinkedIn or anything behind a login, and it follows the robots.txt of every website.</p>`,
+        a: `<p>No. ${N} never opens LinkedIn or anything behind a login, and it follows the robots.txt of every website. People and company lookups come from a data provider. Their results can include a link to a LinkedIn profile, and ${N} passes that link on without opening it.</p>`,
       },
       {
-        q: 'Does it find email addresses?',
-        a: `<p>Yes. Give your agent a person's name and company, and ${N} looks up the work email and says whether it was verified. It can also check an address you already have. It never guesses an address, and it doesn't send emails.</p>`,
+        q: 'Does it find people, emails and phone numbers?',
+        a: `<p>Yes. Name a company and a job title, and ${N} finds the people who have that job. It looks up their work emails and says whether each one was verified. Phone numbers are only available for people in the United States. It never guesses an address, and it doesn't send emails.</p>`,
       },
       {
         q: 'How current is the information?',
@@ -66,7 +66,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'Do you store my leads?',
-        a: `<p>No. The companies, people and emails it finds go to your agent. ${N} keeps your profiles and monitors, their signals for 90 days, and copies of the pages it read for 30 days. If a page names people, its copy does too. The <a href="/security/#data">security page</a> has the full list.</p>`,
+        a: `<p>No. The companies, people, emails and phone numbers it finds go to your agent. ${N} keeps your profiles and monitors, their signals for 90 days, and copies of the pages it read for 30 days. If a page names people, its copy does too. The <a href="/security/#data">security page</a> has the full list.</p>`,
       },
       {
         q: 'Where is my data, and who can see it?',
@@ -101,7 +101,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       // STATUS: the one place on this page that names what is unfinished (src/data/status.ts).
       {
         q: 'Is everything ready today?',
-        a: "<p>No. Company search, scraping in a browser, crawling, email lookup and most monitors are still being finished. During the beta, tools and limits can change and the service can be down for a while. We don't guarantee uptime or support, so don't build anything critical on it yet.</p>",
+        a: "<p>No. Many tools are still being finished, such as company and people search, scraping in a browser and crawling, and so are most monitors. The <a href=\"/tools/\">tool reference</a> shows which ones. During the beta, tools and limits can change and the service can be down for a while. We don't guarantee uptime or support, so don't build anything critical on it yet.</p>",
       },
     ],
   },

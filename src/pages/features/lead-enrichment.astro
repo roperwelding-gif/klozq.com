@@ -1,7 +1,7 @@
 ---
 // Lead enrichment. Primary keyword: "lead enrichment API" (src/data/seo/features.ts).
 // This page owns how the fit score works. The facts follow src/web/analyze.ts
-// and src/modules/{icp,emails} in the product repository.
+// and src/modules/{icp,emails,people,companydata,lists} in the product repository.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -20,7 +20,7 @@ import { stillBeingFinished } from '~/data/status';
 import type { TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
-const toolNote = stillBeingFinished('The email lookup is', ['find_emails']);
+const toolNote = stillBeingFinished('The lookups are', ['enrich_company', 'get_search_traffic', 'find_people', 'find_emails', 'find_phones']);
 
 const session: TerminalLine[] = [
   { kind: 'prompt', text: "Ten companies in HubSpot have no phone number or headcount. Fill in what's missing." },
@@ -35,7 +35,11 @@ const session: TerminalLine[] = [
 
 const calls = [
   ['A website', 'A company profile', { tools: ['analyze_company'] }, '`POST /v1/web/analyze`'],
+  ['Up to 25 companies', 'Number of employees and industry', { tools: ['enrich_company'] }, '`POST /v1/web/enrich`'],
+  ['Up to 10 companies', 'Estimated visits from Google and ad spend', { tools: ['get_search_traffic'] }, '`POST /v1/web/search-traffic`'],
+  ['Companies and job titles', 'Up to three people per company, with name and title', { tools: ['find_people'] }, '`POST /v1/web/people`'],
   ['A name and a company', 'A work email, marked as verified or not', { tools: ['find_emails'] }, '`POST /v1/web/emails`'],
+  ['A person from the people search', 'A phone number, in the United States only', { tools: ['find_phones'] }, '`POST /v1/web/phones`'],
   ['Up to 25 companies or people', 'A fit score with reasons', { tools: ['evaluate_icp'] }, '`POST /v1/icp-profiles/{id}/evaluate`'],
 ];
 
@@ -96,7 +100,7 @@ const response = `{
 <BaseLayout>
   <PageHero
     title="Lead enrichment API for companies and people"
-    lead={`${N} turns a website into a company profile and looks up a person's work email. It can also score how well a lead fits you.`}
+    lead={`${N} turns a website into a company profile and finds the right people with their work emails. It can also score how well a lead fits you.`}
   >
     <WaitlistButton />
     <Button href="/integrations/rest-api/" variant="secondary">REST API guide</Button>
@@ -112,8 +116,8 @@ const response = `{
       compact
     />
     <p class="mt-8 max-w-prose text-[0.9375rem]">
-      {N} doesn't have a contact database and looks everything up when you ask. Company profiles, emails and scores aren't stored. The email lookup
-      can also check an address you already have.
+      {N} looks everything up when you ask, and it doesn't store the answers. The email lookup can also check an address you already have.
+      Revenue isn't covered, and funding only if the website or the news mentions it.
     </p>
     {toolNote && <p class="fine-print mt-4">{toolNote}</p>}
   </Section>

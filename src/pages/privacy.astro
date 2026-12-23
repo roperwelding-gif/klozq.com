@@ -31,12 +31,14 @@ const updated = getSEO('/privacy/').updated!;
 const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${updated}T00:00:00Z`),
 );
-const toolNote = stillBeingFinished('Opening pages in a browser, crawling and the email lookup are', [
+const toolNote = stillBeingFinished('Opening pages in a browser, crawling and the lookups of companies and people are', [
   'scrape_page',
   'map_site',
   'crawl_site',
   'get_crawl',
   'find_emails',
+  'find_people',
+  'find_local_businesses',
 ]);
 
 const contents = [
@@ -174,7 +176,7 @@ const contents = [
           </p>
           <ul>
             <li>
-              <strong>Not kept.</strong> The companies, people, email addresses and scores it gives your agent, and the lists of who to leave out. {N} never connects to your CRM.
+              <strong>Not kept.</strong> The companies, people, email addresses, phone numbers and scores it gives your agent, and the lists of who to leave out. {N} never connects to your CRM.
             </li>
             <li>
               <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors and a fingerprint of each API key, signals for 90 days and page copies for 30 days. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
@@ -189,12 +191,15 @@ const contents = [
               <strong>Your responsibility.</strong> You decide what your agents collect about people. You need a lawful reason and are responsible for following the law that applies to you.
             </li>
           </ul>
-          <p>Four other companies do part of the work:</p>
+          <p>Five other companies do part of the work:</p>
           <ul>
             <li><strong>Amazon Web Services</strong> hosts the service.</li>
             <li><strong>Brave Search</strong> gets the search queries when {N} searches the web.</li>
             <li>
-              <strong>Findymail</strong> gets a person's name and company domain, or an address to check, when your agent looks up or checks a work email.
+              <strong>Findymail</strong> gets company domains, job titles, a person's name or LinkedIn link, or an address to check, when your agent looks up people, emails, phone numbers, company size or similar companies.
+            </li>
+            <li>
+              <strong>DataForSEO</strong> gets a category and a place, the name of a technology, a job title or company domains, when your agent asks for local businesses, companies by technology or job ad, or search traffic. It keeps a job search for some days.
             </li>
             <li>
               <strong>Firecrawl</strong>, a company in the United States, scrapes, maps and crawls websites and opens pages in a browser. It gets the address and options, and keeps a record that can include the content.

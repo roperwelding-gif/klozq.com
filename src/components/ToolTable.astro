@@ -63,9 +63,7 @@ const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool
                 </td>
                 <td role="cell" data-label="Scopes">
                   <span class="flex flex-wrap gap-1">
-                    {t.scopes.map((s) => (
-                      <Badge mono>{s}</Badge>
-                    ))}
+                    {t.scopes.length ? t.scopes.map((s) => <Badge mono>{s}</Badge>) : 'Any key'}
                   </span>
                 </td>
                 <td role="cell" data-label="Hints">

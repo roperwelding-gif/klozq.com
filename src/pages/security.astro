@@ -33,16 +33,18 @@ const N = SITE.name;
 const route = '/security/';
 const seo = getSEO(route);
 const h1 = `${N} security and your data`;
-const toolNote = stillBeingFinished('Opening pages in a browser, crawling and the email lookup are', [
+const toolNote = stillBeingFinished('Opening pages in a browser, crawling and the lookups of companies and people are', [
   'scrape_page',
   'map_site',
   'crawl_site',
   'get_crawl',
   'find_emails',
+  'find_people',
+  'find_local_businesses',
 ]);
 
 const notStored = [
-  { text: `Companies, people and email addresses ${N} finds` },
+  { text: `Companies, people, email addresses and phone numbers ${N} finds` },
   { text: 'Fit scores and their reasons' },
   { text: 'The list of companies to leave out of a search' },
   { text: `Your CRM login and records, because ${N} never connects to your CRM` },
@@ -121,11 +123,19 @@ const people: FeatureItem[] = [
   },
   {
     title: 'Do-not-contact',
-    body: `${N} tells your agent to check this in your CRM before an email lookup, but it can't enforce that. Give your agent the same rule.`,
+    body: `${N} tells your agent to check this in your CRM before it looks up an email or a phone number, but it can't enforce that. Give your agent the same rule.`,
   },
   {
     title: 'Email addresses',
     body: `${N} doesn't guess them. \`find_emails\` looks them up and says if they were verified.`,
+  },
+  {
+    title: 'Where people data comes from',
+    body: `People, emails and phone numbers come from Findymail. A result can include a link to a LinkedIn profile, which ${N} doesn't open.`,
+  },
+  {
+    title: 'Phone numbers',
+    body: 'They are for people in the United States only. Check the do-not-call rules before you call.',
   },
   {
     title: 'Your responsibility',
@@ -136,7 +146,16 @@ const people: FeatureItem[] = [
 const companies = [
   ['Amazon Web Services', `Everything ${N} stores or passes on, because ${N} is hosted there`, 'Always'],
   ['Brave Search', 'The search queries', `When ${N} searches the web`],
-  ['Findymail', "A person's name and company domain, or an email address to check", 'When your agent looks up or checks a work email'],
+  [
+    'Findymail',
+    "Company domains, job titles, a person's name or LinkedIn link, or an email address to check",
+    'When your agent looks up people, emails, phone numbers, company size or similar companies',
+  ],
+  [
+    'DataForSEO',
+    'A category and a place, the name of a technology, a job title or company domains. It keeps a job search for some days.',
+    'When your agent asks for local businesses, companies by technology or job ad, or search traffic',
+  ],
   [
     'Firecrawl (United States)',
     'The address of a page and how to read it. It keeps a record that can include the content.',

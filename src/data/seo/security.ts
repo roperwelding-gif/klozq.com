@@ -17,6 +17,6 @@ export const securitySEO: SEOMap = {
     linkText: 'Security and privacy',
     llms: `what ${N} stores and for how long, who can see it, how API keys are protected, how web pages are opened, protection against prompt injection, which companies handle data, what ${N} doesn't have, and how to report a security issue`,
     og: `${N} security and your data`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
 };

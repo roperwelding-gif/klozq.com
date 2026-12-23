@@ -1,4 +1,4 @@
-// The MCP tool surface: the 19 tools and 5 prompts of the product, as planned
+// The MCP tool surface: the 28 tools and 5 prompts of the product, as planned
 // in its docs/BUILD-PLAN.md. There are no tools that store companies or people:
 // results go to the agent, and the agent puts them in its user's CRM. Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
@@ -9,11 +9,17 @@ import { SITE } from './site';
 
 export type Scope = 'read' | 'write' | 'web' | 'admin';
 export type Hint = 'readOnly' | 'idempotent' | 'openWorld';
-export type ToolGroup = 'Finding leads' | 'Scraping and crawling' | 'Enrichment and scoring' | 'Monitoring and signals';
+export type ToolGroup =
+  | 'Finding leads'
+  | 'Scraping and crawling'
+  | 'Enrichment and scoring'
+  | 'People and contact details'
+  | 'Monitoring and signals'
+  | 'Your account';
 
 export interface Tool {
   name: string;
-  /** Every scope listed is required to see and call the tool. */
+  /** Every scope listed is required to see and call the tool. Empty: any key can. */
   scopes: Scope[];
   /** MCP annotations. */
   hints: Hint[];
@@ -26,7 +32,7 @@ export const SCOPES: ReadonlyArray<{ id: Scope; grants: string }> = [
   { id: 'write', grants: 'Change ICP profiles and monitors, and mark signals as handled' },
   {
     id: 'web',
-    grants: 'Search, scrape and crawl the web, analyze websites and look up emails. Setting up or running a monitor needs web and write',
+    grants: 'Search, scrape and crawl the web, analyze websites, and look up companies, people, emails and phone numbers. Setting up or running a monitor needs web and write',
   },
   { id: 'admin', grants: 'Make and revoke API keys over REST. No tool needs it' },
 ];
@@ -60,6 +66,35 @@ export const TOOLS: readonly Tool[] = [
     hints: ['readOnly', 'openWorld'],
     group: 'Finding leads',
     purpose: 'Searches the web and returns the title, the link and a short text for each result.',
+  },
+  {
+    name: 'find_lookalikes',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose: 'Finds companies like one you know, such as your best customer. It can keep to the same country and size, and skips the domains you exclude.',
+  },
+  {
+    name: 'find_local_businesses',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose:
+      'Lists businesses on Google Maps by category and place, with phone number, website, address, rating and number of reviews. It can also list only the ones without a website.',
+  },
+  {
+    name: 'find_companies_by_tech',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose: 'Lists companies whose website uses a technology, such as Shopify or a competitor, with the date it was last seen there.',
+  },
+  {
+    name: 'find_hiring_companies',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose: 'Finds companies with a job ad for a role on Google Jobs, with the number of openings and links to the ads. It takes about a minute.',
   },
 
   // Scraping and crawling
@@ -118,11 +153,18 @@ export const TOOLS: readonly Tool[] = [
       "Reads a company's website and returns a profile with contact details, technologies, key pages, open roles and any of your competitors it already uses.",
   },
   {
-    name: 'find_emails',
+    name: 'enrich_company',
     scopes: ['web'],
     hints: ['readOnly', 'openWorld'],
     group: 'Enrichment and scoring',
-    purpose: 'Looks up work emails for up to 25 people, or checks emails you have, and returns each one marked as verified or not.',
+    purpose: 'Looks up the number of employees and the industry of up to 25 companies, so the fit score can use them.',
+  },
+  {
+    name: 'get_search_traffic',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Enrichment and scoring',
+    purpose: 'Estimates how many visits a company gets from Google each month, and what it spends on Google ads.',
   },
   {
     name: 'get_icp_profile',
@@ -144,6 +186,29 @@ export const TOOLS: readonly Tool[] = [
     hints: ['readOnly'],
     group: 'Enrichment and scoring',
     purpose: 'Compares up to 25 companies and people with an ICP profile and returns a score from 0 to 100, a tier and the reasons.',
+  },
+
+  // People and contact details
+  {
+    name: 'find_people',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'People and contact details',
+    purpose: 'Finds people by job title at up to 25 companies, up to three per company, with a link to their LinkedIn profile when known.',
+  },
+  {
+    name: 'find_emails',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'People and contact details',
+    purpose: 'Looks up work emails for up to 25 people, or checks emails you have, and returns each one marked as verified or not.',
+  },
+  {
+    name: 'find_phones',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'People and contact details',
+    purpose: 'Looks up phone numbers for up to 10 people in the United States. It needs the LinkedIn link that find_people returns.',
   },
 
   // Monitoring and signals
@@ -190,20 +255,30 @@ export const TOOLS: readonly Tool[] = [
     group: 'Monitoring and signals',
     purpose: 'Marks up to 50 signals as reviewed, actioned or dismissed, with an optional note, and returns a result for each one.',
   },
+
+  // Your account
+  {
+    name: 'get_usage',
+    scopes: [],
+    hints: ['readOnly'],
+    group: 'Your account',
+    purpose: "Shows what you've used of each daily limit today, and what's left.",
+  },
 ];
 
-// The product registers find_companies and web_search, the two tools for finding
-// leads, only while a search provider is configured (src/modules/companies/index.ts,
-// src/modules/web/tools.ts). Customers cannot switch it on themselves.
+// The product lists a tool only while the provider behind it is configured
+// (docs/DESIGN.md section 9 there). Customers cannot switch one on themselves.
 export const TOOL_GROUPS: ReadonlyArray<{ name: ToolGroup; id: string; blurb: string }> = [
   {
     name: 'Finding leads',
     id: 'finding-leads',
-    blurb: `Search the web for new companies. Both tools need ${SITE.name}'s own search, which we can switch off. Your agent then uses its own.`,
+    blurb: `Find new companies. ${SITE.name} lists a tool only while its data source is switched on. Without find_companies and web_search, your agent uses its own search.`,
   },
   { name: 'Scraping and crawling', id: 'scraping-and-crawling', blurb: 'Read one page or a whole website.' },
-  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, work emails and fit scores.' },
+  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, industry, search traffic and fit scores.' },
+  { name: 'People and contact details', id: 'people', blurb: 'Find the right person at a company, and how to reach them.' },
   { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch companies and read what changed.' },
+  { name: 'Your account', id: 'account', blurb: 'Every API key can use this tool.' },
 ];
 
 export interface PromptArg {
@@ -233,7 +308,7 @@ export const PROMPTS: readonly Prompt[] = [
   {
     name: 'find_people_at_company',
     title: 'Find people at a company',
-    description: 'Finds the people at a company who have the roles you sell to, with their work emails and the pages that name them.',
+    description: 'Finds the people at a company who have the roles you sell to, with their work emails and where each name comes from.',
     arguments: [
       { name: 'domain', description: "The company's domain.", required: true },
       { name: 'personas', description: 'The roles to look for. The default is the roles in your ICP profile.' },
@@ -278,7 +353,7 @@ export function toolsInGroup(group: ToolGroup): Tool[] {
 export const toolAnchor = (name: string) => name;
 
 // Self-check at module load: the catalog must match the product exactly.
-if (TOOLS.length !== 19) throw new Error(`[tools] expected 19 tools, found ${TOOLS.length}`);
+if (TOOLS.length !== 28) throw new Error(`[tools] expected 28 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
 if (PROMPTS.length !== 5) throw new Error(`[tools] expected 5 prompts, found ${PROMPTS.length}`);
 for (const t of TOOLS) {

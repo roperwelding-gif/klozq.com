@@ -40,7 +40,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to source B2B leads with Claude and MCP',
     llms: 'seven steps to find B2B leads with Claude over MCP, from the ideal customer profile to the CRM and monitoring, with a prompt for each, the GDPR and email rules to check, and the same steps with a spreadsheet',
     og: 'How to source B2B leads with Claude and MCP',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/blog/buying-signals-to-monitor/': {
     title: "Buying signals worth monitoring on a prospect's site",

@@ -20,7 +20,16 @@ import { stillBeingFinished } from '~/data/status';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
-const toolNote = stillBeingFinished('Some tools are', ['find_companies', 'scrape_page', 'find_emails']);
+const toolNote = stillBeingFinished('Some tools are', [
+  'find_companies',
+  'find_lookalikes',
+  'find_local_businesses',
+  'find_companies_by_tech',
+  'find_hiring_companies',
+  'scrape_page',
+  'find_people',
+  'find_emails',
+]);
 
 const session: TerminalLine[] = [
   { kind: 'prompt', text: "Find logistics software companies in Germany and the Netherlands that we don't have yet." },
@@ -32,28 +41,51 @@ const session: TerminalLine[] = [
   { kind: 'reply', text: 'Shall I check which ones fit you?' },
 ];
 
+const searches: FeatureItem[] = [
+  { icon: 'search', title: 'By description', body: 'Say what kind of company you want, and get up to 50 at a time.', tools: ['find_companies'] },
+  { icon: 'target', title: 'Like your best customer', body: 'Name one company, and get others like it.', tools: ['find_lookalikes'] },
+  {
+    icon: 'compass',
+    title: 'Local businesses',
+    body: 'Businesses on Google Maps by category and place, such as roofers in Austin, with phone number and reviews.',
+    tools: ['find_local_businesses'],
+  },
+  {
+    icon: 'layers',
+    title: 'By technology',
+    body: 'Companies whose website uses a tool, such as Shopify or a competitor of yours.',
+    tools: ['find_companies_by_tech'],
+  },
+  {
+    icon: 'briefcase',
+    title: 'By job ad',
+    body: 'Companies that are hiring for a role, such as their first sales rep.',
+    tools: ['find_hiring_companies'],
+  },
+  { icon: 'agent', title: "Your agent's own search", body: `Claude can search the web itself. ${N} then reads and scores what it finds.` },
+];
+
 const sources: FeatureItem[] = [
-  { icon: 'search', title: 'Web search', body: '`find_companies` turns your description into a list of up to 50 companies.' },
   { icon: 'list', title: 'Exhibitor lists', body: 'Companies at a trade fair, with their names and websites.' },
   { icon: 'grid', title: 'Directories', body: 'Member lists, marketplaces and dealer finders, with their filters and "load more" buttons.' },
   { icon: 'users', title: 'Customer and partner pages', body: 'The companies that a website names as customers or partners.' },
   { icon: 'file', title: 'Files', body: 'PDFs, spreadsheets and CSV files that a trade association has published.' },
-  { icon: 'agent', title: "Your agent's own search", body: `Claude can search the web itself. ${N} then reads and scores what it finds.` },
 ];
 
 const company = [
   ['Company', 'Fernlight Freight, dock planning software, Netherlands'],
   ['Website and source', 'fernlight.example, with the page it was found on and the date'],
+  ['Size and industry', '51 to 200 employees, logistics software'],
   ['Profile', 'Technologies, 12 open roles and contact details'],
   ['Fit score', '86 out of 100, with a reason for each criterion'],
-  ['Person', 'Mira Jansen, Head of Operations, with the page that names her'],
+  ['Person', 'Mira Jansen, Head of Operations'],
   ['Work email', 'mira@fernlight.example, verified'],
 ];
 
 const limits = [
   { term: 'Emails', text: `They come from a lookup and are marked as verified or not. ${N} never guesses an address.` },
-  { term: 'LinkedIn', text: `${N} doesn't open LinkedIn or anything behind a login.` },
-  { term: 'Size and funding', text: "The search doesn't check these. The fit score counts them when they're known." },
+  { term: 'LinkedIn', text: `${N} doesn't open LinkedIn or anything behind a login. A people search can return a link to a profile.` },
+  { term: 'Size and funding', text: "The search doesn't check these. A company lookup adds the size. Funding counts when it's known." },
 ];
 ---
 
@@ -91,23 +123,27 @@ const limits = [
     </div>
   </Section>
 
-  <Section tone="muted" title="Where leads come from">
-    <FeatureList items={sources} cols={3} />
+  <Section tone="muted" title="Ways to search">
+    <FeatureList items={searches} cols={3} />
+  </Section>
+
+  <Section tone="light" title="Lists and pages it can read">
+    <FeatureList items={sources} cols={2} />
     <p class="mt-10">
       <a href="/features/web-scraping/" class="link-arrow">See what {N} can scrape&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
-  <Section tone="light" title="What you get for each company">
+  <Section tone="muted" title="What you get for each company">
     <DataTable label="What you get for each company" columns={['Information', 'Example']} widths={['28%', '72%']} rows={company} compact />
   </Section>
 
-  <Section tone="muted" title="Limits">
+  <Section tone="light" title="Limits">
     <SpecGrid items={limits} />
     {toolNote && <p class="fine-print mt-8">{toolNote}</p>}
   </Section>
 
-  <Section tone="light" spacing="tight">
+  <Section tone="muted" spacing="tight">
     <RelatedLinks paths={['/features/', '/features/lead-enrichment/', '/features/signal-monitoring/', '/use-cases/founder-led-sales/']} />
   </Section>
 

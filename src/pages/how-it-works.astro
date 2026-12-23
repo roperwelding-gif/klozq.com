@@ -41,8 +41,8 @@ const steps: Step[] = [
   },
   {
     title: 'Find new companies',
-    body: `${N} searches the web for companies that fit this profile and leaves out the ones you already have.`,
-    tools: ['find_companies'],
+    body: `${N} searches the web for companies that fit this profile and leaves out the ones you already have. It can also look for companies like your best customer, on Google Maps, by technology or by job ad.`,
+    tools: ['find_companies', 'find_lookalikes', 'find_local_businesses'],
   },
   {
     title: 'Read lists and websites',
@@ -51,13 +51,13 @@ const steps: Step[] = [
   },
   {
     title: 'Research and score them',
-    body: `${N} reads each company's website and returns a company profile with technologies, open roles and contact details. Each company also gets a fit score from 0 to 100, with a reason for each criterion.`,
-    tools: ['analyze_company', 'evaluate_icp'],
+    body: `${N} reads each company's website and returns a company profile with technologies, open roles and contact details. It can look up the size and industry too. Each company also gets a fit score from 0 to 100, with a reason for each criterion.`,
+    tools: ['analyze_company', 'enrich_company', 'evaluate_icp'],
   },
   {
     title: 'Find the right people',
-    body: `Your agent finds names and roles on public pages, and ${N} looks up the work emails. Each email is marked as verified or not verified.`,
-    tools: ['find_emails'],
+    body: `${N} finds people by job title and looks up their work emails. Each email is marked as verified or not verified. For people in the United States, it can also look up a phone number.`,
+    tools: ['find_people', 'find_emails', 'find_phones'],
   },
   {
     title: 'Add them to your CRM',

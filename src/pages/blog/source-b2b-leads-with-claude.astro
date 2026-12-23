@@ -101,10 +101,11 @@ const spreadsheet = [
 
   <h2 id="step-5">5. Find people and work emails</h2>
   <Prompt
-    text="For each tier A company, find the people who match the roles in our ICP. Use the company's team, leadership and press pages, and public talks. Give me their role and the page that names them. Check in the CRM that they aren't marked do not contact. Then look up their work email and tell me whether it was verified. Don't guess addresses."
+    text="For each tier A company, find the people who match the roles in our ICP, up to three per company. If you find nobody, check the company's team and press pages. Give me their role and where the name comes from. Check in the CRM that they aren't marked do not contact. Then look up their work email and tell me whether it was verified. Don't guess addresses."
   />
   <p>
-    Names come from public pages, because {N} doesn't read LinkedIn or anything behind a login. <a href="/tools/#find_emails"
+    <a href="/tools/#find_people"><code>find_people</code></a> finds people by job title. It can add a link to a LinkedIn profile, which
+    comes from a data provider. {N} itself never opens LinkedIn. <a href="/tools/#find_emails"
       ><code>find_emails</code></a
     > looks up a work email from a name and a company and says whether it was verified. If it finds none, use an address the company
     publishes, such as <code>sales@</code>.

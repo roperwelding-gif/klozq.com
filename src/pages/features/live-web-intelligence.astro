@@ -92,7 +92,16 @@ const current = [
   ['Signals', 'From the last check of a monitor. `run_monitor` starts a new check.', { tools: ['list_signals', 'run_monitor'] }],
   ['Page copies', 'Up to 30 days old, with the date', { tools: ['read_snapshot'] }],
   ["List of a website's pages", 'Not live, and some pages can be missing', { tools: ['map_site'] }],
-  ['Work emails', "From an email lookup, which doesn't read the website", { tools: ['find_emails'] }],
+  [
+    'People, emails, phone numbers and company size',
+    'From a data provider, so they can be older than the website',
+    { tools: ['find_people', 'find_emails', 'find_phones', 'enrich_company'] },
+  ],
+  [
+    'Other company lists and search traffic',
+    'From a data provider. Lists by technology show the date it was last seen.',
+    { tools: ['find_lookalikes', 'find_local_businesses', 'find_companies_by_tech', 'find_hiring_companies', 'get_search_traffic'] },
+  ],
 ];
 ---
 

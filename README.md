@@ -70,7 +70,7 @@ klozq-site/
     │   ├── status.ts       # what the product cannot do yet
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
-    │   ├── tools.ts        # the 19 MCP tools, 5 prompts, scopes and hints
+    │   ├── tools.ts        # the 28 MCP tools, 5 prompts, scopes and hints
     │   ├── posts.ts        # blog post metadata
     │   └── llms.ts         # narrative blocks for /llms.txt
     ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), icons.ts, mark.mjs, text.ts, types.ts
@@ -171,7 +171,7 @@ The key in `render.yaml` sends sign-ups to `hello@klozq.com`. To use another inb
 klozq does not store the companies, people and emails it finds. It does keep ICP profiles, monitors, signals (90 days) and copies of the pages it read (30 days) in its own AWS account, and a page copy or a signal can name people. The site says who can reach that and that no agreement about it exists yet. Only the owner can supply what is missing, so never fill in a guess or promise a date:
 
 - terms for the service, beyond the beta part of `/terms/`
-- a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for work emails, and Firecrawl for scraping, mapping, crawling and pages that need a browser; its activity logs keep the page content unless Zero Data Retention, part of its Enterprise plan, is on, and `/privacy/`, `/security/` and `src/data/llms.ts` say so)
+- a data processing agreement, with the companies that handle the data (AWS, Brave Search while klozq's own search is switched on, Findymail for people, emails, phone numbers and company data, DataForSEO for lists and search traffic, and Firecrawl for scraping, mapping, crawling and pages that need a browser; its activity logs keep the page content unless Zero Data Retention, part of its Enterprise plan, is on, and `/privacy/`, `/security/` and `src/data/llms.ts` say so)
 - the AWS region
 - what happens to the data when a customer leaves
 
