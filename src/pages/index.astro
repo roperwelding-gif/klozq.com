@@ -5,12 +5,20 @@
 // connect with an API key. Nothing here may ask them to install or host it.
 // Short on purpose: each section says one thing and links to the page that
 // says the rest. How the site is written: COMPONENTS.md, "Copy rules".
+// Three things here are about trust, and each follows its data by itself:
+// - the hero gives the number of tools that are ready next to the total
+//   (src/data/status.ts), so nobody reads the total as what works today
+// - "Tested on 30 company websites" shows counts of our own study, from
+//   src/data/study.ts, and links to the post with the method and the mistakes
+// - the question "Who runs klozq?" names the founder, and the legal name once
+//   LEGAL in src/data/site.ts has it
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
 import CTABand from '~/components/CTABand.astro';
 import FAQ from '~/components/FAQ.astro';
 import FeatureList from '~/components/FeatureList.astro';
+import Figures from '~/components/Figures.astro';
 import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import LayerStack from '~/components/LayerStack.astro';
@@ -18,15 +26,39 @@ import PageHero from '~/components/PageHero.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
-import { SITE } from '~/data/site';
-import { stillBeingFinished } from '~/data/status';
+import { postPath } from '~/data/posts';
+import { FOUNDER, SITE, whoRuns } from '~/data/site';
+import { monitorStatus, toolCounts } from '~/data/status';
+import { WEBSITE_STUDY, foundOn } from '~/data/study';
 import { PROMPTS, TOOLS } from '~/data/tools';
 import { softwareApplication } from '~/lib/schema';
+import { escapeHtml } from '~/lib/text';
 import type { IconName } from '~/lib/icons';
 import type { FeatureItem, Step } from '~/lib/types';
 
 const N = SITE.name;
-const toolNote = stillBeingFinished();
+
+// STATUS: the hero gives the tools that are ready next to all of them, and the
+// note under "Connect your agent" says where to see which ones are not. Both
+// follow src/data/status.ts, and both shorten by themselves once every tool is ready.
+const { ready, total } = toolCounts();
+const toolLine = ready < total ? `${ready} of ${total} tools ready, and ${PROMPTS.length} prompts` : `${total} tools and ${PROMPTS.length} prompts`;
+const toolNote = [ready < total ? "The tool reference marks the tools that aren't ready yet." : '', monitorStatus()].filter(Boolean).join(' ');
+
+// Our own study, from src/data/study.ts. The post has the method and what the reader missed.
+const study = WEBSITE_STUDY;
+const studyDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(`${study.date}T00:00:00Z`),
+);
+const unread = study.websites - study.read;
+const of = (n: number) => `${n} of ${study.read}`;
+// "Found" is what our reader reported. The post says what it missed, so the labels claim no more.
+const studyFigures = [
+  { value: of(foundOn('A description of what they do')), label: 'what the company does' },
+  { value: of(foundOn('Phone number')), label: 'a phone number' },
+  { value: of(foundOn('Pricing page')), label: 'a pricing page' },
+  { value: of(foundOn('Number of employees')), label: 'the number of employees' },
+];
 
 const features: Array<{ href: string; title: string; icon: IconName; body: string }> = [
   {
@@ -150,6 +182,10 @@ const faqs = [
     q: 'What does it cost?',
     a: '<p>You pay with credits that you buy in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs. The AI model your agent uses is billed by its own provider.</p>',
   },
+  {
+    q: `Who runs ${N}?`,
+    a: `<p>${escapeHtml(whoRuns())} The <a href="${FOUNDER.path}">about page</a> says more.</p>`,
+  },
 ];
 ---
 
@@ -165,7 +201,7 @@ const faqs = [
     <ul slot="meta" class="m-0 grid list-none gap-2 p-0 pt-1 text-[0.875rem] text-muted sm:flex sm:flex-wrap sm:gap-x-6" role="list">
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Works with any CRM</li>
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Nothing to install</li>
-      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{TOOLS.length} tools and {PROMPTS.length} prompts</li>
+      <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />{toolLine}</li>
     </ul>
     <LayerStack slot="aside" />
   </PageHero>
@@ -220,6 +256,26 @@ const faqs = [
     <p class="mt-10">
       <a href="/how-it-works/" class="link-arrow">See every step&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
+  </Section>
+
+  {/* Counts from our own study, and the link to it. On phones the numbers come before the note about them. */}
+  <Section id="study" tone="muted" title={`Tested on ${study.websites} company websites`}>
+    <div class="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr]">
+      <p class="lead">On {studyDate} we had an AI agent read the websites of {study.websites} B2B software companies with {N}.</p>
+      <div class="grid content-start gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <p class="font-semibold text-fg">Our reader found:</p>
+        <Figures items={studyFigures} />
+      </div>
+      <div class="grid content-start gap-5 lg:col-start-1 lg:row-start-2">
+        <p class="text-body">
+          Every number is out of {study.read}, because {unread} of the {study.websites} websites couldn't be read. The study also shows what our
+          reader missed.
+        </p>
+        <p>
+          <a href={postPath(study.slug)} class="link-arrow">Read the study of {study.websites} websites&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+    </div>
   </Section>
 
   <Section tone="dark" glow title="Connect your agent">

@@ -2,32 +2,20 @@
 // Post: a study of 30 B2B software websites read by an AI agent on 23 December
 // 2026: how often it found each fact, what it missed or mislabeled, the method
 // and its limits. Primary keyword: "sales prospect research" (src/data/seo/blog.ts).
+// The counts of the table are in src/data/study.ts, because the home page
+// shows four of them. The numbers in the text below follow that table.
 import PostLayout from '~/layouts/PostLayout.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import Prompt from '~/components/blog/Prompt.astro';
 import { ACCESS, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { WEBSITE_STUDY } from '~/data/study';
 import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = stillBeingFinished();
 
-const facts = [
-  ['Links to social profiles', '28', 'Finding the company elsewhere'],
-  ['A description of what they do', '27', 'Sorting a list'],
-  ['Phone number', '21', 'Calling the main line'],
-  ['Email address', '18', 'Reaching a team, not a person'],
-  ['Careers page', '14', 'Plans and tools'],
-  ['Customer stories', '13', 'Who they sell to'],
-  ['News or blog feed', '12', 'Following what changes'],
-  ['Postal address', '10', 'Country and region'],
-  ['Pricing page', '9', 'How they sell'],
-  ['CRM or marketing automation tool', '7', 'Tools that touch the website'],
-  ['Security or trust page', '5', 'Whether they sell to larger companies'],
-  ['Founding year', '5', 'Background'],
-  ['Open roles in a readable job board', '3', "What they're hiring for today"],
-  ['Number of employees', '1', 'Company size'],
-];
+const facts = WEBSITE_STUDY.facts.map(([fact, found, goodFor]) => [fact, String(found), goodFor]);
 
 const prompt = `Read the websites of these companies: acme.com, example.com. For each one, find: what they do, country, number of employees, careers page, open roles, pricing page, customers they name, and which CRM or marketing tools their website loads.
 

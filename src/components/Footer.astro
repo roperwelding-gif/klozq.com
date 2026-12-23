@@ -4,7 +4,8 @@
 // link columns fold into <details> rows, so they work without JavaScript.
 // Columns come from FOOTER_COLUMNS in src/data/nav.ts; the footer lists the
 // main pages and the references. #footer-nav is also the no-JavaScript target
-// of the header's "Menu" link.
+// of the header's "Menu" link. The base bar names who runs the site once
+// LEGAL.name in src/data/site.ts is set, and the product until then.
 import { FOOTER_COLUMNS, menuLabel, type FooterColumn } from '~/data/nav';
 import { ACCESS, GTM_ID, LEGAL, SITE } from '~/data/site';
 import Badge from './Badge.astro';
@@ -87,7 +88,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
 
       <div class="foot-base">
         <p>
-          &copy; {year} {SITE.name} &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
+          &copy; {year} {LEGAL.name ?? SITE.name} &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>{/* Shown by src/scripts/consent.ts: without JavaScript there are no cookies to set. */}
           {GTM_ID && <button type="button" class="foot-cookies" data-consent-open hidden>Cookie settings</button>}
           <span class="foot-trademark">{SITE.trademark}</span>
         </p>
