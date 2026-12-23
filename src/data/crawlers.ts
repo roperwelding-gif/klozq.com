@@ -15,15 +15,20 @@
 //      its own documentation, spelled as here,
 //   2. the crawler is in use, and
 //   3. it reads robots.txt for at least part of its work.
-// Some names stay although point 3 is not proven for them:
+// Some names stay although point 1 or point 3 does not hold for them, or is
+// not proven:
 //   - ChatGPT-User, Perplexity-User, meta-externalfetcher, Amzn-User and
 //     Kimi-User fetch a page for one person, and their companies say that
 //     robots.txt may not apply then,
 //   - Slack says that Slackbot-LinkExpanding does not follow robots.txt,
-//   - Discord (Discordbot), LinkedIn (LinkedInBot), Microsoft
-//     (MicrosoftPreview) and OpenAI (OAI-AdsBot) do not say whether theirs do.
+//   - for Discordbot, LinkedInBot, MicrosoftPreview and OAI-AdsBot we found
+//     no statement of the company on robots.txt.
 // A line for them costs nothing, and people and audit tools look for these
 // names.
+//
+// The list is a choice, not a full register. A crawler that meets the three
+// points and is not named here gets the first group, which holds the same
+// rule.
 //
 // Left out on purpose:
 //   - names that are retired or that no company documents (SemrushBot-SA,
@@ -35,8 +40,9 @@
 //     listed in src/data/api/reference.ts), and the crawlers that a cloud
 //     host runs for its customers. The website does not name those companies,
 //     and the first group lets their crawlers in. Amazonbot, Amzn-SearchBot
-//     and Amzn-User stay: they serve Amazon's own search and assistant, and a
-//     name on this list says nothing about where the product runs.
+//     and Amzn-User stay: they work for Amazon's own search, assistant and AI
+//     models, Amazonbot has been named here from the start, and a name on
+//     this list says nothing about where the product runs.
 //
 // Never give one group a rule of its own. A group with a name replaces the `*`
 // group for that crawler, so a `Disallow` in only one of them would hold for

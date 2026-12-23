@@ -122,7 +122,6 @@ curl -sI $SITE/self-hosting/ | grep -i '^location'
 curl -sI $SITE/beta/ | grep -i '^location'
 curl -sI $SITE/.well-known/security.txt | head -1
 curl -s $SITE/robots.txt | grep -ci '^disallow'
-curl -sI -A 'GPTBot' $SITE/ | head -1
 ```
 
 | Command | What you want to see | If not |
@@ -136,8 +135,7 @@ curl -sI -A 'GPTBot' $SITE/ | head -1
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
 | 10 and 11 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
 | 12 | `HTTP/2 200` | The host does not serve the folder `.well-known`. Scanners still find the same text at `/security.txt`. Link to that address in `src/pages/security.astro` and `src/pages/llms.txt.ts`, where they now use `SECURITY_TXT_PATH` |
-| 13 | `0` | A `robots.txt` that keeps crawlers out is online, most likely the old one. Look at the deploy log in Render: a failed build leaves the last good version online |
-| 14 | `HTTP/2 200` | Something in front of the site treats a visitor that gives the name of a crawler differently, and it may turn the real crawler away too. Step 8 says where to look |
+| 13 | `0` | A `robots.txt` that keeps crawlers out is online. If it is the old one, the change is not on `main` yet or its build failed. A failed build leaves the last good version online, so look at the deploy log in Render. If something added lines to the new one, see step 8 |
 
 ## 7. The old waitlist
 

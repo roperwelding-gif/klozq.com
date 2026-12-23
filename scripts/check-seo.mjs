@@ -3,8 +3,9 @@
 // shipping quietly.
 //
 // Failures always fail the build. Warnings print, and fail only strict builds
-// (RENDER=true, CI=true or STRICT=1): en and em dashes in copy. Claims, word
-// counts and missing legal details are advisory and never fail.
+// (RENDER=true, CI=true or STRICT=1): en and em dashes in copy, and a sitemap
+// URL without a lastmod. Claims, word counts and missing legal details are
+// advisory and never fail.
 //
 // The expected <title>, description and primary keyword of every route come
 // from .astro/seo-manifest.json, which astro.config.mjs writes from the SEO
