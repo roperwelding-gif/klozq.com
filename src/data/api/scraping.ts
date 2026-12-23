@@ -29,8 +29,8 @@ const pageNotes = (prefix = ''): Record<string, string> => ({
 
 export const scraping: GroupDoc = {
   route: '/api/scraping/',
-  h1: 'Scrape and crawl API',
-  lead: 'The scrape and crawl API reads the web for you. Fetch one page as text, open it in a browser, list the pages of a site, or crawl a site in the background. Every page that is read is kept as a copy for 30 days.',
+  h1: 'Web crawler API and scrape endpoints',
+  lead: 'The web crawler API reads the web for you. Fetch one page as text, scrape it in a browser, list the pages of a site, or crawl a site in the background. Every page that is read is kept as a copy for 30 days.',
   covers: 'Fetch a page as text, scrape it in a browser, map a site, run crawls, and read the page copies they leave.',
   related: ['/api/', '/api/requests/', '/api/monitoring/', '/features/web-scraping/'],
   sections: [

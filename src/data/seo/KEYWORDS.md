@@ -2,63 +2,96 @@
 
 One primary keyword per indexable page. No two pages target the same primary
 term, and `validateSEO()` in `index.ts` fails a strict build when they do, when
-a primary keyword is missing, or when a page's title does not contain it.
+a primary keyword is missing, or when a page's title does not contain it. The
+postbuild guard (`scripts/check-seo.mjs`) fails when the page's `h1` does not
+contain it.
 
 - **Primary keyword**: the one term the page is written to rank for. It
-  appears naturally in the `<title>` and in the page's `h1`, and early in the
-  first paragraph. Set it as `primaryKeyword` in the page's entry in
+  appears in the `<title>` and in the page's `h1` (both checked by the build),
+  in the meta description where it fits, and in the first paragraph where it
+  reads naturally. The first paragraph is the hero lead, or the standfirst of
+  a post. Set it as `primaryKeyword` in the page's entry in
   `src/data/seo/<group>.ts`.
 - **Supporting terms**: related phrases the page should cover where they are
   useful to the reader (the `keywords` field). They are documentation only;
   no `<meta name="keywords">` tag is rendered.
 - **Intent**: what the searcher wants. Write for that, not for the term.
-
-No search volumes or difficulty scores are recorded here: none are known, so
-none are invented. When real data exists (Search Console impressions after
-launch), add it with its source and date.
+- **Tier**: how hard the first page of results looked on the day it was
+  checked (see below).
 
 Brand terms below are written with the current product name; in the SEO
 files they are built from `SITE.name`, so a rename carries through.
 
+## How the terms were chosen
+
+No search volumes or difficulty scores are recorded here: none are known, so
+none are invented. What is recorded is what a live web search showed on
+**2026-12-23** for each term:
+
+1. Do other companies publish a page whose title or address is this exact
+   phrase? That is the sign that people search for it.
+2. Who holds the first page of results? That decides the tier.
+3. Is the result a product page, a guide, a list or a help page? The page
+   here has to be the same kind of answer.
+
+Tiers:
+
+| Tier | The results were held by | What to expect |
+|---|---|---|
+| A | Directories, help pages, community posts and small vendors | The first terms a new site can win. Start here |
+| B | Specialist vendors, each with a page on the exact phrase | Reachable once the site has links and the page is the better answer |
+| C | Large brands, or many strong specialists | A long shot as a head term. The page targets it for relevance and for the longer searches around it |
+| Brand | Nobody else: the term names the product | Ranks once the page is indexed. No demand until the name is known |
+| Reference | The vendor's own documentation, or nobody | A page for people who already use the product or the named client |
+
+The tiers are a judgment from one search per term, not a measurement. On the
+same day a search limited to this domain returned no pages, so the site was
+not in that index yet and nothing here has a ranking. When real data exists
+(Search Console impressions and positions), add it next to the term with its
+source and date, and move terms between tiers on that evidence.
+
+Check again on or after **2027-01-22**. A change to a title or an `h1` needs
+about 30 days before it shows in search results.
+
 ## Product and core pages
 
-| Route | Primary keyword | Supporting terms | Intent |
-|---|---|---|---|
-| `/` | lead intelligence for AI agents | GTM sales software, lead intelligence API, MCP server for sales, web scraping for AI agents | Understand what the product is and whether it fits |
-| `/how-it-works/` | how klozq works | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it |
-| `/get-started/` | get started with klozq | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort |
-| `/security/` | klozq security | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption |
-| `/about/` | about klozq | agent-first software, lead intelligence, open beta | Why it exists and where it stands now |
-| `/faq/` | klozq FAQ | hosted service, MCP clients, data access, pricing, robots.txt | Quick answers before committing |
-| `/privacy/` | klozq privacy policy | (none) | Legal reference |
-| `/terms/` | klozq terms of use | (none) | Legal reference |
-| `/bot/` | klozqBot | (none) | A website owner who found the crawler in their logs |
+| Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
+|---|---|---|---|---|---|
+| `/` | lead intelligence for AI agents | B | GTM sales software, lead intelligence API, MCP server for sales, web scraping for AI agents | Understand what the product is and whether it fits | The head term "lead intelligence software" belongs to G2, ZoomInfo and Reply. The form with "for AI agents" is a niche |
+| `/how-it-works/` | how klozq works | Brand | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it | |
+| `/get-started/` | get started with klozq | Brand | MCP server setup, sales agent quickstart, ICP scoring, API key scopes | Go from an API key to the first scored lead, or judge the effort | |
+| `/security/` | klozq security | Brand | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption | |
+| `/about/` | about klozq | Brand | agent-first software, lead intelligence, open beta | Why it exists and where it stands now | |
+| `/faq/` | klozq FAQ | Brand | hosted service, MCP clients, data access, pricing, robots.txt | Quick answers before committing | |
+| `/privacy/` | klozq privacy policy | Brand | (none) | Legal reference | |
+| `/terms/` | klozq terms of use | Brand | (none) | Legal reference | |
+| `/bot/` | klozqBot | Brand | (none) | A website owner who found the crawler in their logs | |
 
 `/sign-in/`, `/create-account/` and `/404` are noindex and target nothing.
 
 ## Features
 
-| Route | Primary keyword | Supporting terms | Intent |
-|---|---|---|---|
-| `/features/` | lead intelligence platform | AI prospecting tools, sales agent tools, MCP tools for sales | Compare capabilities |
-| `/features/live-web-intelligence/` | live web intelligence | live web data for AI agents, web context for AI agents, company research with Claude, sales call briefing | Understand what live web data gives an agent, and how fresh it is |
-| `/features/lead-sourcing/` | AI lead sourcing | find companies with AI, exclude CRM companies from search, find_companies, prospect lists with evidence | Find new companies with an agent |
-| `/features/web-scraping/` | web scraping and crawling | web scraping API for AI agents, website crawler API, scrape JavaScript pages, scrape_page, crawl_site | Read pages and whole sites from an agent |
-| `/features/lead-enrichment/` | lead enrichment API | analyze_company, work email finder, ICP scoring, evaluate_icp, technographics | Enrich and score companies and people from code |
-| `/features/signal-monitoring/` | sales signal monitoring | website change monitoring, job board monitoring, watch_companies, signal triage | Watch companies for timing signals |
-| `/features/competitive-intelligence/` | AI competitive intelligence | competitor battlecards, incumbent detection, competitor website monitoring, competitor pricing changes | Track competitors and incumbents |
+| Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
+|---|---|---|---|---|---|
+| `/features/` | lead intelligence software | C | lead intelligence platform, AI prospecting tools, sales agent tools, MCP tools for sales | Compare capabilities | A G2 category page, ZoomInfo, Reply, Guideflow. "Software" is the common word; "platform" was rare |
+| `/features/live-web-intelligence/` | live web data for AI agents | B | live web intelligence, web context for AI agents, company research with Claude, sales call briefing | Understand what live web data gives an agent, and how fresh it is | Oxylabs, Firecrawl, Bright Data, posts on dev.to and HackerNoon |
+| `/features/lead-sourcing/` | AI lead sourcing | C | AI prospect list building, find companies with AI, exclude CRM companies from search, find_companies, lookalike companies, local business leads, companies by technology | Find new companies with an agent | Guides to "AI lead generation" from IBM, Salesforce and HubSpot. "AI prospect list building" is held by Artisan, Cleverly, Apollo, lemlist and ColdIQ |
+| `/features/web-scraping/` | web scraping API for AI agents | C | web scraping and crawling, website crawler API, scrape JavaScript pages, scrape_page, crawl_site | Read pages and whole sites from an agent | ScrapingBee, ZenRows, Scrapfly, ScraperAPI |
+| `/features/lead-enrichment/` | lead enrichment API | C | analyze_company, work email finder, find people by job title, company size data, ICP scoring, evaluate_icp, technographics | Enrich and score companies and people from code | Hunter, Cognism, Apollo, Crustdata, Reply |
+| `/features/signal-monitoring/` | sales signal monitoring | A | sales signals, signal-based selling tools, website change monitoring, job board monitoring, watch_companies, signal triage | Watch companies for timing signals | Letterdrop with a page on the exact phrase, a ClickUp template, Salesmotion |
+| `/features/competitive-intelligence/` | AI competitive intelligence | C | competitor battlecards, incumbent detection, competitor website monitoring, competitor pricing changes | Track competitors and incumbents | Semrush, Glean, Meltwater, Klue, AlphaSense |
 
 ## Integrations and reference
 
-| Route | Primary keyword | Supporting terms | Intent |
-|---|---|---|---|
-| `/integrations/` | MCP server for sales | MCP integrations, remote MCP server, agent framework integration | Check that their agent can connect |
-| `/integrations/crm/` | push leads to any CRM | CRM integration, HubSpot and Claude, Salesforce and Claude, exclude CRM contacts from search, MCP and CRM | Check that their CRM works with it |
-| `/integrations/claude-code/` | Claude Code lead generation | claude mcp add, .mcp.json, Claude Code MCP server, slash command prompts | Set up Claude Code |
-| `/integrations/claude-desktop/` | Claude custom connector | claude.ai connector, Claude Desktop MCP, remote MCP connector | Set up claude.ai or Claude Desktop |
-| `/integrations/claude-api/` | Claude API MCP connector | Messages API mcp_servers, mcp_toolset, Anthropic SDK MCP | Call it from their own code |
-| `/integrations/rest-api/` | OpenAPI tools for AI agents | REST tools, function calling, openapi-tools.json, agent framework | Use it without MCP |
-| `/tools/` | MCP tools reference | MCP tool list, API key scopes, MCP prompts | Look up a tool |
+| Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
+|---|---|---|---|---|---|
+| `/integrations/` | MCP server for sales | B | MCP servers for sales, sales MCP server, MCP integrations, remote MCP server, agent framework integration | Check that their agent can connect | Microsoft Dynamics documentation, Glean, Mixmax, and lists from Salesforge, Saleshandy, Crustdata, FullEnrich and Amplemarket |
+| `/integrations/crm/` | push leads to any CRM | A | connect Claude to your CRM, CRM integration, HubSpot and Claude, Salesforce and Claude, exclude CRM contacts from search, MCP and CRM | Check that their CRM works with it | Help pages of single tools. "Connect Claude to your CRM" is tier B: ZoomInfo has a page on it, and HubSpot ranks |
+| `/integrations/claude-code/` | Claude Code lead generation | B | claude mcp add, .mcp.json, Claude Code MCP server, slash command prompts | Set up Claude Code | Salesforge with a page on the exact phrase, MindStudio, SourceForge |
+| `/integrations/claude-desktop/` | Claude custom connector | Reference | claude.ai connector, Claude Desktop MCP, remote MCP connector | Set up claude.ai or Claude Desktop | Anthropic's own help pages |
+| `/integrations/claude-api/` | Claude API MCP connector | Reference | Messages API mcp_servers, mcp_toolset, Anthropic SDK MCP | Call it from their own code | Anthropic's own documentation |
+| `/integrations/rest-api/` | OpenAPI tools for AI agents | Reference | REST tools, function calling, openapi-tools.json, agent framework | Use it without MCP | Platform documentation from Microsoft, Google, Cloudflare, Oracle and Docker |
+| `/tools/` | lead generation MCP server | A | MCP tools reference, MCP tool list, API key scopes, MCP prompts | See what the server can do, or look up a tool | Listings on Apify, Glama, Smithery and mcpservers.org, and posts on dev.to. No vendor page led |
 
 ## API reference
 
@@ -66,111 +99,182 @@ The nine pages under `/api/` are reference pages: a developer looks something
 up there. Each endpoint page owns the "... API" term of its subject, and the
 feature page of the same subject owns the term a buyer searches for.
 
-| Route | Primary keyword | Supporting terms | Intent |
-|---|---|---|---|
-| `/api/` | klozq API reference | REST API documentation, API endpoints, API docs | Find the endpoint for a job, or judge the API before building on it |
-| `/api/requests/` | API requests and pagination | idempotency key, cursor pagination, If-Match and ETag, Bearer API key | Learn the rules that every call shares |
-| `/api/errors/` | API error codes | API rate limits, HTTP status codes, retry-after, error handling | Look up an error or a limit while building |
-| `/api/companies/` | company search API | find companies API, lookalike companies, web search API, local business search | Look up a call that finds companies |
-| `/api/scraping/` | scrape and crawl API | web scraping API, crawl API, page snapshots, markdown from a web page | Look up a call that reads pages or sites |
-| `/api/enrichment/` | ICP scoring API | company enrichment API, ideal customer profile, lead scoring API, firmographics | Look up a call that enriches or scores |
-| `/api/people/` | email finder API | people search API, email verification API, phone lookup API, contact data API | Look up a call that finds people or contact details |
-| `/api/monitoring/` | website monitoring API | page change monitoring, buying signals API, job board monitoring, signal triage | Look up a call for monitors or signals |
-| `/api/account/` | API keys and usage | usage API, manage API keys, tools over REST, OpenAPI file | Look up usage, keys, the tool calls or the OpenAPI files |
+| Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
+|---|---|---|---|---|---|
+| `/api/` | lead generation API | B | klozq API reference, REST API documentation, API endpoints, API docs | Find the endpoint for a job, or judge the API before building on it | Crustdata, Tomba and Prospeo with pages on the exact phrase, Reply, ColdIQ |
+| `/api/requests/` | API requests and pagination | Reference | idempotency key, cursor pagination, If-Match and ETag, Bearer API key | Learn the rules that every call shares | |
+| `/api/errors/` | API error codes | Reference | API rate limits, HTTP status codes, retry-after, error handling | Look up an error or a limit while building | |
+| `/api/companies/` | company search API | B | find companies API, lookalike companies, web search API, local business search | Look up a call that finds companies | Bright Data, People Data Labs, CompanyEnrich |
+| `/api/scraping/` | web crawler API | C | scrape and crawl API, crawl API, page snapshots, markdown from a web page | Look up a call that reads pages or sites | Apify, Scrapfly, Cloudflare, ZenRows, Eden AI |
+| `/api/enrichment/` | lead scoring API | B | ICP scoring API, company enrichment API, ideal customer profile, firmographics | Look up a call that enriches or scores | HubSpot and Oracle documentation, Apify actors, Scorly |
+| `/api/people/` | email finder API | C | people search API, email verification API, phone lookup API, contact data API | Look up a call that finds people or contact details | ZeroBounce, Hunter, Snov.io, Findymail, Tomba, Anymail Finder, and lists from Firecrawl and Reply |
+| `/api/monitoring/` | website change monitoring API | A | website monitoring API, page change monitoring, buying signals API, job board monitoring, signal triage | Look up a call for monitors or signals | Apify actors, a Firecrawl product page, Oxylabs. "Website monitoring API" alone is mixed up with uptime monitoring |
+| `/api/account/` | API keys and usage | Reference | usage API, manage API keys, tools over REST, OpenAPI file | Look up usage, keys, the tool calls or the OpenAPI files | |
 
 ## Use cases
 
-| Route | Primary keyword | Supporting terms | Intent |
-|---|---|---|---|
-| `/use-cases/` | AI prospecting use cases | AI SDR alternative, agent prospecting workflows | See who it is for |
-| `/use-cases/founder-led-sales/` | founder-led sales | founder prospecting, Claude for sales, AI prospecting for founders | Sell while building |
-| `/use-cases/gtm-engineering/` | GTM engineering | GTM engineer tools, agent workflows, web data API for sales | Build agent workflows over the API and MCP |
-| `/use-cases/agencies/` | lead generation for agencies | multi-client prospecting, workspace per client, agency prospecting with Claude | Prospect for several clients safely |
+| Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
+|---|---|---|---|---|---|
+| `/use-cases/` | AI prospecting | C | AI prospecting use cases, AI for sales prospecting, AI SDR alternative, agent prospecting workflows | See who it is for | Salesforce, IBM, ZoomInfo, HubSpot, Pipedrive, Apollo |
+| `/use-cases/founder-led-sales/` | founder-led sales | C | founder prospecting, Claude for sales, AI prospecting for founders | Sell while building | Salesforce, HubSpot, Pipedrive. "AI for founder-led sales" was less crowded |
+| `/use-cases/gtm-engineering/` | GTM engineering tools | B | GTM engineering, GTM engineer tools, agent workflows, web data API for sales | Build agent workflows over the API and MCP | Lists from ZoomInfo, Factors, ZenABM and Metaflow |
+| `/use-cases/agencies/` | lead generation tools for agencies | B | lead generation for agencies, lead generation software for agencies, multi-client prospecting, workspace per client, agency prospecting with Claude | Prospect for several clients safely | Lists from Swydo, Pipeline CRM and Woodpecker. The form with "software" is held by Salesforce, Zendesk and Capterra |
 
 ## Blog
 
-| Route | Primary keyword | Supporting terms | Intent |
+| Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
+|---|---|---|---|---|---|
+| `/blog/` | AI agents for B2B sales | C | AI prospecting guides, MCP for sales | Browse the writing | SAP, BCG, HubSpot, McKinsey, ClickUp. An index page rarely ranks for it |
+| `/blog/ai-leads-to-crm/` | avoid duplicate leads | A | duplicate leads in CRM, AI-sourced leads, CRM deduplication, lead field mapping, CRM data quality | How-to (informational) | Zoho help and community pages, Zapier, Apollo, a Cognito Forms help page |
+| `/blog/source-b2b-leads-with-claude/` | Claude for lead generation | B | source B2B leads with Claude, Claude for sales prospecting, Claude prospecting, MCP lead generation, ICP scoring | How-to (informational) | ColdIQ with a page on the exact phrase, Geekflare, Composio, MarketBetter, SyncGTM |
+| `/blog/buying-signals-to-monitor/` | buying signals | C | intent signals, hiring signals, pricing page changes, website monitoring | Which signals matter (informational) | Salesforce, ZoomInfo, Highspot, Forrester, Crunchbase |
+| `/blog/safe-web-access-for-ai-agents/` | SSRF protection for AI agents | A | safe web access for AI agents, SSRF protection, prompt injection, robots.txt for bots, untrusted content | Security how-to (informational) | A package page on docs.rs, agent.ceo with a page on the exact phrase, posts on dev.to |
+| `/blog/ideal-customer-profile-template/` | ideal customer profile template | C | ideal customer profile, ICP template, ICP examples, ideal customer profile for AI agents | Template (informational) | HubSpot, Asana, Qualtrics, G2, Pipedrive, ClickUp |
+| `/blog/lead-scoring-model/` | lead scoring model | C | lead scoring formula, fit score, score coverage, lead scoring example | How-to (informational) | ZoomInfo, Clearbit, Leadfeeder, Dealfront, Cognism |
+| `/blog/find-lookalike-companies/` | find lookalike companies | B | companies like my customers, lookalike audience B2B, similar companies search | How-to (informational) | Apify actors, Coresignal, Leadfeeder, Apollo, Hunter, Surfe, Clay |
+| `/blog/trade-show-exhibitor-list-leads/` | trade show exhibitor list | A | exhibitor list scraping, trade show lead generation, event leads | How-to (informational) | An Apify actor, a Fiverr listing, two Apollo guides, Cvent, organizers' PDF files |
+| `/blog/what-company-websites-tell-you/` | sales prospect research | B | prospect research, company website research, AI company research, sales research study | Original data (informational) | ZoomInfo, Nutshell, Cirrus Insight with a page on the exact phrase, HubSpot, CloudTalk |
+| `/blog/find-out-what-software-a-company-uses/` | what software a company uses | B | find a company's tech stack, technographics, website technology lookup | How-to (informational) | Wappalyzer, Bloomberry, TheirStack, Coresignal, Crustdata, Databar |
+| `/blog/hiring-signals-for-sales/` | hiring signals for sales | B | job ads as sales signals, job posting intent data, job board monitoring | How-to (informational) | Salesgear, Tomba, Prospeo and CUFinder with posts on the exact phrase, Autobound, Letterdrop |
+| `/blog/sales-call-research-checklist/` | pre-call research checklist | B | sales call research checklist, pre-call research, pre-call planning, sales call preparation, sales call briefing | Checklist (informational) | Prospeo with a page on the exact phrase, Tomba, Salesgear. Salesforce and HubSpot rank for "pre-call planning" |
+| `/blog/sales-battlecard-template/` | sales battlecard template | C | competitor battlecard, battlecard example, competitive selling | Template (informational) | Gong, HubSpot, ClickUp, Pipedrive, Visme, Apollo |
+| `/blog/verified-work-email/` | verified work email | A | what a verified email means, email verification, catch-all domain, email bounce rate | Explainer (informational) | Help pages from Apollo, Snov.io, NeverBounce, Clay and Dropcontact. No guide on the exact phrase |
+| `/blog/b2b-cold-email-rules/` | is cold email legal | B | B2B cold email rules, cold email laws, is cold emailing illegal, CAN-SPAM B2B, PECR corporate subscribers, UWG cold email, CASL | Legal overview (informational) | GMass, Woodpecker, Hunter, Mailmeteor, Salesmate |
+| `/blog/is-web-scraping-legal-b2b-leads/` | is web scraping legal | C | web scraping GDPR, hiQ v. LinkedIn, scraping terms of service | Legal overview (informational) | Apify, ScrapingBee, Zyte, Imperva, DataDome, iubenda |
+| `/blog/requalify-old-crm-leads/` | re-engage old leads | B | requalify old leads, CRM lead reactivation, closed-lost leads | How-to (informational) | LeadFuze with a page on the exact phrase, Beamer, GTMnow, ActiveCampaign |
+| `/blog/mcp-for-sales-teams/` | MCP for sales teams | B | what MCP means for sales teams, Model Context Protocol for sales, MCP and CRM, MCP vendor questions | Explainer (informational) | Salesgear with a page on the exact phrase, Outdoo, Close, Ringover |
+| `/blog/test-ai-sales-agent/` | test an AI sales agent | B | how to evaluate AI sales agents, AI SDR evaluation, agent permissions, prompt injection test | Checklist (informational) | Microsoft Dynamics and Salesforce pages about testing their own agents, Salesmate, Zoom, Fin. No guide for an agent you built yourself |
+
+## Changes on 2026-12-23
+
+Twenty pages got a new primary keyword. No URL changed, so no redirect was
+needed. The reason is the same each time: the new phrase is one that other
+companies publish pages for, and the old one was not.
+
+| Route | Was | Now | Why |
 |---|---|---|---|
-| `/blog/` | AI agents for B2B sales | AI prospecting guides, MCP for sales | Browse the writing |
-| `/blog/ai-leads-to-crm/` | AI-sourced leads | AI leads in CRM, CRM deduplication, lead field mapping, CRM data quality | How-to (informational) |
-| `/blog/source-b2b-leads-with-claude/` | source B2B leads with Claude | Claude prospecting, MCP lead generation, ICP scoring | How-to (informational) |
-| `/blog/buying-signals-to-monitor/` | buying signals | intent signals, hiring signals, pricing page changes, website monitoring | Which signals matter (informational) |
-| `/blog/safe-web-access-for-ai-agents/` | safe web access for AI agents | SSRF protection, prompt injection, robots.txt for bots, untrusted content | Security how-to (informational) |
-| `/blog/ideal-customer-profile-template/` | ideal customer profile | ICP template, ICP examples, ideal customer profile for AI agents | How-to with a template (informational) |
-| `/blog/lead-scoring-model/` | lead scoring model | lead scoring formula, fit score, score coverage, lead scoring example | How-to (informational) |
-| `/blog/find-lookalike-companies/` | find lookalike companies | companies like my customers, lookalike audience B2B, similar companies search | How-to (informational) |
-| `/blog/trade-show-exhibitor-list-leads/` | trade show exhibitor list | exhibitor list scraping, trade show lead generation, event leads | How-to (informational) |
-| `/blog/what-company-websites-tell-you/` | company websites | company website research, prospect research, sales research study | Original data (informational) |
-| `/blog/find-out-what-software-a-company-uses/` | what software a company uses | technographics, website technology lookup, find a company tech stack | How-to (informational) |
-| `/blog/hiring-signals-for-sales/` | hiring signals for sales | job ads as sales signals, job posting intent data, job board monitoring | How-to (informational) |
-| `/blog/sales-call-research-checklist/` | sales call research checklist | sales call preparation, pre-call research, sales call briefing | Checklist (informational) |
-| `/blog/sales-battlecard-template/` | sales battlecard template | competitor battlecard, battlecard example, competitive selling | Template (informational) |
-| `/blog/verified-work-email/` | verified work email | email verification, catch-all domain, email bounce rate | Explainer (informational) |
-| `/blog/b2b-cold-email-rules/` | B2B cold email rules | cold email laws, CAN-SPAM B2B, PECR corporate subscribers, UWG cold email, CASL | Legal overview (informational) |
-| `/blog/is-web-scraping-legal-b2b-leads/` | is web scraping legal | web scraping GDPR, hiQ v. LinkedIn, scraping terms of service | Legal overview (informational) |
-| `/blog/requalify-old-crm-leads/` | requalify old leads | re-engage old leads, CRM lead reactivation, closed-lost leads | How-to (informational) |
-| `/blog/mcp-for-sales-teams/` | MCP means for sales teams | Model Context Protocol for sales, MCP and CRM, MCP vendor questions | Explainer (informational) |
-| `/blog/test-ai-sales-agent/` | test an AI sales agent | AI SDR evaluation, agent permissions, prompt injection test | Checklist (informational) |
+| `/features/` | lead intelligence platform | lead intelligence software | "Software" is the word in the results and the name of the G2 category |
+| `/features/live-web-intelligence/` | live web intelligence | live web data for AI agents | Nobody published on the old phrase. The menu label keeps the feature's name |
+| `/features/web-scraping/` | web scraping and crawling | web scraping API for AI agents | The old phrase names a topic. The new one names a product |
+| `/tools/` | MCP tools reference | lead generation MCP server | The results are directory listings, the closest thing to this page |
+| `/api/` | klozq API reference | lead generation API | The brand term is still in the title, and the page now carries a term people search without the name |
+| `/api/scraping/` | scrape and crawl API | web crawler API | The phrase vendors use |
+| `/api/enrichment/` | ICP scoring API | lead scoring API | More pages on the exact phrase. "ICP" alone is shared with a medical term |
+| `/api/monitoring/` | website monitoring API | website change monitoring API | The old phrase also means uptime monitoring |
+| `/use-cases/` | AI prospecting use cases | AI prospecting | "Use cases" is a label, not a search. Title and `h1` did not change |
+| `/use-cases/gtm-engineering/` | GTM engineering | GTM engineering tools | The page offers tools. The bare term asks for a definition |
+| `/use-cases/agencies/` | lead generation for agencies | lead generation tools for agencies | The old phrase returned advice on how an agency wins its own clients |
+| `/blog/ideal-customer-profile-template/` | ideal customer profile | ideal customer profile template | The post is a template, and the address already says so |
+| `/blog/what-company-websites-tell-you/` | company websites | sales prospect research | The old phrase matches no search |
+| `/blog/sales-call-research-checklist/` | sales call research checklist | pre-call research checklist | The phrase in the results |
+| `/blog/b2b-cold-email-rules/` | B2B cold email rules | is cold email legal | People ask it as a question |
+| `/blog/requalify-old-crm-leads/` | requalify old leads | re-engage old leads | The phrase in the results. "Requalify" stays in the title |
+| `/blog/mcp-for-sales-teams/` | MCP means for sales teams | MCP for sales teams | The old one was a piece of the title, not a phrase |
+| `/blog/ai-leads-to-crm/` | AI-sourced leads | avoid duplicate leads | The post's rules answer "how to avoid duplicate leads in a CRM" |
+| `/blog/source-b2b-leads-with-claude/` | source B2B leads with Claude | Claude for lead generation | The phrase in the results |
+| `/blog/safe-web-access-for-ai-agents/` | safe web access for AI agents | SSRF protection for AI agents | The post's most concrete part, and a tier A term |
+
+## Pages to add
+
+Terms that other companies publish pages for, and that no page here answers.
+None of these pages exists yet.
+
+| Target keyword | Kind of page | Seen in the results on 2026-12-23 | Before writing it |
+|---|---|---|---|
+| web scraping for lead generation | Guide | ScrapingBee, Apify, Zyte, Octoparse, HasData and Nanonets each have a guide on the exact phrase | Link it from `/features/web-scraping/` |
+| signal-based selling | Guide | Salesgear, Salesmotion, Cognism, Apollo | Link it from `/features/signal-monitoring/` |
+| build your own AI SDR | Guide | ElevenLabs, JustCall, Replit, Make | Say what the product doesn't do: it sends no email |
+| connect Claude to your CRM | Guide | ZoomInfo with a page on the exact phrase, HubSpot | Keep it apart from `/integrations/crm/`: steps for one CRM at a time |
+| ICP scoring | Feature page or guide | Tomba, CUFinder, Keyplay, Understory | A seventh feature page changes "six features" on several pages |
+| best MCP servers for sales | Comparison | Lists from Salesforge, Saleshandy, Crustdata, FullEnrich, Amplemarket | It names other vendors. The owner decides, and every claim needs a source |
+| Google Maps leads, companies by technology | Guides | Not checked | Wait until the tools behind them are finished (`src/data/status.ts`) |
 
 ## Overlaps to keep apart
 
-- `/features/live-web-intelligence/` (live web intelligence) and
-  `/features/web-scraping/` (web scraping and crawling): the first says what an
-  agent can look up and how current it is; the second says how a page is read. Keep formats, options and REST calls off the
-  first.
+- `/features/live-web-intelligence/` (live web data for AI agents) and
+  `/features/web-scraping/` (web scraping API for AI agents): the first says
+  what an agent can look up and how current it is; the second says how a page
+  is read. Keep formats, options and REST calls off the first.
 - `/features/live-web-intelligence/` and `/` (lead intelligence for AI agents):
   the home page says what the product is and has one section on this. Keep "lead
-  intelligence" out of the new page's title, h1 and first paragraph.
+  intelligence" out of the feature page's title, h1 and first paragraph.
 - `/features/signal-monitoring/` (sales signal monitoring, product intent) and
   `/blog/buying-signals-to-monitor/` (buying signals, informational): the post
   explains which signals matter and links to the feature page for the how.
 - `/integrations/crm/` (push leads to any CRM, product intent) and
-  `/blog/ai-leads-to-crm/` (AI-sourced leads, how-to): the page says how klozq
-  works next to any CRM; the post teaches a clean handoff with any tool.
-- `/features/web-scraping/` (web scraping and crawling, product) and
-  `/blog/safe-web-access-for-ai-agents/` (safe web access for AI agents): the
+  `/blog/ai-leads-to-crm/` (avoid duplicate leads, how-to): the page says how
+  klozq works next to any CRM; the post teaches the rules against duplicates
+  with any tool. Keep "push leads" out of the post's title and h1.
+- `/features/web-scraping/` (web scraping API for AI agents, product) and
+  `/blog/safe-web-access-for-ai-agents/` (SSRF protection for AI agents): the
   page lists what can be read; the post explains what can go wrong.
 - `/security/` (klozq security) and `/blog/safe-web-access-for-ai-agents/`
-  (safe web access for AI agents): the post covers the problem in general;
+  (SSRF protection for AI agents): the post covers the problem in general;
   the security page documents what this product does.
 - `/integrations/` (MCP server for sales) versus the four guides: the hub
   compares the options; each guide owns its client name.
+- `/integrations/` (MCP server for sales) and `/tools/` (lead generation MCP
+  server): two ways to ask for nearly the same thing. The hub answers how to
+  connect; the tool reference answers what the server can do. Keep each phrase
+  out of the other page's title and h1.
 - `/` (lead intelligence for AI agents) and `/features/` (lead intelligence
-  platform): the home page says what the product is; the hub lists the
+  software): the home page says what the product is; the hub lists the
   features. Keep "for AI agents" out of the hub's title.
 - `/integrations/claude-code/` (Claude Code lead generation, setup) and
-  `/blog/source-b2b-leads-with-claude/` (source B2B leads with Claude, how-to):
-  the guide connects the client, the post teaches the loop.
+  `/blog/source-b2b-leads-with-claude/` (Claude for lead generation, how-to):
+  the guide connects the client, the post teaches the loop. Keep "Claude Code"
+  out of the post's title and h1.
 - `/blog/hiring-signals-for-sales/` (hiring signals for sales) and
   `/blog/buying-signals-to-monitor/` (buying signals): the first reads one job
   ad in detail; the second compares eight kinds of page. Keep "buying signals"
   out of the first one's title.
-- `/blog/lead-scoring-model/` (lead scoring model, how-to) and
-  `/features/lead-enrichment/` (lead enrichment API, product): the post gives a
-  formula for any spreadsheet; the page shows the built-in score.
+- `/blog/lead-scoring-model/` (lead scoring model, how-to),
+  `/features/lead-enrichment/` (lead enrichment API, product) and
+  `/api/enrichment/` (lead scoring API, reference): the post gives a formula
+  for any spreadsheet; the feature page shows the built-in score; the
+  reference lists the calls. Keep "model" out of the reference page's title
+  and "API" out of the post's.
 - `/blog/is-web-scraping-legal-b2b-leads/` (is web scraping legal) and
-  `/features/web-scraping/` (web scraping and crawling, product): the post
+  `/features/web-scraping/` (web scraping API for AI agents, product): the post
   covers the law; the page covers what can be read.
-- `/blog/mcp-for-sales-teams/` (MCP means for sales teams, explainer) and
+- `/blog/is-web-scraping-legal-b2b-leads/` (is web scraping legal) and
+  `/blog/b2b-cold-email-rules/` (is cold email legal): one legal question per
+  post. The first is about collecting data, the second about writing to people.
+- `/blog/mcp-for-sales-teams/` (MCP for sales teams, explainer) and
   `/integrations/` (MCP server for sales, product): the post explains MCP to
-  someone who hasn't used it; the hub compares ways to connect.
+  someone who hasn't used it; the hub compares ways to connect. Keep "server"
+  out of the post's title.
 - `/blog/sales-battlecard-template/` (sales battlecard template) and
   `/features/competitive-intelligence/` (AI competitive intelligence): the post
   is a template to fill in; the page shows how an agent keeps it current.
-- `/api/` (klozq API reference), `/integrations/rest-api/` (OpenAPI tools for
-  AI agents) and `/tools/` (MCP tools reference): the guide shows how an agent
-  uses the tools over REST; the tool reference lists the tools; the API
+- `/blog/sales-call-research-checklist/` (pre-call research checklist) and
+  `/blog/what-company-websites-tell-you/` (sales prospect research): the
+  checklist says what to do in 15 minutes; the study reports what an agent
+  found on 30 websites. Keep "checklist" out of the study's title.
+- `/blog/requalify-old-crm-leads/` (re-engage old leads) and
+  `/blog/ai-leads-to-crm/` (avoid duplicate leads): the first is about records
+  that are already in the CRM, the second about records on their way in.
+- `/use-cases/` (AI prospecting) and `/features/lead-sourcing/` (AI lead
+  sourcing): the hub says who the product is for; the feature page shows an
+  agent finding companies.
+- `/use-cases/agencies/` (lead generation tools for agencies), `/api/` (lead
+  generation API) and `/tools/` (lead generation MCP server): three terms that
+  start the same way. Each page keeps its own ending out of the other two
+  titles.
+- `/api/` (lead generation API), `/integrations/rest-api/` (OpenAPI tools for
+  AI agents) and `/tools/` (lead generation MCP server): the guide shows how an
+  agent uses the tools over REST; the tool reference lists the tools; the API
   reference describes every REST endpoint with its fields. Keep "OpenAPI
-  tools" and "MCP tools" out of the titles under `/api/`.
-- `/api/scraping/` (scrape and crawl API, reference) and
-  `/features/web-scraping/` (web scraping and crawling, product): the feature
-  page says what can be read; the reference lists the fields of each call.
-  Keep "web scraping and crawling" out of the reference page's title and h1.
-- `/api/enrichment/` (ICP scoring API, reference) and
+  tools" and "MCP server" out of the titles under `/api/`.
+- `/api/scraping/` (web crawler API, reference) and
+  `/features/web-scraping/` (web scraping API for AI agents, product): the
+  feature page says what can be read; the reference lists the fields of each
+  call. Keep "web scraping API" out of the reference page's title and h1.
+- `/api/enrichment/` (lead scoring API, reference) and
   `/features/lead-enrichment/` (lead enrichment API, product): the feature page
-  owns "lead enrichment API". The reference page leads with ICP scoring and
+  owns "lead enrichment API". The reference page leads with scoring and
   says "company enrichment" for the rest.
-- `/api/monitoring/` (website monitoring API, reference) and
+- `/api/monitoring/` (website change monitoring API, reference) and
   `/features/signal-monitoring/` (sales signal monitoring, product): the
   feature page explains signals to a seller; the reference lists the calls for
   monitors and signals.
