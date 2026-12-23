@@ -39,7 +39,7 @@ export const coreSEO: SEOMap = {
     keywords: ['MCP server setup', 'sales agent quickstart', 'first scored lead', 'API key scopes'],
     section: 'Get started',
     linkText: 'Get started',
-    llms: 'the setup in nine steps with the commands and prompts to use, from checking your API key to adding the first leads to your CRM and watching a page, and what is missing or limited during the beta',
+    llms: 'the setup in nine steps with the commands and prompts to use, from making an account and an API key to adding the first leads to your CRM and watching a page, which steps cost credits, and what to expect during the beta (what the app is for, no alerts yet, the limits and what credits cost)',
     og: `Get started with ${N}`,
     published: '2026-12-21',
     updated: '2026-12-23',

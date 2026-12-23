@@ -4,8 +4,13 @@
 // in src/pages has no SEO entry, or when the SEO map lists a page that does
 // not exist.
 //
-// Shape follows llmstxt.org: H1, blockquote summary, narrative without
-// headings, then H2 sections that are link lists only, `## Optional` last.
+// Shape follows llmstxt.org, v2.1 of November 2026: H1, blockquote summary,
+// narrative without headings, then H2 sections that are link lists only. The
+// last section holds the files for crawlers and scanners. It was
+// `## Optional` while that name told tools what to leave out. v2.1 dropped
+// that meaning and asks for headings that say what a section holds. Every
+// page points here with <link rel="describedby"> (src/components/SEO.astro),
+// as v2 recommends.
 import type { APIRoute } from 'astro';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -80,15 +85,17 @@ export const GET: APIRoute = () => {
     '',
     `**Canonical URLs.** Every page lives at ${SITE.url} under a path that ends with a slash, for example ${canonicalFor('/features/')}. Please cite those URLs.`,
     '',
+    `**Crawlers and agents.** ${LLMS.crawlers}`,
+    '',
     `**Who runs it.** ${whoRuns()} ${canonicalFor('/about/')} says more.`,
     '',
     `**Contact.** ${LEGAL.email}. People make an account and sign in at ${SIGN_IN}.`,
     '',
     ...sections,
-    '## Optional',
+    '## Files for crawlers and scanners',
     '',
     `- [Sitemap](${SITE.url}/sitemap.xml): every page with the date of its last change`,
-    `- [robots.txt](${SITE.url}/robots.txt): crawler policy`,
+    `- [robots.txt](${SITE.url}/robots.txt): the rules for crawlers, which let every crawler read every page`,
     `- [security.txt](${SITE.url}${SECURITY_TXT_PATH}): where to report a security issue`,
     '',
   ];

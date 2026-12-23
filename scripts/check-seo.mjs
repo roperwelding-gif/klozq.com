@@ -190,6 +190,7 @@ for (const loc of locs) {
   if (w !== String(OG.width) || h !== String(OG.height)) fail(`${route}: og:image:width/height declare ${w}x${h}`);
   if (!attr(html, /<meta property="og:image:alt" content="([^"]+)"/)) fail(`${route}: no og:image:alt`);
   if (!/<meta name="twitter:card" content="summary_large_image"/.test(html)) fail(`${route}: no twitter:card`);
+  if (!/<link rel="describedby" href="\/llms\.txt"/.test(html)) fail(`${route}: no <link rel="describedby"> to /llms.txt`);
   const types = [];
   let datesCompared = 0;
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -423,7 +424,8 @@ else {
       if (!/^- \[[^\]]+\]\([^)]+\)/.test(line)) fail(`llms.txt: non-link line under an H2: "${line.slice(0, 60)}"`);
     }
     const h2s = lines.filter((l) => /^## /.test(l));
-    if (h2s[h2s.length - 1] !== '## Optional') fail('llms.txt: "## Optional" must be the last section');
+    if (h2s[h2s.length - 1] !== '## Files for crawlers and scanners') fail('llms.txt: "## Files for crawlers and scanners" must be the last section');
+    if (h2s.includes('## Optional')) fail('llms.txt: a section named "Optional". llmstxt.org dropped that name in v2.1: say what the section holds');
   }
   for (const m of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
     const url = m[1];
