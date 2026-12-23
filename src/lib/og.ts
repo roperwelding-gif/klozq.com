@@ -7,6 +7,10 @@
 // comes from src/data/seo/*.ts and src/data/site.ts, so a card never says
 // something the page does not.
 //
+// The home page's card also carries the drawing from that page's hero
+// (src/lib/layer-stack.ts), on the right, with the headline in a narrower
+// column beside it. A change to the drawing changes the card with it.
+//
 // Filenames carry a hash of the final SVG: any copy or design change yields a
 // NEW URL. LinkedIn, Slack, Discord and iMessage cache previews by image URL,
 // and a new filename is the only refresh that works on all of them.
@@ -15,6 +19,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { SITE, seo, getSEO } from '~/data/seo';
+import { LAYER_ART, layerStackArt } from './layer-stack';
 import { BOLT_EDGES, MARK_GRID, markGlyph } from './mark.mjs';
 
 export const OG_WIDTH = 1200;
@@ -30,6 +35,15 @@ const SANS = 'Space Grotesk';
 const LEFT = 80;
 const RIGHT = 1120;
 const TEXT_WIDTH = RIGHT - LEFT;
+
+// The hero's drawing on the home page's card: between the two hairlines, its
+// right edge on the right margin. The headline keeps clear of it.
+const ART_ROUTE = '/';
+const ART_SCALE = 1.2;
+const ART_TOP = 84;
+const ART_GAP = 40;
+const ART_LEFT = RIGHT - (LAYER_ART.w - 12) * ART_SCALE;
+const ART_TEXT_WIDTH = ART_LEFT - ART_GAP - LEFT;
 
 // Committed under src/fonts (OFL-1.1, licence files alongside). resvg reads
 // TTF, not the WOFF2 files the pages use.
@@ -96,9 +110,9 @@ const HEADLINE_STEPS: Array<[size: number, maxLines: number]> = [
   [48, 3],
 ];
 
-export function layoutHeadline(text: string): { size: number; lines: string[] } {
+export function layoutHeadline(text: string, width = TEXT_WIDTH): { size: number; lines: string[] } {
   for (const [size, maxLines] of HEADLINE_STEPS) {
-    const maxChars = Math.floor(TEXT_WIDTH / (size * SANS_EM));
+    const maxChars = Math.floor(width / (size * SANS_EM));
     // Two short sentences: one on each line.
     const sentences = text.split(/(?<=\.) /);
     if (sentences.length === 2 && sentences.every((s) => s.length <= maxChars)) return { size, lines: sentences };
@@ -108,8 +122,8 @@ export function layoutHeadline(text: string): { size: number; lines: string[] } 
   throw new Error(`[og] headline does not fit a ${OG_WIDTH}x${OG_HEIGHT} card: "${text}"`);
 }
 
-function headlineSvg(headline: string): string {
-  const { size, lines } = layoutHeadline(headline);
+function headlineSvg(headline: string, width?: number): string {
+  const { size, lines } = layoutHeadline(headline, width);
   const top = 172;
   const spans = lines
     .map((line, i) => `<tspan x="${LEFT}" y="${Math.round(top + size + i * size * 1.16)}">${esc(line)}</tspan>`)
@@ -127,20 +141,29 @@ function rings(): string {
     .join('');
 }
 
+/** The hero's drawing, scaled onto the right side of the card. */
+function art(): string {
+  const x = ART_LEFT - (LAYER_ART.x + 6) * ART_SCALE;
+  const y = ART_TOP - LAYER_ART.y * ART_SCALE;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${ART_SCALE})">${layerStackArt('og-layer-violet')}</g>`;
+}
+
 export function cardSvg(route: string): { svg: string; headline: string } {
   const entry = getSEO(route);
   const eyebrow = (entry.section ?? SITE.name).toUpperCase();
   const headline = entry.ogHeadline;
   const mark = 64;
+  const withArt = route === ART_ROUTE;
   const svg = [
     `<svg width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}" xmlns="http://www.w3.org/2000/svg">`,
     `<defs><radialGradient id="glow" cx="0.86" cy="0" r="0.62"><stop offset="0" stop-color="${VIOLET}" stop-opacity="0.24"/><stop offset="1" stop-color="${VIOLET}" stop-opacity="0"/></radialGradient></defs>`,
     `<rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="${NAVY}"/>`,
     `<rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#glow)"/>`,
-    rings(),
+    // The drawing takes the corner where the rings would be.
+    withArt ? art() : rings(),
     `<line x1="${LEFT}" y1="68" x2="${RIGHT}" y2="68" stroke="${VIOLET}" stroke-width="2" stroke-opacity="0.7"/>`,
     `<text x="${LEFT}" y="124" font-family="${MONO}" font-size="19" font-weight="500" letter-spacing="3.8" fill="${VIOLET_LIGHT}">${esc(eyebrow)}</text>`,
-    headlineSvg(headline),
+    headlineSvg(headline, withArt ? ART_TEXT_WIDTH : undefined),
     // Lockup: the white bolt, its left edge on the text column, then the wordmark.
     `<g transform="translate(${LEFT - BOLT_EDGES.left * (mark / MARK_GRID)} 457) scale(${mark / MARK_GRID})">${markGlyph()}</g>`,
     `<text x="${(LEFT + (BOLT_EDGES.right - BOLT_EDGES.left) * (mark / MARK_GRID) + 15).toFixed(1)}" y="${462 + 42}" font-family="${SANS}" font-size="46" font-weight="700" letter-spacing="-1.4" fill="${TEXT}">${esc(SITE.name)}</text>`,
@@ -157,7 +180,11 @@ export function ogCardFor(route: string): OgCard {
   const hash = createHash('sha1').update(svg).digest('hex').slice(0, 8);
   const slug = slugFor(route);
   const file = `${slug}.${hash}.png`;
-  return { route, slug, file, path: `/og/${file}`, headline, alt: `${SITE.name}: ${headline}`, svg };
+  const alt =
+    route === ART_ROUTE
+      ? `${SITE.name}: ${headline}. A drawing of three layers, with your agent on top, ${SITE.name} in the middle and the live web below.`
+      : `${SITE.name}: ${headline}`;
+  return { route, slug, file, path: `/og/${file}`, headline, alt, svg };
 }
 
 /** One card per route in the SEO map, utility pages included (they get shared too). */
