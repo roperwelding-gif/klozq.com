@@ -1,5 +1,5 @@
 ---
-// Terms of use for this website and for taking part in the beta. Primary
+// Terms of use for this website, for an account and for the beta. Primary
 // keyword: "klozq terms of use" (src/data/seo/company.ts).
 //
 // Who runs the site and whose law applies come from LEGAL in src/data/site.ts.
@@ -7,6 +7,10 @@
 // names no company, address, licence or governing law.
 // The owner has written no terms of service, data processing agreement or
 // service level for klozq, so never mention or promise one here.
+// The app (app.klozq.com) asks people to accept this page when they make an
+// account. "account" says only what the app does: docs/DESIGN.md §18 of the
+// product's code. Nothing can be bought yet. Before the owner switches payments
+// on, this page needs a part about them, from a lawyer.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import NumberedRows from '~/components/company/NumberedRows.astro';
 import PageHero from '~/components/PageHero.astro';
@@ -14,6 +18,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { getSEO } from '~/data/seo';
 import { BETA, LEGAL, SITE } from '~/data/site';
+import { CREATE_ACCOUNT } from '~/lib/app';
 
 const N = SITE.name;
 const updated = getSEO('/terms/').updated!;
@@ -25,9 +30,9 @@ const clauses = [
   {
     id: 'website',
     title: 'This website',
-    body: `<p>This website describes ${N}, a hosted service for AI agents, and lets you join the waitlist for the beta. You can't open an account or buy anything here yet.</p>
+    body: `<p>This website describes ${N}, a hosted service for AI agents, and lets you join the waitlist for the beta. If you have an invite, you can <a href="${CREATE_ACCOUNT}">make an account</a> in the ${N} app. You can't buy anything yet.</p>
       <p>"We" are ${LEGAL.name ? [LEGAL.name, LEGAL.address].filter(Boolean).join(', ') : `the people who run ${N} and this website`}.</p>
-      <p>By using the website you accept these terms. If you don't agree with them, please don't use it.</p>`,
+      <p>By using the website or making an account you accept these terms. If you make the account for a company, you accept them for that company too. If you don't agree with them, please don't use ${N}.</p>`,
   },
   {
     id: 'beta',
@@ -38,6 +43,13 @@ const clauses = [
         <li>The service is provided as is. We don't promise that it will be available, complete or without errors.</li>
         <li>Keep a copy elsewhere of anything you can't afford to lose.</li>
       </ul>`,
+  },
+  {
+    id: 'account',
+    title: 'Your account',
+    body: `<p>An invite works for one email address, for 30 days. You sign in with a code we email you, so anyone who can read your email can sign in. Keep your mailbox safe.</p>
+      <p>Every workspace has daily limits, and the app shows them. They can change during the beta. We can pause an account that breaks these terms or puts the service at risk.</p>
+      <p>You can delete your account in the app, under Account. Your keys then stop within about 30 seconds, and we delete your workspace within 30 days.</p>`,
   },
   {
     id: 'your-use',
@@ -53,7 +65,7 @@ const clauses = [
       <ul>
         <li>try to break into the website or the service, overload them or get around their limits</li>
         <li>send spam, advertising or anything harmful through the form or to our email address</li>
-        <li>put someone else's email address on the waitlist without their permission, or pretend to be someone else</li>
+        <li>put someone else's email address on the waitlist or in the app without their permission, or pretend to be someone else</li>
         <li>copy the website and present it as your own</li>
       </ul>`,
   },
@@ -84,7 +96,7 @@ const clauses = [
   {
     id: 'privacy',
     title: 'Your data',
-    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the waitlist form sends, who handles it and how long we keep it. It also says <a href="/privacy/#service">what the ${N} service keeps</a>, what it doesn't keep and who can reach it.</p>`,
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the waitlist form sends and what we keep about your account, who handles it and how long we keep it. It also says <a href="/privacy/#service">what the ${N} service keeps</a>, what it doesn't keep and who can reach it.</p>`,
   },
   {
     id: 'changes',
@@ -98,7 +110,7 @@ const clauses = [
 <BaseLayout>
   <PageHero
     title={`${N} terms of use`}
-    lead="These terms apply when you use this website or take part in the beta."
+    lead={`These terms apply when you use this website, make a ${N} account or take part in the beta.`}
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>

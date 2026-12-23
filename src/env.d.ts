@@ -10,7 +10,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_BING_SITE_VERIFICATION?: string;
   /** Google Tag Manager container id, loaded after a yes. Empty: no question and no analytics. */
   readonly PUBLIC_GTM_ID?: string;
-  /** Address of the app, without a slash at the end. Empty while it is not open (src/lib/app.ts). */
+  /** Address of the app, without a slash at the end. Empty means https://app.klozq.com (src/lib/app.ts). */
   readonly PUBLIC_APP_URL?: string;
 }
 

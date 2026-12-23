@@ -293,7 +293,7 @@ export const NAV: readonly NavItem[] = [
   { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and the beta', icon: 'file' },
   { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'How to keep klozqBot off your website', icon: 'globe' },
 
-  // Utility (noindex). The header links to /sign-in/ by itself (Nav.astro).
+  // Utility (noindex). Both only send people on to the app. The header links to the app itself (Nav.astro).
   { path: '/sign-in/', label: 'Sign in', group: 'Utility' },
   { path: '/create-account/', label: 'Create an account', group: 'Utility' },
   { path: '/thanks/', label: 'Thanks', group: 'Utility' },

@@ -11,8 +11,13 @@
 //   (README, "Analytics").
 // - Who "we" are and the legal basis: LEGAL in src/data/site.ts. Only the owner
 //   can fill that in. Until then the page names nobody.
+// - The section "account": what the app stores, mails and sets as a cookie
+//   (docs/DESIGN.md §18 of the product's code), and /security/#signing-in. The
+//   app invites nobody while this page does not name its address (APP_HOST).
+//   Payments are off. Before the owner switches them on, this page has to name
+//   the payment company and what it gets.
 // - The section "service": the same as /security/#data and
-//   /security/#companies. The policy itself covers the website only.
+//   /security/#companies.
 // The owner has published no data processing agreement and no other contract
 // about data in the service, so never point to one. Link them in "service" once
 // they exist.
@@ -25,6 +30,7 @@ import Section from '~/components/Section.astro';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { APP_HOST, SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const updated = getSEO('/privacy/').updated!;
@@ -43,6 +49,7 @@ const toolNote = stillBeingFinished('Opening pages in a browser, crawling and th
 
 const contents = [
   { id: 'form', label: 'The form' },
+  { id: 'account', label: 'Your account' },
   { id: 'use', label: 'How we use it' },
   { id: 'who', label: 'Who handles it' },
   { id: 'cookies', label: 'Cookies' },
@@ -57,7 +64,7 @@ const contents = [
 <BaseLayout>
   <PageHero
     title={`${N} privacy policy`}
-    lead="This policy covers the website. You can read every page without saying who you are. We collect your email address if you join the waitlist. If you accept cookies, we also record which pages you read."
+    lead={`This policy covers the website and your ${N} account. You can read every page of the website without saying who you are. We keep your email address if you join the waitlist or make an account. If you accept cookies on the website, we also record which pages you read.`}
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
@@ -80,9 +87,31 @@ const contents = [
           </p>
           <p>A hidden checkbox helps us spot bots. If it's ticked, the form sends nothing.</p>
 
+          <h2 id="account">What your account keeps</h2>
+          <p>
+            With an invite you make an account in the {N} app, at <a href={SIGN_IN}>{APP_HOST}</a>. We keep this until you delete the account:
+          </p>
+          <ul>
+            <li>your email address and the name of your company</li>
+            <li>when you accepted the terms</li>
+            <li>what your workspace used each day, for 13 months</li>
+          </ul>
+          <p>
+            You sign in with a code we email you. A code works once, for 30 minutes. A sign-in lasts 14 days, and we keep a record of it for 180 days, so the app recognizes your browser. An invite waits for 30 days.
+          </p>
+          <p>
+            The app counts sign-in attempts to keep strangers out. For that it keeps a scrambled form of your IP address and your email address, for a few days at most.
+          </p>
+          <p>
+            We email you your invite and your codes. We also email you when your account is made, when a key is made and when the account is deleted.
+          </p>
+          <p>
+            You can delete your account in the app, under Account. Your API keys stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
+          </p>
+
           <h2 id="use">What we use your data for</h2>
           <p>
-            We use your email address to invite you to the beta and to write to you about it, and for nothing else. We don't add you to a newsletter, sell your address or use it for advertising. The technical details are used to deliver the form and filter out spam.
+            We use the address you leave on the waitlist to invite you to the beta and to write to you about it. We use the address of your account to sign you in and to email you about the account. We don't add you to a newsletter, sell your address or use it for advertising. The technical details are used to deliver the form and filter out spam.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
           <p>Sending the form is your choice.</p>
@@ -98,13 +127,20 @@ const contents = [
             </li>
             <li><strong>Google</strong> counts visits, but only if you accept cookies.</li>
           </ul>
+          <p>Two more work for your account:</p>
+          <ul>
+            <li><strong>Amazon Web Services</strong> hosts the app and stores your account.</li>
+            <li>
+              <strong>Resend</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes, and keeps them for 30 days. Read the <a href="https://resend.com/legal/privacy-policy">Resend privacy policy</a>.
+            </li>
+          </ul>
           <p>
             Our email provider stores what arrives in our inbox, including your email address. These companies may process data in countries other than yours.
           </p>
 
           <h2 id="cookies">Cookies and analytics</h2>
           <p>
-            The site loads nothing from Google and sets no cookies until you press "Accept". If you press "No thanks", everything works the same.
+            The website loads nothing from Google and sets no cookies until you press "Accept". If you press "No thanks", everything works the same.
           </p>
           <p>
             If you accept, your browser loads Google Tag Manager and Google Analytics. They count visits and show us which pages people read and how they found us, so we can improve the site. We use them only with your consent, and not for ads.
@@ -127,23 +163,27 @@ const contents = [
             You can change your answer at any time with "Cookie settings" at the bottom of every page. If you choose "No thanks", we delete the cookies and stop counting. Visits already counted stay for the times above. To have those deleted too, read <a href="#rights">Your choices and rights</a> before you turn cookies off.
           </p>
           <p>
-            Your answer stays in your browser and doesn't come to us. We ask again after six months. The site loads nothing else from other companies, such as fonts or images.
+            Your answer stays in your browser and doesn't come to us. We ask again after six months. The website loads nothing else from other companies, such as fonts or images.
+          </p>
+          <p>
+            The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies.
           </p>
 
           <h2 id="time">How long we keep your data</h2>
           <p>
-            We keep your email address until you ask us to take you off the list. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough. We also delete it when the beta is over and we no longer need the list.
+            We keep your email address on the waitlist until you ask us to take you off the list. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough. We also delete it when the beta is over and we no longer need the list.
           </p>
           <p>
             Web3Forms keeps its own copy, with the technical details. Its policy says for up to three years. When you leave the list, we ask Web3Forms to delete that copy too.
           </p>
+          <p>How long we keep your account is under <a href="#account">What your account keeps</a>.</p>
 
           <h2 id="rights">Your choices and rights</h2>
           <p>You can ask us to:</p>
           <ul>
             <li>tell you what we hold about you and send you a copy</li>
             <li>correct it</li>
-            <li>delete it and take you off the list</li>
+            <li>delete it and take you off the list, or delete your account</li>
             <li>stop using it while we look into a concern of yours</li>
           </ul>
           <p>
@@ -164,7 +204,7 @@ const contents = [
             )
           }
           <p>
-            For anything about your data, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> and give the email address you joined with. We may write to that address to check that it's you.
+            For anything about your data, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> and give the email address you joined or signed in with. We may write to that address to check that it's you.
           </p>
           <p>
             If you email us, we use your message only to answer you, or for the beta if you write about that. We delete it if you ask us to.
@@ -172,7 +212,7 @@ const contents = [
 
           <h2 id="service">What the {N} service keeps</h2>
           <p>
-            This policy doesn't cover the {N} service that your agents connect to. The <a href="/terms/">terms of use</a> apply to the beta, but there is no separate policy or agreement about its data.
+            This part is about what your agents send to {N} and what {N} reads for them. The <a href="/terms/">terms of use</a> apply, and there is no separate agreement about this data.
           </p>
           <ul>
             <li>
@@ -185,7 +225,7 @@ const contents = [
               <strong>Who can reach it.</strong> {N} keeps the data in its own AWS account. You get a separate workspace, and an API key reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
             </li>
             <li>
-              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key and workspace. They don't hold request or answer content, API keys, email addresses or page text.
+              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key, the workspace and the account. They don't hold request or answer content, API keys, email addresses or page text.
             </li>
             <li>
               <strong>Your responsibility.</strong> You decide what your agents collect about people. You need a lawful reason and are responsible for following the law that applies to you.

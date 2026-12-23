@@ -15,7 +15,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Integrations',
     llms: 'the four ways to connect an agent (Claude Code, claude.ai and Claude Desktop, the Claude API, and REST with OpenAPI), how they differ, and how to make, limit and revoke API keys',
     og: `${N}, an MCP server for sales`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/integrations/crm/': {
     title: 'Push leads to any CRM, such as HubSpot or Salesforce',
@@ -37,7 +37,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Claude Code guide',
     llms: `how to add ${N} to Claude Code, connect a CRM and run the five prompts as slash commands. It also covers sharing the setup with a team through .mcp.json, and fixes for common errors`,
     og: `Claude Code lead generation with ${N}`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/integrations/claude-desktop/': {
     title: 'Claude custom connector for claude.ai and Desktop',
@@ -59,7 +59,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Claude API guide',
     llms: `how to use ${N} from your own code through Anthropic's MCP connector, with examples in TypeScript, Python and curl, how to add your CRM to the same request, handle pause_turn and refusal, and limit the tools. The connector is in beta at Anthropic, and it hasn't been tested with a ${N} key yet`,
     og: `Use ${N} with the Claude API MCP connector`,
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/integrations/rest-api/': {
     title: 'OpenAPI tools for AI agents and a full REST API',

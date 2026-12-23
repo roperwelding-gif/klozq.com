@@ -25,6 +25,7 @@ import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { TOOLS, type Scope } from '~/data/tools';
+import { SIGN_IN } from '~/lib/app';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
@@ -63,10 +64,10 @@ const access: FeatureItem[] = [
 ];
 
 const newKey: Step[] = [
-  { title: 'Make a new key', body: 'Give it the same scopes. Keys expire after 180 days unless you change that.' },
+  { title: 'Make a new key', body: 'In the app, open API keys and choose "New key". Keys work for 180 days unless you change that.' },
   { title: 'Remove the connector', body: 'On Team and Enterprise plans, an Owner does this and the next step.' },
   { title: 'Add it again', body: 'Use the same address and the new key.' },
-  { title: 'Revoke the old key', body: 'It stops working within about 30 seconds.' },
+  { title: 'Switch the old key off', body: 'It stops working within about 30 seconds.' },
 ];
 
 const faqs = [
@@ -104,8 +105,7 @@ const faqs = [
       <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
         <h2 class="h2">Add the connector</h2>
         <p class="lead">
-          You need the two addresses and the first API key from your beta invite. On Team and Enterprise plans, an Owner has to add the
-          connector.
+          You need a {N} account, which you make with your beta invite. On Team and Enterprise plans, an Owner has to add the connector.
         </p>
         {/* STATUS: drop this once the connector has been tested against the live service. */}
         <Callout type="note" class="mt-2">
@@ -116,8 +116,8 @@ const faqs = [
         <Guide>
           <GuideStep n={1} title="Make a key for the connector">
             <p>
-              There's no dashboard yet, so you make the key with a command in your terminal. Copy the command from
-              <a href="/integrations/claude-code/#make-a-key">step 1 of the Claude Code guide</a>.
+              <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose <strong>New key</strong>. Copy the key,
+              because it's shown only once. Your MCP address is under <strong>Connect</strong>.
             </p>
           </GuideStep>
           <GuideStep n={2} title="Open the connector settings">
@@ -178,7 +178,7 @@ const faqs = [
   >
     <Steps steps={newKey} variant="horizontal" />
     <p class="mt-10">
-      <a href="/integrations/#revoke-a-key" class="link-arrow">Copy the request that revokes a key&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/#revoke-a-key" class="link-arrow">See how to switch a key off&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 

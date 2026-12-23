@@ -1,10 +1,11 @@
 ---
 // Get started. Primary keyword: "get started with klozq" (src/data/seo/core.ts).
-// The setup in nine steps: from the key that comes with an invite to the first
-// leads in a CRM, then a monitor. The hero and the search texts name the number
+// The setup in nine steps: from the account that an invite opens to the first
+// leads in a CRM, then a monitor. Steps 1 and 2 use the words of the app's own
+// screens (screens/src in the product's code). The hero and the search texts name the number
 // of steps. The commands and the JSON follow the product's code, and so does
 // Harbor Cargo's tier. The companies and the counts are invented. Never print a
-// concrete address for the service: readers get theirs with their key.
+// concrete address for the API or MCP: readers find theirs in the app.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -20,6 +21,7 @@ import Prompt from '~/components/usecases/Prompt.astro';
 import { ENV_PREFIX, SITE } from '~/data/site';
 import { getSEO } from '~/data/seo';
 import { stillBeingFinished } from '~/data/status';
+import { CREATE_ACCOUNT } from '~/lib/app';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
@@ -34,7 +36,7 @@ const needs: FeatureItem[] = [
   {
     icon: 'key',
     title: 'A beta invite',
-    body: 'It comes with a workspace, your first API key and two addresses. One address is for the API and one is for MCP.',
+    body: 'With it you make your account. In the app you make your API keys and find two addresses, one for the API and one for MCP.',
   },
   {
     icon: 'agent',
@@ -54,28 +56,19 @@ const needs: FeatureItem[] = [
 ];
 
 const check = `API_URL='<the API address>'
-ADMIN_KEY='<your first API key>'
+API_KEY='<your new key>'
 
 curl -s "$API_URL/v1/me" \\
-  -H "Authorization: Bearer $ADMIN_KEY"`;
+  -H "Authorization: Bearer $API_KEY"`;
 
 const checkResponse = `{
   "tenantId": "acme",
   "apiKeyId": "key_01MADMYC1GV52N5M5C7PQ9KS71",
-  "scopes": ["read", "write", "web", "admin"]
+  "scopes": ["read", "write", "web"]
 }`;
 
-const agentKey = `curl -s "$API_URL/v1/api-keys" \\
-  -H "Authorization: Bearer $ADMIN_KEY" \\
-  -H 'content-type: application/json' \\
-  -d '{
-    "name": "my-agent",
-    "scopes": ["read", "write", "web"],
-    "expiresInDays": 90
-  }'`;
-
 const connect = `MCP_URL='<the MCP address>'
-export ${ENV_PREFIX}_API_KEY='<the token from step 2>'
+export ${ENV_PREFIX}_API_KEY='<the key from step 2>'
 
 claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
   --header "Authorization: Bearer ${KEY}"`;
@@ -124,8 +117,8 @@ const monitorPrompt = "Check Acme Freight's pricing page every day.";
 
 const beta: FeatureItem[] = [
   {
-    title: 'No app yet',
-    body: `You use ${N} through your agent or the API. The app where you sign in, make keys and see your usage isn't open yet.`,
+    title: 'The app',
+    body: `You make your API keys and see your usage in the app. For everything else you use your agent or the API.`,
   },
   {
     title: 'No alerts',
@@ -159,28 +152,31 @@ const beta: FeatureItem[] = [
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.5fr)_minmax(0,1.5fr)] lg:gap-16">
       <h2 class="h2 self-start lg:sticky lg:top-28">Set it up</h2>
       <ol class="guide" role="list">
-        <GuideStep id="step-check" n="1" title="Check your API key">
-          <p>Fill in the API address and your first API key, then run this in a terminal.</p>
-          <CodeBlock code={check} />
-          <p>If the key works, the answer shows your workspace (<code>tenantId</code>) and what the key may do (<code>scopes</code>).</p>
-          <CodeBlock lang="json" label="Example answer" code={checkResponse} copy={false} />
-          <p>A <code>401</code> means that the key is mistyped, expired or revoked.</p>
+        <GuideStep id="step-account" n="1" title="Make your account">
+          <p>
+            Open <a href={CREATE_ACCOUNT}>the page for a new account</a> and fill in the address your invite was sent to. We email you a
+            code, so there's no password.
+          </p>
+          <p>The code works for 30 minutes. If it doesn't arrive, look in your spam folder.</p>
         </GuideStep>
 
         <GuideStep id="step-agent-key" n="2" title="Make a key for your agent">
           <p>
-            Your first key is an admin key, which can also make and revoke keys. Keep it to yourself and give your agent its own key. Run this
-            in the same terminal.
+            In the app, open <strong>API keys</strong> and choose <strong>New key</strong>. Name it after your agent and keep "Use every
+            tool". Copy the key now, because it's shown only once. It works for 180 days unless you choose another time.
           </p>
-          <CodeBlock code={agentKey} />
-          <p>The new key is the <code>token</code> in the answer. Copy it now, because it's shown only once. It expires after 90 days.</p>
+          <p>Your two addresses are under <strong>Connect</strong>. To test the key, fill in the API address and run this in a terminal.</p>
+          <CodeBlock code={check} />
+          <p>The answer shows your workspace (<code>tenantId</code>) and what the key may do (<code>scopes</code>).</p>
+          <CodeBlock lang="json" label="Example answer" code={checkResponse} copy={false} />
           <p>
-            Read <a href="/tools/#scopes">what each scope allows</a> and <a href="/integrations/#api-keys">how to manage your keys</a>.
+            A <code>401</code> means that the key is mistyped, expired or switched off. Read
+            <a href="/tools/#scopes">what each scope allows</a> and <a href="/integrations/#api-keys">how to manage your keys</a>.
           </p>
         </GuideStep>
 
         <GuideStep id="step-connect" n="3" title="Connect your agent">
-          <p>For Claude Code, fill in the MCP address and the token, then run this.</p>
+          <p>For Claude Code, fill in the MCP address and the key, then run this. The app shows the same command with your address filled in.</p>
           <CodeBlock code={connect} />
           <p>
             Start Claude Code in the same folder and type <code>/mcp</code>. You should see {N} and its tools.

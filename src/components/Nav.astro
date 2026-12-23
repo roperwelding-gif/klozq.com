@@ -1,6 +1,8 @@
 ---
-// Site header: logo, three dropdown menus, plain links, "Sign in" and the
+// Site header: logo, three dropdown menus, plain links, "Sign up" and the
 // waitlist button. Menus come from MENUS and TOP_LINKS in src/data/nav.ts.
+// "Sign up" is the one door to the app (src/lib/app.ts): it opens the page for
+// a new account, and that page has "Already have an account? Sign in".
 //
 // Without JavaScript: dropdowns open on hover and keyboard focus (CSS), and
 // on small screens "Menu" is a link to the footer navigation. With
@@ -11,7 +13,7 @@
 // time, and the waitlist button stays in view at the bottom.
 import { MENUS, TOP_LINKS, isCurrent, menuLabel, navItem } from '~/data/nav';
 import { SITE } from '~/data/site';
-import { CREATE_ACCOUNT_PATH, SIGN_IN, SIGN_IN_PATH } from '~/lib/app';
+import { CREATE_ACCOUNT } from '~/lib/app';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import WaitlistButton from './WaitlistButton.astro';
@@ -24,7 +26,7 @@ const { route } = Astro.props;
 const current = (path: string) => (route === path ? 'page' : undefined);
 // No button next to the form itself, nor for someone who has just joined. In the
 // header it keeps its room, or the menus would move from page to page.
-const askToJoin = ![SITE.waitlistPath, CREATE_ACCOUNT_PATH, '/thanks/'].includes(route);
+const askToJoin = ![SITE.waitlistPath, '/thanks/'].includes(route);
 const inMenu = (menu: (typeof MENUS)[number]) =>
   menu.columns.some((c) => c.paths.some((p) => isCurrent(route, p))) || (menu.hub ? isCurrent(route, menu.hub) : false);
 ---
@@ -107,7 +109,7 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={SIGN_IN} class="nav-trigger sign-in" aria-current={current(SIGN_IN_PATH)}>Sign in</a>
+      <a href={CREATE_ACCOUNT} class="sign-up">Sign up</a>
       <WaitlistButton size="sm" class={askToJoin ? 'hidden sm:inline-flex' : 'invisible hidden sm:inline-flex'} />
       <a href="#footer-nav" class="menu-toggle lg:hidden" data-mobile-fallback>
         <Icon name="menu" size={20} />
@@ -159,9 +161,6 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
             </li>
           ))
         }
-        <li>
-          <a href={SIGN_IN} class="mobile-row" aria-current={current(SIGN_IN_PATH)}>Sign in</a>
-        </li>
       </ul>
       {
         askToJoin && (
@@ -212,14 +211,28 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
     text-decoration: none;
     cursor: pointer;
   }
-  /* On a phone it is a row in the menu. */
-  .sign-in {
-    display: none;
+  /* "Sign up" is in the bar at every width, and only there. */
+  .sign-up {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
   }
-  @media (min-width: 640px) {
-    .sign-in {
-      display: inline-flex;
+  .sign-up:hover {
+    border-color: var(--violet-400);
+  }
+  /* On the narrowest phones the bar holds the logo, "Sign up" and the menu button. */
+  @media (max-width: 359px) {
+    .sign-up {
+      padding-inline: 0.375rem;
+      font-size: 0.875rem;
     }
   }
   .nav-trigger:hover,

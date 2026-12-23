@@ -1,0 +1,71 @@
+---
+// A page that only sends the visitor on to the app: /sign-in/ and
+// /create-account/. Render applies no redirect rule to a path that has a file,
+// and this site has no server, so the page does it itself. The browser moves on
+// as soon as it has loaded these few lines, which is why there is no header, no
+// font and no script here. The link is for a browser that stays.
+import SEO from '~/components/SEO.astro';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+
+interface Props {
+  /** The page's own path, as in BaseLayout. Its entry in the SEO map is noindex. */
+  route: string;
+  /** Where it sends the visitor. */
+  to: string;
+  heading: string;
+}
+
+const { route, to, heading } = Astro.props;
+const seo = getSEO(route);
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <SEO route={route} seo={seo} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="forward">
+    <main>
+      <h1>{heading}</h1>
+      <p>We're taking you to the {SITE.name} app.</p>
+      <p><a href={to}>Open the app</a></p>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* The colors of the site's dark tone (src/styles/global.css), written out so
+     that this page needs no other file. */
+  html:has(.forward) {
+    background: #0b1020;
+    color: #f2f3fa;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  .forward {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 1.5rem;
+    place-items: center;
+    text-align: center;
+  }
+  .forward h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  .forward p {
+    margin: 0 0 0.75rem;
+    color: #c4c9dc;
+  }
+  .forward a {
+    color: #ada3ff;
+  }
+</style>

@@ -9,6 +9,7 @@
 // Shape rule (llmstxt.org): these blocks render BEFORE the first H2 as bold
 // lead-ins and bullets. H2 sections hold link lists only; scripts/check-seo.mjs
 // enforces it, so never add prose that needs a heading here.
+import { APP_HOST } from '../lib/app';
 import { BETA, SITE } from './site';
 import { PENDING_MONITORS, PENDING_TOOLS, monitorStatus } from './status';
 
@@ -22,7 +23,7 @@ export const LLMS = {
   principle: `The agent checks who is already in the CRM, asks ${N} for companies that are not, and adds the ones the user wants. ${N} does not connect to the CRM and does not store the leads it finds.`,
 
   status: [
-    `${SITE.stage} and is in active development. ${BETA.now} People can join the waitlist with their email address. Invites go out by email when more spots open.`,
+    `${SITE.stage} and is in active development. ${BETA.now} People can join the waitlist with their email address. Invites go out by email when more spots open. With an invite, a person makes an account in the app at ${APP_HOST}, signs in with a code sent by email, makes API keys there and sees the usage.`,
     PENDING_TOOLS.length > 0 ? `Tools still being finished: ${list.format(PENDING_TOOLS)}.` : '',
     monitorStatus(),
   ]
@@ -37,7 +38,7 @@ export const LLMS = {
     'Monitoring. Page, feed, job-board, search and website monitors run daily or weekly, and pages and feeds can run hourly. They run without an agent. A dispatcher looks for due monitors every 10 minutes. Changes become signals such as funding, leadership change, hiring, pricing change, product launch and tech change. Agents read them with list_signals and mark them as handled with update_signal. watch_companies sets up monitors for up to 10 companies at a time.',
     "Competitive research. Competitors named in the ICP profile are recognized on the websites of other companies. An agent can scrape, crawl and monitor a competitor's site. The competitor_battlecard prompt builds a battlecard with a source for each point.",
     `CRM. ${N} has no CRM of its own and works with any CRM the agent can reach. Claude has connectors for HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close and monday.com. Zapier and Make reach most others. Code can use the API of any CRM, and most CRMs can import a CSV file. The agent writes the score, the reason and the source into the CRM. ${N} never sees the CRM's login.`,
-    `Storage. ${N} keeps ICP profiles, monitors, signals for 90 days, copies of the pages it read for 30 days, and API keys as hashes. It does not keep the companies, people, emails and phone numbers it finds.`,
+    `Storage. ${N} keeps ICP profiles, monitors, signals for 90 days, copies of the pages it read for 30 days, and API keys as hashes. For an account it keeps the email address and the name of the company. It does not keep the companies, people, emails and phone numbers it finds.`,
     'Interfaces. There are 30 MCP tools and 5 prompts (prospect_for_icp, find_people_at_company, company_deep_dive, competitor_battlecard, triage_signals). A key only sees the tools its scopes allow. get_usage shows every key what is left of the daily limits. The same tools are available over REST (GET /v1/tools, POST /v1/tools/{name}) and as OpenAPI documents (/v1/openapi.json, /v1/openapi-tools.json).',
     `Connections. ${N} connects to Claude Code, to claude.ai and Claude Desktop through a custom connector, and to other agents over MCP, REST or OpenAPI. The MCP connector in the Claude Messages API is a beta at Anthropic, and using a ${N} key as its token is untested.`,
     `Hosting. ${N} is serverless, runs on AWS and is operated by its makers. Each workspace is kept apart. The agent's model is billed by its own provider.`,

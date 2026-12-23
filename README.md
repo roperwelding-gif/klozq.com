@@ -150,9 +150,11 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 
 ## The app
 
-People will sign in, make their API keys and see their usage in an app at `app.klozq.com`. It is part of the product's code (the GTM-API repository), not of this site. `src/lib/app.ts` reads its address from `PUBLIC_APP_URL`, which is empty while the app is not open: `/sign-in/` says so, and `/create-account/` takes the address for the waitlist.
+People sign in, make their API keys and see their usage in an app at `app.klozq.com`. It is part of the product's code (the GTM-API repository), not of this site. `src/lib/app.ts` has its address, and `PUBLIC_APP_URL` in `render.yaml` can name another one. The header has one button for it, "Sign up". It opens the app's page for a new account, which has the link "Already have an account? Sign in". `/sign-in/` and `/create-account/` have no content of their own: `src/layouts/ForwardLayout.astro` sends the visitor on to the same page of the app, because Render applies no redirect rule to a path that has a file. Signing in stays on the app's own address, where its cookie is safe.
 
-**On the day it opens**, first bring the texts up to date: the privacy policy (klozq then keeps email addresses, sets a sign-in cookie and sends emails through Resend), the terms, and every place that says there is no app yet or that a key comes with the invite (search `src` for "isn't open yet", "no dashboard", "first key" and "first API key"). Then set `PUBLIC_APP_URL` in `render.yaml` to `https://app.klozq.com` and push. The "Sign in" link and both pages then lead to the app.
+**What the pages say has to follow the app**: the privacy policy (what an account keeps, the sign-in cookie, the emails through Resend), the terms (their part "Your account"), `/security/` (the rows about accounts, and "Signing in to the app"), and the steps that send people to the app's pages **API keys** and **Connect** (`/get-started/` and the guides under `/integrations/`). The app invites nobody while `/privacy/` does not contain its address.
+
+**Payments are off.** Before the owner switches them on in the product, `/privacy/` has to name the payment company and what it gets, the terms need a part about buying from a lawyer, and the pages that say that no prices are published change (search `src` for "prices").
 
 ## Forms
 

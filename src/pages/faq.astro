@@ -15,6 +15,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { LEGAL, SITE } from '~/data/site';
+import { SIGN_IN } from '~/lib/app';
 import { faqPage } from '~/lib/schema';
 import type { FAQItem } from '~/lib/types';
 
@@ -80,11 +81,15 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
     items: [
       {
         q: 'How do I get in?',
-        a: `<p><a href="/beta/">Join the waitlist</a> with your email, and we'll invite you when more spots open. The first beta group is full, and we can't promise a spot or a date. There's no other way to sign up yet.</p>`,
+        a: `<p><a href="/beta/">Join the waitlist</a> with your email, and we'll invite you when more spots open. The first beta group is full, and we can't promise a spot or a date. Only people with an invite can make an account.</p>`,
       },
       {
         q: 'What do I need to start?',
-        a: '<p>A beta invite and an AI agent that can send an API key, such as Claude Code or claude.ai. Your invite comes with the key and the addresses. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
+        a: '<p>A beta invite and an AI agent that can send an API key, such as Claude Code or claude.ai. With your invite you make an account, and in the app you make your key and find the two addresses. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
+      },
+      {
+        q: "I can't sign in. What can I do?",
+        a: `<p>Use the address your invite was sent to, and look in your spam folder for the code. A code works for 30 minutes. If that doesn't help, write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
       },
       {
         q: 'Do I have to use Claude?',
@@ -92,7 +97,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'Is there an app or a dashboard?',
-        a: `<p>You use ${N} through your agent. We're building an app where you sign in, make your API keys and see your usage, but it isn't open yet. ${N} is a hosted service that runs on AWS, so there's nothing to install. We don't offer a version to run yourself.</p>`,
+        a: `<p>There's an app for your account. You <a href="${SIGN_IN}">sign in</a> there to make your API keys and see your usage. For everything else you ask your agent. ${N} is a hosted service that runs on AWS, so there's nothing to install. We don't offer a version to run yourself.</p>`,
       },
       {
         q: 'What does it cost?',
@@ -109,7 +114,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
 
 const allQuestions = topics.flatMap((topic) => topic.items);
 // The /llms.txt line in src/data/seo/company.ts says how many there are.
-if (allQuestions.length !== 16) throw new Error(`[faq] expected 16 questions, found ${allQuestions.length}`);
+if (allQuestions.length !== 17) throw new Error(`[faq] expected 17 questions, found ${allQuestions.length}`);
 ---
 
 <BaseLayout jsonLd={faqPage(allQuestions, route)}>

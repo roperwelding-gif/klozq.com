@@ -2,7 +2,7 @@
 // Claude Code guide. Primary keyword: "Claude Code lead generation"
 // (src/data/seo/integrations.ts). The commands and the messages quoted here
 // were run with Claude Code 2.1.355. Product facts: its README ("Claude Code")
-// and src/mcp/prompts.ts. Both addresses and the first key come with an invite.
+// and src/mcp/prompts.ts. The keys and both addresses come from the app.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -20,6 +20,7 @@ import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { PROMPTS } from '~/data/tools';
+import { SIGN_IN } from '~/lib/app';
 import { techArticle } from '~/lib/schema';
 import type { TerminalLine } from '~/lib/types';
 
@@ -43,17 +44,8 @@ const session: TerminalLine[] = [
   { kind: 'call', tool: 'your CRM: create', detail: '7 companies added' },
 ];
 
-// The first key is not exported, so Claude Code does not inherit it.
-const createKey = `API_URL="<your API address>"
-ADMIN_KEY="<your first API key>"
-
-curl -s "$API_URL/v1/api-keys" \\
-  -H "Authorization: Bearer $ADMIN_KEY" \\
-  -H "content-type: application/json" \\
-  -d '{"name":"claude-code","scopes":["read","write","web"]}'`;
-
 const addCommand = `MCP_URL="<your MCP address>"
-export ${KEY}="<token>"
+export ${KEY}="<your key>"
 
 claude mcp add --transport http ${S} "$MCP_URL" \\
   --header "Authorization: Bearer $${KEY}"`;
@@ -121,20 +113,22 @@ const fixes = [
     id="setup"
     tone="light"
     title={`Add ${N} to Claude Code`}
-    lead="You need Claude Code and a beta invite, which comes with an API key, an API address and an MCP address."
+    lead={`You need Claude Code and a ${N} account, which you make with your beta invite.`}
   >
     <Guide>
-      {/* Other guides link here for the request that makes a key. */}
+      {/* Other guides link here for how to make a key. */}
       <GuideStep n={1} id="make-a-key" title="Make a key for Claude Code">
-        <p>Your first key can also make and revoke keys, so keep that one for yourself. Use it here to make a second key.</p>
-        <p>Fill in your API address and your first key, then run this.</p>
-        <CodeBlock slot="aside" code={createKey} />
-        <p slot="result">
-          The new key is the <code>token</code> in the answer. It starts with <code>{`${S}_`}</code> and is shown only once.
+        <p>
+          <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose <strong>New key</strong>. Name it after the
+          agent and keep "Use every tool".
+        </p>
+        <p>
+          The key starts with <code>{`${S}_`}</code> and is shown only once, so copy it now. Your MCP address is under
+          <strong>Connect</strong>.
         </p>
       </GuideStep>
       <GuideStep n={2} title="Add the server">
-        <p>Fill in your MCP address and the token from step 1. Run this in the project where you want to use {N}.</p>
+        <p>Fill in your MCP address and the key from step 1. Run this in the project where you want to use {N}.</p>
         <CodeBlock slot="aside" code={addCommand} />
         <p slot="result">
           Claude Code answers <code>{`Added HTTP MCP server ${S}`}</code>.

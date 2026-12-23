@@ -2,7 +2,8 @@
 // Integrations hub: the four ways to connect an agent, and API keys. Primary
 // keyword: "MCP server for sales" (src/data/seo/integrations.ts). Facts:
 // product README, "Connect Claude and other agents", and src/modules/apikeys.
-// No hostname is printed anywhere: readers get their addresses with the invite.
+// No hostname is printed anywhere: readers find their addresses in the app,
+// under Connect. The app makes the keys. The calls are for a key with `admin`.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -18,7 +19,8 @@ import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
-import { SITE } from '~/data/site';
+import { LEGAL, SITE } from '~/data/site';
+import { SIGN_IN } from '~/lib/app';
 import { stillBeingFinished } from '~/data/status';
 import { TOOLS } from '~/data/tools';
 import { collectionPage, itemList } from '~/lib/schema';
@@ -81,22 +83,22 @@ const keys: FeatureItem[] = [
   {
     icon: 'key',
     title: 'One key per agent',
-    body: 'You can then revoke one key without affecting the other agents. They all share your ideal customer profiles, monitors and signals.',
+    body: 'You can then switch one key off without affecting the other agents. They all share your ideal customer profiles, monitors and signals.',
   },
   {
     icon: 'shield',
     title: 'Scopes',
-    body: 'A key with `read`, `write` and `web` can find, research and monitor companies. For an agent that only checks what changed, `read` is enough.',
+    body: 'In the app, "Use every tool" gives a key `read`, `write` and `web`. "Only read" gives it `read`, which is enough for an agent that only checks what changed.',
   },
   {
     icon: 'eye-off',
     title: 'Shown once',
-    body: 'You see a key only once, when you make it. If you lose it, make a new one and revoke the old one.',
+    body: 'You see a key only once, when you make it. If you lose it, make a new one and switch the old one off.',
   },
   {
     icon: 'clock',
     title: 'Expires after 180 days',
-    body: 'This includes your first key. You can choose another number of days with `expiresInDays` when you make a key.',
+    body: 'When you make a key, you can choose another time or no end date.',
   },
 ];
 
@@ -108,7 +110,7 @@ const keyCalls = [
 ];
 
 const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revoke" \\
-  -H "Authorization: Bearer <your first API key>"`;
+  -H "Authorization: Bearer <your admin key>"`;
 ---
 
 <BaseLayout
@@ -153,16 +155,31 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     />
   </Section>
 
-  <Section id="api-keys" tone="light" title="API keys" lead="Your first API key comes with your beta invite. It can make and revoke other keys, so keep it for yourself.">
+  <Section
+    id="api-keys"
+    tone="light"
+    title="API keys"
+    lead="You make your API keys in the app, under API keys. You switch them off there too, and your addresses are under Connect."
+  >
     <FeatureList items={keys} cols={2} />
-    <CompareTable caption="Calls for managing API keys" columns={['Call', 'What it does']} rows={keyCalls} headWidth="40%" class="mt-12" />
-    {/* Other pages link here for the request that revokes a key. */}
+    <p class="mt-8">
+      <a href={SIGN_IN} class="link-arrow">Sign in to the app&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+    <h3 class="h3 mb-4 mt-12">Keys from your own software</h3>
+    <p class="max-w-3xl">
+      These calls do the same for your own scripts. They need a key with the <code>admin</code> scope, which the app doesn't make. Write to
+      <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> if you need one.
+    </p>
+    <CompareTable caption="Calls for managing API keys" columns={['Call', 'What it does']} rows={keyCalls} headWidth="40%" class="mt-6" />
+    {/* Other pages link here for how to switch off (revoke) a key. */}
     <div id="revoke-a-key" class="mt-8 grid max-w-3xl gap-4">
-      <p>To revoke a key, look up its id in the list of your keys, then run this.</p>
+      <p>
+        To switch a key off in the app, open API keys and choose "Switch off". Over the API this is called revoking. Look up the id in the
+        list of your keys, then run this.
+      </p>
       <CodeBlock code={revokeKey} />
     </div>
-    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="/integrations/claude-code/#make-a-key" class="link-arrow">Copy the request that makes a key&nbsp;<Icon name="arrow-right" size={16} /></a>
+    <p class="mt-8">
       <a href="/tools/#scopes" class="link-arrow">See what each scope allows&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>

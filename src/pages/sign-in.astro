@@ -1,28 +1,9 @@
 ---
-// Signing in. noindex. While PUBLIC_APP_URL is empty nobody can sign in, and the
-// page has to say so: no field that leads nowhere. README.md, "The app".
-import AccountPurpose from '~/components/company/AccountPurpose.astro';
-import Button from '~/components/Button.astro';
-import PageHero from '~/components/PageHero.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
+// klozq.com/sign-in/ sends people to the app's sign-in page. noindex.
+// src/lib/app.ts and README.md, "The app".
 import { SITE } from '~/data/site';
-import BaseLayout from '~/layouts/BaseLayout.astro';
-import { APP_URL, CREATE_ACCOUNT, SIGN_IN } from '~/lib/app';
-
-const N = SITE.name;
+import ForwardLayout from '~/layouts/ForwardLayout.astro';
+import { SIGN_IN, SIGN_IN_PATH } from '~/lib/app';
 ---
 
-<BaseLayout route="/sign-in/">
-  <PageHero
-    align="center"
-    title={`Sign in to ${N}`}
-    lead={APP_URL
-      ? "We email you a code, and you sign in with it. There's no password."
-      : "Signing in isn't open yet. Once you're invited, we'll email you a code, and you sign in with it. There's no password."}
-  >
-    {APP_URL ? <Button href={SIGN_IN}>Sign in</Button> : <WaitlistButton />}
-    <p slot="meta">New to {N}? <a href={CREATE_ACCOUNT}>Create an account</a></p>
-  </PageHero>
-
-  <AccountPurpose />
-</BaseLayout>
+<ForwardLayout route={SIGN_IN_PATH} to={SIGN_IN} heading={`Sign in to ${SITE.name}`} />

@@ -43,7 +43,7 @@ const seenBy = (scopes: readonly Scope[]) => TOOLS.filter((t) => t.scopes.every(
 const presetFor: Record<string, string> = {
   agent: 'Your AI agent.',
   analyst: "An agent that only reads signals and scores companies. It can't open web pages or change anything.",
-  operator: 'You. This key can also make and revoke keys.',
+  operator: "Software of yours that makes and revokes keys. The app doesn't make this kind of key.",
 };
 const presetRows = SCOPE_PRESETS.map((p) => [p.name, p.scopes.map((s) => `\`${s}\``).join(', '), String(seenBy(p.scopes)), presetFor[p.name]]);
 

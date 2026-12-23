@@ -1,33 +1,10 @@
 ---
-// Making an account. noindex. Accounts are by invitation, so until the app is open
-// (PUBLIC_APP_URL is empty) this page takes the address for the waitlist, with the
-// same form as /beta/. README.md, "The app".
-import AccountPurpose from '~/components/company/AccountPurpose.astro';
-import Button from '~/components/Button.astro';
-import PageHero from '~/components/PageHero.astro';
-import WaitlistForm from '~/components/WaitlistForm.astro';
-import { BETA, SITE } from '~/data/site';
-import BaseLayout from '~/layouts/BaseLayout.astro';
-import { APP_URL, CREATE_ACCOUNT, SIGN_IN } from '~/lib/app';
-
-const N = SITE.name;
+// klozq.com/create-account/ sends people to the app's page for a new account,
+// which says that it takes an invite and links to the waitlist. noindex.
+// src/lib/app.ts and README.md, "The app".
+import { SITE } from '~/data/site';
+import ForwardLayout from '~/layouts/ForwardLayout.astro';
+import { CREATE_ACCOUNT, CREATE_ACCOUNT_PATH } from '~/lib/app';
 ---
 
-<BaseLayout route="/create-account/">
-  <PageHero
-    align="center"
-    title={`Create your ${N} account`}
-    lead={APP_URL
-      ? `${N} is invite only for now. Use the address your invitation was sent to.`
-      : `${N} is invite only, and accounts aren't open yet. ${BETA.join}`}
-  >
-    {APP_URL && <Button href={CREATE_ACCOUNT}>Create an account</Button>}
-    <div slot="meta" class="grid w-full gap-6">
-      {!APP_URL && <WaitlistForm />}
-      {APP_URL && <p>Already have an account? <a href={SIGN_IN}>Sign in</a></p>}
-      {APP_URL && <p>No invitation yet? <a href={SITE.waitlistPath}>Join the waitlist</a></p>}
-    </div>
-  </PageHero>
-
-  <AccountPurpose />
-</BaseLayout>
+<ForwardLayout route={CREATE_ACCOUNT_PATH} to={CREATE_ACCOUNT} heading={`Create your ${SITE.name} account`} />

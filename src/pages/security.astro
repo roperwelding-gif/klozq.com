@@ -59,6 +59,18 @@ const stored = [
   ['Research jobs', '7 days. Only the id, so nobody else can collect the result.'],
   ['Retry records', '24 hours. They keep a repeated request from creating the same thing twice.'],
   ['Your workspace', 'Its name and limits, and daily usage counts for 13 months.'],
+  ['Your account', 'Your email address, the name of your company and when you accepted the terms, until you delete the account.'],
+  ['Sign-ins', '14 days each. A record stays for 180 days, so the app recognizes your browser. It gives no access.'],
+  ['Sign-in codes and invites', 'A code is stored in scrambled form and works for 30 minutes. An invite waits for 30 days.'],
+];
+
+const signIn = [
+  ['Codes', 'We email you a code with 8 digits. It works once, for 30 minutes, and you get 5 tries.'],
+  ['No password', 'Anyone who can read your email can sign in, so keep your mailbox safe.'],
+  ['Sessions', 'You stay signed in for 14 days. Under Account you can sign out on all devices at once.'],
+  ['Cookie', "One cookie keeps you signed in. Scripts can't read it, and other websites can't send it."],
+  ['Attempts', 'The app limits how many codes and tries one visitor and one email address get.'],
+  ['Deleting', 'You delete your account under Account. Your keys stop within about 30 seconds, and we delete the workspace within 30 days.'],
 ];
 
 const access: FeatureItem[] = [
@@ -77,11 +89,11 @@ const access: FeatureItem[] = [
 ];
 
 const keys = [
-  ['Storage', 'Only a fingerprint of the key is stored (a SHA-256 hash). The key itself is shown once.'],
-  ['First key', 'We created it and have seen it. Make your own admin key with it, then revoke ours.'],
+  ['Making a key', "You make it in the app, where it's shown once. We can't show it again."],
+  ['Storage', 'Only a fingerprint of the key is stored (a SHA-256 hash).'],
   ['Scopes', "You choose them for each key, and a key can't grant scopes it doesn't have."],
-  ['Expiry', 'After 180 days, unless you choose 1 to 730 days or never.'],
-  ['Revoking', 'A revoked key stops working within about 30 seconds.'],
+  ['Expiry', 'After 180 days, unless you choose another time or no end date.'],
+  ['Switching off', 'A key you switch off (revoke) stops working within about 30 seconds.'],
 ];
 
 const checks = [
@@ -146,6 +158,7 @@ const people: FeatureItem[] = [
 
 const companies = [
   ['Amazon Web Services', `Everything ${N} stores or passes on, because ${N} is hosted there`, 'Always'],
+  ['Resend (United States)', 'Your email address and the text of our emails, with your sign-in codes. It keeps them for 30 days.', 'When we email you'],
   ['Brave Search', 'The search queries', `When ${N} searches the web`],
   [
     'Findymail',
@@ -196,7 +209,7 @@ const missing = [
   },
   { label: 'User roles', text: 'Whoever holds a key can use all its scopes. Give each person and agent their own key.' },
   { label: 'OAuth', text: 'MCP clients send the key in a header. OAuth is planned.' },
-  { label: 'One call that deletes a workspace', text: 'You can delete profiles, monitors and page copies one by one.' },
+  { label: 'Several people in one account', text: 'One email address signs in to each workspace.' },
 ];
 ---
 
@@ -243,8 +256,10 @@ const missing = [
   <Section id="keys" tone="light" title="API keys">
     <SpecTable caption="How API keys work" columns={['Property', 'How it works']} rows={keys} widths={['22%', '78%']} />
     <p class="mt-6">
-      See how to <a href="/integrations/#api-keys">create and revoke keys</a> and <a href="/tools/#scopes">what each scope allows</a>.
+      See how to <a href="/integrations/#api-keys">make keys and switch them off</a> and <a href="/tools/#scopes">what each scope allows</a>.
     </p>
+    <h3 id="signing-in" class="h3 mb-4 mt-12">Signing in to the app</h3>
+    <SpecTable caption="How signing in to the app works" columns={['Property', 'How it works']} rows={signIn} widths={['22%', '78%']} />
   </Section>
 
   <Section id="fetching" tone="muted" title="How web pages are opened">

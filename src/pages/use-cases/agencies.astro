@@ -42,14 +42,14 @@ const workspace: FeatureItem[] = [
 ];
 
 const onboarding: Step[] = [
-  // STATUS: rewrite this step once customers can create workspaces themselves.
+  // STATUS: rewrite this step once people can make an account without an invite.
   {
-    title: 'Ask us for a workspace',
-    body: 'During the beta we set it up and give you its first admin key.',
+    title: 'Ask us for an invite per client',
+    body: 'One email address opens one workspace, so each client needs an address of its own.',
   },
   {
     title: 'Make a key for your agent',
-    body: 'Use the admin key to make one with the scopes `read`, `write` and `web`.',
+    body: 'Sign in to the app with that address and make a key under API keys.',
   },
   {
     title: "Connect the client's CRM",
@@ -99,16 +99,16 @@ const report: TerminalLine[] = [
 
 const offboarding: Step[] = [
   {
-    title: 'Delete the monitors and the profile',
-    body: 'Your agent removes monitors with `save_monitor`. A profile needs a REST call, `DELETE /v1/icp-profiles/{id}`.',
+    title: 'Close the account',
+    body: "Sign in to the app with that client's address, open Account and choose to delete it.",
   },
   {
-    title: 'Revoke the keys',
+    title: 'The keys stop',
     body: 'They stop working within about 30 seconds. The client removes your CRM login.',
   },
   {
-    title: 'Let the rest expire',
-    body: 'Signals are deleted after 90 days and page copies after 30.',
+    title: 'The workspace goes',
+    body: 'We take out the profiles, monitors, signals and usage within 30 days. Backups keep them for 14 days more.',
   },
 ];
 
@@ -182,15 +182,14 @@ const tellClients: FeatureItem[] = [
     </div>
   </Section>
 
-  {/* STATUS: rewrite the text below once customers can delete a workspace themselves. */}
   <Section
     tone="light"
     title="When a client leaves"
-    lead="Their leads are already in their CRM. You can't delete a whole workspace at once yet."
+    lead="Their leads are already in their CRM. Closing the account in the app takes their workspace with it."
   >
     <Steps steps={offboarding} variant="horizontal" />
     <p class="mt-10">
-      <a href="/integrations/#revoke-a-key" class="link-arrow">See how to revoke a key&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/#revoke-a-key" class="link-arrow">See how to switch off a single key&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
