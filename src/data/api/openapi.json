@@ -1229,6 +1229,920 @@
         }
       }
     },
+    "/v1/web/contacts": {
+      "post": {
+        "operationId": "contacts_enrich",
+        "summary": "Look up contact details by LinkedIn link or email",
+        "description": "Takes up to 10 people, each as {linkedinUrl, name} (and `domain` when known) or as {email}, and returns one result per person, in the same order: verified `emails` and `phones` (E.164), or a reason: not_found (also for people who asked us not to return their details) or failed (this lookup can be tried again). `want` says what to look up: email (the default), phone, or both. Nothing is stored. `source` and `retrievedAt` go with every detail. Only an address or a number that is found counts against the daily budgets of email lookups and phone numbers.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "people": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "linkedinUrl": {
+                          "description": "As find_people returned it; needs name",
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "name": {
+                          "description": "First and last name, with linkedinUrl",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "domain": {
+                          "description": "Of their company, when known",
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "email": {
+                          "description": "In place of linkedinUrl and name: an address to find the mobile number for",
+                          "type": "string",
+                          "maxLength": 254
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "want": {
+                    "default": [
+                      "email"
+                    ],
+                    "description": "phone costs about six times an email",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "email",
+                        "phone"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "people"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/custom-research": {
+      "post": {
+        "operationId": "web_customResearch",
+        "summary": "Research with an answer in a form of your own",
+        "description": "Takes a `task` in words and the JSON Schema of the answer as `schema` (an object with properties), and returns `result` in that form. `urls` takes up to 10 pages to start from. It takes minutes, so the answer can be {status: \"running\", jobId}: send that `jobId` alone half a minute later to collect the result, which costs nothing and works for a week. A model wrote the result from pages on the web: a field without evidence can be missing or null whatever the schema says, so check it before use. Values with an email address or a phone number are taken out and counted in `removed`: there are other calls for those. What is asked and found is not stored here, only the id of the job. Starting a job counts one against the daily budget of research jobs.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "description": "What to find out, in full",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "schema": {
+                    "description": "JSON Schema of the answer, with task: {type: \"object\", properties: {...}}",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "urls": {
+                    "description": "Pages to start from",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "jobId": {
+                    "description": "In place of the rest, when the call before said running",
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{6,120}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/signal-companies": {
+      "post": {
+        "operationId": "companies_bySignal",
+        "summary": "Find companies by what is going on there",
+        "description": "Takes a `query` in words with, as far as needed, `signals` (hiring, funding), `industries`, `locations` and a number of employees, and returns up to `count` companies (default 10, at most 50): name, domain, industry, employeeCount, location, description, the `signals` that were seen in the words of the data provider, and a `matchScore` up to 100. It can take a minute, so the answer can be {status: \"running\", jobId}: send that `jobId` alone, with the same `exclude`, to collect the result at no cost. `exclude` takes names or domains to leave out, counted in `leftOut`. Nothing is stored but the id of the job. Every company asked for counts against the daily budget of listed companies, also when fewer come back.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "description": "Which companies, in words, e.g. \"B2B software companies in Austin\"",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "signals": {
+                    "default": [],
+                    "description": "What must be going on there",
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "hiring",
+                        "funding"
+                      ]
+                    }
+                  },
+                  "industries": {
+                    "default": [],
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  },
+                  "locations": {
+                    "default": [],
+                    "description": "Cities, states or countries",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  },
+                  "minEmployees": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "maxEmployees": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000000
+                  },
+                  "count": {
+                    "default": 10,
+                    "description": "Every one asked for is counted",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  },
+                  "exclude": {
+                    "default": [],
+                    "description": "Names or domains to leave out, such as those in the CRM",
+                    "maxItems": 5000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 300
+                    }
+                  },
+                  "jobId": {
+                    "description": "In place of the rest, when the call before said running",
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{6,120}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/search-keywords": {
+      "post": {
+        "operationId": "web_searchKeywords",
+        "summary": "The keywords a website is found with",
+        "description": "Takes a `domain` and returns up to `limit` keywords (default 25, at most 100) that it ranks for in Google in the United States: keyword, searchVolume a month, rank, difficulty (0 to 100), monthlyClicks and costPerClick in dollars. `order` chooses which come first: most_valuable (the default), newly_ranked, gained_ranks, lost_ranks, gained_clicks or lost_clicks. `minVolume` leaves out the small ones. The numbers are estimates of a data provider. A request counts as one company lookup.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "order": {
+                    "default": "most_valuable",
+                    "description": "Which keywords come first",
+                    "type": "string",
+                    "enum": [
+                      "most_valuable",
+                      "newly_ranked",
+                      "gained_ranks",
+                      "lost_ranks",
+                      "gained_clicks",
+                      "lost_clicks"
+                    ]
+                  },
+                  "minVolume": {
+                    "description": "Searches a month, at least",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  },
+                  "limit": {
+                    "default": 25,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "domain"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/shared-keywords": {
+      "post": {
+        "operationId": "web_sharedKeywords",
+        "summary": "The keywords that competing websites share",
+        "description": "Takes 2 to 5 `domains` and returns up to `limit` keywords (default 25, at most 100) that all of them rank for in Google in the United States, with searchVolume, difficulty, monthlyClicks and costPerClick. `exclude` takes websites that must not rank for a keyword, such as your own: what the others have and you do not. The numbers are estimates of a data provider. A request counts as one company lookup.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domains": {
+                    "minItems": 2,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "description": "The websites that all rank for a keyword"
+                  },
+                  "exclude": {
+                    "description": "Websites that do not rank for it, such as your own",
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "limit": {
+                    "default": 25,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "domains"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/image-check": {
+      "post": {
+        "operationId": "web_checkImage",
+        "summary": "Check whether an image was made or changed by a machine",
+        "description": "Takes the public `url` of an image and returns a `verdict` (likely_real, uncertain or likely_deepfake) with a `score` from 0 to 1, and the same for the whole image (`generated`) and the faces in it (`faceManipulation`). `conclusive` is false when the image could not be judged. It is an estimate of a model and no proof: say so when you pass it on. The image is not stored. Counts as one search against the daily search budget.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "description": "Public address of the image",
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/linkedin/pages": {
+      "post": {
+        "operationId": "linkedin_findPages",
+        "summary": "Find the LinkedIn pages of companies",
+        "description": "Takes up to 25 company `domains` and returns the link to the LinkedIn page of each, with the name on it; `notFound` lists the companies without one. A data provider looks them up: klozq itself opens no page on LinkedIn. Nothing is stored. Every company asked for counts as one company lookup.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domains": {
+                    "minItems": 1,
+                    "maxItems": 25,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "description": "Of the companies"
+                  }
+                },
+                "required": [
+                  "domains"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/linkedin/company": {
+      "post": {
+        "operationId": "linkedin_company",
+        "summary": "Read the LinkedIn page of a company",
+        "description": "Takes the `linkedinUrl` of a company page and returns what it says: name, description, domain, industry, size, employeeCount, headquarters, foundedYear, specialties and followers. `found` is false when there is no such page. A data provider reads the page: klozq itself opens no page on LinkedIn. Nothing is stored. Counts as one company lookup.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "linkedinUrl": {
+                    "description": "Link to the page of the company, or the name at its end",
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "linkedinUrl"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/linkedin/profile": {
+      "post": {
+        "operationId": "linkedin_profile",
+        "summary": "Read the LinkedIn profile of a person",
+        "description": "Takes the `linkedinUrl` of a person and returns what the public profile says: name, headline, about, location, company, jobs [{title, company, from, to}], skills and followers. `found` is false when there is no such profile, and also for people who asked us not to return their details. It returns no email address or phone number: that is POST /v1/web/contacts. A data provider reads the profile: klozq itself opens no page on LinkedIn. Nothing is stored. Counts as one person against the daily people budget.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "linkedinUrl": {
+                    "description": "As find_people returned it",
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "linkedinUrl"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/web/linkedin/posts": {
+      "post": {
+        "operationId": "linkedin_posts",
+        "summary": "Read recent LinkedIn posts of a company or a person",
+        "description": "Takes the `linkedinUrl` of a company page or of a person and returns up to `limit` recent posts (default 10, at most 20): text, url, postedAt, author and the numbers of reactions, comments and reposts. The posts of a person can take a minute, so the answer can be {status: \"running\", jobId}: send that `jobId` alone, with the same `limit`, to collect them at no cost. Posts of people who asked us not to return their details are left out. A data provider reads the posts: klozq itself opens no page on LinkedIn. Nothing is stored but the id of a job. A request counts as one company lookup, or as one person.",
+        "tags": [
+          "Web"
+        ],
+        "x-scopes": [
+          "web"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "linkedinUrl": {
+                    "description": "Of a company page or of a person",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "limit": {
+                    "default": 10,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "jobId": {
+                    "description": "In place of the rest, when the call before said running",
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{6,120}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
     "/v1/web/scrape": {
       "post": {
         "operationId": "browser_scrape",

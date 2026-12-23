@@ -18,6 +18,16 @@ export const PENDING_TOOLS: readonly string[] = [
   'get_search_traffic',
   'ask_web',
   'research_leads',
+  'enrich_contact',
+  'research_custom',
+  'find_companies_by_signal',
+  'get_search_keywords',
+  'compare_search_keywords',
+  'check_image',
+  'find_linkedin_page',
+  'read_linkedin_company',
+  'read_linkedin_profile',
+  'read_linkedin_posts',
 ];
 
 type MonitorKind = 'page' | 'feed' | 'jobs' | 'search' | 'website';

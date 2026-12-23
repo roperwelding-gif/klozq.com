@@ -18,7 +18,7 @@ export const people: GroupDoc = {
       lead: 'Find the people first and choose who to contact. Emails and phone numbers are separate calls, so you only look up the people you chose.',
       text: [
         'People who asked not to be returned are left out of every answer on this page. They count as not found, so an answer never shows who objected.',
-        'The service never opens LinkedIn. A `linkedinUrl` in an answer comes from a data source and is only text.',
+        'The service itself never opens LinkedIn. A `linkedinUrl` in an answer comes from a data source and is only text. The two calls under [LinkedIn profiles and posts](#linkedin) are answered by a data provider that reads public pages there.',
       ],
       endpoints: [
         {
@@ -144,6 +144,133 @@ export const people: GroupDoc = {
             ['reason', '`not_found`, or `failed` for a lookup that broke and can be tried again.'],
             ['source', 'Where the numbers come from, to store with each of them.'],
             ['retrievedAt', 'When they were looked up.'],
+          ],
+        },
+        {
+          op: 'contacts_enrich',
+          anchor: 'enrich-contact',
+          title: 'Look up contact details by LinkedIn link or email',
+          tools: ['enrich_contact'],
+          text: [
+            'Takes up to 10 people. An entry with `linkedinUrl` and `name` looks up the work email, the mobile number, or both. An entry with `email` looks up the mobile number that goes with an address you have.',
+            'A link needs the name with it, so that people who asked not to be returned can be recognized before anything is looked up.',
+            'Nothing is stored. Only an address or a number that is found counts against the daily limits for emails and phone numbers. A phone number costs about six times an email.',
+          ],
+          notes: {
+            people: 'The people to look up.',
+            'people[].linkedinUrl': 'The link to their LinkedIn profile, as finding people returned it. Send `name` with it.',
+            'people[].name': 'First and last name. Required with `linkedinUrl`.',
+            'people[].domain': 'The domain of their company, when you know it.',
+            'people[].email': 'In place of `linkedinUrl` and `name`: an address to find the mobile number for.',
+            want: 'What to look up: `email`, `phone`, or both. The default is `email`.',
+          },
+          request: {
+            body: { people: [{ name: 'Mira Jansen', linkedinUrl: 'https://www.linkedin.com/in/mira-jansen' }, { name: 'Tom Wit', linkedinUrl: 'https://www.linkedin.com/in/tom-wit' }], want: ['email', 'phone'] },
+          },
+          answer: {
+            body: {
+              results: [
+                { name: 'Mira Jansen', linkedinUrl: 'https://www.linkedin.com/in/mira-jansen', emails: ['mira@fernlight.example'], phones: ['+14155550123'] },
+                { name: 'Tom Wit', linkedinUrl: 'https://www.linkedin.com/in/tom-wit', reason: 'not_found' },
+              ],
+              source: `${N} contact lookup`,
+              retrievedAt: '2026-12-22T09:30:00.412Z',
+            },
+          },
+          returns: [
+            ['results', 'One entry per person, in the order you sent them.'],
+            ['emails', 'The verified work emails that were found.'],
+            ['phones', 'The numbers in the international form, such as `+14155550123`.'],
+            ['reason', '`not_found`, or `failed` for a lookup that broke and can be tried again.'],
+            ['source', 'Where the details come from, to store with each of them.'],
+            ['retrievedAt', 'When they were looked up.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'linkedin',
+      title: 'LinkedIn profiles and posts',
+      lead: 'Read what a person says about their work, and what a person or a company posted lately.',
+      text: [
+        `${N} does not open LinkedIn itself and never signs in there. A data provider reads the public pages and returns the text.`,
+        'A person who asked not to be returned counts as not found, and posts they wrote are left out.',
+      ],
+      endpoints: [
+        {
+          op: 'linkedin_profile',
+          anchor: 'read-linkedin-profile',
+          title: 'Read the LinkedIn profile of a person',
+          tools: ['read_linkedin_profile'],
+          text: [
+            'Takes the link to a profile and returns the public part of it: the headline, the text about the person, the jobs and the skills.',
+            'It returns no email address and no phone number. Nothing is stored. A request counts as one against the daily limit for people.',
+          ],
+          notes: { linkedinUrl: 'The link to the profile, as finding people returned it.' },
+          request: { body: { linkedinUrl: 'https://www.linkedin.com/in/mira-jansen' } },
+          answer: {
+            body: {
+              found: true,
+              person: {
+                name: 'Mira Jansen',
+                headline: 'VP Sales at Fernlight Freight',
+                location: 'Rotterdam, Netherlands',
+                company: 'Fernlight Freight',
+                jobs: [{ title: 'VP Sales', company: 'Fernlight Freight', from: '2023-04' }],
+                skills: ['Enterprise sales', 'Logistics'],
+                followers: 2310,
+                linkedinUrl: 'https://www.linkedin.com/in/mira-jansen',
+              },
+              source: 'LinkedIn, read by a data provider',
+              retrievedAt: '2026-12-22T09:30:00.412Z',
+            },
+          },
+          returns: [
+            ['found', '`false` when there is no such profile, or when the person asked not to be returned.'],
+            ['person', 'What the profile says: `name`, `headline`, `about`, `location`, `company`, `jobs`, `skills` and `followers`, each when it is known.'],
+            ['source', 'Where the text comes from.'],
+            ['retrievedAt', 'When the profile was read.'],
+          ],
+        },
+        {
+          op: 'linkedin_posts',
+          anchor: 'read-linkedin-posts',
+          title: 'Read recent LinkedIn posts',
+          tools: ['read_linkedin_posts'],
+          text: [
+            'Takes the link to the page of a company or to the profile of a person, and returns up to 20 of the latest posts with their text and how many people reacted.',
+            'The posts of a company come at once. Those of a person can take a while. When it is not ready in time, the answer is `{"status": "running", "jobId": "..."}`. Send that `jobId` on its own half a minute later. Collecting the result costs nothing and works for a week.',
+            'Nothing is stored. A request counts as one against the daily limit for company lookups, or for people when the link is of a person.',
+          ],
+          notes: {
+            linkedinUrl: 'The link to the page of a company, or to the profile of a person. Leave it out when you send `jobId`.',
+            limit: 'How many posts to return.',
+            jobId: 'The `jobId` of an answer that said `running`, in place of the rest.',
+          },
+          request: { body: { linkedinUrl: 'https://www.linkedin.com/company/fernlight-freight', limit: 1 } },
+          answer: {
+            body: {
+              status: 'done',
+              posts: [
+                {
+                  url: 'https://www.linkedin.com/posts/fernlight-freight_dock-planning-activity-7270000000000000000',
+                  text: 'We opened our second office, in Antwerp.',
+                  postedAt: '2026-12-15T08:00:00.000Z',
+                  author: 'Fernlight Freight',
+                  reactions: 64,
+                  comments: 7,
+                  reposts: 3,
+                },
+              ],
+              source: 'LinkedIn, read by a data provider',
+              retrievedAt: '2026-12-22T09:30:00.412Z',
+            },
+          },
+          returns: [
+            ['status', '`done` with the posts, or `running` with a `jobId` and a `message` that says when to call again.'],
+            ['posts', 'Each has what is known of `url`, `text`, `postedAt`, `author`, `reactions`, `comments` and `reposts`.'],
+            ['source', 'Where the posts come from.'],
+            ['retrievedAt', 'When they were read.'],
           ],
         },
       ],
