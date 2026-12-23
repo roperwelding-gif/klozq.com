@@ -75,7 +75,8 @@ klozq-site/
     │   ├── tools.ts        # the 30 MCP tools, 5 prompts, scopes and hints
     │   ├── api/            # the API reference: the product's OpenAPI file, plus the texts and examples per endpoint
     │   ├── posts.ts        # blog post metadata
-    │   └── llms.ts         # narrative blocks for /llms.txt
+    │   ├── llms.ts         # narrative blocks for /llms.txt
+    │   └── crawlers.ts     # the crawlers that /robots.txt welcomes by name
     ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), security-txt.ts, icons.ts, mark.mjs, text.ts, types.ts
     ├── pages/              # one .astro per route, plus llms.txt, robots.txt, security.txt, site.webmanifest and og/ endpoints
     ├── scripts/            # the client scripts listed above
@@ -177,7 +178,7 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 | Breadcrumbs | `crumbsFor()` in `src/data/nav.ts`, rendered by `BaseLayout` | Visible trail plus BreadcrumbList on every page except home. |
 | `/sitemap.xml` | `@astrojs/sitemap` in `astro.config.mjs`, folded into one file by `scripts/normalize-sitemap.mjs` | `lastmod` from each entry's `updated` date (bump it only for real content changes). `noindex` routes are left out. |
 | `/llms.txt` | `src/pages/llms.txt.ts` from the SEO entries (`linkText`, `llms`), the nav groups and `src/data/llms.ts` | llmstxt.org shape. The build fails if a page has no SEO entry or an entry has no page. |
-| `/robots.txt` | `src/pages/robots.txt.ts` | Search, AI search and link-preview bots are named and allowed; SEO-tool and bulk scrapers that send no visitors are disallowed; everyone else may crawl, regional search engines included. The `Sitemap:` line follows `SITE_URL`. There is deliberately no `public/robots.txt`. |
+| `/robots.txt` | `src/pages/robots.txt.ts`, with the names from `src/data/crawlers.ts` | Nobody is kept out. The first group lets every crawler read every page. The crawlers on the list are welcomed by name as well, each with the same `Allow: /`: search engines, AI search and assistants, AI training, archives, ad checks, link previews, SEO tools and company data. There is no `Disallow` and no `Crawl-delay`. The header of `crawlers.ts` says which names belong on the list, and the header of `robots.txt.ts` which shape the file keeps and why. To keep a path out of crawlers one day, give every group the same rule and change the check in `scripts/check-seo.mjs` with it. The `Sitemap:` line is the last line and follows `SITE_URL`. There is deliberately no `public/robots.txt`. |
 | `/.well-known/security.txt` and `/security.txt` | `src/lib/security-txt.ts`, served by the two endpoints in `src/pages/` | Where to report a security issue (RFC 9116): `LEGAL.email`, and a link to "Report a security issue" on `/security/`. `Expires` is a year less a day after the build, so every deploy renews it. Deploy at least once a year. |
 | `/site.webmanifest` and icons | `src/pages/site.webmanifest.ts` (from `SITE`), `tools/make-icons.mjs` | `favicon.svg`, `favicon.ico`, `favicon-48.png`, `apple-touch-icon.png`, `logo.png` in `public/`. |
 | Verification tags | `PUBLIC_GOOGLE_SITE_VERIFICATION`, `PUBLIC_BING_SITE_VERIFICATION` | Rendered only when set. |

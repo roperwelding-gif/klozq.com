@@ -413,14 +413,78 @@ else {
 }
 
 // --- robots.txt --------------------------------------------------------------------
+// Nobody is kept out: every group holds "Allow: /" and nothing else. The file also
+// keeps the shape that src/pages/robots.txt.ts describes, because that is the shape
+// that old parsers read the same way as new ones.
 const robots = await readFile(path.join(dist, 'robots.txt'), 'utf8').catch(() => null);
 if (robots === null) fail('dist/robots.txt is missing');
 else {
-  if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail('robots.txt: missing the Sitemap line');
-  const star = robots.split(/User-agent:\s*\*\s*/i)[1] ?? '';
-  if (/Disallow:\s*\/\s*$/m.test(star)) fail('robots.txt: the "*" group disallows /');
+  const sitemapLine = `Sitemap: ${SITE_URL}/sitemap.xml`;
+  const failuresBefore = failures.length;
+  // A group in a message: its first names, not all 25.
+  const namesOf = (g) => (g.agents.length > 3 ? `${g.agents.slice(0, 3).join(', ')} and ${g.agents.length - 3} more` : g.agents.join(', '));
+  if (/[^\n\x20-\x7e]/.test(robots)) fail('robots.txt: holds a character that is not plain ASCII (or a tab or a carriage return)');
+  if (!robots.startsWith('#')) fail('robots.txt: the first line has to be a comment');
+  // Groups as RFC 9309 reads them: the User-agent lines, then the rules of that group.
+  const groups = [];
+  let group = null;
+  let namesOpen = false; // inside a list of User-agent lines, before its first rule
+  let sitemaps = 0;
+  for (const raw of robots.split('\n')) {
+    const line = raw.trim();
+    if (!line) {
+      if (namesOpen) fail(`robots.txt: a blank line stands inside the group of ${namesOf(group)}. Some parsers drop the names above it`);
+      continue;
+    }
+    if (line.startsWith('#')) {
+      if (line.includes(':')) fail(`robots.txt: the comment "${line}" holds a colon, and some parsers read a rule into that`);
+      if (namesOpen) fail(`robots.txt: a comment stands inside the group of ${namesOf(group)}`);
+      continue;
+    }
+    const [, key, value] = line.match(/^([A-Za-z-]+):\s*(.*)$/) ?? [];
+    const k = key?.toLowerCase();
+    if (value?.includes('#')) fail(`robots.txt: "${line}" has a comment behind it. Comments get a line of their own`);
+    if (k === 'user-agent') {
+      if (!value) fail('robots.txt: a User-agent line without a name. Some parsers read that as every crawler');
+      if (!namesOpen) groups.push((group = { agents: [], rules: [] }));
+      group.agents.push(value);
+      namesOpen = true;
+    } else if (k === 'allow' || k === 'disallow') {
+      if (group) group.rules.push(`${k}: ${value}`);
+      else fail(`robots.txt: "${line}" stands before any User-agent line`);
+      namesOpen = false;
+    } else if (k === 'sitemap') {
+      sitemaps += 1;
+      if (line !== sitemapLine) fail(`robots.txt: the Sitemap line is "${line}", expected "${sitemapLine}"`);
+      if (namesOpen) fail(`robots.txt: the Sitemap line stands inside the group of ${namesOf(group)}`);
+    } else {
+      fail(`robots.txt: "${line}" is not a line this file may hold (User-agent, Allow, Sitemap and comments only)`);
+      namesOpen = false; // the list of names ends here, so the lines after it are not reported as standing inside it
+    }
+  }
+  if (sitemaps !== 1) fail(`robots.txt: ${sitemaps} Sitemap lines, expected one`);
+  if (robots.trimEnd().split('\n').pop() !== sitemapLine) fail(`robots.txt: the last line has to be "${sitemapLine}" (DEPLOY.md, step 6, reads it)`);
+  for (const g of groups) {
+    if (g.rules.join('; ') !== 'allow: /') {
+      fail(`robots.txt: the group of ${namesOf(g)} has to hold "Allow: /" and nothing else, not "${g.rules.join('; ') || 'no rule'}". Nobody is kept out, and a group with a name replaces the "*" group for that crawler`);
+    }
+  }
+  // Crawlers compare names without regard to case, and follow the first group that names them.
+  const named = new Set();
+  for (const agent of groups.flatMap((g) => g.agents)) {
+    if (named.has(agent.toLowerCase())) fail(`robots.txt: ${agent} is named twice`);
+    named.add(agent.toLowerCase());
+  }
+  if (groups[0]?.agents.join() !== '*') fail('robots.txt: the first group has to be "User-agent: *" alone');
   for (const bot of ['Googlebot', 'Bingbot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'facebookexternalhit', 'LinkedInBot']) {
-    if (!robots.includes(`User-agent: ${bot}`)) fail(`robots.txt: ${bot} is not named`);
+    if (!named.has(bot.toLowerCase())) fail(`robots.txt: ${bot} is not named`);
+  }
+  // Whatever the checks above let through: without its comments, the file is exactly its groups,
+  // each with its names, the rule and one blank line, and then the Sitemap line.
+  const skeleton = robots.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n').replace(/^\n+/, '');
+  const shape = [...groups.flatMap((g) => [...g.agents.map((a) => `User-agent: ${a}`), 'Allow: /', '']), sitemapLine, ''].join('\n');
+  if (failures.length === failuresBefore && skeleton !== shape) {
+    fail(`robots.txt: the lines are not in the shape that src/pages/robots.txt.ts describes: per group its User-agent lines, "Allow: /" and one blank line, and "${sitemapLine}" as the last line`);
   }
 }
 if (await exists(path.join(root, 'public', 'robots.txt'))) fail('public/robots.txt exists; robots.txt is generated by src/pages/robots.txt.ts');

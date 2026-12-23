@@ -121,6 +121,8 @@ curl -sI https://www.klozq.com/ | grep -i '^location'
 curl -sI $SITE/self-hosting/ | grep -i '^location'
 curl -sI $SITE/beta/ | grep -i '^location'
 curl -sI $SITE/.well-known/security.txt | head -1
+curl -s $SITE/robots.txt | grep -ci '^disallow'
+curl -sI -A 'GPTBot' $SITE/ | head -1
 ```
 
 | Command | What you want to see | If not |
@@ -134,6 +136,8 @@ curl -sI $SITE/.well-known/security.txt | head -1
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
 | 10 and 11 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
 | 12 | `HTTP/2 200` | The host does not serve the folder `.well-known`. Scanners still find the same text at `/security.txt`. Link to that address in `src/pages/security.astro` and `src/pages/llms.txt.ts`, where they now use `SECURITY_TXT_PATH` |
+| 13 | `0` | A `robots.txt` that keeps crawlers out is online, most likely the old one. Look at the deploy log in Render: a failed build leaves the last good version online |
+| 14 | `HTTP/2 200` | Something in front of the site treats a visitor that gives the name of a crawler differently, and it may turn the real crawler away too. Step 8 says where to look |
 
 ## 7. The old waitlist
 
@@ -154,6 +158,8 @@ The site had a waitlist form until anybody could make an account in the app. The
 4. Under **Sitemaps**, submit `https://klozq.com/sitemap.xml`.
 
 **Bing:** open [Bing Webmaster Tools](https://www.bing.com/webmasters) and import the site from Google Search Console.
+
+**robots.txt** lets every crawler read every page, and it names the sitemap. Crawlers keep their copy of the file for about a day, so a change shows after that. In Search Console, **Settings > robots.txt** shows the copy that Google has, and there you can ask Google to read the file again. Command 13 of step 6 shows whether the file online keeps anybody out. If you ever put a CDN or a firewall in front of the site, look at its bot settings first: some block AI crawlers or add lines of their own to `robots.txt` unless you switch that off.
 
 **IndexNow** tells Bing, Yandex, Naver, Seznam and Yep right away when pages change. Google does not use it. After a deploy, on your computer:
 
