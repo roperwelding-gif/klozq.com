@@ -151,7 +151,7 @@ const people: FeatureItem[] = [
   },
   {
     title: 'Where people data comes from',
-    body: `People, emails and phone numbers come from data providers. A result can include a link to a LinkedIn profile, which ${N} itself doesn't open. Contact details by LinkedIn link, and the text of public LinkedIn pages, profiles and posts, come from a data provider that reads them. People who asked not to be returned are left out of all of it.`,
+    body: `People, emails and phone numbers come from data providers. A result can include a link to a LinkedIn profile, which ${N} doesn't open.`,
   },
   {
     title: 'Phone numbers',
@@ -182,11 +182,6 @@ const companies = [
     'A research provider',
     'A question, a description of people, a research task with the companies to leave out, or a company domain. It can keep these and use them to improve its service.',
     'When your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding',
-  ],
-  [
-    'A second data provider',
-    "A person's LinkedIn link or email address, a company domain or the link to its LinkedIn page, a research task with its start pages, a description of companies, or the address of an image. It can keep these.",
-    'When your agent looks up contact details by link, reads a LinkedIn page, profile or posts, asks for search keywords, finds companies by signal, starts research in a form of its own or checks an image',
   ],
   [
     'A scraping service (United States)',
@@ -325,7 +320,7 @@ const missing = [
     />
     <div class="mt-6 grid max-w-prose gap-4">
       <p>
-        Answers and research jobs are written by an AI model at the research provider, and research in a form of your own and the check of an image by one at the second data provider. {N} uses no other AI model. Your agent has its own, on the terms you have with
+        Answers and research jobs are written by an AI model at the research provider. {N} uses no other AI model. Your agent has its own, on the terms you have with
         its provider.
       </p>
       <p>

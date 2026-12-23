@@ -18,16 +18,6 @@ export const PENDING_TOOLS: readonly string[] = [
   'get_search_traffic',
   'ask_web',
   'research_leads',
-  'enrich_contact',
-  'research_custom',
-  'find_companies_by_signal',
-  'get_search_keywords',
-  'compare_search_keywords',
-  'check_image',
-  'find_linkedin_page',
-  'read_linkedin_company',
-  'read_linkedin_profile',
-  'read_linkedin_posts',
 ];
 
 type MonitorKind = 'page' | 'feed' | 'jobs' | 'search' | 'website';
@@ -46,7 +36,7 @@ const MONITOR_KINDS: Record<MonitorKind, string> = {
 export const isPending = (name: string) => PENDING_TOOLS.includes(name);
 
 /**
- * How many tools are ready today, out of all of them: { ready: 24, total: 40 }.
+ * How many tools are ready today, out of all of them: { ready: 24, total: 30 }.
  * The home page gives the two numbers next to each other, so nobody reads the
  * total as what works today. They follow PENDING_TOOLS by themselves.
  */

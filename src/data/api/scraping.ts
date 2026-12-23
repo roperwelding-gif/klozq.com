@@ -435,44 +435,5 @@ export const scraping: GroupDoc = {
         },
       ],
     },
-    {
-      id: 'images',
-      title: 'Images',
-      lead: 'Check a picture before you trust it, such as the profile photo of somebody who wrote to you.',
-      endpoints: [
-        {
-          op: 'web_checkImage',
-          anchor: 'check-image',
-          title: 'Check whether an image is real',
-          tools: ['check_image'],
-          text: [
-            'Takes the public address of an image and says whether it looks like a photo, or like a picture that a machine made or changed.',
-            'The verdict is an estimate, not proof. An address on a private network is refused, like everywhere else.',
-            'Nothing is stored. A check counts as one against the daily limit for searches.',
-          ],
-          notes: { url: 'The public address of the image.' },
-          request: { body: { url: 'https://fernlight.example/team/mira-jansen.jpg' } },
-          answer: {
-            body: {
-              url: 'https://fernlight.example/team/mira-jansen.jpg',
-              verdict: 'likely_real',
-              score: 0.04,
-              conclusive: true,
-              generated: false,
-              faceManipulation: false,
-              retrievedAt: '2026-12-22T09:30:00.412Z',
-            },
-          },
-          returns: [
-            ['verdict', '`likely_real`, `uncertain` or `likely_deepfake`.'],
-            ['score', 'From 0 to 1. Higher means more likely made or changed by a machine.'],
-            ['conclusive', '`false` when the check could not decide.'],
-            ['generated', 'Whether the whole image looks machine-made.'],
-            ['faceManipulation', 'Whether a face in it looks changed.'],
-            ['retrievedAt', 'When the image was checked.'],
-          ],
-        },
-      ],
-    },
   ],
 };
