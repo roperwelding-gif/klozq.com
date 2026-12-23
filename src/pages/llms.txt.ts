@@ -12,8 +12,9 @@ import path from 'node:path';
 import { LLMS } from '~/data/llms';
 import { NAV_GROUPS, navItem } from '~/data/nav';
 import { SITE, canonicalFor, seo } from '~/data/seo';
-import { LEGAL } from '~/data/site';
+import { LEGAL, whoRuns } from '~/data/site';
 import { SIGN_IN } from '~/lib/app';
+import { SECURITY_TXT_PATH } from '~/lib/security-txt';
 
 const PAGE_EXT = /\.(astro|md|mdx)$/;
 
@@ -79,6 +80,8 @@ export const GET: APIRoute = () => {
     '',
     `**Canonical URLs.** Every page lives at ${SITE.url} under a path that ends with a slash, for example ${canonicalFor('/features/')}. Please cite those URLs.`,
     '',
+    `**Who runs it.** ${whoRuns()} ${canonicalFor('/about/')} says more.`,
+    '',
     `**Contact.** ${LEGAL.email}. People make an account and sign in at ${SIGN_IN}.`,
     '',
     ...sections,
@@ -86,6 +89,7 @@ export const GET: APIRoute = () => {
     '',
     `- [Sitemap](${SITE.url}/sitemap.xml): every page with the date of its last change`,
     `- [robots.txt](${SITE.url}/robots.txt): crawler policy`,
+    `- [security.txt](${SITE.url}${SECURITY_TXT_PATH}): where to report a security issue`,
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

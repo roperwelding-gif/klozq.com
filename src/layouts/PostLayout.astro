@@ -3,6 +3,9 @@
 // the article in Prose, related posts and the closing CTA. Adds BlogPosting
 // JSON-LD (the author is the person in posts.ts, or the Organization; image is
 // the post's share card) and article:* meta tags.
+// The byline links to the place that says who the author is (`path` in
+// posts.ts). Once the author has a `bio`, a note at the end of the article
+// shows it.
 //
 //   <PostLayout slug="ai-leads-to-crm"> ...article HTML... </PostLayout>
 //
@@ -50,7 +53,13 @@ const titleParts = p.title.split(/(\S+-\S+)/);
     <header class="tone-dark glow">
       <div class="wrap-narrow grid gap-5 pb-14 pt-10 sm:pb-16">
         <p class="text-[0.875rem] text-muted">
-          {p.author && <span class="block">By <strong class="font-semibold text-fg">{p.author.name}</strong>, {p.author.role.toLowerCase()} of {SITE.name}</span>}
+          {
+            p.author && (
+              <span class="block">
+                By {p.author.path ? <a href={p.author.path} rel="author" class="byline">{p.author.name}</a> : <strong class="font-semibold text-fg">{p.author.name}</strong>}, {p.author.role.toLowerCase()} of {SITE.name}
+              </span>
+            )
+          }
           <time datetime={p.date}>{date(p.date)}</time>{p.updated !== p.date && <Fragment>, updated <time datetime={p.updated}>{date(p.updated)}</time></Fragment>}, {p.readMinutes}&nbsp;min&nbsp;read
         </p>
         <h1 id="page-title" class="h1">{titleParts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}</h1>
@@ -62,6 +71,14 @@ const titleParts = p.title.split(/(\S+-\S+)/);
         <Prose>
           <slot />
         </Prose>
+        {
+          p.author?.bio && (
+            <p class="author-note">
+              <strong>{p.author.name}</strong> is the {p.author.role.toLowerCase()} of {SITE.name}. {p.author.bio}
+              {p.author.path && <a href={p.author.path}>Read who runs {SITE.name}</a>}
+            </p>
+          )
+        }
       </div>
     </div>
   </article>
@@ -70,3 +87,35 @@ const titleParts = p.title.split(/(\S+-\S+)/);
   </Section>
   <CTABand />
 </BaseLayout>
+
+<style>
+  /* The author's name in the byline: as bold as before it was a link, and underlined. */
+  .byline {
+    font-weight: 600;
+    color: var(--text);
+    text-decoration-line: underline;
+    text-underline-offset: 0.15em;
+  }
+  .byline:hover {
+    color: var(--link-hover);
+  }
+  /* Who wrote the post, under the article, once the author has a bio. */
+  .author-note {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    max-width: 42rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+  .author-note strong {
+    color: var(--text);
+  }
+  .author-note a {
+    display: block;
+    margin-top: 0.5rem;
+    width: fit-content;
+    text-decoration-line: underline;
+  }
+</style>

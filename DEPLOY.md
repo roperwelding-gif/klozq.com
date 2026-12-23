@@ -30,7 +30,7 @@ You need:
 
 Then know where these three things stand:
 
-1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you wherever you collect personal data. Anybody can make an account in the app now, and they accept the terms when they do. When you have the name and the address, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set. Have a lawyer read both pages.
+1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you wherever you collect personal data. Anybody can make an account in the app now, and they accept the terms when they do. When you have the name and the address, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set, and the name and address also appear on `/about/`, in the footer and in the answer to "Who runs klozq?". Have a lawyer read both pages. Next to `LEGAL` is `FOUNDER`: add a short `bio` and your public profiles there when you want them on `/about/`.
 2. **Anybody can make an account.** Every "Sign in" button leads to the app at `app.klozq.com`, where people make an account and buy credits. The app decides who gets in, not this site. If accounts ever go back to invitations, change the site in the same push: [README.md](README.md), "The app", lists the places.
 3. **The dates.** The privacy policy and the terms show the day their text last changed, now 23 December 2026. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. Blog posts have their dates in `src/data/posts.ts`.
 
@@ -120,6 +120,7 @@ curl -sI $SITE/llms.txt | head -1
 curl -sI https://www.klozq.com/ | grep -i '^location'
 curl -sI $SITE/self-hosting/ | grep -i '^location'
 curl -sI $SITE/beta/ | grep -i '^location'
+curl -sI $SITE/.well-known/security.txt | head -1
 ```
 
 | Command | What you want to see | If not |
@@ -132,6 +133,7 @@ curl -sI $SITE/beta/ | grep -i '^location'
 | 8 | `HTTP/2 200` | As for 1 and 2 |
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
 | 10 and 11 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
+| 12 | `HTTP/2 200` | The host does not serve the folder `.well-known`. Scanners still find the same text at `/security.txt`. Link to that address in `src/pages/security.astro` and `src/pages/llms.txt.ts`, where they now use `SECURITY_TXT_PATH` |
 
 ## 7. The old waitlist
 

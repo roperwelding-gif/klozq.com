@@ -8,7 +8,7 @@
 // own words. Each has a comment that starts with "STATUS", so this finds them:
 //   grep -rn "STATUS" src
 // Change them in the same commit.
-import { tool } from './tools';
+import { TOOLS, tool } from './tools';
 
 /** Tools in the design that the product does not offer yet. */
 export const PENDING_TOOLS: readonly string[] = [
@@ -44,6 +44,15 @@ const MONITOR_KINDS: Record<MonitorKind, string> = {
 };
 
 export const isPending = (name: string) => PENDING_TOOLS.includes(name);
+
+/**
+ * How many tools are ready today, out of all of them: { ready: 24, total: 40 }.
+ * The home page gives the two numbers next to each other, so nobody reads the
+ * total as what works today. They follow PENDING_TOOLS by themselves.
+ */
+export function toolCounts(): { ready: number; total: number } {
+  return { ready: TOOLS.filter((t) => !isPending(t.name)).length, total: TOOLS.length };
+}
 
 /**
  * One short sentence for a page that leans on unfinished tools, and '' once

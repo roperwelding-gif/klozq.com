@@ -2,13 +2,22 @@
 // The SEO entry for each post lives in src/data/seo/blog.ts (keep the title
 // and the h1 in step), and the route in src/data/nav.ts.
 
+import { FOUNDER } from './site';
+
 /** A person who writes posts, for the byline and the BlogPosting author. Real people only. */
 export interface Author {
   name: string;
   role: string;
+  /** Where the site says who this is, e.g. '/about/#founder'. With one, the byline links there. */
+  path?: string;
+  /** A few sentences about the person, shown at the end of their posts once it is set. */
+  bio?: string | null;
+  /** Their own public profiles, as full URLs. */
+  sameAs?: readonly string[];
 }
 
-const TYLER_ROPER: Author = { name: 'Tyler Roper', role: 'Founder' };
+// The founder is described once, in src/data/site.ts.
+const TYLER_ROPER: Author = FOUNDER;
 
 export interface Post {
   slug: string;

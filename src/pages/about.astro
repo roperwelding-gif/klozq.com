@@ -1,20 +1,41 @@
 ---
 // About. Primary keyword: "about klozq" (src/data/seo/company.ts).
-// What it is, why it exists, what we stick to and where it stands. No people,
-// team size, funding, location or history: none of that is published.
+// What it is, why it exists, what we stick to, who runs it and where it stands.
+// "Who runs it" shows what the owner has made public and nothing else: the
+// founder's name and role, which stand on the blog posts, and then whatever
+// FOUNDER, LEGAL and SITE.sameAs in src/data/site.ts hold. No team size,
+// funding, location or history: none of that is published, so never add it.
+// The posts link their byline to #founder, so keep that id.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CTABand from '~/components/CTABand.astro';
 import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import { LEGAL, SITE } from '~/data/site';
+import { POSTS } from '~/data/posts';
+import { getSEO } from '~/data/seo';
+import { FOUNDER, LEGAL, SITE, profileLabel } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { aboutPage, person } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/about/';
+const h1 = `About ${N}`;
 const toolNote = stillBeingFinished();
+
+// "The guides" when the founder wrote every post, "most of the guides" when
+// they wrote more than half, and nothing about the blog otherwise.
+const byFounder = POSTS.filter((p) => p.author?.name === FOUNDER.name).length;
+const guides = byFounder === POSTS.length ? 'the guides' : byFounder > POSTS.length / 2 ? 'most of the guides' : null;
+const legalLine = LEGAL.name ? [LEGAL.name, LEGAL.address].filter(Boolean).join(', ') : null;
+// Each link says whose profile it is. rel="me" only on the product's own: this page stands for the product.
+const profiles = [
+  ...FOUNDER.sameAs.map((url) => ({ url, label: `${FOUNDER.name} on ${profileLabel(url)}`, rel: undefined })),
+  ...SITE.sameAs.map((url) => ({ url, label: `${N} on ${profileLabel(url)}`, rel: 'me' })),
+];
 
 const principles: FeatureItem[] = [
   {
@@ -40,9 +61,9 @@ const principles: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={[aboutPage({ route, name: h1, description: getSEO(route).description }), person()]}>
   <PageHero
-    title={`About ${N}`}
+    title={h1}
     lead={`${N} is GTM sales software with an API and an MCP server. It gives AI agents the tools to find companies on the web, research them and watch them for changes.`}
   >
     <Button href="/how-it-works/">See how it works</Button>
@@ -69,19 +90,44 @@ const principles: FeatureItem[] = [
     <FeatureList items={principles} cols={2} />
   </Section>
 
+  {/* Only what FOUNDER, LEGAL and SITE.sameAs hold. A line appears once its field is set. */}
+  <Section id="founder" tone="light">
+    <div class="split">
+      <h2 class="h2">Who runs {N}</h2>
+      <div class="grid max-w-prose gap-5">
+        <p>
+          {FOUNDER.name} is the {FOUNDER.role.toLowerCase()} of {N}{guides && <Fragment> and writes {guides} on <a href="/blog/">our blog</a></Fragment>}.
+        </p>
+        {FOUNDER.bio && <p>{FOUNDER.bio}</p>}
+        {legalLine && <p>{N} is run by {legalLine}.</p>}
+        {
+          profiles.length > 0 && (
+            <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0" role="list">
+              {profiles.map((profile) => (
+                <li>
+                  <a href={profile.url} rel={profile.rel} class="link-arrow">{profile.label}&nbsp;<Icon name="arrow-up-right" size={16} /></a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <p>You reach us at <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.</p>
+      </div>
+    </div>
+  </Section>
+
   {/* The state of the beta follows SITE.stage and src/data/status.ts. */}
-  <Section tone="light">
+  <Section tone="muted">
     <div class="split">
       <h2 class="h2">Where it stands</h2>
       <div class="grid max-w-prose gap-5">
         <p>{SITE.stage}. {toolNote}</p>
         <p>It's a hosted service that we run. You connect your agent with an API key, and there's nothing to install.</p>
-        <p>If you have a question, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.</p>
       </div>
     </div>
   </Section>
 
-  <Section tone="muted" spacing="tight">
+  <Section tone="light" spacing="tight">
     <RelatedLinks paths={['/features/', '/use-cases/', '/integrations/crm/', '/security/']} />
   </Section>
 

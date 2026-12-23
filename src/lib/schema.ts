@@ -1,9 +1,10 @@
 // JSON-LD helpers. Every node states only what is true today: no ratings, no
-// offers or prices, no review counts, no sameAs profiles that do not exist.
+// offers or prices, no review counts, no sameAs profiles that do not exist,
+// and no legal name, address or bio before the owner has filled them in.
 // Pass the results to BaseLayout's `jsonLd` prop (one object or an array).
 // The Organization node (and WebSite on the home page) is added for you.
 import { SITE, ORG_ID, WEBSITE_ID, orgRef, breadcrumb, canonicalFor } from '~/data/seo';
-import { LEGAL } from '~/data/site';
+import { FOUNDER, LEGAL } from '~/data/site';
 import type { Crumb } from '~/data/nav';
 import type { Author } from '~/data/posts';
 import { ogCardFor } from './og';
@@ -29,6 +30,29 @@ export function ldJson(node: JsonLd): string {
  */
 const orgAuthor = (): JsonLd => ({ '@type': 'Organization', ...orgRef(), name: SITE.name, url: `${SITE.url}/` });
 
+/**
+ * A person as a node inside another one: the author of a post, or the founder.
+ * The @id and the url are the place on the site that says who they are, so
+ * every post by the same person points at one node. Only what is set: no
+ * description while there is no bio, and no profile that does not exist.
+ */
+function personNode(a: Author): JsonLd {
+  const node: JsonLd = { '@type': 'Person' };
+  if (a.path) node['@id'] = absoluteUrl(a.path);
+  node.name = a.name;
+  node.jobTitle = a.role;
+  if (a.path) node.url = absoluteUrl(a.path);
+  if (a.bio) node.description = a.bio;
+  node.worksFor = orgRef();
+  if (a.sameAs && a.sameAs.length > 0) node.sameAs = [...a.sameAs];
+  return node;
+}
+
+/** The founder as a block of its own. /about/ carries it. */
+export function person(a: Author = FOUNDER): JsonLd {
+  return { '@context': CONTEXT, ...personNode(a) };
+}
+
 /** The one Organization node, rendered on every page by SEO.astro. */
 export function organization(): JsonLd {
   const node: JsonLd = {
@@ -45,6 +69,11 @@ export function organization(): JsonLd {
     },
     description: SITE.description,
   };
+  // Who runs it, once the owner has filled in LEGAL (src/data/site.ts).
+  if (LEGAL.name) node.legalName = LEGAL.name;
+  if (LEGAL.address) node.address = LEGAL.address;
+  // The founder's name stands on the blog posts. The full node is on /about/.
+  node.founder = { '@type': 'Person', '@id': absoluteUrl(FOUNDER.path), name: FOUNDER.name };
   // Only real, public profiles. While SITE.sameAs is empty the key is omitted.
   if (SITE.sameAs.length > 0) node.sameAs = [...SITE.sameAs];
   node.email = LEGAL.email;
@@ -124,7 +153,7 @@ export function blogPosting(p: {
     description: p.description,
     datePublished: p.datePublished,
     dateModified: p.dateModified,
-    author: p.author ? { '@type': 'Person', name: p.author.name, jobTitle: p.author.role, worksFor: orgRef() } : orgAuthor(),
+    author: p.author ? personNode(p.author) : orgAuthor(),
     publisher: orgRef(),
     image: absoluteUrl(p.image),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
@@ -134,6 +163,20 @@ export function blogPosting(p: {
   if (p.section) node.articleSection = p.section;
   if (p.wordCount) node.wordCount = p.wordCount;
   return node;
+}
+
+/** AboutPage for /about/: the page is about the Organization. Add person() next to it for the founder. */
+export function aboutPage(p: { route: string; name: string; description: string }): JsonLd {
+  return {
+    '@context': CONTEXT,
+    '@type': 'AboutPage',
+    name: p.name,
+    description: p.description,
+    url: canonicalFor(p.route),
+    isPartOf: { '@id': WEBSITE_ID },
+    about: orgRef(),
+    inLanguage: SITE.lang,
+  };
 }
 
 /** CollectionPage for a hub (/features/, /integrations/, /use-cases/, /blog/). */

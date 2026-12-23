@@ -12,6 +12,8 @@
 //   opened by a scraping service. No company that works for klozq is named on
 //   the website: say what it does and gets, never who it is.
 // - The stored data and the companies are the same as on /privacy/.
+// - "Report a security issue" keeps the id "report" and the address in
+//   LEGAL.email: security.txt points at both (src/lib/security-txt.ts).
 // Never add a certification, an access policy, a data location or an uptime
 // figure.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -28,6 +30,7 @@ import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { techArticle } from '~/lib/schema';
+import { SECURITY_TXT_PATH } from '~/lib/security-txt';
 import type { FeatureItem } from '~/lib/types';
 
 const N = SITE.name;
@@ -346,6 +349,7 @@ const missing = [
         part is affected and how serious it looks, and leave out real API keys and personal data.
       </p>
       <p>We'll reply and agree with you on how to share the details. Please give us time to fix it before you publish.</p>
+      <p>Security scanners find the same address in our <a href={SECURITY_TXT_PATH}>security.txt</a> file.</p>
     </div>
   </Section>
 

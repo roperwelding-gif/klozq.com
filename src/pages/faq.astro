@@ -11,15 +11,18 @@
 // no region or uptime figure, and there are no terms for the service: never
 // fill one in. Do not name the company that opens pages in a browser here.
 // The answers about accounts follow the app: docs/DESIGN.md §18.3 and §18.6.
+// "Who runs klozq?" comes from whoRuns() in src/data/site.ts: the founder, and
+// the legal name and address once the owner has filled in LEGAL.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import CTABand from '~/components/CTABand.astro';
 import FaqTopic from '~/components/company/FaqTopic.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import { LEGAL, SITE } from '~/data/site';
+import { FOUNDER, LEGAL, SITE, whoRuns } from '~/data/site';
 import { CREATE_ACCOUNT, SIGN_IN } from '~/lib/app';
 import { faqPage } from '~/lib/schema';
+import { escapeHtml } from '~/lib/text';
 import type { FAQItem } from '~/lib/types';
 
 const N = SITE.name;
@@ -76,6 +79,10 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
         q: 'Where is my data, and who can see it?',
         a: `<p>Your profiles, monitors, signals and page copies are in our cloud account. You get a separate workspace, and an API key only opens its own. The people who run ${N} can technically reach what's stored. If you need to know the region, ask us at <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
       },
+      {
+        q: `Who runs ${N}?`,
+        a: `<p>${escapeHtml(whoRuns())} The <a href="${FOUNDER.path}">about page</a> says more, and you reach us at <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
+      },
     ],
   },
   {
@@ -117,7 +124,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
 
 const allQuestions = topics.flatMap((topic) => topic.items);
 // The /llms.txt line in src/data/seo/company.ts says how many there are.
-if (allQuestions.length !== 17) throw new Error(`[faq] expected 17 questions, found ${allQuestions.length}`);
+if (allQuestions.length !== 18) throw new Error(`[faq] expected 18 questions, found ${allQuestions.length}`);
 ---
 
 <BaseLayout jsonLd={faqPage(allQuestions, route)}>

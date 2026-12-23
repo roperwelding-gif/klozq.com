@@ -130,7 +130,7 @@ The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme colo
 
 ### PostLayout (`src/layouts/PostLayout.astro`)
 
-Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
+Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. The byline links to the author's `path`, the place that says who they are (`/about/#founder`), with `rel="author"`. Once the author has a `bio`, a note at the end of the article shows it. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -341,6 +341,19 @@ Questions as `<details>`/`<summary>`; works without JavaScript. Items are `FAQIt
 <FAQ schema items={[{ q: 'Does it call an LLM?', a: '<p>No. Your agent does the reasoning.</p>' }]} />
 ```
 
+### Figures
+
+A few counts side by side: a large number with a line of text under it. Only for numbers that a page of this site backs, with a link to that page next to them. The home page shows four counts of the study of 30 websites this way, read from `src/data/study.ts`. Never use it for a number nobody measured.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `items` | `{ value, label }[]` | required | Plain text, two to a row. In the markup the label comes before its value |
+| `class` | `string` | none | |
+
+```astro
+<Figures items={[{ value: `${foundOn('Pricing page')} of ${WEBSITE_STUDY.read}`, label: 'a pricing page' }]} />
+```
+
 ### Callout
 
 A boxed aside.
@@ -533,7 +546,7 @@ Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, m
 ## Site chrome (used by the layouts)
 
 - **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Tools, Blog, FAQ), the "Sign in" button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the bar keeps the "Sign in" button next to "Menu", without its arrow, and the panel lists the menus as collapsed groups, one open at a time. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer** (`route`): one white card on the light background: brand and one-liner, the "Sign in" button with two lines from `ACCESS` under them (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the columns Product, Developers, Company and Legal, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (four columns, six links at most each; the header lists the main pages). Developers holds the references: the API reference, the tool reference and the REST guide. Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Footer** (`route`): one white card on the light background: brand and one-liner, the "Sign in" button with two lines from `ACCESS` under them (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the columns Product, Developers, Company and Legal, and a base bar with the year, the name (`LEGAL.name` once it is set, the product until then), `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (four columns, six links at most each; the header lists the main pages). Developers holds the references: the API reference, the tool reference and the REST guide. Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -617,21 +630,23 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
-| `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, and `bio` and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
+| `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `toolCounts()` (how many tools are ready, out of all of them), `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
+| `src/data/study.ts` | `WEBSITE_STUDY` (the date, the 30 websites, the 28 that could be read, and the count per fact), `foundOn(fact)` | The table in the post about the study and the counts on the home page. Change them only for a new run |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `api.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
 | `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
 | `src/data/api/` | The API reference. `openapi.json` (a copy of the product's document, refreshed with `npm run api:sync`), `spec.ts` (reads it: `OPERATIONS`, `operation(id)`, `fieldsOf`, `problems`), one file per page of endpoints with the texts and examples (`companies.ts`, `scraping.ts`, `enrichment.ts`, `people.ts`, `monitoring.ts`, `account.ts`), `samples.ts` (the invented ids and records of the examples), `tables.ts` (`record()`), `types.ts`, and `reference.ts`, which joins and checks all of it: `REFERENCE`, `ENDPOINTS`, `groupAt(route)`, `endpoint(id)`, `ENDPOINT_COUNT`, `URL_VAR`, `KEY_VAR`, `EXAMPLES_NOTE`, `pretty` | The pages under `/api/`. Link to a call with `endpoint('emails_find').href`. Never type a path, a field or a limit by hand |
-| `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, author, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
+| `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, author, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate`, type `Author` (`name`, `role`, and optionally `path`, `bio`, `sameAs`). The founder's record is `FOUNDER` from `site.ts` | Blog index and post pages |
 | `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
 
 ## Helpers
 
 | Module | Exports |
 |---|---|
-| `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
+| `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `aboutPage({ route, name, description })` and `person()` (the founder) for `/about/`, `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
+| `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
@@ -645,6 +660,7 @@ softwareApplication()                                    // home (already there)
 collectionPage({ route, name, description, items: itemList(spokesOf(route).map((i) => ({ name: i.label, path: i.path }))) }) // hubs
 techArticle({ route, headline, description, dateModified })  // guides and reference pages; headline = the h1
 faqPage(items, '/faq/')                                  // or <FAQ schema items={items} /> on /faq/
+[aboutPage({ route, name, description }), person()]      // /about/ (already there)
 ```
 
 ## CSS
