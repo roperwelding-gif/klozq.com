@@ -19,8 +19,8 @@ import SpecTable from '~/components/core/SpecTable.astro';
 import { promptAccess } from '~/components/integrations/prompt-scopes';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
-import { stillBeingFinished } from '~/data/status';
-import { HINTS, PROMPTS, SCOPES, SCOPE_PRESETS, TOOLS, TOOL_GROUPS, type Scope } from '~/data/tools';
+import { isPending, monitorStatus, stillBeingFinished } from '~/data/status';
+import { HINTS, PROMPTS, PROMPT_GROUPS, SCOPES, SCOPE_PRESETS, TOOLS, TOOL_GROUPS, promptsInGroup, type PromptGroup, type Scope } from '~/data/tools';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
@@ -29,6 +29,12 @@ const route = '/tools/';
 const seo = getSEO(route);
 const h1 = 'Lead generation MCP server tools';
 const toolNote = stillBeingFinished();
+// A prompt works without the tools it prefers, so the note says what it does until they are ready.
+const promptNote = PROMPTS.some((p) => (p.prefers ?? []).some(isPending))
+  ? "Some prompts start from a tool that is still being finished. Until it is ready, they find companies with find_companies, web_search or your agent's own search, and they skip what only that tool knows, such as search traffic."
+  : '';
+// The prompts for monitoring set up every kind of monitor, so their group says which kinds run today.
+const groupNote: Partial<Record<PromptGroup, string>> = { 'Monitoring and signals': monitorStatus() };
 
 const sections = [
   { id: 'scopes', label: 'API key scopes' },
@@ -42,7 +48,7 @@ const scopeRows = SCOPES.map((scope) => [`\`${scope.id}\``, `${scope.grants}.`])
 const seenBy = (scopes: readonly Scope[]) => TOOLS.filter((t) => t.scopes.every((s) => scopes.includes(s))).length;
 const presetFor: Record<string, string> = {
   agent: 'Your AI agent.',
-  analyst: "An agent that only reads signals and scores companies. It can't open web pages or change anything.",
+  analyst: "An agent that only reads signals and scores companies. It can't open web pages or change anything. It gets one prompt, signal_digest.",
   operator: "Software of yours that makes and revokes keys. The app doesn't make this kind of key.",
 };
 const presetRows = SCOPE_PRESETS.map((p) => [p.name, p.scopes.map((s) => `\`${s}\``).join(', '), String(seenBy(p.scopes)), presetFor[p.name]]);
@@ -117,42 +123,52 @@ const notes: FeatureItem[] = [
     id="prompts"
     tone="muted"
     title="Prompts"
-    lead="A prompt tells your agent how to do a whole job, step by step. In Claude Code, each prompt is a slash command."
+    lead="A prompt tells your agent how to do a whole job, step by step. It names only the tools your key can use, and it asks before it writes to your CRM or spends on people and emails. In Claude Code, each prompt is a slash command."
   >
-    <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2 md:[&>li:last-child]:col-span-2 lg:gap-5" role="list">
+    {promptNote && <p class="fine-print">{promptNote}</p>}
+    <div class="mt-8 flex flex-col gap-12">
       {
-        PROMPTS.map((p) => (
-          <li class="card" id={p.name}>
-            <h3 class="prompt-name">
-              <code>{p.name}</code>
-            </h3>
-            <p class="text-[0.9375rem] leading-relaxed text-body">{p.description}</p>
-            <dl class="prompt-args">
-              {p.arguments.map((a) => (
-                <div>
-                  <dt>
-                    <code>{a.name}</code>
-                    {a.required && <span class="muted"> required</span>}
-                  </dt>
-                  <dd>{a.description}</dd>
-                </div>
+        PROMPT_GROUPS.map((g) => (
+          <div>
+            <h3 class="h3">{g.name}</h3>
+            <p class="mt-2 text-body">{g.blurb}</p>
+            {groupNote[g.name] && <p class="fine-print mt-2">{groupNote[g.name]}</p>}
+            <ul class="m-0 mt-5 grid list-none gap-4 p-0 md:grid-cols-2 md:[&>li:last-child:nth-child(odd)]:col-span-2 lg:gap-5" role="list">
+              {promptsInGroup(g.name).map((p) => (
+                <li class="card" id={p.name}>
+                  <h4 class="prompt-name">
+                    <code>{p.name}</code>
+                  </h4>
+                  <p class="text-[0.9375rem] leading-relaxed text-body">{p.description}</p>
+                  <dl class="prompt-args">
+                    {p.arguments.map((a) => (
+                      <div>
+                        <dt>
+                          <code>{a.name}</code>
+                          {a.required && <span class="muted"> required</span>}
+                        </dt>
+                        <dd>{a.description}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+                    <span class="mr-1 text-[0.8125rem] text-muted">Scopes</span>
+                    {promptAccess(p.name).scopes.map((s) => (
+                      <Badge mono>{s}</Badge>
+                    ))}
+                    {promptAccess(p.name).extra && (
+                      <span class="text-[0.8125rem] text-muted">
+                        plus <code class="text-fg">{promptAccess(p.name).extra!.scope}</code> {promptAccess(p.name).extra!.why}
+                      </span>
+                    )}
+                  </p>
+                </li>
               ))}
-            </dl>
-            <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-              <span class="mr-1 text-[0.8125rem] text-muted">Scopes</span>
-              {promptAccess(p.name).scopes.map((s) => (
-                <Badge mono>{s}</Badge>
-              ))}
-              {promptAccess(p.name).extra && (
-                <span class="text-[0.8125rem] text-muted">
-                  plus <code class="text-fg">{promptAccess(p.name).extra!.scope}</code> {promptAccess(p.name).extra!.why}
-                </span>
-              )}
-            </p>
-          </li>
+            </ul>
+          </div>
         ))
       }
-    </ul>
+    </div>
     <p class="mt-8">
       <a href="/integrations/claude-code/" class="link-arrow">Use the prompts in Claude Code&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>

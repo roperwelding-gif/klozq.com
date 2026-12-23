@@ -191,7 +191,7 @@ export const NAV: readonly NavItem[] = [
     topLabel: 'Tools',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'All 40 tools and 5 prompts',
+    blurb: 'All 40 tools and 17 prompts',
     icon: 'wrench',
   },
 
