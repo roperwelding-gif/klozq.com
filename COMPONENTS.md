@@ -27,7 +27,7 @@ import { SITE } from '~/data/site';
 - **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
-- **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`.
+- **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`. A picture of a person goes in `src/assets/` and through Astro's `<Image>`, which sets both sizes and makes a small WebP: see `company/Portrait`.
 
 ## Copy rules
 
@@ -219,7 +219,7 @@ One column on phones, two from 640px, `cols` from 1024px.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `cols` | `2 \| 3 \| 4` | `3` | |
+| `cols` | `2 \| 3 \| 4` | `3` | With `3`, no card stands alone on the last row: when one would be left over, the last four cards share two rows of two. Seven cards are rows of 3, 2 and 2 |
 | `gap` | `'md' \| 'lg'` | `'md'` | |
 | `as` | `'div' \| 'ul'` | `'div'` | Use `ul` for lists of cards and give each Card `as="li"` |
 | `class` | `string` | none | |
@@ -343,7 +343,7 @@ Questions as `<details>`/`<summary>`; works without JavaScript. Items are `FAQIt
 
 ### Figures
 
-A few counts side by side: a large number with a line of text under it. Only for numbers that a page of this site backs, with a link to that page next to them. The home page shows four counts of the study of 30 websites this way, read from `src/data/study.ts`. Never use it for a number nobody measured.
+A few counts side by side: a large number with a line of text under it. Only for numbers that a page of this site backs, with a link to that page next to them. The home page shows four counts of the study of 30 websites this way, read from `src/data/study.ts`: the four facts found most often. A low count stays in the post, which explains it. Alone on the home page it reads as how often the product fails. Never use it for a number nobody measured.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -625,12 +625,13 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `NumberedRows` | Numbered clauses or rules: heading on the left, text on the right |
 | `FaqTopic` | One topic on `/faq/` |
 | `ContentsNav` | "On this page" on `/privacy/` |
+| `Portrait` | A person's picture in a round frame: the picture when there is one, the initials without one. The frame crops the picture to a circle around its middle. Props: `name`, `role` and `kind` (the alt text, such as `Illustrated portrait of <name>, <role>`), `picture`, `class`. The page sets the width of the frame. `/about/` shows the founder this way, with `FOUNDER_PICTURE` and `FOUNDER_PICTURE_KIND` from `src/lib/founder-picture.ts` |
 
 ## Data modules
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, and `bio` and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `toolCounts()` (how many tools are ready, out of all of them), `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/study.ts` | `WEBSITE_STUDY` (the date, the 30 websites, the 28 that could be read, and the count per fact), `foundOn(fact)` | The table in the post about the study and the counts on the home page. Change them only for a new run |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
@@ -644,8 +645,9 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | Exports |
 |---|---|
-| `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person()` (the founder) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
+| `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person(author?, image?)` (the founder, with the path of their picture when there is one) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
+| `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
@@ -661,7 +663,7 @@ collectionPage({ route, name, description, items: itemList(spokesOf(route).map((
 techArticle({ route, headline, description, datePublished, dateModified })  // guides and reference pages; headline = the h1
 webPage({ route, name: seo.pageTitle, description, dateModified })  // every other page (feature pages, legal pages); type: 'AboutPage' on /about/
 faqPage(items, '/faq/')                                  // or <FAQ schema items={items} /> on /faq/
-[webPage({ route, type: 'AboutPage', name: seo.pageTitle, description, dateModified, mainEntity: orgRef() }), person()] // /about/ (already there): the page, and the founder next to it
+[webPage({ route, type: 'AboutPage', name: seo.pageTitle, description, dateModified, mainEntity: orgRef() }), person(FOUNDER, pictureForSearch)] // /about/ (already there): the page, and the founder next to it
 ```
 
 ## CSS

@@ -65,8 +65,12 @@ const steps: Step[] = [
 
 const crms = [
   {
-    head: 'HubSpot, Salesforce, Pipedrive, Zoho CRM, Attio, Close, monday.com',
+    head: 'HubSpot, Pipedrive, Zoho CRM, Attio, Close, monday.com',
     cells: ["Add your CRM's connector from Claude's directory and sign in."],
+  },
+  {
+    head: 'Salesforce',
+    cells: ['An admin sets it up first, on a Team or Enterprise plan of Claude. Then you sign in.'],
   },
   {
     head: 'Most other CRMs',
@@ -161,8 +165,11 @@ Mark the signals you've handled in ${N}.`,
       columns={['Your CRM', 'How to connect it']}
       rows={crms}
       headWidth="42%"
-      note={`We checked Claude's directory on 22 December 2026. Product names are trademarks of their owners. ${N} isn't affiliated with them.`}
+      note={`We checked Claude's directory on 23 December 2026. Product names are trademarks of their owners. ${N} isn't affiliated with them.`}
     />
+    <p class="mt-8">
+      <a href="/blog/connect-claude-to-your-crm/" class="link-arrow">How to connect Claude to your CRM, step by step&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
   </Section>
 
   <Section tone="light" title="Leaving out companies you already have">

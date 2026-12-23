@@ -1,0 +1,91 @@
+---
+// A person's picture in a round frame: the picture once there is one, and the
+// person's initials without one. /about/ shows the founder this way, next to
+// "Who runs". The frame crops the picture to a circle around its middle, so a
+// picture of any shape fits. The page sets how wide the frame is.
+//
+// The picture goes through Astro's image service: the page loads a WebP that
+// is twice the size of the largest frame and never larger than the original.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { pictureSize } from '~/lib/founder-picture';
+
+interface Props {
+  /** The full name. It stands in the alt text of the picture, and gives the initials without one. */
+  name: string;
+  /** What the alt text says after the name, e.g. 'founder of klozq'. */
+  role?: string;
+  /** What the picture is, e.g. 'Illustrated portrait'. The alt text starts with it: "Illustrated portrait of <name>". */
+  kind?: string;
+  /** An imported image (src/lib/founder-picture.ts). Without one the frame shows the initials. */
+  picture?: ImageMetadata | null;
+  class?: string;
+}
+
+const { name, role, kind, picture = null, class: className } = Astro.props;
+
+// The widest the pages draw the frame, in CSS pixels. Twice that is enough for
+// sharp screens. The picture has to cover the frame in both directions, so the
+// shorter side of the picture decides.
+const FRAME = 208;
+const original = picture ? pictureSize(picture) : null;
+const scale = original ? Math.min(1, (FRAME * 2) / Math.min(original.width, original.height)) : 1;
+const width = original ? Math.round(original.width * scale) : 0;
+const who = role ? `${name}, ${role}` : name;
+const alt = kind ? `${kind} of ${who}` : who;
+// The text next to the frame names the person, so the initials are decoration (aria-hidden).
+const initials = name
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((part) => part[0]!.toUpperCase())
+  .join('');
+---
+
+<div class:list={['portrait', className]}>
+  {picture ? <Image src={picture} alt={alt} width={width} /> : <span class="portrait-initials" aria-hidden="true">{initials}</span>}
+</div>
+
+<style>
+  /* The navy and the glow of the dark sections, so the frame without a picture reads as part of the brand. */
+  .portrait {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--ink-950);
+    box-shadow: var(--shadow-card);
+  }
+  .portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120% 75% at 85% -10%, rgb(124 108 255 / 0.5), transparent 70%);
+  }
+  .portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* A third of the frame's width, whatever width the page gives the frame. */
+  .portrait-initials {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.5rem;
+    font-size: 34cqw;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink-100);
+  }
+  @media (forced-colors: active) {
+    .portrait {
+      border-color: CanvasText;
+    }
+  }
+</style>

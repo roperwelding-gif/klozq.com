@@ -1,0 +1,189 @@
+---
+// Post: how to connect Claude to a CRM through its connector: six steps, what
+// the listings of seven CRMs say, the separate route for Salesforce, tool
+// permissions, three test prompts and the routes without a connector. Primary
+// keyword: "connect Claude to your CRM" (src/data/seo/blog.ts).
+//
+// Every outside fact comes from the pages under Sources, read on 23 December
+// 2026. Check them again before changing a step, a date or a plan name. What
+// goes into a CRM, and the prompts for it, are on /integrations/crm/. CRM names
+// are plain text: the product has no partnership with any of them.
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
+
+const N = SITE.name;
+const note = stillBeingFinished('Some tools are', ['find_companies', 'evaluate_icp']);
+
+const listing = (slug: string) => `https://claude.com/connectors/${slug}`;
+
+// "Listed" is the month each listing page states.
+const crms = [
+  [`<a href="${listing('hubspot')}">HubSpot</a>`, 'November 2025', 'Searches and updates contacts, companies, deals and tickets'],
+  [`<a href="${listing('salesforce')}">Salesforce</a>`, 'December 2026', 'Gives access to Salesforce data and functions from the chat'],
+  [`<a href="${listing('pipedrive-mcp')}">Pipedrive</a>`, 'August 2026', 'Finds deals, creates and updates records, adds notes and plans activities'],
+  [`<a href="${listing('zohocrm')}">Zoho CRM</a>`, 'September 2026', 'Queries, creates, updates and deletes records, and manages workflow rules'],
+  [`<a href="${listing('attio')}">Attio</a>`, 'February 2026', 'Looks up contacts and companies, logs notes and creates tasks'],
+  [`<a href="${listing('close')}">Close</a>`, 'November 2025', 'Reads leads, contacts, opportunities and activities, and writes if you allow it'],
+  [`<a href="${listing('monday')}">monday.com</a>`, 'November 2025', 'Searches boards, creates and updates items, and posts updates'],
+];
+
+const permissions = [
+  ['Read records', 'Always allow', 'Reading changes nothing in your CRM'],
+  ['Create or update records', 'Always ask', 'You see each change before it happens'],
+  ['Delete records', 'Blocked', 'A wrong deletion is the hardest mistake to repair'],
+];
+
+const readPrompt = `How many companies were added to our CRM in the last 30 days? List the five newest with their owner. Don't change anything.`;
+const findPrompt = `Find the company [name of a customer] in our CRM. Tell me its website, its owner and the date of the last activity.`;
+const writePrompt = `Add a note to the company [name of a test record] that says "Test note from Claude". Show me the change before you make it.`;
+const leadsPrompt = `Find 10 companies in ${N} that fit our ICP profile and aren't in our CRM yet. Show me the score and the reasons, and wait for my answer.`;
+---
+
+<PostLayout slug="connect-claude-to-your-crm" wordCount={995}>
+  <p>
+    Claude reaches your CRM through a connector. Once it's on, Claude can look up a company, list the deals without a
+    next step and add a note.
+  </p>
+  <p>
+    The steps below follow Anthropic's documentation and each CRM's listing in Claude's directory. We read them on 23
+    December 2026, and menus can change.
+  </p>
+
+  <h2 id="steps">Six steps</h2>
+  <ol>
+    <li>
+      <strong>Open the directory.</strong> In Claude, go to Customize and then Connectors. Some versions say Plugins
+      instead.
+    </li>
+    <li><strong>Find your CRM.</strong> Search for its name, and read what the listing says the connector can do.</li>
+    <li>
+      <strong>Connect.</strong> Select the button, which says "Connect to Claude" or "Add". Then sign in to your CRM.
+    </li>
+    <li>
+      <strong>Set the permissions.</strong> Open the connector in the list of your connectors. The
+      <a href="#permissions">section on permissions</a> has a safe start.
+    </li>
+    <li>
+      <strong>Switch it on in a chat.</strong> Select the plus sign in the message box, and find your CRM under
+      Connectors.
+    </li>
+    <li><strong>Test it.</strong> Start with a question that only reads. There are <a href="#test">three prompts</a> below.</li>
+  </ol>
+  <p>
+    On a Team or Enterprise plan, an Owner adds the connector for the organization first. If that hasn't happened, the
+    listing shows a "Request" button or tells you to ask an Owner. After that, everyone signs in with their own CRM account.
+  </p>
+
+  <h2 id="crms">Seven CRMs in the directory</h2>
+  <DataTable caption="What each listing says" columns={['CRM', 'Listed', 'What its listing says']} rows={crms} />
+  <p>
+    Each one is listed under the name of the CRM's own company, with a "Verified" label. The label means that Anthropic has
+    verified who the developer is.
+  </p>
+  <ul>
+    <li>
+      <strong>HubSpot.</strong> HubSpot has
+      <a href="https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude">its own setup guide</a>
+      for the connector.
+    </li>
+    <li><strong>Pipedrive.</strong> The listing says it's available on all paid Pipedrive plans.</li>
+    <li>
+      <strong>Zoho CRM.</strong> This connector can delete records and change workflow rules, so set those tools with
+      care.
+    </li>
+    <li>
+      <strong>Close.</strong> During setup you choose how much Claude may write. The listing calls the two levels safe
+      writes and full writes.
+    </li>
+  </ul>
+
+  <h2 id="salesforce">Salesforce</h2>
+  <p>
+    Salesforce takes a different route. According to Anthropic's guide, it needs a Team or Enterprise plan of Claude.
+    The connector also doesn't appear when you browse or search in Claude, so an Owner adds it as a plugin.
+  </p>
+  <ol>
+    <li>
+      <strong>A Salesforce admin prepares it.</strong> The admin turns on Salesforce in Claude and registers Claude as an
+      agent. An Owner of your Claude organization then gets a key and a secret.
+    </li>
+    <li>
+      <strong>An Owner adds it in Claude.</strong> The Owner adds the Salesforce plugin and enters the key and the secret.
+    </li>
+    <li><strong>You sign in.</strong> You turn on the plugin and sign in with your own Salesforce account.</li>
+  </ol>
+  <p>
+    On the Salesforce side, the guide names Enterprise Edition or higher, with Flex Credits. Ask your Salesforce admin
+    before you plan around it.
+  </p>
+
+  <h2 id="permissions">Permissions for a safe start</h2>
+  <p>
+    Claude gets the rights of the account you sign in with. It can't open a record that you can't open. Within those
+    rights, you decide what Claude may do without asking.
+  </p>
+  <DataTable caption="A safe start for tool permissions" columns={['Tools that', 'Setting', 'Why']} rows={permissions} />
+  <p>
+    On some screens, "Always ask" is called "Needs approval". If you choose "Always allow" for a tool that changes
+    records, Claude uses it without asking again.
+  </p>
+
+  <h2 id="test">Three prompts to test with</h2>
+  <p>Check each answer against the CRM itself.</p>
+  <Prompt text={readPrompt} label="1. A question that only reads" />
+  <Prompt text={findPrompt} label="2. A record you know" />
+  <Prompt text={writePrompt} label="3. One change, on a test record" />
+  <p>
+    If the first two answers are right, try the third. Our guide on
+    <a href="/blog/test-ai-sales-agent/">testing an AI sales agent</a> goes further, with 15 test cases.
+  </p>
+
+  <h2 id="other">CRMs without a connector</h2>
+  <ul>
+    <li>
+      <strong>An automation tool.</strong> Connect your CRM to Zapier or Make, and add their connector to Claude.
+    </li>
+    <li>
+      <strong>A custom connector.</strong> If your CRM offers an MCP server, you can add its address yourself. Anthropic
+      hasn't verified such a server, so add one only from a company you trust.
+    </li>
+    <li><strong>A CSV file.</strong> Export your companies, and import the file that Claude gives back.</li>
+  </ul>
+
+  <h2 id="product">Add a research tool next</h2>
+  <p>
+    A CRM connector answers questions about records you already have. With a research tool in the same chat, Claude can
+    also find companies that aren't in your CRM yet.
+  </p>
+  <p>
+    {N} is that kind of tool. It finds, reads and scores companies on the web, and it never connects to your CRM itself.
+    You add it to Claude <a href="/integrations/claude-desktop/">as a custom connector</a>, with an API key.
+  </p>
+  <Prompt text={leadsPrompt} />
+  <p>
+    <strong><a href="/integrations/crm/">See what your agent can add to your CRM</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to make an API key</a></strong>. {ACCESS.now}
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 23 December 2026. Product names are trademarks of their owners. {N} isn't affiliated with them.</p>
+  <ul>
+    <li><a href="https://claude.com/docs/connectors/getting-started">Get started with connectors</a>, Anthropic</li>
+    <li>
+      <a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+        >Use connectors to extend Claude's capabilities</a
+      >, Anthropic
+    </li>
+    <li>
+      <a href="https://support.claude.com/en/articles/16952184-set-up-salesforce-in-claude-for-your-organization"
+        >Set up Salesforce in Claude for your organization</a
+      >, Anthropic
+    </li>
+    <li>The seven listings in Claude's directory, linked in the table above</li>
+  </ul>
+</PostLayout>
