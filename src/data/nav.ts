@@ -320,7 +320,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/source-b2b-leads-with-claude/',
-    label: 'B2B leads with Claude',
+    label: 'Claude for lead generation',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'A step-by-step guide',
@@ -344,7 +344,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/ideal-customer-profile-template/',
-    label: 'Ideal customer profile',
+    label: 'Ideal customer profile template',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'A template an AI agent can check',
@@ -400,7 +400,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/sales-call-research-checklist/',
-    label: 'Sales call research checklist',
+    label: 'Pre-call research checklist',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'Prepare a call in 15 minutes',
@@ -424,7 +424,7 @@ export const NAV: readonly NavItem[] = [
   },
   {
     path: '/blog/b2b-cold-email-rules/',
-    label: 'B2B cold email rules',
+    label: 'Is cold email legal?',
     group: 'Resources',
     parent: '/blog/',
     blurb: 'The US, UK, Germany and Canada compared',

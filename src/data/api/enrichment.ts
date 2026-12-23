@@ -58,8 +58,8 @@ const profileNotes: Record<string, string> = {
 
 export const enrichment: GroupDoc = {
   route: '/api/enrichment/',
-  h1: 'Enrichment and ICP scoring API',
-  lead: `The ICP scoring API scores companies and people against your ideal customer profile (ICP), from 0 to 100, with a reason for every point. The enrichment calls on this page collect the facts to score.`,
+  h1: 'Company enrichment and lead scoring API',
+  lead: `The lead scoring API scores companies and people against your ideal customer profile (ICP), from 0 to 100, with a reason for every point. The enrichment calls on this page collect the facts to score.`,
   covers: 'Analyze a company website, look up size, revenue and funding, manage ICP profiles, and score companies and people.',
   related: ['/api/', '/api/companies/', '/api/people/', '/features/lead-enrichment/'],
   sections: [

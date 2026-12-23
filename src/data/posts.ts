@@ -43,10 +43,10 @@ export interface Post {
 export const POSTS: readonly Post[] = [
   {
     slug: 'ideal-customer-profile-template',
-    title: 'How to write an ideal customer profile an AI agent can use',
+    title: 'An ideal customer profile template an AI agent can check',
     excerpt: 'A template, vague and precise examples, and a test on ten companies you know.',
     standfirst:
-      'Use this guide to turn "we sell to mid-market software companies" into a profile that a person or an AI agent can check against a real company and get the same answer.',
+      'Use this ideal customer profile template to turn "we sell to mid-market software companies" into a profile you can check. A person or an AI agent can hold it against a real company and get the same answer.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -59,7 +59,7 @@ export const POSTS: readonly Post[] = [
     title: 'How to build a lead scoring model you can explain',
     excerpt: 'One formula, a rule for missing data and a test on deals you have closed.',
     standfirst:
-      'Use this guide to score companies with a formula that fits on one line, and to answer the question every salesperson asks: "Why is this one an 82?"',
+      'Use this guide to build a lead scoring model with a formula that fits on one line. It also answers the question every salesperson asks: "Why is this one an 82?"',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -85,7 +85,7 @@ export const POSTS: readonly Post[] = [
     title: 'How to turn a trade show exhibitor list into leads',
     excerpt: 'Seven steps from a public exhibitor page to the companies worth meeting.',
     standfirst:
-      'Use this guide to go from a public exhibitor page to a short list of companies worth meeting, before everyone else at the show writes to them.',
+      'Use this guide to go from a public trade show exhibitor list to the companies worth meeting. You get there before everyone else at the show writes to them.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -95,9 +95,10 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'what-company-websites-tell-you',
-    title: 'What 30 company websites tell you before a sales call',
+    title: 'What sales prospect research found on 30 company websites',
     excerpt: 'A small study of what an AI agent finds on a website, and what it misses.',
-    standfirst: "Use this study to decide which facts to look for on a prospect's website, and which to ask about instead.",
+    standfirst:
+      "Use this study of sales prospect research to decide which facts to look for on a prospect's website, and which to ask about instead.",
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -110,7 +111,7 @@ export const POSTS: readonly Post[] = [
     title: 'How to find out what software a company uses',
     excerpt: 'Seven public places to look, and how far to trust each one.',
     standfirst:
-      'Use this guide to find out which tools a company works with before you call, and to know how sure you can be.',
+      'Use this guide to find out what software a company uses before you call, and to know how sure you can be.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -133,10 +134,10 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'sales-call-research-checklist',
-    title: 'A sales call research checklist for 15 minutes',
+    title: 'A 15-minute pre-call research checklist for sales calls',
     excerpt: 'A checklist, a one-page brief and a way to turn facts into questions.',
     standfirst:
-      'Use this checklist to prepare a call in 15 minutes and to walk in with three good questions instead of ten facts.',
+      'Use this pre-call research checklist to prepare a sales call in 15 minutes and to walk in with three good questions instead of ten facts.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -149,7 +150,7 @@ export const POSTS: readonly Post[] = [
     title: 'Sales battlecard template with a source for every claim',
     excerpt: 'One page about a competitor that your team can trust in the middle of a call.',
     standfirst:
-      'Use this template to give your team one page about a competitor that they can trust in the middle of a call.',
+      'Use this sales battlecard template to give your team one page about a competitor that they can trust in the middle of a call.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -172,9 +173,10 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'b2b-cold-email-rules',
-    title: 'B2B cold email rules in the US, UK, Germany and Canada',
+    title: 'Is cold email legal in the US, UK, Germany and Canada?',
     excerpt: 'Four countries compared, with links to the laws and a checklist.',
-    standfirst: "Use this overview to see what differs between four countries before you write to someone you don't know.",
+    standfirst:
+      "Whether cold email is legal depends on where the recipient is. Use this overview to see what differs between four countries before you write to someone you don't know.",
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -197,10 +199,10 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'requalify-old-crm-leads',
-    title: 'How to requalify old leads in your CRM',
+    title: 'How to requalify and re-engage old leads in your CRM',
     excerpt: 'Seven steps to find the leads whose "not now" may have changed.',
     standfirst:
-      'Use this guide to find the leads in your CRM that said "not now" and might say something else today, without calling 2,000 companies.',
+      'Use this guide to re-engage old leads in your CRM. You find the ones that said "not now" and might say something else today, without calling 2,000 companies.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -210,10 +212,10 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'mcp-for-sales-teams',
-    title: 'What MCP means for sales teams',
+    title: 'MCP for sales teams, explained without jargon',
     excerpt: "What changes in a normal week, what MCP can't do and ten questions for a vendor.",
     standfirst:
-      'Use this guide to understand what it means when a vendor says "we have an MCP server", and to decide whether you need one.',
+      'This guide explains MCP for sales teams. Use it to understand what it means when a vendor says "we have an MCP server", and to decide whether you need one.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -226,7 +228,7 @@ export const POSTS: readonly Post[] = [
     title: 'How to test an AI sales agent before it touches your CRM',
     excerpt: 'Fifteen test cases to run while the agent can still do no harm.',
     standfirst:
-      'Use these 15 test cases to find out what an AI agent does with your CRM on a bad day, while it can still do no harm.',
+      'Use these 15 test cases to test an AI sales agent while it can still do no harm. They show what it does with your CRM on a bad day.',
     category: 'Guides',
     author: TYLER_ROPER,
     date: '2026-12-23',
@@ -236,25 +238,25 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'ai-leads-to-crm',
-    title: 'How to push AI-sourced leads into your CRM cleanly',
+    title: 'How to avoid duplicate leads when AI adds them to your CRM',
     excerpt: 'Seven rules against duplicates and overwritten fields, with a prompt to copy.',
     standfirst:
-      'Use these seven rules to let an AI agent add leads to your CRM without duplicates or overwritten fields. You can copy all of them as one prompt.',
+      'Use these seven rules to avoid duplicate leads and overwritten fields when an AI agent adds leads to your CRM. You can copy all of them as one prompt.',
     category: 'Guides',
     date: '2026-12-22',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 4,
     related: ['source-b2b-leads-with-claude', 'buying-signals-to-monitor'],
   },
   {
     slug: 'source-b2b-leads-with-claude',
-    title: 'How to source B2B leads with Claude and MCP',
+    title: 'How to use Claude for lead generation with MCP',
     excerpt: 'Seven steps from an ideal customer profile to scored leads, each with a prompt.',
     standfirst:
-      'Follow these seven steps to find companies that fit your business, score them and add the good ones to your CRM. Every step has a prompt to copy.',
+      'Follow these seven steps to use Claude for lead generation. You find companies that fit your business, score them and add the good ones to your CRM. Every step has a prompt to copy.',
     category: 'Guides',
     date: '2026-12-21',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 5,
     related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
   },
@@ -272,13 +274,13 @@ export const POSTS: readonly Post[] = [
   },
   {
     slug: 'safe-web-access-for-ai-agents',
-    title: 'Safe web access for AI agents: SSRF, robots.txt and prompt injection',
+    title: 'SSRF protection for AI agents, plus robots.txt and prompt injection',
     excerpt: 'Keep a fetch tool out of your internal network and limit prompt injection.',
     standfirst:
-      'Build a fetch tool that stays out of your internal network, follows robots.txt and limits what a hostile page can do.',
+      'Build a fetch tool with SSRF protection that stays out of your internal network, follows robots.txt and limits what a hostile page can do.',
     category: 'Security',
     date: '2026-12-21',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 5,
     related: ['ai-leads-to-crm', 'buying-signals-to-monitor'],
   },
