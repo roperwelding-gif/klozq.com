@@ -51,7 +51,7 @@ const steps: Step[] = [
   },
   {
     title: 'Research and score them',
-    body: `${N} reads each company's website and returns a company profile with technologies, open roles and contact details. It can look up the size and industry too. Each company also gets a fit score from 0 to 100, with a reason for each criterion.`,
+    body: `${N} reads each company's website and returns a company profile with technologies, open roles and contact details. It can look up the size, industry, revenue and funding too. Each company also gets a fit score from 0 to 100, with a reason for each criterion.`,
     tools: ['analyze_company', 'enrich_company', 'evaluate_icp'],
   },
   {
@@ -110,7 +110,7 @@ const limits = [
       <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
         <h2 class="h2">Step by step</h2>
         <p class="text-body">
-          {N} never connects to your CRM itself, and it doesn't use an AI model. The names in code are the {N} tools your agent uses.
+          {N} never connects to your CRM itself. The names in code are the {N} tools your agent uses.
         </p>
       </div>
       <div class="grid gap-10">

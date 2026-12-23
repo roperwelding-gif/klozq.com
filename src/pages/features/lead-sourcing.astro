@@ -26,6 +26,7 @@ const toolNote = stillBeingFinished('Some tools are', [
   'find_local_businesses',
   'find_companies_by_tech',
   'find_hiring_companies',
+  'research_leads',
   'scrape_page',
   'find_people',
   'find_emails',
@@ -62,7 +63,12 @@ const searches: FeatureItem[] = [
     body: 'Companies that are hiring for a role, such as their first sales rep.',
     tools: ['find_hiring_companies'],
   },
-  { icon: 'agent', title: "Your agent's own search", body: `Claude can search the web itself. ${N} then reads and scores what it finds.` },
+  {
+    icon: 'list',
+    title: 'With your own columns',
+    body: 'Ask for facts such as the number of trucks, and get up to 50 companies with sources. It takes a few minutes.',
+    tools: ['research_leads'],
+  },
 ];
 
 const sources: FeatureItem[] = [
@@ -85,7 +91,7 @@ const company = [
 const limits = [
   { term: 'Emails', text: `They come from a lookup and are marked as verified or not. ${N} never guesses an address.` },
   { term: 'LinkedIn', text: `${N} doesn't open LinkedIn or anything behind a login. A people search can return a link to a profile.` },
-  { term: 'Size and funding', text: "The search doesn't check these. A company lookup adds the size. Funding counts when it's known." },
+  { term: 'Size and funding', text: "The search doesn't check these. A company lookup adds them when they're known." },
 ];
 ---
 
@@ -125,6 +131,7 @@ const limits = [
 
   <Section tone="muted" title="Ways to search">
     <FeatureList items={searches} cols={3} />
+    <p class="mt-10 max-w-prose text-[0.9375rem]">Your agent can also use its own web search. {N} then reads and scores what it finds.</p>
   </Section>
 
   <Section tone="light" title="Lists and pages it can read">

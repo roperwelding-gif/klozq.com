@@ -1,4 +1,4 @@
-// The MCP tool surface: the 28 tools and 5 prompts of the product, as planned
+// The MCP tool surface: the 30 tools and 5 prompts of the product, as planned
 // in its docs/BUILD-PLAN.md. There are no tools that store companies or people:
 // results go to the agent, and the agent puts them in its user's CRM. Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
@@ -68,6 +68,13 @@ export const TOOLS: readonly Tool[] = [
     purpose: 'Searches the web and returns the title, the link and a short text for each result.',
   },
   {
+    name: 'ask_web',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose: 'Answers one question from the web in a few sentences, with links to the pages the answer comes from.',
+  },
+  {
     name: 'find_lookalikes',
     scopes: ['web'],
     hints: ['readOnly', 'openWorld'],
@@ -95,6 +102,14 @@ export const TOOLS: readonly Tool[] = [
     hints: ['readOnly', 'openWorld'],
     group: 'Finding leads',
     purpose: 'Finds companies with a job ad for a role on Google Jobs, with the number of openings and links to the ads. It takes about a minute.',
+  },
+  {
+    name: 'research_leads',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose:
+      'Researches a list of up to 50 companies with columns you choose, such as the number of trucks, and gives the sources for each one. It takes a few minutes.',
   },
 
   // Scraping and crawling
@@ -157,7 +172,7 @@ export const TOOLS: readonly Tool[] = [
     scopes: ['web'],
     hints: ['readOnly', 'openWorld'],
     group: 'Enrichment and scoring',
-    purpose: 'Looks up the number of employees and the industry of up to 25 companies, so the fit score can use them.',
+    purpose: 'Looks up the number of employees, industry, revenue and funding of up to 25 companies, so the fit score can use them.',
   },
   {
     name: 'get_search_traffic',
@@ -194,7 +209,8 @@ export const TOOLS: readonly Tool[] = [
     scopes: ['web'],
     hints: ['readOnly', 'openWorld'],
     group: 'People and contact details',
-    purpose: 'Finds people by job title at up to 25 companies, up to three per company, with a link to their LinkedIn profile when known.',
+    purpose: 
+      'Finds people by job title at companies you name, up to three per company, or up to 25 people who fit a description. It adds a link to their LinkedIn profile when known.',
   },
   {
     name: 'find_emails',
@@ -275,8 +291,8 @@ export const TOOL_GROUPS: ReadonlyArray<{ name: ToolGroup; id: string; blurb: st
     blurb: `Find new companies. ${SITE.name} lists a tool only while its data source is switched on. Without find_companies and web_search, your agent uses its own search.`,
   },
   { name: 'Scraping and crawling', id: 'scraping-and-crawling', blurb: 'Read one page or a whole website.' },
-  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, industry, search traffic and fit scores.' },
-  { name: 'People and contact details', id: 'people', blurb: 'Find the right person at a company, and how to reach them.' },
+  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, revenue, funding, search traffic and fit scores.' },
+  { name: 'People and contact details', id: 'people', blurb: 'Find the right people, and how to reach them.' },
   { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch companies and read what changed.' },
   { name: 'Your account', id: 'account', blurb: 'Every API key can use this tool.' },
 ];
@@ -353,7 +369,7 @@ export function toolsInGroup(group: ToolGroup): Tool[] {
 export const toolAnchor = (name: string) => name;
 
 // Self-check at module load: the catalog must match the product exactly.
-if (TOOLS.length !== 28) throw new Error(`[tools] expected 28 tools, found ${TOOLS.length}`);
+if (TOOLS.length !== 30) throw new Error(`[tools] expected 30 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
 if (PROMPTS.length !== 5) throw new Error(`[tools] expected 5 prompts, found ${PROMPTS.length}`);
 for (const t of TOOLS) {

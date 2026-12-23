@@ -89,11 +89,12 @@ const adds: FeatureItem[] = [
 const current = [
   ['Pages, profiles, crawls', 'Read when your agent asks', { tools: ['fetch_page', 'scrape_page', 'crawl_site', 'analyze_company'] }],
   ['Search results', 'From a search index, which can be older than the page', { tools: ['web_search', 'find_companies'] }],
+  ['Answers to a question', 'From a search index. An AI model writes the answer, with links to its sources.', { tools: ['ask_web', 'research_leads'] }],
   ['Signals', 'From the last check of a monitor. `run_monitor` starts a new check.', { tools: ['list_signals', 'run_monitor'] }],
   ['Page copies', 'Up to 30 days old, with the date', { tools: ['read_snapshot'] }],
   ["List of a website's pages", 'Not live, and some pages can be missing', { tools: ['map_site'] }],
   [
-    'People, emails, phone numbers and company size',
+    'People, emails, phone numbers and company facts',
     'From a data provider, so they can be older than the website',
     { tools: ['find_people', 'find_emails', 'find_phones', 'enrich_company'] },
   ],

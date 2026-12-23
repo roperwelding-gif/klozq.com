@@ -29,6 +29,8 @@ export const PENDING_TOOLS: readonly string[] = [
   'get_search_traffic',
   'find_people',
   'find_phones',
+  'ask_web',
+  'research_leads',
   'get_usage',
 ];
 
