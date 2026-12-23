@@ -79,6 +79,21 @@ files they are built from `SITE.name`, so a rename carries through.
 | `/blog/source-b2b-leads-with-claude/` | source B2B leads with Claude | Claude prospecting, MCP lead generation, ICP scoring | How-to (informational) |
 | `/blog/buying-signals-to-monitor/` | buying signals | intent signals, hiring signals, pricing page changes, website monitoring | Which signals matter (informational) |
 | `/blog/safe-web-access-for-ai-agents/` | safe web access for AI agents | SSRF protection, prompt injection, robots.txt for bots, untrusted content | Security how-to (informational) |
+| `/blog/ideal-customer-profile-template/` | ideal customer profile | ICP template, ICP examples, ideal customer profile for AI agents | How-to with a template (informational) |
+| `/blog/lead-scoring-model/` | lead scoring model | lead scoring formula, fit score, score coverage, lead scoring example | How-to (informational) |
+| `/blog/find-lookalike-companies/` | find lookalike companies | companies like my customers, lookalike audience B2B, similar companies search | How-to (informational) |
+| `/blog/trade-show-exhibitor-list-leads/` | trade show exhibitor list | exhibitor list scraping, trade show lead generation, event leads | How-to (informational) |
+| `/blog/what-company-websites-tell-you/` | company websites | company website research, prospect research, sales research study | Original data (informational) |
+| `/blog/find-out-what-software-a-company-uses/` | what software a company uses | technographics, website technology lookup, find a company tech stack | How-to (informational) |
+| `/blog/hiring-signals-for-sales/` | hiring signals for sales | job ads as sales signals, job posting intent data, job board monitoring | How-to (informational) |
+| `/blog/sales-call-research-checklist/` | sales call research checklist | sales call preparation, pre-call research, sales call briefing | Checklist (informational) |
+| `/blog/sales-battlecard-template/` | sales battlecard template | competitor battlecard, battlecard example, competitive selling | Template (informational) |
+| `/blog/verified-work-email/` | verified work email | email verification, catch-all domain, email bounce rate | Explainer (informational) |
+| `/blog/b2b-cold-email-rules/` | B2B cold email rules | cold email laws, CAN-SPAM B2B, PECR corporate subscribers, UWG cold email, CASL | Legal overview (informational) |
+| `/blog/is-web-scraping-legal-b2b-leads/` | is web scraping legal | web scraping GDPR, hiQ v. LinkedIn, scraping terms of service | Legal overview (informational) |
+| `/blog/requalify-old-crm-leads/` | requalify old leads | re-engage old leads, CRM lead reactivation, closed-lost leads | How-to (informational) |
+| `/blog/mcp-for-sales-teams/` | MCP means for sales teams | Model Context Protocol for sales, MCP and CRM, MCP vendor questions | Explainer (informational) |
+| `/blog/test-ai-sales-agent/` | test an AI sales agent | AI SDR evaluation, agent permissions, prompt injection test | Checklist (informational) |
 
 ## Overlaps to keep apart
 
@@ -109,3 +124,19 @@ files they are built from `SITE.name`, so a rename carries through.
 - `/integrations/claude-code/` (Claude Code lead generation, setup) and
   `/blog/source-b2b-leads-with-claude/` (source B2B leads with Claude, how-to):
   the guide connects the client, the post teaches the loop.
+- `/blog/hiring-signals-for-sales/` (hiring signals for sales) and
+  `/blog/buying-signals-to-monitor/` (buying signals): the first reads one job
+  ad in detail; the second compares eight kinds of page. Keep "buying signals"
+  out of the first one's title.
+- `/blog/lead-scoring-model/` (lead scoring model, how-to) and
+  `/features/lead-enrichment/` (lead enrichment API, product): the post gives a
+  formula for any spreadsheet; the page shows the built-in score.
+- `/blog/is-web-scraping-legal-b2b-leads/` (is web scraping legal) and
+  `/features/web-scraping/` (web scraping and crawling, product): the post
+  covers the law; the page covers what can be read.
+- `/blog/mcp-for-sales-teams/` (MCP means for sales teams, explainer) and
+  `/integrations/` (MCP server for sales, product): the post explains MCP to
+  someone who hasn't used it; the hub compares ways to connect.
+- `/blog/sales-battlecard-template/` (sales battlecard template) and
+  `/features/competitive-intelligence/` (AI competitive intelligence): the post
+  is a template to fill in; the page shows how an agent keeps it current.

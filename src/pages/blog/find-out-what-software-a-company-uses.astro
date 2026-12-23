@@ -1,0 +1,167 @@
+---
+// Post: seven public sources that show which software a company uses (website
+// code, DNS, login pages, subprocessor lists, job ads, customer stories,
+// partner pages), how reliable each is, and common mistakes. Primary keyword:
+// "what software a company uses" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const places = [
+  ['Code of the website', 'Analytics, chat, forms, marketing tools, shop and website system', 'High for "it\'s on the website", lower for "they use it"'],
+  ['Email settings (DNS)', 'Email provider, newsletter and support tools', 'High'],
+  ['Login and support pages', 'Helpdesk, customer portal, learning platform', 'High'],
+  ['List of subprocessors', 'Cloud, support, analytics and AI suppliers', "High, if there's a date"],
+  ['Job ads', 'Internal tools: CRM, ERP, data warehouse', 'Medium'],
+  ['Customer stories of the vendor', 'Any product with a proud marketing team', 'Medium, because they can be old'],
+  ['Integration and partner pages', 'What they connect to', 'Low for what they use themselves'],
+];
+
+const traces = [
+  ['<code>js.hs-scripts.com</code>', 'HubSpot'],
+  ['<code>googletagmanager.com</code>', 'Google Tag Manager, which can load other tools'],
+  ['<code>widget.intercom.io</code>', 'Intercom'],
+  ['<code>static.zdassets.com</code>', 'Zendesk'],
+  ['<code>cdn.shopify.com</code>', 'Shopify'],
+  ['<code>wp-content</code>', 'WordPress'],
+];
+
+const commands = `dig +short MX example.com
+dig +short TXT example.com`;
+
+const prompt = `For each company in this list, find out which CRM, marketing, support and analytics tools they use. Look at the code of their website, their subprocessor list and their open job ads. For each tool, give me:
+- the sign you found, and the link
+- whether it's "loaded on the website", "named in a job ad", "listed as a subprocessor" or "only mentioned"
+- how sure you are, and why
+
+Don't count a tool that is only mentioned in a blog post or on an integrations page. If you find nothing, write "no sign found". That's not the same as "they don't use one".`;
+---
+
+<PostLayout slug="find-out-what-software-a-company-uses" wordCount={1032}>
+  <p>
+    If you sell something that replaces a tool, connects to one or competes with one, this is among the most useful things
+    to know. Much of it is public. But the signs differ a lot in how far you can trust them, and a wrong guess in the first
+    minute of a call is hard to recover from.
+  </p>
+
+  <h2 id="seven-places-to-look">Seven places to look</h2>
+  <DataTable
+    caption="Seven places and how far to trust them"
+    columns={['Where', 'What it shows well', 'How far to trust it']}
+    rows={places}
+  />
+  <p>
+    The first two show tools that touch the public website or email. A company's ERP, accounting or planning software leaves
+    no trace there. For those, go to the job ads.
+  </p>
+
+  <h3 id="the-websites-code">The website's code</h3>
+  <p>
+    Open the website, right-click and choose "View page source". Then search the page for names. Many tools load a file from
+    an address you'll recognize:
+  </p>
+  <DataTable caption="What to search for in the page source" columns={['If you see', "It's probably"]} rows={traces} />
+  <p>
+    Some tools only load after a visitor accepts cookies. If you see very little, accept them and look again in the
+    "Network" tab of your browser's developer tools.
+  </p>
+
+  <h3 id="email-settings">Email settings</h3>
+  <p>Every domain publishes which servers handle its email. In a terminal:</p>
+  <CodeBlock lang="bash" title="Look up the email settings" code={commands} />
+  <p>
+    The first line shows the email provider. Names that end in <code>google.com</code> point to Google Workspace, and
+    <code>protection.outlook.com</code> to Microsoft 365. The second shows the services that may send email for the domain,
+    in a line that starts with <code>v=spf1</code>. An entry for a newsletter or support tool there means that someone set
+    it up on purpose. It doesn't mean they still use it.
+  </p>
+
+  <h3 id="the-list-of-subprocessors">The list of subprocessors</h3>
+  <p>
+    Companies that handle data for others often publish which suppliers they use, on a page called "Subprocessors" or in a
+    data processing agreement. It's written by their legal team, it's usually dated, and salespeople rarely read it.
+  </p>
+
+  <h3 id="job-ads">Job ads</h3>
+  <p>
+    "You'll manage our Salesforce setup" is strong evidence. "Experience with Salesforce, HubSpot or a similar CRM" isn't.
+    It tells you that they have a CRM, or would like one. Here's <a href="/blog/hiring-signals-for-sales/">how to read a job
+    ad</a> in more detail.
+  </p>
+
+  <h2 id="what-goes-wrong">What goes wrong</h2>
+  <p>
+    The biggest mistake is to read "nothing found" as "they don't have one". When we
+    <a href="/blog/what-company-websites-tell-you/">read the websites of 30 software companies</a>, 24 of the 28 we could
+    open loaded Google Tag Manager, which can hide other tools behind it. We found a CRM or marketing automation tool on
+    only 7. It's very unlikely that the other 21 all work without one.
+  </p>
+  <p>There are a few more to watch out for:</p>
+  <ul>
+    <li><strong>Left behind.</strong> Nobody removes the code of a tool when the contract ends.</li>
+    <li>
+      <strong>Only one team.</strong> Marketing uses HubSpot, and sales works in Salesforce. The website shows the first
+      one.
+    </li>
+    <li><strong>The agency's tools.</strong> The company that built the website added its own analytics.</li>
+    <li>
+      <strong>A link isn't a purchase.</strong> A blog post that mentions a tool, or a partner page with its logo, doesn't
+      make them a customer.
+    </li>
+  </ul>
+
+  <h2 id="how-sure-do-you-need-to-be">How sure do you need to be?</h2>
+  <p>Match your certainty to what you'll do with it.</p>
+  <ul>
+    <li><strong>To sort a list,</strong> one sign is enough. A few mistakes don't matter among 200 companies.</li>
+    <li>
+      <strong>To write a message,</strong> look for two signs from different places. For example, code on the website and a
+      job ad.
+    </li>
+    <li><strong>To say it in a call,</strong> don't. Ask.</li>
+  </ul>
+  <p>
+    "You're using Zendesk, right?" is awkward when it's wrong. "What do you use for support tickets today?" never is, and
+    the answer tells you more: how long, how happy and until when.
+  </p>
+
+  <h2 id="if-its-a-competitor">If it's a competitor</h2>
+  <p>
+    Finding a competitor's tool is where most people get excited and write "I see you're using X. We're better." The company
+    chose X for a reason, and you've just told them that they were wrong.
+  </p>
+  <p>Two approaches work better:</p>
+  <ul>
+    <li>
+      <strong>Ask about the edge.</strong> Write about the thing X is known not to do. Your
+      <a href="/blog/sales-battlecard-template/">battlecard</a> should have it.
+    </li>
+    <li>
+      <strong>Wait for the moment.</strong> Contracts often run for a year. If you see X appear on a website, make a note to
+      get in touch after nine months. If you see it disappear, write this week.
+    </li>
+  </ul>
+
+  <h2 id="a-prompt-for-your-list">A prompt for your list</h2>
+  <Prompt text={prompt} />
+
+  <h2 id="product">Let {N} look for it</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. When it reads a company's website, the profile lists the technologies it
+    found. Save your competitors, and it looks for four signs of each one: its product on the website, a link to it, files
+    loaded from it, and text such as "powered by". You see <strong>which</strong> sign it found, so you can judge a loaded
+    file differently from a link. It can also work the other way around and list companies whose website uses a certain
+    product.
+  </p>
+  <p>
+    <strong><a href="/features/competitive-intelligence/">See how {N} finds a prospect's current tools</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

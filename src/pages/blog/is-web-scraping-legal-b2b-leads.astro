@@ -1,0 +1,186 @@
+---
+// Post: what US courts and EU regulators have said about scraping public
+// websites for B2B leads, how company data differs from personal data, terms
+// of service, robots.txt and nine working rules. Primary keyword: "is web
+// scraping legal" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site']);
+---
+
+<PostLayout slug="is-web-scraping-legal-b2b-leads" wordCount={1119}>
+  <p>
+    This isn't legal advice. It's a summary of public sources, checked on 23 December 2026. If scraping is important to your
+    business, talk to a lawyer about your own case.
+  </p>
+
+  <h2 id="company-facts-and-peoples-data-are-different">Company facts and people's data are different</h2>
+  <p>This distinction decides more than any other.</p>
+  <ul>
+    <li>
+      <strong>Company facts</strong> are things like a price, an open role, an office address or the name of a product.
+      Privacy law mostly doesn't cover them.
+    </li>
+    <li>
+      <strong>Personal data</strong> is anything about an identifiable person. A name on a team page counts, and so does
+      <code>mira.jansen@</code>. In the EU and the UK, the GDPR applies to it even when it's public.
+    </li>
+  </ul>
+  <p>
+    So a list of 300 logistics companies with their websites and headcounts carries much less risk than a list of 300
+    logistics managers. Build the first list, choose from it, and look for people only at the companies you've chosen.
+  </p>
+
+  <h2 id="united-states-access-contracts-and-two-court-cases">United States: access, contracts and two court cases</h2>
+  <p>
+    <strong>hiQ against LinkedIn.</strong> hiQ collected data from public LinkedIn profiles. In April 2022, the Ninth
+    Circuit held that the Computer Fraud and Abuse Act's ban on access "without authorization" doesn't apply to public
+    websites. That's the part people quote.
+  </p>
+  <p>
+    The rest is less well known. The district court later ruled that LinkedIn's terms against scraping and fake profiles
+    could be enforced as a contract. In December 2022, the parties filed a proposed judgment that included
+    <a href="https://www.morganlewis.com/blogs/sourcingatmorganlewis/2022/12/linkedin-v-hiq-landmark-data-scraping-suit-provides-guidance-to-data-scrapers-and-web-operators">$500,000
+    against hiQ</a> and a ban on scraping LinkedIn. It has no value as a precedent, but it's how the story ended.
+  </p>
+  <p>
+    <strong>Meta against Bright Data.</strong> In January 2024, a judge in the same district
+    <a href="https://blog.ericgoldman.org/archives/2024/01/game-on-bright-data-scores-major-victory-in-web-scraping-dispute-with-meta-guest-blog-post.htm">ruled
+    for the scraper</a>. There was no evidence of scraping while logged in, and Meta's terms applied only to users. The
+    outcome depended on how those terms were written. Another website's terms can lead to another result.
+  </p>
+  <p>What to take from the two:</p>
+  <ul>
+    <li>Public pages that you open without an account are the safest ground.</li>
+    <li>An account means you've agreed to terms. Scraping behind a login is a different and much riskier activity.</li>
+    <li>Terms can matter even when the page is public.</li>
+  </ul>
+
+  <h2 id="european-union-and-united-kingdom-the-gdpr">European Union and United Kingdom: the GDPR</h2>
+  <p>
+    European regulators don't say that scraping is forbidden. The French regulator, the CNIL, writes in its
+    <a href="https://www.cnil.fr/en/legal-basis-legitimate-interest-focus-sheet-measures-implement-case-data-collection-web-scraping">guidance
+    on web scraping</a> that it "is not prohibited per se, but must be analysed on a case-by-case basis". That guidance is
+    about training AI systems, but the reasoning is the same: you need a legal basis and measures that protect people.
+  </p>
+  <p>
+    A case that's closer to sales is <strong>KASPR</strong>, a browser extension that gives customers contact details of
+    people whose LinkedIn profile they visit. In December 2024, the CNIL
+    <a href="https://www.edpb.europa.eu/news/data-scraping-french-supervisory-authority-fined-kaspr-eu240-000_en">fined the
+    company €240,000</a>. It found four problems:
+  </p>
+  <ol>
+    <li><strong>No legal basis</strong> for collecting the details of people who had limited who could see them.</li>
+    <li><strong>Kept too long.</strong> The storage period was renewed automatically.</li>
+    <li><strong>People weren't informed properly</strong>, or not in a language they understood.</li>
+    <li>
+      <strong>Poor answers to access requests.</strong> People who asked where their data came from didn't get everything
+      the company knew.
+    </li>
+  </ol>
+  <p>
+    Only the first is about scraping. The other three are about what happened to the data afterwards, and they'd apply to a
+    spreadsheet in your sales team too.
+  </p>
+  <p>
+    If you collect data about people without asking them, <a href="https://gdpr-info.eu/art-14-gdpr/">Article 14 of the
+    GDPR</a> says that you must tell them, including where you got it. The deadline is your first message to them or one
+    month, whichever comes first.
+  </p>
+  <p>
+    There's one more European rule. A database can be protected as a whole, even when each fact in it is free to use.
+    Copying a large part of someone's directory is a different matter from looking up 20 companies in it.
+  </p>
+
+  <h2 id="what-robots-txt-does">What robots.txt does</h2>
+  <p>
+    <code>robots.txt</code> is a file in which a website says which pages automated visitors should leave alone. Its rules
+    are a <a href="https://www.rfc-editor.org/rfc/rfc9309">published standard</a>, and the standard itself says that they
+    "are not a form of access authorization". Nothing stops a scraper from ignoring them.
+  </p>
+  <p>
+    Follow them anyway. They're the clearest sign you'll get of what the owner wants. If you ever have to explain yourself,
+    "we read the file and did what it said" is a much better start than the alternative.
+  </p>
+
+  <h2 id="nine-rules-for-collecting-leads">Nine rules for collecting leads</h2>
+  <ol>
+    <li><strong>Collect companies first.</strong> Add people only for the companies you've chosen.</li>
+    <li><strong>Stay logged out.</strong> Don't scrape anything behind a password.</li>
+    <li>
+      <strong>Read the terms</strong> of any website you visit more than once. If they forbid automated access, ask for
+      permission or find another source.
+    </li>
+    <li><strong>Follow <code>robots.txt</code>,</strong> and stop at a CAPTCHA. Don't look for a way around it.</li>
+    <li><strong>Go slowly.</strong> One or two requests at a time won't bother anyone.</li>
+    <li>
+      <strong>Take what you need.</strong> If you want to know whether a company fits, you don't need its whole team page.
+    </li>
+    <li><strong>Save the source and the date</strong> with every fact. You need them to answer an access request.</li>
+    <li>
+      <strong>Set an end date.</strong> Delete people you haven't contacted within a period you choose, for example six
+      months.
+    </li>
+    <li>
+      <strong>Tell people, and stop when they ask.</strong> Keep opt-outs in your CRM, where the next search will find them.
+    </li>
+  </ol>
+
+  <h2 id="collecting-isnt-the-same-as-contacting">Collecting isn't the same as contacting</h2>
+  <p>
+    You may be allowed to have an email address and still not be allowed to write to it. The
+    <a href="/blog/b2b-cold-email-rules/">rules for cold email</a> are separate, and in Germany they're much stricter than
+    the rules for collecting.
+  </p>
+
+  <h2 id="questions-to-ask-a-data-provider">Questions to ask a data provider</h2>
+  <p>Buying a list doesn't move the responsibility to the seller. Ask:</p>
+  <ul>
+    <li>Where does this person's data come from? "Public sources" isn't an answer.</li>
+    <li>When was it collected, and how long do you keep it?</li>
+    <li>Have these people been informed?</li>
+    <li>What happens on your side when someone objects?</li>
+    <li>Do you collect from websites that require a login?</li>
+  </ul>
+  <p>A good provider has these answers ready.</p>
+
+  <h2 id="product">How {N} reads the web</h2>
+  <p>
+    {N} is our lead intelligence for AI agents, and we've built several of these rules in. It reads public pages only. It
+    always follows <code>robots.txt</code>, and you can't turn that off. It stops at a bot check, uses no logins or cookies
+    and never opens LinkedIn. People and emails come from data providers, which we name on our <a href="/security/">security
+    page</a>. Every page comes with its link and the time it was read. You decide what to collect and need a lawful reason
+    for it.
+  </p>
+  <p>
+    <strong><a href="/features/web-scraping/">See what {N} can and can't scrape</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 23 December 2026.</p>
+  <ul>
+    <li>
+      <a href="https://www.morganlewis.com/blogs/sourcingatmorganlewis/2022/12/linkedin-v-hiq-landmark-data-scraping-suit-provides-guidance-to-data-scrapers-and-web-operators">LinkedIn
+      v. hiQ</a>, Morgan Lewis, December 2022
+    </li>
+    <li>
+      <a href="https://blog.ericgoldman.org/archives/2024/01/game-on-bright-data-scores-major-victory-in-web-scraping-dispute-with-meta-guest-blog-post.htm">Meta
+      v. Bright Data</a>, Technology &amp; Marketing Law Blog, January 2024
+    </li>
+    <li>
+      <a href="https://www.edpb.europa.eu/news/data-scraping-french-supervisory-authority-fined-kaspr-eu240-000_en">KASPR
+      fined €240,000</a>, European Data Protection Board, January 2025
+    </li>
+    <li>
+      <a href="https://www.cnil.fr/en/legal-basis-legitimate-interest-focus-sheet-measures-implement-case-data-collection-web-scraping">Web
+      scraping and legitimate interest</a>, CNIL, January 2026
+    </li>
+    <li><a href="https://gdpr-info.eu/art-14-gdpr/">GDPR, Article 14</a></li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc9309">RFC 9309, Robots Exclusion Protocol</a></li>
+  </ul>
+</PostLayout>

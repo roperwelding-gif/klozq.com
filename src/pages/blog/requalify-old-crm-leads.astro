@@ -1,0 +1,179 @@
+---
+// Post: seven steps to requalify old CRM leads: sort by why they stopped,
+// check that the company still exists, see what changed, score again and
+// choose one of four outcomes, with example messages and a prompt. Primary
+// keyword: "requalify old leads" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import MessagePair from '~/components/blog/MessagePair.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const reasons = [
+  ['No budget', 'Funding, new roles, a new plan on their website', 'Yes'],
+  ['Bad timing, "call us next year"', 'The date they gave you', 'Yes, first'],
+  ['Your contact left', 'Who does that job now, and where your contact went', 'Yes, twice'],
+  ['Missing feature', "Whether you've built it since", 'Yes'],
+  ['Chose a competitor', 'When their contract is likely to end', 'Yes, a few months before'],
+  ['Went quiet', 'Anything new at the company', 'Maybe'],
+  ['Too small', 'How many people they have now', 'Maybe'],
+  ['Not a fit', 'Nothing', 'No'],
+  ['Asked not to be contacted', 'Nothing', 'Never'],
+];
+
+const prompt = `Find 50 companies in our CRM with a closed-lost deal or no activity in the last 12 months. Leave out customers, anyone marked do not contact, and companies with an open deal. For each one:
+
+1. Tell me why it stopped, in five words, from the last note. Say if you're guessing.
+2. Open the website. Does it still exist, under the same name?
+3. List what's different from our CRM: size, offices, products, open roles. Give the link and the date.
+4. Score it against our current ideal customer profile, and show the old score next to it.
+5. Suggest one: contact now, watch, close or delete.
+
+Show me a table before you change anything. Don't overwrite existing values. Put differences in a note.`;
+---
+
+<PostLayout slug="requalify-old-crm-leads" wordCount={1157}>
+  <p>
+    Before you look for new companies, look at the ones you've already paid for. Someone at your company found them, talked
+    to them and wrote down why it stopped. A new lead has none of that. The trouble is that the notes are a year old, and
+    nobody knows which ones are still true.
+  </p>
+
+  <h2 id="sort-by-why-it-stopped">1. Sort by why it stopped</h2>
+  <p>Don't start with the oldest or the biggest. Start with the reason, because it tells you what would have to change.</p>
+  <DataTable
+    caption="Why leads stopped and what to look for"
+    columns={['Why it stopped', 'What to look for now', 'Worth checking?']}
+    rows={reasons}
+  />
+  <p>
+    If your CRM has no reason on most old deals, that's worth fixing for the future. For now, let an agent read the last
+    note and suggest one, and mark it as a suggestion.
+  </p>
+  <p>
+    "Your contact left" is the row people skip. The person who liked your product may now work somewhere that needs it, and
+    you have a new person to meet at the old company.
+  </p>
+
+  <h2 id="take-the-first-50">2. Take the first 50</h2>
+  <p>
+    Pick 50 from the rows marked "yes". It's enough to see a pattern, and few enough to finish this week. Leave out anyone
+    marked do not contact, and companies that a colleague is already talking to.
+  </p>
+
+  <h2 id="check-that-the-company-still-exists">3. Check that the company still exists</h2>
+  <p>
+    Open each website. When we <a href="/blog/what-company-websites-tell-you/">read 30 software companies' websites</a>,
+    three of the 28 we could open sent us to a different domain. A surprising amount is decided here:
+  </p>
+  <ul>
+    <li>
+      <strong>It redirects to another company.</strong> They've been acquired. The new owner may already be a customer of
+      yours, or of your competitor.
+    </li>
+    <li><strong>The domain is for sale or dead.</strong> Close the record with a note.</li>
+    <li><strong>The name has changed.</strong> Update it, and keep the old name in a note so that people can still find it.</li>
+  </ul>
+
+  <h2 id="check-what-changed">4. Check what changed</h2>
+  <p>Compare what your CRM says with what the website says today:</p>
+  <ul>
+    <li>Number of employees, if they publish it</li>
+    <li>Offices and countries</li>
+    <li>What they sell, and to whom</li>
+    <li>Open roles, by department</li>
+    <li>Tools on the website, and any competitor of yours</li>
+    <li>News since your last contact</li>
+  </ul>
+  <p>
+    You're looking for a difference, and most of the time there won't be one. "Nothing changed" is an answer. It means the
+    reason they said no is probably still there.
+  </p>
+
+  <h2 id="check-the-people">5. Check the people</h2>
+  <p>
+    People change jobs faster than companies change. In January 2026,
+    <a href="https://www.bls.gov/news.release/archives/tenure_09242026.htm">about one in five US employees</a> had been with
+    their employer for a year or less. A contact from two years ago may well be somewhere else.
+  </p>
+  <p>
+    Check whether the person is still named on the website, and whether someone else has the role. Look up the email address
+    again if the last check is more than three months old. Here's <a href="/blog/verified-work-email/">what a verified
+    address does and doesn't tell you</a>.
+  </p>
+
+  <h2 id="score-them-again">6. Score them again</h2>
+  <p>
+    Use the ideal customer profile you have <strong>today</strong>. You've probably learned something since the lead came
+    in. A company that was a B two years ago can be an A now, without having changed at all, because you know better who
+    buys.
+  </p>
+  <p>Keep the old score next to the new one. The leads that went up are your list.</p>
+
+  <h2 id="decide-and-write-it-down">7. Decide, and write it down</h2>
+  <p>Every lead gets one of four outcomes:</p>
+  <ol>
+    <li>
+      <strong>Contact now.</strong> Something changed that removes the old objection. Make it a task with a name and a date.
+    </li>
+    <li><strong>Watch.</strong> It fits, but nothing has changed. Watch the website, and stop checking by hand.</li>
+    <li><strong>Close.</strong> It doesn't fit. Say why, so nobody opens it again next year.</li>
+    <li>
+      <strong>Delete the personal data.</strong> You have no reason to keep it. If the person is in the EU or the UK, you
+      can't keep it forever just in case. Storing contacts for too long was one of the things the French regulator
+      <a href="https://www.edpb.europa.eu/news/data-scraping-french-supervisory-authority-fined-kaspr-eu240-000_en">fined
+      KASPR for</a>.
+    </li>
+  </ol>
+  <p>Keep opt-outs in all four cases. Otherwise the next import brings them back.</p>
+
+  <h2 id="what-to-write">What to write</h2>
+  <p>You have something a cold email doesn't: a shared history. Use it, and be honest about the gap.</p>
+  <MessagePair
+    weak="Just circling back on our conversation from last year. Is now a better time?"
+    better="In March you said you'd look at this once the Rotterdam site was open. I see it opened in October. You were worried about the link to your ERP. We've built it since. Is it still a problem for you?"
+    caption="Two example messages to the same old lead"
+  />
+  <p>
+    The second one works because of three facts: what they said, what changed and what you did about it. If you can't fill
+    in all three, choose "watch" instead.
+  </p>
+
+  <h2 id="a-prompt-for-the-first-batch">A prompt for the first batch</h2>
+  <Prompt text={prompt} />
+  <p>
+    Do this once per quarter with the next 50. After a year you've been through 200, and you know which reasons are worth
+    returning to.
+  </p>
+
+  <h2 id="product">Recheck leads with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. Your agent takes the old leads from your CRM, {N} reads each website again
+    and returns a fresh profile with size, technologies, open roles and any of your competitors it finds. Then it scores
+    them against your current profile. For the ones in "watch", it can check the website, job board and news on a schedule
+    and save what changes. Your agent makes every update through your CRM's own connector, and {N} never connects to the CRM
+    itself.
+  </p>
+  <p>
+    <strong><a href="/integrations/crm/">Copy the prompt for enriching companies in your CRM</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 23 December 2026.</p>
+  <ul>
+    <li>
+      <a href="https://www.bls.gov/news.release/archives/tenure_09242026.htm">Employee Tenure in 2026</a>, US Bureau of
+      Labor Statistics, 24 September 2026
+    </li>
+    <li>
+      <a href="https://www.edpb.europa.eu/news/data-scraping-french-supervisory-authority-fined-kaspr-eu240-000_en">KASPR
+      fined €240,000</a>, European Data Protection Board, 23 January 2025
+    </li>
+  </ul>
+</PostLayout>

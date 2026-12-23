@@ -1,0 +1,147 @@
+---
+// Post: seven steps from a public exhibitor list to scored leads: finding the
+// best version, checking the terms, extracting the rows with an agent,
+// cleaning them up, removing known companies, scoring and timing the message.
+// Primary keyword: "trade show exhibitor list" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import MessagePair from '~/components/blog/MessagePair.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site']);
+
+const prompt = `Open [link to the exhibitor list]. The page shows 24 companies at a time, so keep clicking "load more" until there are none left. Make a table with the company name, website, country, hall, stand number and product group. Take only what the page says and leave a cell empty when it isn't there. Tell me how many rows you found, and how many the page says there should be.`;
+
+const problems = [
+  ["The link goes to a profile on the show's website", "Open the profile. The company's own website is usually there."],
+  ['The link goes to a campaign page or a shop', 'Reduce it to the main domain, so you can match it with your CRM.'],
+  ['Several companies on one stand', 'List each one. Partners on a shared stand are often smaller and easier to reach.'],
+  ['A country pavilion or a trade association', 'Leave it out, and look for a list of the companies in it.'],
+  ['A distributor under the name of a brand', "Decide who you'd sell to. It may be the distributor."],
+  ['The same company in two halls', 'Merge the rows and keep both stands. It may have two business units.'],
+  ['No website', "Search for the name and the city. If you can't find one in a minute, move on."],
+];
+
+const example = `412 rows on the page
+371 after merging doubles and removing associations
+318 not in the CRM yet
+290 with a website that could be read
+ 38 that fit well enough to research`;
+---
+
+<PostLayout slug="trade-show-exhibitor-list-leads" wordCount={1063}>
+  <p>
+    An exhibitor list is one of the better public sources of B2B leads. Every company on it works in one industry and has
+    just spent money to reach customers. It's also messy: hundreds of names, half of them irrelevant to you, some without a
+    website. The work is in the cleaning.
+  </p>
+
+  <h2 id="find-the-best-version-of-the-list">1. Find the best version of the list</h2>
+  <p>The page called "Exhibitors" isn't always the most useful one. Look for:</p>
+  <ul>
+    <li>
+      <strong>The exhibitor directory</strong> on the organizer's website. It usually has filters for hall, country and
+      product group.
+    </li>
+    <li><strong>The floor plan or event app.</strong> It sometimes has details that the directory leaves out.</li>
+    <li><strong>A PDF catalog.</strong> Older shows still publish one.</li>
+    <li>
+      <strong>Last year's list.</strong> Compare it with this year's. A company that's there for the first time may be
+      entering the market. One that moved from a shared stand to its own is probably investing more.
+    </li>
+    <li>
+      <strong>Sponsors, speakers and award finalists.</strong> They're shorter lists of companies that are trying harder to
+      be seen.
+    </li>
+  </ul>
+  <p>If you go to the same shows every year, save each list with its date. Organizers take old ones offline.</p>
+
+  <h2 id="check-that-you-may-use-it">2. Check that you may use it</h2>
+  <p>
+    Read the website's terms and its <code>robots.txt</code> file before you collect anything automatically. Some organizers
+    forbid it, and in the EU a database can be protected even when each fact in it is public. If the terms say no, ask the
+    organizer. Exhibitors and partners often get the list on request. Our guide on
+    <a href="/blog/is-web-scraping-legal-b2b-leads/">scraping and B2B leads</a> covers the rules in more detail.
+  </p>
+  <p>
+    Collect companies at this stage, and leave the people for later. You don't need names and email addresses for 600
+    companies when you'll contact 40.
+  </p>
+
+  <h2 id="extract-the-rows">3. Extract the rows</h2>
+  <p>
+    For fewer than 50 exhibitors, copy and paste. Beyond that, ask an agent with a browser tool. Tell it how the page works,
+    because exhibitor pages rarely show everything at once:
+  </p>
+  <Prompt text={prompt} />
+  <p>The last sentence matters most. A list that stops at the letter M looks complete unless you compare the counts.</p>
+
+  <h2 id="clean-up-seven-things">4. Clean up seven things</h2>
+  <DataTable
+    caption="Problems in exhibitor lists and how to fix them"
+    columns={["What you'll find", 'What to do']}
+    rows={problems}
+  />
+
+  <h2 id="take-out-the-companies-you-know">5. Take out the companies you know</h2>
+  <p>
+    Export the domains from your CRM and compare. Match on the domain, because names are written in a different way on every
+    list.
+  </p>
+  <p>
+    Don't delete the matches. Customers, open deals and old leads that will be in the building belong on a second list, for
+    the colleagues who own them. "You'll be in hall 4, shall we have a coffee?" is the easiest message of the year.
+  </p>
+
+  <h2 id="read-the-websites-and-score-whats-left">6. Read the websites and score what's left</h2>
+  <p>
+    Product groups at a trade show are chosen by the exhibitor, and most tick as many as they can. Go by each company's own
+    website instead: what they sell, to whom, how big they are and whether they're hiring. Then score them against your
+    <a href="/blog/ideal-customer-profile-template/">ideal customer profile</a>.
+  </p>
+  <p>Here's how the numbers could work out. This is an example, and yours will differ:</p>
+  <CodeBlock lang="text" title="Example numbers" code={example} />
+  <p>Expect a big drop at the last step. If most of the list still fits, your profile is too broad.</p>
+
+  <h2 id="write-at-the-right-moment">7. Write at the right moment</h2>
+  <ul>
+    <li>
+      <strong>Four to six weeks before:</strong> ask for a meeting. Calendars are still open, and you can suggest a time and
+      a hall.
+    </li>
+    <li><strong>The week before:</strong> too late for most people. Send a short note only if you have a concrete reason.</li>
+    <li><strong>During the show:</strong> walk past the stands on your list. Two minutes at a stand tells you who decides.</li>
+    <li>
+      <strong>Within a week after:</strong> write to the ones you met first. Mention what you talked about, not that you
+      "were also there".
+    </li>
+  </ul>
+  <p>Write about their business. The show is the occasion, and it's the same one everyone else will mention.</p>
+  <MessagePair
+    weak="I saw that you're exhibiting at the fair. We'd love to tell you about our solution at stand 7B12."
+    better="You're showing the new yard module in hall 4. Do carriers ask you how it connects to their dock schedule? We do that part. I could stop by on Wednesday before ten."
+    caption="Two example messages to the same exhibitor"
+  />
+  <p>
+    Check the <a href="/blog/b2b-cold-email-rules/">email rules for the recipient's country</a> first. In Germany, for
+    example, a cold email generally needs prior consent. An invitation by phone or a visit to the stand can be the better
+    route.
+  </p>
+
+  <h2 id="product">Read the list with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. Give your agent the link, and <code>scrape_page</code> opens the exhibitor
+    list in a real browser, clicks "load more" up to 18 times and returns one row per company. Your agent compares the rows
+    with your CRM, and {N} reads and scores the websites of the new ones. It follows <code>robots.txt</code> and stops at
+    logins and bot checks.
+  </p>
+  <p>
+    <strong><a href="/features/web-scraping/">See what {N} can scrape, with an exhibitor list as the example</a></strong>,
+    or <strong><a href="/beta/">join the beta waitlist</a></strong> before your next show.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

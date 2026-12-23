@@ -1,0 +1,164 @@
+---
+// Post: a plain explanation of the Model Context Protocol for sales teams:
+// what changes in a normal week, what it does not do, risks and permissions,
+// and ten questions to ask a vendor. Primary keyword: "MCP means for sales
+// teams" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+
+const N = SITE.name;
+
+const tasks = [
+  ['Prepare a call', 'Open six tabs and write notes', '"Brief me on my two o\'clock. Check the CRM first, then their website."'],
+  ['Log a call', 'Type it in, or forget', 'Paste your notes and ask for a summary, a next step and an update'],
+  ['Build a list', 'Export, search, paste, remove doubles', '"Find ten companies like these that aren\'t in our CRM"'],
+  ['Clean up data', 'A project for next quarter', '"Which of my open deals have no next step?"'],
+];
+
+const prompt = `Look at my open deals. List the ones with no activity in the last 14 days or no next step. For each one, tell me what the last note says and suggest one next step. Don't change anything in the CRM.`;
+---
+
+<PostLayout slug="mcp-for-sales-teams" wordCount={1052}>
+  <p>
+    MCP stands for Model Context Protocol. It's an open standard for connecting AI assistants to other software. Its
+    <a href="https://modelcontextprotocol.io/docs/getting-started/intro">own documentation</a> compares it to a USB-C port:
+    one kind of plug, many devices.
+  </p>
+  <p>
+    For a salesperson, the practical meaning is simple. Without it, you copy things out of your CRM, paste them into a chat,
+    and copy the answer back. With it, the assistant opens the CRM itself.
+  </p>
+
+  <h2 id="three-words-youll-come-across">Three words you'll come across</h2>
+  <ul>
+    <li><strong>Client:</strong> the assistant you talk to, such as Claude or ChatGPT.</li>
+    <li>
+      <strong>Server:</strong> the connection a software company offers. Your CRM may have one, and so may your calendar and
+      your research tool. Many products call it a <strong>connector</strong>.
+    </li>
+    <li>
+      <strong>Tool:</strong> one thing the assistant can do through a server, such as "search companies" or "create a note".
+      The model decides when to use one, based on what you asked.
+    </li>
+  </ul>
+  <p>
+    A server can also offer <strong>prompts</strong>. They're ready-made instructions for a whole job, which you choose
+    yourself.
+  </p>
+
+  <h2 id="what-changes-in-a-normal-week">What changes in a normal week</h2>
+  <DataTable caption="Four tasks with and without MCP" columns={['Task', 'Without MCP', 'With MCP']} rows={tasks} />
+  <p>
+    The biggest gain comes from having <strong>two or more</strong> servers in the same chat. A CRM connector alone answers
+    questions about data you already have. Together with a research tool, the assistant can compare what you know with
+    what's true today, and that's a job nobody does by hand.
+  </p>
+
+  <h2 id="what-it-doesnt-do">What it doesn't do</h2>
+  <ul>
+    <li>
+      <strong>It doesn't make the assistant right.</strong> A model with access to your CRM can still misread a note. It
+      just does so faster.
+    </li>
+    <li>
+      <strong>It doesn't clean your data.</strong> If half your companies have no website filled in, the assistant can't
+      match them either.
+    </li>
+    <li>
+      <strong>It doesn't give you permission.</strong> If you may not email someone, you may not do it through an assistant.
+    </li>
+    <li>
+      <strong>It doesn't run by itself.</strong> In a normal chat, something happens when you ask. For a daily job, you need
+      software that starts it.
+    </li>
+  </ul>
+
+  <h2 id="do-you-need-it">Do you need it?</h2>
+  <p>Probably yes if you already use an AI assistant every day and keep copying between it and your CRM.</p>
+  <p>
+    Probably not yet if your CRM is mostly empty, or if your team works in one tool that already has the AI features you
+    need. MCP is a way to connect things. It can't help when there's nothing to connect.
+  </p>
+
+  <h2 id="ten-questions-to-ask-a-vendor">Ten questions to ask a vendor</h2>
+  <p>A connection that can read your CRM deserves the same questions as a new employee with a login.</p>
+  <ol>
+    <li><strong>What can it read, and what can it change?</strong> Ask for the list of tools.</li>
+    <li><strong>Can I allow reading and block writing?</strong></li>
+    <li><strong>Can it delete or export records?</strong> If so, can I switch that off?</li>
+    <li><strong>Does it act as me, or as an administrator?</strong> It should have your rights and no more.</li>
+    <li>
+      <strong>How do we sign in?</strong> With an account, or with a key? If it's a key, where is it stored and when does it
+      expire?
+    </li>
+    <li><strong>How fast can I cut it off?</strong> Seconds, or a support ticket?</li>
+    <li><strong>What do you keep?</strong> Ask about my questions, the results and the logs, and for how long.</li>
+    <li><strong>Who else gets the data?</strong> Ask for the names of the companies.</li>
+    <li>
+      <strong>How do you handle text from outside?</strong> A web page or an email can contain instructions written for the
+      AI. Ask how they mark it.
+    </li>
+    <li><strong>What isn't finished?</strong> Every new product has an answer to this. You want the vendor who gives it.</li>
+  </ol>
+  <p>
+    Question 9 deserves a closer look. When an assistant reads a web page, it can't always tell your instructions from the
+    page's. Our guide on <a href="/blog/safe-web-access-for-ai-agents/">safe web access for AI agents</a> shows what such an
+    attack looks like.
+  </p>
+
+  <h2 id="start-small">Start small</h2>
+  <ol>
+    <li><strong>Connect your CRM, read-only if you can.</strong> Use it for a week to ask questions.</li>
+    <li>
+      <strong>Pick one job that annoys you.</strong> Call preparation is a good first one, because mistakes are easy to see
+      and do no harm.
+    </li>
+    <li><strong>Add a second tool</strong> when you notice that you're pasting things in from somewhere else.</li>
+    <li>
+      <strong>Allow writing last.</strong> Keep the approval step on, so the assistant shows you each change before it makes
+      it. First, <a href="/blog/test-ai-sales-agent/">test it on cases you know</a>.
+    </li>
+  </ol>
+  <p>A first prompt to try, with only your CRM connected:</p>
+  <Prompt text={prompt} />
+  <p>It takes a minute, it's read-only and you'll know straight away whether the answers are right.</p>
+
+  <h2 id="product">Our answers to those questions</h2>
+  <p>
+    {N} is an MCP server that works next to your CRM. It finds, reads and scores companies on the web, and your CRM's own
+    connector does the rest. It would be odd to give you ten questions and not answer them:
+  </p>
+  <ul>
+    <li>
+      <strong>Reading and changing.</strong> The <a href="/tools/">tool reference</a> lists all 30 tools, and which ones
+      aren't ready yet. {N} never connects to your CRM, so it can't change or delete anything there.
+    </li>
+    <li>
+      <strong>Limits.</strong> You choose what each key may do. A key for reading only can't open web pages or change
+      anything.
+    </li>
+    <li>
+      <strong>Access.</strong> You sign in with a key in a header. OAuth is planned and not built yet. A key expires after
+      180 days unless you choose otherwise, and it stops within about 30 seconds when you switch it off.
+    </li>
+    <li><strong>Storage.</strong> We don't store the leads it finds. Signals are kept for 90 days and page copies for 30.</li>
+    <li>
+      <strong>Others.</strong> The <a href="/security/">security page</a> names every company that handles data, and lists
+      what we don't have, such as an audit report.
+    </li>
+    <li><strong>Outside text.</strong> It's marked as untrusted before your assistant sees it.</li>
+  </ul>
+  <p>
+    <strong><a href="/integrations/">Compare the ways to connect {N}</a></strong>, or <strong><a href="/beta/">join the beta
+    waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 23 December 2026.</p>
+  <ul>
+    <li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">What is the Model Context Protocol?</a></li>
+    <li><a href="https://modelcontextprotocol.io/docs/learn/server-concepts">Understanding MCP servers</a></li>
+  </ul>
+</PostLayout>

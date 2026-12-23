@@ -1,0 +1,173 @@
+---
+// Post: a one-page sales battlecard template with a source and a date per
+// claim, public sources for each part, a filled-in example with made-up
+// companies, and how to keep it current. Primary keyword: "sales battlecard
+// template" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const template = `[COMPETITOR]                          Checked on: [date]   Owner: [name]
+
+IN ONE SENTENCE
+What they say they do, for whom, in their own words.            [link]
+
+WHO PICKS THEM
+The type of customer they're really good for.                   [link]
+
+PRICE
+Plans, unit, minimums, what's extra.                    [link] [date]
+
+WHERE THEY'RE STRONG
+1.                                                              [link]
+2.                                                              [link]
+
+WHERE THEY'RE WEAKER, FOR OUR CUSTOMERS
+1.                                                              [link]
+2.                                                              [link]
+
+QUESTIONS TO ASK THE BUYER
+1.
+2.
+
+IF THE BUYER SAYS "..."
+"They're cheaper."          ->
+"They already have X."      ->
+
+CHANGED RECENTLY
+[date]  What changed, and what it means for us.                 [link]
+
+WE THINK, BUT CAN'T PROVE
+Our own conclusions. Don't say these to a buyer.`;
+
+const sources = [
+  ['What they do and for whom', 'Homepage, product pages, the "about" text in a press release'],
+  ['Who picks them', 'Customer stories. Count the industries and company sizes.'],
+  ['Price', 'Pricing page, including the small print and the FAQ below it'],
+  ['Strengths', 'Customer stories and reviews that name a specific result'],
+  ['Gaps', 'Documentation, integration lists and plan comparison tables'],
+  ['Recent changes', 'Changelog, release notes, newsroom, job ads'],
+];
+
+const example = `QUILLROUTE                         Checked on: 23 December 2026
+
+IN ONE SENTENCE
+Route planning for small fleets, set up in one day.    quillroute.example
+
+WHO PICKS THEM
+Carriers with 5 to 30 vehicles and no IT team.         /customers
+
+PRICE
+Per vehicle and month. Ten-vehicle minimum since       /pricing
+December. API only on the higher plan.                 /changelog
+
+WHERE THEY'RE STRONG
+1. Live within a day. Three customer stories say so.   /customers
+2. A driver app that needs no training.                /product
+
+WHERE THEY'RE WEAKER, FOR OUR CUSTOMERS
+1. No dock scheduling.                                 /docs
+2. No API on the entry plan.                           /pricing
+
+QUESTIONS TO ASK THE BUYER
+1. How do drivers find out that their dock slot moved?
+2. How many vehicles do you run in the quiet months?`;
+
+const prompt = `Read the public website of [competitor domain]: homepage, pricing, product pages, three customer stories, documentation and changelog. Fill in the battlecard template below. Give every claim a link and today's date. Quote prices exactly. If you can't find something, write "not found" and don't guess. Put your own conclusions under "We think, but can't prove". We sell [what you sell] to [your customers], so choose the gaps that matter to them.`;
+---
+
+<PostLayout slug="sales-battlecard-template" wordCount={979}>
+  <p>
+    A battlecard is a short summary of a competitor for salespeople. Most of them fail in the same way. Someone writes a
+    good one, the competitor changes its prices, and a rep repeats the old price to a buyer who knows better. After that,
+    nobody opens the card again.
+  </p>
+  <p>
+    The fix is dull and it works: every claim gets a link and a date. You can then see at a glance what's old, and a rep can
+    check a line before using it.
+  </p>
+
+  <h2 id="the-template">The template</h2>
+  <p>Keep it to one page. If it doesn't fit, it won't be read during a call.</p>
+  <CodeBlock lang="text" title="Battlecard template" code={template} />
+  <p>
+    The last section keeps the card honest. Every sales team has theories about a competitor. Give them a place of their
+    own, so they don't turn into facts.
+  </p>
+
+  <h2 id="where-to-find-each-part">Where to find each part</h2>
+  <DataTable caption="Where to find each part of the card" columns={['Part', 'Good public sources']} rows={sources} />
+  <p>
+    Documentation is the most underused source. Marketing pages say what a product can do. The docs say on which plan, up to
+    what limit and with which exceptions.
+  </p>
+  <p>
+    Use public pages only. Don't sign up under a false name or ask a buyer for a competitor's confidential quote. It isn't
+    worth the risk, and you'd have a claim that nobody may repeat.
+  </p>
+
+  <h2 id="a-filled-in-example">A filled-in example</h2>
+  <p>Quillroute is a made-up competitor. We sell dock planning software.</p>
+  <CodeBlock lang="text" title="A filled-in example" code={example} />
+  <p>
+    Look at the second question. It comes straight from the ten-vehicle minimum. It's fair, it helps the buyer, and it
+    doesn't mention the competitor at all.
+  </p>
+
+  <h2 id="write-strengths-youd-admit-to-a-buyer">Write strengths you'd admit to a buyer</h2>
+  <p>
+    If the card says a competitor has no strengths, your team learns that the card is propaganda. Write down the two reasons
+    people really choose them. A rep who can say "if you have eight vans and want to start tomorrow, they're a good choice"
+    is believed when they explain where that stops being true.
+  </p>
+  <p>
+    Turn weaknesses into questions. "Their API is limited" starts an argument. "Does your ERP need to read the schedule?"
+    lets the buyer find out.
+  </p>
+  <p>
+    Keep the wording factual, even on an internal page. Cards get forwarded. A claim you can't back up with a source can
+    become a legal problem as well as an embarrassing one.
+  </p>
+
+  <h2 id="keep-it-alive">Keep it alive</h2>
+  <ol>
+    <li><strong>Give each card one owner.</strong> Shared ownership means nobody updates it.</li>
+    <li><strong>Watch three pages.</strong> Pricing, changelog and newsroom cover most changes that matter in a deal.</li>
+    <li>
+      <strong>Recheck every date once a quarter.</strong> Open each link. If the claim is still true, update the date. If
+      you can't confirm it, delete the line.
+    </li>
+    <li>
+      <strong>Add what you hear.</strong> When a buyer tells you why they chose the other side, put it under "we think"
+      until you find a second source.
+    </li>
+    <li><strong>Limit the number.</strong> Three cards that are right beat twelve that might be.</li>
+  </ol>
+
+  <h2 id="draft-one-with-an-agent">Draft one with an agent</h2>
+  <p>
+    An agent is good at the slow part, which is reading 30 pages. It's less good at knowing what matters to your buyers, so
+    edit the result.
+  </p>
+  <Prompt text={prompt} />
+  <p>Then check three claims by hand. If one is wrong, check them all.</p>
+
+  <h2 id="product">Build and update cards with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. Its built-in prompt <code>competitor_battlecard</code> makes your agent read
+    a competitor's own pages and write a card with a source and a date for each point. It marks its own conclusions as such.
+    Run it again with the old card, and it tells you what changed. A monitor on the pricing page records changes in between.
+    {N} doesn't store the card, so keep it in your CRM or your documents.
+  </p>
+  <p>
+    <strong><a href="/features/competitive-intelligence/">See how {N} follows competitors</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

@@ -1,0 +1,208 @@
+---
+// Post: a comparison of the rules for B2B cold email in the US (CAN-SPAM), the
+// UK (PECR), Germany (UWG) and Canada (CASL), with links to public sources, a
+// checklist and what to record in a CRM. Primary keyword: "B2B cold email
+// rules" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const countries = [
+  ['<strong>United States</strong>', 'No', 'True sender and subject line, postal address, a clear way to opt out, and it must be recognizable as advertising', 'Within 10 business days'],
+  ['<strong>United Kingdom</strong>', 'Not for companies. Yes for sole traders and some partnerships, with an exception for existing customers.', 'Who you are, and a valid address for opting out', 'Stop when they object'],
+  ['<strong>Germany</strong>', "Generally yes, also between companies. There's a narrow exception for existing customers.", 'Who you are, and a valid address for opting out', 'Stop when they object'],
+  ['<strong>Canada</strong>', 'Yes, express or implied. A published business address can count as implied consent under conditions.', 'Your name, mailing address, another way to reach you, and an unsubscribe option', 'Within 10 business days'],
+];
+
+const fields = [
+  ['Country of the person', 'DE'],
+  ['Source of the address, with link and date', 'Team page, 23 December 2026'],
+  ['Basis for contact', 'Existing customer'],
+  ['Do not contact', 'Yes, since 4 November 2026'],
+  ['Reason', 'Replied "please remove me"'],
+];
+
+const prompt = `Before you look up an email address or draft a message, check the person and the company in our CRM. Stop if either is marked do not contact. For people in Germany, don't draft a cold email. Suggest a call, an event or an introduction instead. Save the country, the source link, the date and our basis for contact with every person you add.`;
+---
+
+<PostLayout slug="b2b-cold-email-rules" wordCount={1227}>
+  <p>
+    This isn't legal advice. It's a summary of public sources, checked on 23 December 2026. Rules change and details matter,
+    so ask a lawyer before you start a campaign.
+  </p>
+  <p>
+    The rules follow the <strong>recipient</strong>. If you're in Texas and write to someone in Munich, look at the German
+    row.
+  </p>
+
+  <h2 id="the-short-version">The short version</h2>
+  <DataTable
+    wide
+    caption="Four countries compared"
+    columns={['', 'Consent needed first?', 'What the email must have', 'Opt-out']}
+    rows={countries}
+  />
+
+  <h2 id="united-states">United States</h2>
+  <p>
+    The CAN-SPAM Act doesn't require permission before the first email. It does cover business email. In the words of the
+    <a href="https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business">Federal Trade
+    Commission</a>, the law "makes no exception for business-to-business email".
+  </p>
+  <ul>
+    <li>Don't mislead anyone about who you are or what the email is about.</li>
+    <li>Make it clear that the message is advertising. You're free to choose how.</li>
+    <li>Include a valid postal address and explain how to opt out.</li>
+    <li>Honor an opt-out within 10 business days. The person may not have to do more than reply or visit one page.</li>
+    <li>You stay responsible when an agency sends the email for you.</li>
+  </ul>
+  <p>
+    Each email that breaks the rules can cost up to $53,088, according to the FTC's guide. It's a maximum, but it's counted
+    per email.
+  </p>
+
+  <h2 id="united-kingdom">United Kingdom</h2>
+  <p>
+    The Privacy and Electronic Communications Regulations (PECR) require consent for marketing email to <strong>individual
+    subscribers</strong>. <a href="https://www.legislation.gov.uk/uksi/2003/2426/regulation/22">Regulation 22</a> says so in
+    its first line. Limited companies and LLPs are corporate subscribers, so the consent rule doesn't apply to them. Sole
+    traders and some partnerships count as individuals. The regulator, the ICO, explains this in its
+    <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/business-to-business-marketing/">guidance
+    on business-to-business marketing</a>.
+  </p>
+  <p>There are two catches:</p>
+  <ul>
+    <li>
+      <strong>You can't always tell.</strong> <code>info@smithplumbing.example</code> could be a company or one person. If
+      you aren't sure, treat them as an individual.
+    </li>
+    <li>
+      <strong>UK GDPR still applies to names.</strong> <code>mira.jansen@</code> is personal data, even at a large company.
+      You need a lawful basis, and Mira can object at any time.
+    </li>
+  </ul>
+
+  <h2 id="germany">Germany</h2>
+  <p>
+    Section 7 of the <a href="https://dejure.org/gesetze/UWG/7.html">Act against Unfair Competition (UWG)</a> treats
+    advertising by email without prior express consent as an unacceptable nuisance. It makes no exception for business
+    recipients. A published address usually doesn't count as consent.
+  </p>
+  <p>The exception for existing customers has four conditions, and all of them must be met:</p>
+  <ol>
+    <li>You got the address from the customer when you sold them something.</li>
+    <li>You advertise your own similar products or services.</li>
+    <li>The customer hasn't objected.</li>
+    <li>You told them clearly that they can object, when you collected the address and in every email since.</li>
+  </ol>
+  <p>
+    Phone calls to businesses follow a different test. Presumed consent can be enough there, which means that you have
+    concrete grounds to expect interest. "They're a company and we sell to companies" isn't that.
+  </p>
+
+  <h2 id="canada">Canada</h2>
+  <p>
+    Canada's anti-spam legislation (CASL) asks for consent before a commercial message, and you may have to prove it. The
+    <a href="https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en/getting-consent-send-email">government's
+    guide</a> describes two kinds:
+  </p>
+  <ul>
+    <li><strong>Express consent.</strong> They said yes. It lasts until they withdraw it.</li>
+    <li>
+      <strong>Implied consent.</strong> For example, they're a recent customer, or they sent you an inquiry. It usually
+      expires: after two years at most for a business relationship and six months for an inquiry.
+    </li>
+  </ul>
+  <p>
+    A business address that someone has published prominently can also give implied consent. There are two conditions. It
+    may not say that they don't want such messages, and your message has to be relevant to their role. Save a copy of the
+    page where you found it, with the date.
+  </p>
+  <p>Your contact details have to stay valid for at least 60 days after you send the message.</p>
+
+  <h2 id="the-gdpr-on-top-of-the-email-rules">The GDPR on top of the email rules</h2>
+  <p>
+    In the EU and the UK, a name with a work email is personal data. That brings duties that have nothing to do with
+    sending:
+  </p>
+  <ul>
+    <li>
+      <strong>Tell people where you got their data.</strong> Under <a href="https://gdpr-info.eu/art-14-gdpr/">Article
+      14</a>, you do this at the latest in your first message, or within a month if you don't write.
+    </li>
+    <li>
+      <strong>Tell them they can object.</strong> <a href="https://gdpr-info.eu/art-21-gdpr/">Article 21</a> says this must
+      be clear and separate from other information, at the latest in the first message. When someone objects to direct
+      marketing, you stop. There's no weighing of interests.
+    </li>
+  </ul>
+  <p>
+    Other EU countries have their own rules on email between businesses. Some look like the UK's and some like Germany's.
+    Check each country before you write there.
+  </p>
+
+  <h2 id="a-checklist-before-you-send">A checklist before you send</h2>
+  <ol>
+    <li><strong>Which country is the person in?</strong> Use that row. If you don't know, use the strictest one.</li>
+    <li><strong>Are they a company or a sole trader?</strong></li>
+    <li><strong>Are they marked do not contact in your CRM?</strong> Check the person and the company.</li>
+    <li>
+      <strong>What's your basis?</strong> Write it down in one line: consent, existing customer, published address or
+      legitimate interests.
+    </li>
+    <li><strong>Does the message say who you are, where you got the address and how to stop?</strong></li>
+    <li>
+      <strong>Is it about their job?</strong> A relevant message is a legal condition in Canada and good manners everywhere.
+    </li>
+    <li><strong>Who handles the replies?</strong> A "please stop" in someone's personal inbox still counts.</li>
+  </ol>
+
+  <h2 id="what-to-record-in-your-crm">What to record in your CRM</h2>
+  <DataTable compact caption="What to save with each contact" columns={['Field', 'Example']} rows={fields} />
+  <p>
+    Never delete a record because someone opted out. Without it, the next list import brings them back. Keep the minimum you
+    need to recognize them, and the mark.
+  </p>
+  <p>If you use an AI agent, give it the rule in writing, because it starts every session with an empty memory:</p>
+  <Prompt text={prompt} />
+
+  <h2 id="product">Where {N} fits in</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. It doesn't send email, and it doesn't decide whether you may. It tells your
+    agent to check your CRM for do-not-contact marks before it looks anyone up, and it returns a source and a date with what
+    it finds, so you can record where a contact came from. The decision and the record stay in your CRM.
+  </p>
+  <p>
+    <strong><a href="/integrations/crm/">See how {N} works next to your CRM</a></strong>, or <strong><a href="/beta/">join
+    the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 23 December 2026.</p>
+  <ul>
+    <li>
+      <a href="https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business">CAN-SPAM Act: A
+      Compliance Guide for Business</a>, Federal Trade Commission
+    </li>
+    <li><a href="https://www.legislation.gov.uk/uksi/2003/2426/regulation/22">PECR, regulation 22</a>, legislation.gov.uk</li>
+    <li>
+      <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/business-to-business-marketing/">Business-to-business
+      marketing</a>, Information Commissioner's Office
+    </li>
+    <li><a href="https://dejure.org/gesetze/UWG/7.html">Section 7 UWG</a>, in German</li>
+    <li>
+      <a href="https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en/getting-consent-send-email">Getting consent
+      to send email</a>, Government of Canada
+    </li>
+    <li>
+      GDPR, <a href="https://gdpr-info.eu/art-14-gdpr/">Article 14</a> and
+      <a href="https://gdpr-info.eu/art-21-gdpr/">Article 21</a>
+    </li>
+  </ul>
+</PostLayout>

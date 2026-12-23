@@ -130,7 +130,7 @@ The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme colo
 
 ### PostLayout (`src/layouts/PostLayout.astro`)
 
-Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds BlogPosting JSON-LD (author and publisher = the Organization, image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
+Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -600,7 +600,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
 | `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
-| `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
+| `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, author, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
 | `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
 
 ## Helpers

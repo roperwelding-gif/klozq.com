@@ -1,0 +1,167 @@
+---
+// Post: how to read job ads as sales signals: what each role can mean, one ad
+// read line by line, where to look, six false signals, example messages and a
+// weekly routine. Primary keyword: "hiring signals for sales"
+// (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import MessagePair from '~/components/blog/MessagePair.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+
+const N = SITE.name;
+const note = monitorStatus();
+
+const roles = [
+  ['The first role of its kind, such as a first security engineer', "They've decided to take the topic seriously, and have no tools or habits yet", 'Anyone selling to that new team'],
+  ['Several of the same role at once', "They're scaling something that works", 'Training, equipment, software per seat'],
+  ['A leader before the team', 'A budget and a plan are coming, in about a quarter', 'Consultants and platforms'],
+  ['A role in a new country', "They're entering a market", 'Local services, translation, payroll, legal'],
+  ['The same specialist role again after a few months', "Someone left, or they can't find anyone", 'Outsourcing, automation, recruiters'],
+  ['"You\'ll replace our spreadsheets with..."', 'A project with a deadline', 'Software in that category'],
+];
+
+const jobAd = `Operations Manager, Rotterdam (new role)
+
+With the opening of our second depot, we're looking for someone to
+bring order to our planning. You'll report to the COO.
+
+- Coordinate dock times for 60 trucks a day across two sites
+- Replace our current Excel planning with a system that scales
+- Work with our Microsoft Dynamics team on the connection
+- Experience with yard management software is a plus
+
+We're looking for someone who can start in February.`;
+
+const lines = [
+  ['"new role"', "Nobody did this before, so there's no favorite supplier"],
+  ['"second depot"', 'The reason for all of it'],
+  ['"report to the COO"', 'Who approves the purchase'],
+  ['"60 trucks a day"', 'The size of the problem, and of your quote'],
+  ['"Replace our current Excel planning"', 'A project, already approved'],
+  ['"Microsoft Dynamics"', "The integration they'll ask about in the first call"],
+  ['"is a plus"', "They haven't chosen a system yet"],
+  ['"start in February"', 'When someone will have time for you. Before that, talk to the COO.'],
+];
+
+const prompt = `Open the job boards of the companies in this list. For each one, count the open roles per department and compare with last week's table. Show me only new roles that mention [your words]. For each of those, quote the lines that describe the problem, the tools they use and who the role reports to. Tell me if the ad has no date or looks like a copy of another one.`;
+---
+
+<PostLayout slug="hiring-signals-for-sales" wordCount={1202}>
+  <p>
+    A job ad is one of the few public texts in which a company describes a problem honestly. Marketing pages say that
+    everything works. A job ad says that someone is needed because it doesn't. It names the tools, the team and often the
+    goal for the first year, because candidates want to know.
+  </p>
+
+  <h2 id="what-a-role-can-tell-you">What a role can tell you</h2>
+  <p>The meaning is in the combination of the role and what the company had before.</p>
+  <DataTable
+    caption="Roles and what they may mean"
+    columns={['What you see', 'What it may mean', 'Who tends to care']}
+    rows={roles}
+  />
+  <p>"May mean" is there for a reason. One ad is a hint. Two hints that point the same way are worth a message.</p>
+
+  <h2 id="read-one-ad-line-by-line">Read one ad line by line</h2>
+  <p>This ad is made up, and it's typical:</p>
+  <CodeBlock lang="text" title="A made-up job ad" code={jobAd} />
+  <DataTable caption="What each line of the ad tells you" columns={['Line', 'What it tells you']} rows={lines} />
+  <p>That's eight facts, and most of them would take a discovery call to find out.</p>
+
+  <h2 id="where-to-look">Where to look</h2>
+  <p>
+    The company's own job board is the best source. Many companies use a hosted one, such as Greenhouse, Lever, Ashby,
+    Workable or SmartRecruiters. These show every open role in the same format, often with a department and a location. That
+    makes them easy to compare from week to week.
+  </p>
+  <p>
+    Don't rely on job boards alone, though. When we <a href="/blog/what-company-websites-tell-you/">read the websites of 30
+    software companies</a> in December 2026, our reader found a careers page on 14 of the 28 it could open. It could read
+    the roles one by one on only three. For the rest, open the careers page yourself or have your agent watch it for
+    changes.
+  </p>
+  <p>
+    Large job sites show more companies, and also more old and duplicate ads. Use them to discover a company, and then check
+    the company's own page.
+  </p>
+
+  <h2 id="six-false-signals">Six false signals</h2>
+  <ol>
+    <li>
+      <strong>The ad that never closes.</strong> Some companies always advertise for sales reps or developers. Check the
+      date, and whether the same text was there three months ago.
+    </li>
+    <li><strong>The replacement.</strong> One person left, and one person is needed. It's normal, and it tells you little.</li>
+    <li>
+      <strong>The recruiter's ad.</strong> An agency advertises for an unnamed client. You may guess who it is, and you may
+      be wrong.
+    </li>
+    <li><strong>The copy.</strong> One role listed in six cities is one role.</li>
+    <li>
+      <strong>The wish list.</strong> Ads name tools the company would like, or that a template mentioned. Look for "we use"
+      and be careful with "experience with".
+    </li>
+    <li>
+      <strong>The big company.</strong> Thirty open roles mean something at a company of 100, and nothing at a company of
+      20,000. Compare with the size.
+    </li>
+  </ol>
+
+  <h2 id="count-the-change-not-the-total">Count the change, not the total</h2>
+  <p>
+    "They have 12 open roles" doesn't say much. "They had 3 last month and have 12 now, and 7 are in operations" does. For
+    that, you need to know what it was before. Save the number of roles per department for the companies you care about,
+    once a week, with the date.
+  </p>
+  <p>
+    A drop is a signal too. If all the ads vanish in one week, they may have stopped hiring. Wait, and don't write
+    "congratulations on your growth".
+  </p>
+
+  <h2 id="who-to-write-to-and-what-to-say">Who to write to, and what to say</h2>
+  <p>
+    Write to the <strong>manager of the new role</strong>, not to the candidate they haven't found yet and not to the
+    recruiter. The ad often says who that is.
+  </p>
+  <MessagePair
+    weak="I saw that you're hiring an Operations Manager. Congratulations on your growth! We help growing companies."
+    better="You're opening a second depot and moving dock planning out of Excel. Is the plan to choose the system before the new manager starts, or to leave that to them? If it's before, I can show you how two sites share one schedule and how that connects to Dynamics."
+    caption="Two example messages about the same job ad"
+  />
+  <p>
+    The better one asks something the COO is probably thinking about. It uses three facts from the ad and doesn't need to
+    say where they come from.
+  </p>
+  <p>Don't write to someone about their own job being advertised. It happens, and they may not know.</p>
+
+  <h2 id="a-weekly-routine">A weekly routine</h2>
+  <ol>
+    <li><strong>Choose 20 companies</strong> that fit you and have a job board you can read.</li>
+    <li>
+      <strong>Write down which roles matter.</strong> Three to five words, such as "operations", "planner" and "warehouse".
+    </li>
+    <li><strong>Check once a week</strong> and compare with last week.</li>
+    <li><strong>Read every new ad that matches,</strong> all the way through.</li>
+    <li>
+      <strong>Write to one or two,</strong> and save the link and the date in your CRM. Ads disappear, so save the text as
+      well.
+    </li>
+  </ol>
+  <Prompt text={prompt} />
+
+  <h2 id="product">Watch job boards with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. A job board monitor checks Greenhouse, Lever, Ashby, Workable or
+    SmartRecruiters every day or every week and saves new roles as a signal with a link. The roles found in one check come
+    as one signal, so a hiring wave doesn't fill your list. You can ask for only the changes that contain your words. There
+    are no alerts yet, so your agent asks for what's new.
+  </p>
+  <p>
+    <strong><a href="/features/signal-monitoring/">See everything {N} can watch</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

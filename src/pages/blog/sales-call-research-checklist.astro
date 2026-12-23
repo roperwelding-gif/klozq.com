@@ -1,0 +1,185 @@
+---
+// Post: a 15-minute research checklist for sales calls with the order to look
+// in, how often a website answers each question, weak and better questions, a
+// one-page brief and a prompt. Primary keyword: "sales call research
+// checklist" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const steps = [
+  ['0 to 3', 'Your CRM', 'What did we say last time? What did we promise? Who else do we know there?'],
+  ['3 to 6', 'Homepage and product page', 'What do they sell, to whom, and how do they make money?'],
+  ['6 to 8', 'News, for the last 90 days', 'What changed?'],
+  ['8 to 10', 'Careers page or job board', 'What are they building or fixing?'],
+  ['10 to 11', 'Pricing or customer page', 'Who are their customers, and are they moving up or down in size?'],
+  ['11 to 12', 'The people on the call', "What's their role, and how long have they had it?"],
+  ['12 to 15', 'A blank page', 'One idea and three questions'],
+];
+
+const found = [
+  ['What the company does', '27 of 28'],
+  ['Careers page', '14 of 28'],
+  ['Customer stories', '13 of 28'],
+  ['Pricing page', '9 of 28'],
+  ['Number of employees', '1 of 28'],
+];
+
+const questions = [
+  ['They opened a second depot in October', '"I saw you opened a new depot?"', '"Do both depots plan from one schedule, or does each have its own?"'],
+  ['Six open roles in customer support', '"Are you growing?"', '"What made support tickets go up: more customers, or a new product?"'],
+  ['The pricing page now says "contact sales"', '"I noticed you changed your prices."', '"Are bigger customers asking for things your standard plan doesn\'t cover?"'],
+  ['A new COO since September', '"How do you like the new COO?"', '"Which of this year\'s priorities changed since September?"'],
+];
+
+const brief = `CALL WITH:   [name, role, company]              [date, time]
+
+LAST CONTACT
+What we said, and what we promised.                     [CRM link]
+
+IN ONE SENTENCE
+What they do, for whom, how they earn money.
+
+CHANGED IN THE LAST 90 DAYS
+1.                                              [link] [date]
+2.                                              [link] [date]
+
+OUR IDEA
+"I think they're struggling with ___, because ___."
+
+THREE QUESTIONS THAT TEST IT
+1.
+2.
+3.
+
+WHAT WE COULDN'T FIND
+-
+
+NEXT STEP WE'D LIKE`;
+
+const prompt = `I have a call with [name, role] at [company website] at two o'clock. We sell [what you sell].
+
+1. Check our CRM first: last contact, open promises, and anyone else we know there.
+2. Read their homepage, product page, newsroom, careers page and pricing page. Only use what's on the page, and give a link and a date for each fact.
+3. Tell me what changed in the last 90 days. If nothing did, say so.
+4. Suggest three ideas about what might be a problem for someone in this role, each with the fact behind it. Mark them as ideas.
+5. List what you couldn't find.
+
+Keep it to one page. No compliments.`;
+---
+
+<PostLayout slug="sales-call-research-checklist" wordCount={1109}>
+  <p>
+    Research goes wrong in two ways. Some people do none and ask, "So, what does your company do?" Others read for an hour
+    and spend the first five minutes of the call proving it. The buyer doesn't want to hear their own homepage. They want to
+    notice that you understand their situation.
+  </p>
+  <p>
+    So the goal isn't to know a lot. It's to have <strong>one idea about their problem, and three questions that test
+    it</strong>.
+  </p>
+
+  <h2 id="the-checklist">The checklist</h2>
+  <DataTable caption="Fifteen minutes, step by step" columns={['Minutes', 'Where', "What you're looking for"]} rows={steps} />
+  <p>Set a timer. If you can't find something in its slot, move on. That gap can become a question.</p>
+
+  <h3 id="start-in-the-crm-not-on-google">Start in the CRM, not on Google</h3>
+  <p>
+    The most embarrassing mistakes are about your own history. Asking something they told a colleague last spring says more
+    about your company than any website says about theirs. Look for open promises first.
+  </p>
+
+  <h3 id="read-the-page-not-the-search-result">Read the page, not the search result</h3>
+  <p>
+    A search result can be older than the page, and a summary leaves out what matters to you. Open the page and check the
+    date. A news item without one could be from 2022.
+  </p>
+
+  <h2 id="what-you-can-expect-to-find">What you can expect to find</h2>
+  <p>
+    Not every website answers every question. In December 2026 we <a href="/blog/what-company-websites-tell-you/">had an AI
+    agent read 30 software companies' websites</a>. It could open 28 of them, and this is how often it found something:
+  </p>
+  <DataTable
+    compact
+    caption="How often our reader found each fact"
+    columns={["What you're looking for", 'Found on']}
+    rows={found}
+  />
+  <p>
+    It also missed some facts that were on the page, so the real numbers are a little higher. Still, plan for gaps. Write
+    "unknown" in your brief instead of a guess, and use the call to ask.
+  </p>
+
+  <h2 id="turn-facts-into-questions">Turn facts into questions</h2>
+  <p>
+    A fact on its own doesn't help. Ask what it could mean for someone in the buyer's role, and then ask them whether it
+    does.
+  </p>
+  <DataTable
+    caption="From a fact to a good question"
+    columns={['What you found', 'Weak question', 'Better question']}
+    rows={questions}
+  />
+  <p>
+    The better questions have something in common. The buyer can only answer them by telling you about their work. And they
+    still work when your idea was wrong, because then they'll correct you.
+  </p>
+
+  <h2 id="the-one-page-brief">The one-page brief</h2>
+  <CodeBlock lang="text" title="The one-page brief" code={brief} />
+  <p>
+    Write "our idea" as a full sentence. If you can't, you have facts and no point yet. Read the news and the job ads again
+    with the buyer's role in mind.
+  </p>
+  <p>
+    Fill in the next step before the call. It's much easier to suggest a second meeting when you already know what it's for.
+  </p>
+
+  <h2 id="three-things-to-leave-out">Three things to leave out</h2>
+  <ul>
+    <li>
+      <strong>Private information.</strong> Holiday photos and family news don't belong in a brief, even when they're
+      public. If you wouldn't tell the buyer that you know it, don't write it down.
+    </li>
+    <li><strong>Anything without a link.</strong> You might repeat it in the call.</li>
+    <li><strong>Compliments.</strong> "Impressive growth" is filler, and buyers know it.</li>
+  </ul>
+
+  <h2 id="let-an-agent-do-the-reading">Let an agent do the reading</h2>
+  <p>
+    An agent can do the first 12 minutes while you do something else. Keep the last three for yourself. Deciding what it
+    means is your job, and it's the part the buyer notices.
+  </p>
+  <Prompt text={prompt} />
+  <p>
+    Point 5 matters more than it seems. An agent that lists what it didn't find is less likely to fill the gaps with
+    something plausible.
+  </p>
+
+  <h2 id="after-the-call">After the call</h2>
+  <p>
+    Compare the brief with what you heard, in two minutes. Was your idea right? Which page gave you the best question? After
+    ten calls you'll know which three pages are worth reading in your market, and 15 minutes becomes eight.
+  </p>
+  <p>Then add what you learned to your CRM, in the buyer's own words. It's the first thing you'll read next time.</p>
+
+  <h2 id="product">Get a briefing with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. Its built-in prompt <code>company_deep_dive</code> has your agent check your
+    CRM, read the company's website, open roles and news, and sum up what it does, who works there and what changed. Every
+    fact comes with a source and a date. {N} reads the pages when your agent asks, so the briefing shows what's on the
+    website today.
+  </p>
+  <p>
+    <strong><a href="/features/live-web-intelligence/">See an example before a call</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

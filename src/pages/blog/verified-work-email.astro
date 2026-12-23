@@ -1,0 +1,155 @@
+---
+// Post: what email verification checks and cannot check, catch-all domains,
+// how quickly addresses go stale, and what to do with each result before
+// sending. Primary keyword: "verified work email" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished('The lookups are', ['find_emails', 'find_people', 'find_phones']);
+
+const results = [
+  ['Verified', 'The mailbox very likely existed on the day of the check', "Save the date with it. You can use it if you're allowed to write to this person."],
+  ['Accepts all', 'The domain takes everything', "Look for the address on the company's website, or call."],
+  ['Not verified', 'No good evidence either way', "Don't put it in a sequence."],
+  ['Invalid', 'The server refused it', 'Delete it, and check whether the person has left.'],
+  ['Published by the company', "It's on their own website", "It works, but it's often a shared address such as <code>sales@</code>."],
+  ['Not found', "There's no address on record", 'Use a different channel.'],
+];
+
+const prompt = `For each person in this list, check our CRM first. Skip anyone marked do not contact. Look up the work email of the others from their name and company domain. Never build an address from a pattern. For each result, give me the address, the label (verified, accepts all, not verified, published, not found), the source and today's date. Put the ones you couldn't find in a separate list.`;
+---
+
+<PostLayout slug="verified-work-email" wordCount={1057}>
+  <p>
+    "Verified" sounds like a promise. In practice it means that a service had good reason to believe the mailbox existed on
+    the day it checked. It doesn't say that the person still works there, reads the mailbox or wants to hear from you.
+  </p>
+
+  <h2 id="why-nobody-can-be-completely-sure">Why nobody can be completely sure</h2>
+  <p>
+    Email has a command for this. <code>VRFY</code> asks a mail server whether a mailbox exists. But the standard,
+    <a href="https://www.rfc-editor.org/rfc/rfc5321">RFC 5321</a>, lets a site switch it off for security reasons, and
+    spammers gave everyone a reason to. A server that has it switched off must answer with code 252, which means neither yes
+    nor no.
+  </p>
+  <p>So verification services look at other evidence:</p>
+  <ol>
+    <li><strong>Is the address written correctly?</strong> This catches typing errors.</li>
+    <li><strong>Does the domain accept email?</strong> Its DNS records say which servers receive mail.</li>
+    <li>
+      <strong>Does the server accept this recipient?</strong> The service starts a delivery and stops before it sends
+      anything. The same standard notes that this step can reveal whether an address is valid, but also that some servers
+      decide only after the whole message has arrived. Those tell you nothing.
+    </li>
+    <li>
+      <strong>Has the address been seen before?</strong> Some providers compare it with addresses they know from other
+      sources.
+    </li>
+  </ol>
+  <p>A provider combines these into a label. How strict it is differs per provider, so ask yours what "verified" means.</p>
+
+  <h2 id="the-catch-all-problem">The catch-all problem</h2>
+  <p>
+    Some companies accept mail for every address on their domain, including <code>asdfgh@</code>. It's called a catch-all.
+    The server says yes to everything, so a yes means nothing.
+  </p>
+  <p>
+    You can't fix that with a better tool. If a service calls an address on a catch-all domain verified, it's relying on
+    other evidence or it's guessing. The sensible label is "accepts all" or "unverified".
+  </p>
+
+  <h2 id="what-to-do-with-each-result">What to do with each result</h2>
+  <DataTable
+    caption="Results of a check and what to do with each"
+    columns={['Result', 'What it means', 'What to do']}
+    rows={results}
+  />
+  <p>"Not found" is a good answer. It's more useful than an address someone made up.</p>
+
+  <h2 id="dont-guess-from-a-pattern">Don't guess from a pattern</h2>
+  <p>
+    If you know that one person has <code>mira.jansen@</code>, it's tempting to write to <code>tom.devries@</code>. The
+    pattern may be right. But there may be two people with that name, an old employee's address may now go to a manager, or
+    the company may use a different pattern for each country.
+  </p>
+  <p>
+    A wrong guess is worse than a bounce when it reaches the wrong person. You've then sent a sales message about Tom to
+    someone who isn't Tom.
+  </p>
+
+  <h2 id="why-bounces-cost-more-than-one-email">Why bounces cost more than one email</h2>
+  <p>
+    Mailbox providers judge the domain you send from. <a href="https://support.google.com/mail/answer/81126?hl=en">Google's
+    guidelines for senders</a> ask everyone to:
+  </p>
+  <ul>
+    <li>
+      set up SPF or DKIM, so that a message can be traced to your domain. Anyone who sends more than 5,000 messages a day to
+      Gmail accounts needs both, and DMARC as well.
+    </li>
+    <li>keep the spam rate in Postmaster Tools below 0.3%. That's three complaints in a thousand messages.</li>
+  </ul>
+  <p>
+    Google also suggests that you unsubscribe recipients automatically after several bounces. These rules are for mail to
+    personal Gmail accounts. They're still a good standard for business mail, because other providers look for the same
+    signs of a careless sender.
+  </p>
+  <p>If your sales mail comes from the domain you also use for invoices, a bad list can hurt those too.</p>
+
+  <h2 id="how-fast-an-address-goes-stale">How fast an address goes stale</h2>
+  <p>
+    An address dies when its owner changes jobs. In January 2026,
+    <a href="https://www.bls.gov/news.release/archives/tenure_09242026.htm">20.6% of US employees had been with their
+    employer for a year or less</a>, according to the Bureau of Labor Statistics. The median was 4.1 years overall and 6.1
+    years for people in management jobs.
+  </p>
+  <p>
+    That isn't the same as a bounce rate. It includes new graduates and people who never appeared on your list. It does show
+    the scale: in any list that's a year old, expect some people to have moved. Managers tend to stay longer than the
+    average, but they do move.
+  </p>
+  <p>A simple rule:</p>
+  <ul>
+    <li>Checked in the last 3 months: use it.</li>
+    <li>3 to 12 months: check it again before you write.</li>
+    <li>More than a year: check whether the person still works there first, then the address.</li>
+  </ul>
+
+  <h2 id="verified-isnt-the-same-as-allowed">Verified isn't the same as allowed</h2>
+  <p>
+    Whether an address works and whether you may use it are separate questions. A verified address of a manager in Munich
+    still generally needs consent for a marketing email. Read the <a href="/blog/b2b-cold-email-rules/">cold email rules by
+    country</a>, and check your CRM for a do-not-contact mark <strong>before</strong> you look anything up. If someone has
+    asked you to stop, you have no reason to search for their address.
+  </p>
+
+  <h2 id="a-prompt-to-use-with-your-agent">A prompt to use with your agent</h2>
+  <Prompt text={prompt} />
+
+  <h2 id="product">Look up emails with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. <code>find_emails</code> looks up work emails for up to 25 people at a time,
+    or checks addresses you already have. Each one comes back as verified or not, with the source and the date. If there's
+    no address, the answer is "not found". {N} never guesses one, it doesn't keep the results and it doesn't send email.
+  </p>
+  <p>
+    <strong><a href="/features/lead-enrichment/">See what {N} looks up, and where the data comes from</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 23 December 2026.</p>
+  <ul>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc5321">RFC 5321, Simple Mail Transfer Protocol</a>, sections 3.5 and 7.3</li>
+    <li><a href="https://support.google.com/mail/answer/81126?hl=en">Email sender guidelines</a>, Google</li>
+    <li>
+      <a href="https://www.bls.gov/news.release/archives/tenure_09242026.htm">Employee Tenure in 2026</a>, US Bureau of
+      Labor Statistics, 24 September 2026
+    </li>
+  </ul>
+</PostLayout>

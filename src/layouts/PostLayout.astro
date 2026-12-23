@@ -1,8 +1,8 @@
 ---
-// Blog post layout: hero (date, reading time, h1, standfirst),
+// Blog post layout: hero (byline, date, reading time, h1, standfirst),
 // the article in Prose, related posts and the closing CTA. Adds BlogPosting
-// JSON-LD (author and publisher are the Organization; image is the post's
-// share card) and article:* meta tags.
+// JSON-LD (the author is the person in posts.ts, or the Organization; image is
+// the post's share card) and article:* meta tags.
 //
 //   <PostLayout slug="ai-leads-to-crm"> ...article HTML... </PostLayout>
 //
@@ -13,7 +13,7 @@ import Prose from '~/components/Prose.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { post, postPath } from '~/data/posts';
-import { getSEO } from '~/data/seo';
+import { getSEO, SITE } from '~/data/seo';
 import { ogCardFor } from '~/lib/og';
 import { blogPosting } from '~/lib/schema';
 
@@ -35,6 +35,7 @@ const ld = blogPosting({
   datePublished: p.date,
   dateModified: p.updated,
   image: card.path,
+  author: p.author,
   section: p.category,
   wordCount,
 });
@@ -49,6 +50,7 @@ const titleParts = p.title.split(/(\S+-\S+)/);
     <header class="tone-dark glow">
       <div class="wrap-narrow grid gap-5 pb-14 pt-10 sm:pb-16">
         <p class="text-[0.875rem] text-muted">
+          {p.author && <span class="block">By <strong class="font-semibold text-fg">{p.author.name}</strong>, {p.author.role.toLowerCase()} of {SITE.name}</span>}
           <time datetime={p.date}>{date(p.date)}</time>{p.updated !== p.date && <Fragment>, updated <time datetime={p.updated}>{date(p.updated)}</time></Fragment>}, {p.readMinutes}&nbsp;min&nbsp;read
         </p>
         <h1 id="page-title" class="h1">{titleParts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}</h1>

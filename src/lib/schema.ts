@@ -5,6 +5,7 @@
 import { SITE, ORG_ID, WEBSITE_ID, orgRef, breadcrumb, canonicalFor } from '~/data/seo';
 import { LEGAL } from '~/data/site';
 import type { Crumb } from '~/data/nav';
+import type { Author } from '~/data/posts';
 import { ogCardFor } from './og';
 
 export type JsonLd = Record<string, unknown>;
@@ -103,7 +104,7 @@ export function faqPage(items: ReadonlyArray<{ q: string; a: string }>, route?: 
   return node;
 }
 
-/** BlogPosting for a post. PostLayout builds this for you. */
+/** BlogPosting for a post. PostLayout builds this for you. Without a person, the author is the Organization. */
 export function blogPosting(p: {
   route: string;
   headline: string;
@@ -111,6 +112,7 @@ export function blogPosting(p: {
   datePublished: string;
   dateModified: string;
   image: string;
+  author?: Author;
   section?: string;
   wordCount?: number;
 }): JsonLd {
@@ -122,7 +124,7 @@ export function blogPosting(p: {
     description: p.description,
     datePublished: p.datePublished,
     dateModified: p.dateModified,
-    author: orgAuthor(),
+    author: p.author ? { '@type': 'Person', name: p.author.name, jobTitle: p.author.role, worksFor: orgRef() } : orgAuthor(),
     publisher: orgRef(),
     image: absoluteUrl(p.image),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },

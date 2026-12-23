@@ -1,0 +1,166 @@
+---
+// Post: how to write an ideal customer profile that a person or an AI agent
+// can check, with a template, examples of vague and precise criteria and a
+// test on ten known companies. Primary keyword: "ideal customer profile"
+// (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const criteria = [
+  ['Mid-market', '50 to 500 employees'],
+  ['Europe', 'Germany, Austria, Switzerland'],
+  ['Tech-savvy', 'Uses HubSpot or Salesforce'],
+  ['Growing fast', 'At least three open sales roles'],
+  ['Values quality', 'Leave it out'],
+  ['Innovative logistics players', 'Sells software to carriers, warehouses or freight forwarders'],
+  ['Has budget', 'Raised a Series A or later, or has more than $5 million in revenue'],
+];
+
+const template = `IDEAL CUSTOMER PROFILE
+Name:            Logistics software, DACH
+Written on:      [date]     Next review: [date + 3 months]
+
+MUST BE TRUE (hard limits)
+- Based in Germany, Austria or Switzerland
+- Not a competitor: [list their domains]
+
+SHOULD BE TRUE (preferences, most important first)
+1. Industry:     logistics software, supply chain software
+2. Size:         50 to 500 employees
+3. Technology:   HubSpot or Salesforce on their website
+4. Hiring:       at least 3 open roles, one of them in sales
+5. Keywords:     "warehouse", "carrier", "dock"
+
+PEOPLE WE TALK TO
+- VP or director of sales
+- Not: interns, recruiters, external consultants
+
+WHY THEY BUY
+- One sentence in a customer's words: "[quote]"
+
+SIGNS WE'RE WRONG
+- Already built their own tool for this
+- Sells only to consumers`;
+
+const prompt = `Help me write our ideal customer profile. Ask me one question at a time about industry, company size, location, technology, hiring and the people we sell to. After each answer, tell me whether a stranger could check it on public web pages in five minutes. If not, ask me for something they could check. Ask which points are hard limits and which are preferences. Stop when we have at most three hard limits and five preferences.`;
+
+const results = [
+  ['A good company scores low on one criterion', "Your range is too narrow, or it's a preference you wrote as a limit"],
+  ['A bad company scores high', "Something you know about it isn't in the profile yet"],
+  ['Many criteria say "unknown"', "You're asking for facts that companies don't publish"],
+  ['Everything scores the same', 'Your criteria match almost any company'],
+];
+---
+
+<PostLayout slug="ideal-customer-profile-template" wordCount={1072}>
+  <p>
+    An ideal customer profile (ICP) describes the companies that get the most from what you sell and are worth the most to
+    you. It describes a company. A persona describes a person who works there. You need both, but write the company part
+    first, because the right person at the wrong company still won't buy.
+  </p>
+  <p>
+    Most profiles are written for a slide. That's fine for people, who fill the gaps with what they know about your
+    business. An agent fills the gaps by guessing.
+  </p>
+
+  <h2 id="start-with-customers-you-already-have">Start with customers you already have</h2>
+  <p>Open your CRM and make two short lists:</p>
+  <ul>
+    <li>
+      <strong>Five customers you'd like more of.</strong> They bought without a fight, they use the product and they renewed
+      or expanded.
+    </li>
+    <li>
+      <strong>Five you wouldn't sell to again.</strong> They took months to close, asked for things you don't do, or left
+      within a year.
+    </li>
+  </ul>
+  <p>If you have no customers yet, use five companies you've had a good conversation with and five that weren't interested.</p>
+  <p>
+    For each company, write down what was true <strong>before</strong> they bought. Size at the time, country, what they
+    did, which tools they used, who they were hiring. Then look for facts that are common in the first list and rare in the
+    second. Those are your criteria. A fact that shows up in both lists tells you nothing, however true it is.
+  </p>
+
+  <h2 id="test-each-line-with-one-question">Test each line with one question</h2>
+  <p>Could a stranger check this in five minutes, using only public pages?</p>
+  <DataTable caption="Vague criteria and precise ones" columns={['Too vague to check', 'Can be checked']} rows={criteria} />
+  <p>"Values quality" may well be true of your best customers. It belongs in your messaging, because nobody can look it up.</p>
+
+  <h2 id="separate-hard-limits-from-preferences">Separate hard limits from preferences</h2>
+  <p>
+    A hard limit rules a company out. A preference makes it better or worse. Mixing them up is the most common reason a good
+    list looks wrong.
+  </p>
+  <ul>
+    <li>
+      <strong>Hard limits</strong> are few. You can't deliver in the country, you aren't allowed to sell to the industry, or
+      they're a competitor.
+    </li>
+    <li>
+      <strong>Preferences</strong> are everything else, size included. A company with 520 people isn't worthless because you
+      wrote 500.
+    </li>
+  </ul>
+  <p>If you have more than three hard limits, check whether some of them are really preferences.</p>
+
+  <h2 id="the-template">The template</h2>
+  <p>Copy this and replace the example. The company sells dock planning software.</p>
+  <CodeBlock lang="text" title="Ideal customer profile" code={template} />
+  <p>
+    The last two parts aren't for scoring. "Why they buy" helps your agent write a reason a person would recognize, and
+    "signs we're wrong" tells it what to flag.
+  </p>
+
+  <h2 id="let-an-agent-interview-you">Let an agent interview you</h2>
+  <p>It's easier to answer questions than to fill in a form. Paste this into Claude or another agent:</p>
+  <Prompt text={prompt} />
+
+  <h2 id="test-it-on-ten-companies-you-know">Test it on ten companies you know</h2>
+  <p>This step takes half an hour and catches most mistakes.</p>
+  <ol>
+    <li>Pick five companies that clearly fit and five that clearly don't. Leave out the ones you used to write the profile.</li>
+    <li>
+      Ask your agent to judge all ten with the profile and to give a reason for each criterion. Don't tell it which is
+      which.
+    </li>
+    <li>Look at the ones it got wrong. Read the reason first, and the verdict second.</li>
+  </ol>
+  <DataTable caption="What the results of the test mean" columns={['What you see', 'What it usually means']} rows={results} />
+  <p>
+    Watch the third row. Number of employees is the classic example. When we
+    <a href="/blog/what-company-websites-tell-you/">read the websites of 30 software companies</a>, our reader found a
+    headcount on one of the 28 it could open, and we spotted a second one by hand. If your profile depends on that number,
+    give your agent another source for it, or add a sign it can see, such as offices or open roles.
+  </p>
+
+  <h2 id="keep-it-current">Keep it current</h2>
+  <p>
+    Review the profile every three months, and whenever you change your price, enter a new country or lose three deals for
+    the same reason. Change one thing at a time and run the ten-company test again, so you know which change did what.
+  </p>
+  <p>
+    If two groups of customers buy for different reasons, write two profiles. One that covers both will be too broad for
+    either.
+  </p>
+
+  <h2 id="save-it-once-score-against-it-every-time">Save it once, score against it every time</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. Tell your agent about your best customers in your own words, and it saves
+    them as a profile with industries, size, revenue, locations, technologies, hiring, funding, keywords, job titles and
+    competitors. You can keep up to ten. {N} then <a href="/features/lead-enrichment/">scores each company from 0 to 100</a>
+    with a reason for every criterion, so you can see which line of your profile did the work.
+  </p>
+  <p>
+    <strong><a href="/get-started/">See how to save your first profile</a></strong>, or <strong><a href="/beta/">join the
+    beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

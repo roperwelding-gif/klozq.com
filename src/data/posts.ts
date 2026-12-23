@@ -2,6 +2,14 @@
 // The SEO entry for each post lives in src/data/seo/blog.ts (keep the title
 // and the h1 in step), and the route in src/data/nav.ts.
 
+/** A person who writes posts, for the byline and the BlogPosting author. Real people only. */
+export interface Author {
+  name: string;
+  role: string;
+}
+
+const TYLER_ROPER: Author = { name: 'Tyler Roper', role: 'Founder' };
+
 export interface Post {
   slug: string;
   /** The h1 and the BlogPosting headline. */
@@ -11,6 +19,8 @@ export interface Post {
   /** The text under the h1 in the post hero: what the reader will be able to do. */
   standfirst: string;
   category: 'Guides' | 'Security';
+  /** Who wrote it. Without one there is no byline, and the author is the Organization. */
+  author?: Author;
   /** First publication, YYYY-MM-DD. A promise to the reader: real dates only. */
   date: string;
   /** Last meaningful content change, YYYY-MM-DD. */
@@ -22,6 +32,199 @@ export interface Post {
 }
 
 export const POSTS: readonly Post[] = [
+  {
+    slug: 'ideal-customer-profile-template',
+    title: 'How to write an ideal customer profile an AI agent can use',
+    excerpt: 'A template, vague and precise examples, and a test on ten companies you know.',
+    standfirst:
+      'Use this guide to turn "we sell to mid-market software companies" into a profile that a person or an AI agent can check against a real company and get the same answer.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['lead-scoring-model', 'find-lookalike-companies', 'source-b2b-leads-with-claude'],
+  },
+  {
+    slug: 'lead-scoring-model',
+    title: 'How to build a lead scoring model you can explain',
+    excerpt: 'One formula, a rule for missing data and a test on deals you have closed.',
+    standfirst:
+      'Use this guide to score companies with a formula that fits on one line, and to answer the question every salesperson asks: "Why is this one an 82?"',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['ideal-customer-profile-template', 'buying-signals-to-monitor', 'requalify-old-crm-leads'],
+  },
+  {
+    slug: 'find-lookalike-companies',
+    title: 'How to find lookalike companies of your best customers',
+    excerpt: 'Copy the reason your best customers bought, then search for it in five ways.',
+    standfirst:
+      "Use this guide to find companies that will buy for the same reason as your best customer, which isn't the same as companies that look like it.",
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['ideal-customer-profile-template', 'hiring-signals-for-sales', 'source-b2b-leads-with-claude'],
+  },
+  {
+    slug: 'trade-show-exhibitor-list-leads',
+    title: 'How to turn a trade show exhibitor list into leads',
+    excerpt: 'Seven steps from a public exhibitor page to the companies worth meeting.',
+    standfirst:
+      'Use this guide to go from a public exhibitor page to a short list of companies worth meeting, before everyone else at the show writes to them.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['is-web-scraping-legal-b2b-leads', 'ai-leads-to-crm', 'source-b2b-leads-with-claude'],
+  },
+  {
+    slug: 'what-company-websites-tell-you',
+    title: 'What 30 company websites tell you before a sales call',
+    excerpt: 'A small study of what an AI agent finds on a website, and what it misses.',
+    standfirst: "Use this study to decide which facts to look for on a prospect's website, and which to ask about instead.",
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 6,
+    related: ['sales-call-research-checklist', 'find-out-what-software-a-company-uses', 'test-ai-sales-agent'],
+  },
+  {
+    slug: 'find-out-what-software-a-company-uses',
+    title: 'How to find out what software a company uses',
+    excerpt: 'Seven public places to look, and how far to trust each one.',
+    standfirst:
+      'Use this guide to find out which tools a company works with before you call, and to know how sure you can be.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['what-company-websites-tell-you', 'sales-battlecard-template', 'hiring-signals-for-sales'],
+  },
+  {
+    slug: 'hiring-signals-for-sales',
+    title: 'Hiring signals for sales and how to read a job ad',
+    excerpt: 'Read a job ad line by line, spot six false signals and write about the right thing.',
+    standfirst:
+      'Use this guide to get more out of a job ad than "they\'re hiring", and to tell a real signal from an ad that\'s been online for a year.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['buying-signals-to-monitor', 'find-lookalike-companies', 'what-company-websites-tell-you'],
+  },
+  {
+    slug: 'sales-call-research-checklist',
+    title: 'A sales call research checklist for 15 minutes',
+    excerpt: 'A checklist, a one-page brief and a way to turn facts into questions.',
+    standfirst:
+      'Use this checklist to prepare a call in 15 minutes and to walk in with three good questions instead of ten facts.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['what-company-websites-tell-you', 'hiring-signals-for-sales', 'sales-battlecard-template'],
+  },
+  {
+    slug: 'sales-battlecard-template',
+    title: 'Sales battlecard template with a source for every claim',
+    excerpt: 'One page about a competitor that your team can trust in the middle of a call.',
+    standfirst:
+      'Use this template to give your team one page about a competitor that they can trust in the middle of a call.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 4,
+    related: ['find-out-what-software-a-company-uses', 'buying-signals-to-monitor', 'sales-call-research-checklist'],
+  },
+  {
+    slug: 'verified-work-email',
+    title: "What a verified work email tells you, and what it doesn't",
+    excerpt: 'How verification works, where it fails and what to do with each result.',
+    standfirst:
+      'Use this guide to understand the label "verified" on an email address, and to decide what to do with the addresses that don\'t have it.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['b2b-cold-email-rules', 'requalify-old-crm-leads', 'ai-leads-to-crm'],
+  },
+  {
+    slug: 'b2b-cold-email-rules',
+    title: 'B2B cold email rules in the US, UK, Germany and Canada',
+    excerpt: 'Four countries compared, with links to the laws and a checklist.',
+    standfirst: "Use this overview to see what differs between four countries before you write to someone you don't know.",
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['verified-work-email', 'is-web-scraping-legal-b2b-leads', 'ai-leads-to-crm'],
+  },
+  {
+    slug: 'is-web-scraping-legal-b2b-leads',
+    title: 'Is web scraping legal for B2B leads?',
+    excerpt: 'What courts and regulators have said, and nine rules to work by.',
+    standfirst:
+      "Often, yes, but it depends on four things: what you collect, how you get to it, what the website's terms say and where the people live. This guide takes them one by one.",
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['safe-web-access-for-ai-agents', 'b2b-cold-email-rules', 'trade-show-exhibitor-list-leads'],
+  },
+  {
+    slug: 'requalify-old-crm-leads',
+    title: 'How to requalify old leads in your CRM',
+    excerpt: 'Seven steps to find the leads whose "not now" may have changed.',
+    standfirst:
+      'Use this guide to find the leads in your CRM that said "not now" and might say something else today, without calling 2,000 companies.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['lead-scoring-model', 'ai-leads-to-crm', 'buying-signals-to-monitor'],
+  },
+  {
+    slug: 'mcp-for-sales-teams',
+    title: 'What MCP means for sales teams',
+    excerpt: "What changes in a normal week, what MCP can't do and ten questions for a vendor.",
+    standfirst:
+      'Use this guide to understand what it means when a vendor says "we have an MCP server", and to decide whether you need one.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['test-ai-sales-agent', 'source-b2b-leads-with-claude', 'safe-web-access-for-ai-agents'],
+  },
+  {
+    slug: 'test-ai-sales-agent',
+    title: 'How to test an AI sales agent before it touches your CRM',
+    excerpt: 'Fifteen test cases to run while the agent can still do no harm.',
+    standfirst:
+      'Use these 15 test cases to find out what an AI agent does with your CRM on a bad day, while it can still do no harm.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-23',
+    updated: '2026-12-23',
+    readMinutes: 5,
+    related: ['mcp-for-sales-teams', 'ai-leads-to-crm', 'safe-web-access-for-ai-agents'],
+  },
   {
     slug: 'ai-leads-to-crm',
     title: 'How to push AI-sourced leads into your CRM cleanly',

@@ -1,0 +1,187 @@
+---
+// Post: a study of 30 B2B software websites read by an AI agent on 23 December
+// 2026: how often it found each fact, what it missed or mislabeled, the method
+// and its limits. Primary keyword: "company websites" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished();
+
+const facts = [
+  ['Links to social profiles', '28', 'Finding the company elsewhere'],
+  ['A description of what they do', '27', 'Sorting a list'],
+  ['Phone number', '21', 'Calling the main line'],
+  ['Email address', '18', 'Reaching a team, not a person'],
+  ['Careers page', '14', 'Plans and tools'],
+  ['Customer stories', '13', 'Who they sell to'],
+  ['News or blog feed', '12', 'Following what changes'],
+  ['Postal address', '10', 'Country and region'],
+  ['Pricing page', '9', 'How they sell'],
+  ['CRM or marketing automation tool', '7', 'Tools that touch the website'],
+  ['Security or trust page', '5', 'Whether they sell to larger companies'],
+  ['Founding year', '5', 'Background'],
+  ['Open roles in a readable job board', '3', "What they're hiring for today"],
+  ['Number of employees', '1', 'Company size'],
+];
+
+const prompt = `Read the websites of these companies: acme.com, example.com. For each one, find: what they do, country, number of employees, careers page, open roles, pricing page, customers they name, and which CRM or marketing tools their website loads.
+
+For every fact, give me the value, the link to the page and one of these labels:
+- "stated": the page says it directly
+- "inferred": you worked it out. Say from what
+- "not found": you looked and didn't see it. List the pages you opened
+
+Never turn "not found" into "no". If a domain redirects to another one, tell me first.`;
+---
+
+<PostLayout slug="what-company-websites-tell-you" wordCount={1293}>
+  <p>
+    On 23 December 2026 we had an AI agent read the websites of 30 B2B software companies with {N}. Then it opened pages
+    again to see what had been missed. The short version:
+  </p>
+  <ul>
+    <li><strong>Almost always there:</strong> what the company does, and links to its social profiles.</li>
+    <li>
+      <strong>There about half the time or more:</strong> a phone number, a general email address, a careers page and
+      customer stories.
+    </li>
+    <li><strong>Rarely there:</strong> the number of employees.</li>
+    <li>
+      <strong>Easy to misread:</strong> an empty field. In several cases the fact was on the page and our reader didn't pick
+      it up.
+    </li>
+  </ul>
+
+  <h2 id="what-the-reader-found">What the reader found</h2>
+  <p>Two of the 30 websites couldn't be read, so every number is out of 28.</p>
+  <DataTable caption="What the reader found on 28 websites" columns={['Fact', 'Found on', 'Good for']} rows={facts} />
+  <p>
+    "Found on" means that our reader reported it. It doesn't mean that the others don't publish it, and the next section
+    shows why that matters.
+  </p>
+
+  <h2 id="what-our-reader-missed">What our reader missed</h2>
+  <p>
+    This is our own product, so we looked for its mistakes. We opened a number of the pages again and compared them with the
+    results.
+  </p>
+  <ul>
+    <li>
+      <strong>Phone numbers in plain text.</strong> Three companies with no phone number in the results do publish one. The
+      real number is at least 24 of 28, not 21.
+    </li>
+    <li><strong>Addresses on contact pages.</strong> Eight more companies had one there. That makes at least 18, not 10.</li>
+    <li>
+      <strong>Employees in a graphic.</strong> One homepage shows "260 employees" in large type, in German. We reported
+      nothing.
+    </li>
+    <li><strong>A founding year in a sentence.</strong> "Since 1986" was in one company's own description.</li>
+    <li><strong>A careers page behind an unusual link.</strong> The homepage linked to it, and we didn't list it.</li>
+  </ul>
+  <p>Some of what it did find had the wrong label:</p>
+  <ul>
+    <li>A page to recruit developers was listed as technical documentation.</li>
+    <li>A product for driver compliance was listed as a security page. We left it out of the table.</li>
+    <li>A company in our UK and Ireland group came back with an address in the US state of Georgia.</li>
+    <li>One website showed us its US version.</li>
+  </ul>
+  <p>We didn't check every fact on every website, so there may be more.</p>
+
+  <h2 id="what-this-means-for-your-research">What this means for your research</h2>
+
+  <h3 id="unknown-isnt-no">Unknown isn't no</h3>
+  <p>
+    If a tool or an agent says "no phone number", read it as "I didn't find one". Ask your agent to write "unknown" when it
+    has no evidence, and never "no" or a guess. A lead shouldn't lose points for a fact that nobody found. Our post on
+    <a href="/blog/lead-scoring-model/">building a lead scoring model</a> shows how to handle that.
+  </p>
+
+  <h3 id="dont-build-a-profile-on-headcount-alone">Don't build a profile on headcount alone</h3>
+  <p>
+    Most ideal customer profiles start with a number of employees. We know of only two of the 28 websites that state it,
+    including the one our reader missed. Use something you can see as a second sign, such as the number of offices, open
+    roles or named customers. Or get the number from a source other than the website.
+  </p>
+
+  <h3 id="read-the-careers-page-yourself">Read the careers page yourself</h3>
+  <p>
+    We found 14 careers pages, but only three companies had a job board that our reader could read role by role. They had
+    40, 14 and 3 open roles. A tool that only watches job boards would have seen nothing at the other 25. Here's
+    <a href="/blog/hiring-signals-for-sales/">what to look for in a job ad</a>.
+  </p>
+
+  <h3 id="dont-expect-to-see-their-whole-toolset">Don't expect to see their whole toolset</h3>
+  <p>
+    Google Tag Manager was on 24 of the 28 websites. It's a container that can load other tools, so there may be more behind
+    it than we saw. We found a CRM or marketing automation tool on 7. The other 21 almost certainly include companies that
+    have one. Look <a href="/blog/find-out-what-software-a-company-uses/">in more than one place</a>.
+  </p>
+
+  <h3 id="check-where-the-website-sends-you">Check where the website sends you</h3>
+  <p>
+    Three of the 28 addresses led to a different domain. One company had changed its name, one address led to a product page
+    of the parent company, and one had moved from .ie to .com. If the domain in your CRM redirects, find out why before you
+    write.
+  </p>
+
+  <h3 id="expect-a-team-inbox-not-a-person">Expect a team inbox, not a person</h3>
+  <p>
+    We found email addresses on 18 websites. On 16 of them, every address belonged to a team, such as info@ or sales@. To
+    reach a person you'll need <a href="/blog/verified-work-email/">another way to find and check an address</a>.
+  </p>
+
+  <h2 id="a-prompt-that-separates-no-from-not-found">A prompt that separates "no" from "not found"</h2>
+  <p>Copy this, and replace the list with your own companies:</p>
+  <Prompt text={prompt} />
+  <p>Then open two of the pages yourself. If the agent is wrong on those, don't trust the rest of the list yet.</p>
+
+  <h2 id="how-we-did-it">How we did it</h2>
+  <ul>
+    <li>
+      <strong>The companies.</strong> Ten each from three searches: logistics and supply chain software in Germany, Austria
+      or Switzerland; software for construction or field service in the US; and accounting, HR or payroll software in the UK
+      or Ireland.
+    </li>
+    <li>
+      <strong>How we picked them.</strong> We used a normal web search and took companies in the order they came up. We
+      skipped agencies, duplicates and companies based elsewhere. Nine of the ten in the first group came from one published
+      list of vendors. {N} didn't choose the companies.
+    </li>
+    <li>
+      <strong>What we read.</strong> The homepage and up to four important pages per company, once, without accepting
+      cookies.
+    </li>
+    <li>
+      <strong>Who did it.</strong> An AI agent, Claude, ran the searches, read the websites with {N} and opened the pages
+      again to look for mistakes. The totals were counted a second time from the raw table.
+    </li>
+    <li>
+      <strong>What failed.</strong> Two websites have a robots.txt that couldn't be read. Our reader stops when it can't see
+      the rules, so we left them out.
+    </li>
+  </ul>
+
+  <h3 id="what-this-study-cant-tell-you">What this study can't tell you</h3>
+  <p>
+    Thirty companies is a small group, and all of them sell software. A manufacturer or a haulage company will have a very
+    different website. The list comes from search results, so it favors companies that are easy to find. The numbers also
+    describe one tool on one day. Don't quote them as facts about all B2B companies.
+  </p>
+  <p>We don't name the companies, because the study is about websites and not about them.</p>
+
+  <h2 id="product">Read a company's website with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents, and it's the reader in this study. Give it a domain, and your agent gets a
+    profile with contact details, technologies, open roles and links to the key pages. Every profile comes with links to the
+    pages it read, so you can check a fact before you use it. As you've seen, that's worth doing.
+  </p>
+  <p>
+    <strong><a href="/features/lead-enrichment/">See what {N} finds on a company's website</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

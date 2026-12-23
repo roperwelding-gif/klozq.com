@@ -27,6 +27,8 @@ const advise = (msg) => advisories.push(msg);
 // Strings from the template this site was adapted from. They must never ship.
 // Stored encoded so this file does not contain them either.
 const BANNED = ['Z3RtZm9ybm9vYnM=', 'ZGVhbGFyZW5h', 'dHlsZXI='].map((b) => Buffer.from(b, 'base64').toString('utf8'));
+// The full name of an author in src/data/posts.ts is a byline, not a leftover.
+const BYLINES = ['Tyler Roper'].map((name) => name.toLowerCase());
 
 const exists = (p) => stat(p).then(() => true, () => false);
 
@@ -353,7 +355,7 @@ if (/\sdata-key="[^"]+"/.test(formPage) && !manifest.legal) {
 // --- template leftovers --------------------------------------------------------
 const TEXT_EXT = /\.(html|xml|txt|js|mjs|css|json|webmanifest|svg|map)$/i;
 for (const file of allFiles.filter((f) => TEXT_EXT.test(f))) {
-  const content = (await readFile(file, 'utf8')).toLowerCase();
+  const content = BYLINES.reduce((text, name) => text.replaceAll(name, ''), (await readFile(file, 'utf8')).toLowerCase());
   for (const word of BANNED) {
     if (content.includes(word)) fail(`${path.relative(dist, file)}: contains a string from the original template ("${word.slice(0, 2)}...")`);
   }

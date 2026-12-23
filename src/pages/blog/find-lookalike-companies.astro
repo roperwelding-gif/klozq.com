@@ -1,0 +1,155 @@
+---
+// Post: how to find companies that buy for the same reason as your best
+// customers: which customer to copy, how to turn the reason into search terms,
+// five ways to search and how to check the results. Primary keyword: "find
+// lookalike companies" (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+
+const N = SITE.name;
+const note = stillBeingFinished('The company searches are', ['find_companies', 'find_lookalikes', 'find_companies_by_tech', 'find_hiring_companies', 'find_local_businesses']);
+
+const customers = [
+  ['A, freight carrier, 120 people', 'Logistics, Netherlands', 'Opened a second depot, and the shared spreadsheet broke'],
+  ['B, food wholesaler, 300 people', '', 'Opened a second warehouse, and drivers queued at the gate'],
+  ['C, freight carrier, 90 people', 'Logistics, Netherlands', 'Took over a competitor with its own depot'],
+];
+
+const reasons = [
+  ['Opened a second location', 'Two addresses on the contact page, local job ads, a press release'],
+  ['Outgrew a spreadsheet', 'A job ad for a planner that mentions Excel'],
+  ['New rules in their industry', 'A new certificate, a page about compliance'],
+  ['Lost a key person', 'The same specialist role advertised again'],
+  ['Started selling abroad', 'A new language on the website, prices in a second currency'],
+];
+
+const prompt = `These are three of our best customers: [domain], [domain], [domain]. These two looked similar but didn't work out: [domain], [domain].
+
+Read all five websites. List what the first three share and the last two don't. Separate what's on the surface (industry, size, country) from what could explain why they bought. Ask me what I know about each purchase.
+
+Then write one sentence that describes who we should look for. After I agree, find ten companies that match, leave out everyone in our CRM, and for each one give me the page that shows why it matches.`;
+---
+
+<PostLayout slug="find-lookalike-companies" wordCount={974}>
+  <p>
+    "Find me more like this one" is the most natural request in sales. It often gives disappointing results, because a
+    search tool sees the surface. It finds companies in the same industry with the same size. Your customer bought for a
+    reason that may have nothing to do with either.
+  </p>
+
+  <h2 id="choose-the-right-customer-to-copy">Choose the right customer to copy</h2>
+  <p>
+    The obvious choice is your biggest customer. It's often the wrong one. Large customers tend to be exceptions, with a
+    special price, a founder who knew someone or features you built only for them.
+  </p>
+  <p>Look for a customer who:</p>
+  <ul>
+    <li>bought without a discount or a favor,</li>
+    <li>got started without much help from you,</li>
+    <li>uses the main part of your product and not a corner of it,</li>
+    <li>would be easy to replace with ten others like it.</li>
+  </ul>
+  <p>Pick three. With one example, you can't tell which facts matter. With three, you can see what they share.</p>
+
+  <h2 id="write-down-why-they-bought">Write down why they bought</h2>
+  <p>
+    For each of the three, finish this sentence: <strong>"They bought because ___ had just happened, and ___ stopped
+    working."</strong>
+  </p>
+  <p>If you don't know, ask them. It's a five-minute call that most customers are glad to take.</p>
+  <p>An example with three customers of a company that sells dock planning software:</p>
+  <DataTable
+    caption="Customers that look alike and bought for other reasons"
+    columns={['Customer', 'What looks similar', 'Why they bought']}
+    rows={customers}
+  />
+  <p>
+    On the surface, A and C are alike and B is the odd one out. But all three went from one location to two. A search for
+    "freight carriers in the Netherlands" misses every company like B. It also returns hundreds of carriers with a single
+    depot, who don't have the problem.
+  </p>
+
+  <h2 id="turn-the-reason-into-something-you-can-search-for">Turn the reason into something you can search for</h2>
+  <p>You can't search for "the spreadsheet broke". You can search for the traces that such a moment leaves:</p>
+  <DataTable
+    caption="Reasons to buy and the traces they leave"
+    columns={['Reason', 'Traces on the public web']}
+    rows={reasons}
+  />
+  <p>
+    Now you have a description that's worth searching for: "Companies with their own warehouse that opened a second location
+    in the last year."
+  </p>
+
+  <h2 id="five-ways-to-search">Five ways to search</h2>
+  <ol>
+    <li>
+      <strong>By description.</strong> Give an agent the sentence above instead of an industry. Ask for the page that shows
+      the trace.
+    </li>
+    <li>
+      <strong>By example.</strong> Use a lookalike search with one customer at a time, and compare the results. Companies
+      that show up for two of your three are the interesting ones.
+    </li>
+    <li>
+      <strong>By shared tools.</strong> If all three use the same warehouse system, look for other companies that use it.
+      The vendor's customer page is a good start.
+    </li>
+    <li>
+      <strong>By company they keep.</strong> Trade associations, partner directories and
+      <a href="/blog/trade-show-exhibitor-list-leads/">exhibitor lists</a> where your customers appear.
+    </li>
+    <li>
+      <strong>By asking.</strong> "Who else in your industry has this problem?" One answer from a happy customer beats a
+      page of search results.
+    </li>
+  </ol>
+
+  <h2 id="check-with-your-bad-examples">Check with your bad examples</h2>
+  <p>Before you trust a search, find out whether it can tell a good customer from a bad one.</p>
+  <p>
+    Take two companies that looked right and didn't buy, or that left. Ask yourself whether they'd appear in your results.
+    If they would, you're missing a criterion. Compare them with your three good ones and find the difference.
+  </p>
+  <p>
+    Then read the first ten results by hand. For each one, answer yes or no: can I see the reason, or only the resemblance?
+    If fewer than four are a yes, change the description before you ask for more.
+  </p>
+
+  <h2 id="mistakes-to-avoid">Mistakes to avoid</h2>
+  <ul>
+    <li><strong>Copying what you'd like to sell to.</strong> Choose from customers you have, not from the logos you want.</li>
+    <li>
+      <strong>Asking for 500.</strong> Your description is never right the first time. Ask for ten, correct it and ask for
+      ten more.
+    </li>
+    <li>
+      <strong>Forgetting who's already in your CRM.</strong> Lookalike searches are very good at finding your own customers
+      and their competitors. Take out the first group. For the second, think about whether your customer would mind.
+    </li>
+    <li>
+      <strong>Naming your customer in the email.</strong> "We work with your competitor" can help or hurt. Ask your customer
+      before you do it.
+    </li>
+  </ul>
+
+  <h2 id="a-prompt-that-does-the-thinking-first">A prompt that does the thinking first</h2>
+  <Prompt text={prompt} />
+
+  <h2 id="product">Search by example with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents. <code>find_lookalikes</code> starts from one company you name and can keep
+    to the same country and size. <code>find_companies</code> starts from a description, like the sentence you just wrote.
+    You can also search by technology, job ad or place. Each search leaves out the domains your agent sends from your CRM,
+    and {N} then reads and <a href="/features/lead-enrichment/">scores each website</a>, so you see the reasons as well as
+    the names.
+  </p>
+  <p>
+    <strong><a href="/features/lead-sourcing/">See all the ways to search</a></strong>, or <strong><a href="/beta/">join the
+    beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

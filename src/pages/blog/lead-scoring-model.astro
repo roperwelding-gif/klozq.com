@@ -1,0 +1,176 @@
+---
+// Post: a B2B lead scoring formula with weights, partial matches and a
+// coverage rule for missing data, a worked example with three companies, and a
+// test on won and lost deals. Primary keyword: "lead scoring model"
+// (src/data/seo/blog.ts).
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { BETA, SITE } from '~/data/site';
+
+const N = SITE.name;
+
+const formula = `score    = sum of (weight × match) ÷ sum of weights, for the criteria you have data on
+coverage = sum of weights you have data on ÷ sum of all weights`;
+
+const scores = [
+  ['Industry', '20', '100%', '100%', '100%'],
+  ['Size', '15', '100%', '84%', 'unknown'],
+  ['Location', '15', '100%', '100%', '100%'],
+  ['Technology', '15', '100%', '0%', 'unknown'],
+  ['Hiring', '10', '60%', '60%', 'unknown'],
+  ['Funding', '10', 'unknown', 'unknown', 'unknown'],
+  ['Keywords', '5', '50%', '50%', 'unknown'],
+  ['<strong>Score</strong>', '', '<strong>92</strong>', '<strong>70</strong>', '<strong>100</strong>'],
+  ['<strong>Coverage</strong>', '', '<strong>89%</strong>', '<strong>89%</strong>', '<strong>39%</strong>'],
+  ['Score if unknown counts as zero', '', '82', '62', '39'],
+];
+
+const groups = [
+  ['A', '80 and up', 'A person researches it this week'],
+  ['B', '60 to 79', 'Add it, and watch for a reason to write'],
+  ['C', '40 to 59', 'Keep it only if something changes'],
+  ['None', 'Below 40', 'Leave it out'],
+  ['Not enough data', 'Coverage under 50%', "Look up what's missing, then score again"],
+];
+
+const prompt = `Score the companies in this sheet against the criteria and weights in the second tab. For each criterion, give a match from 0 to 100% and a reason of at most ten words. Write "unknown" when you have no source, and never estimate. Put the matches in separate columns and use a spreadsheet formula for the score and the coverage. Mark every company with less than 50% coverage as "not enough data".`;
+---
+
+<PostLayout slug="lead-scoring-model" wordCount={1085}>
+  <p>
+    A score is useful when it changes what someone does next. If your team opens the lead anyway to see whether the score
+    makes sense, the score has done nothing. So the aim here isn't the cleverest model. It's one that people can check.
+  </p>
+
+  <h2 id="score-fit-and-timing-separately">Score fit and timing separately</h2>
+  <p>Two different questions often end up in one number:</p>
+  <ul>
+    <li>
+      <strong>Fit:</strong> would this company be a good customer? It changes slowly. Industry, size, country and technology
+      belong here.
+    </li>
+    <li>
+      <strong>Timing:</strong> is now a good moment? It changes every week. A new sales leader, a funding round or a reply
+      to your email belongs here.
+    </li>
+  </ul>
+  <p>
+    Added together, a poor fit with a lot of activity looks the same as a great fit that's quiet. Those need opposite
+    actions. Keep a score for fit, and a list of recent events for timing. The rest of this guide is about fit.
+  </p>
+
+  <h2 id="choose-five-to-seven-criteria">Choose five to seven criteria</h2>
+  <p>
+    Take them from your <a href="/blog/ideal-customer-profile-template/">ideal customer profile</a>. Each one has to pass
+    two tests:
+  </p>
+  <ol>
+    <li>You can find the answer for most companies.</li>
+    <li>Your good and bad customers differ on it.</li>
+  </ol>
+  <p>
+    Then give each a weight. Start with 20 for the one that matters most, 5 for the nice-to-haves and 10 or 15 for the rest.
+    The weights don't have to add up to 100, because the formula takes care of that.
+  </p>
+
+  <h2 id="allow-partial-matches">Allow partial matches</h2>
+  <p>
+    Give each criterion a match between 0% and 100%. A company with 620 people isn't the same as one with 6,000 when your
+    range ends at 500. Decide in advance how a near miss counts, for example:
+  </p>
+  <ul>
+    <li>Inside the range: 100%</li>
+    <li>Up to a quarter outside it: 80%</li>
+    <li>Up to double: 40%</li>
+    <li>Further away: 0%</li>
+  </ul>
+  <p>Do the same for counts. If you want ten open roles and they have six, that's 60%.</p>
+
+  <h2 id="the-formula">The formula</h2>
+  <CodeBlock lang="text" title="Score and coverage" code={formula} />
+  <p>The second line is the part most models leave out.</p>
+
+  <h2 id="what-to-do-when-data-is-missing">What to do when data is missing</h2>
+  <p>You often won't know a company's revenue or funding. There are two easy ways to get this wrong:</p>
+  <ul>
+    <li>
+      <strong>Count unknown as zero.</strong> Small private companies publish less, so they all score low. You've built a
+      model that prefers companies with a press office.
+    </li>
+    <li><strong>Ignore unknown.</strong> A company you know two things about can score 100.</li>
+  </ul>
+  <p>
+    The way out is to leave missing criteria out of the score, and to show how much you knew. Below a certain coverage,
+    don't give a verdict at all.
+  </p>
+
+  <h3 id="a-worked-example">A worked example</h3>
+  <p>Three made-up companies, seven criteria, weights that add up to 90:</p>
+  <DataTable
+    wide
+    caption="Three made-up companies and their scores"
+    columns={['Criterion', 'Weight', 'Fernlight', 'Brindlecart', 'Harbor Cargo']}
+    rows={scores}
+  />
+  <p>
+    Harbor Cargo has the highest score and it's the one you know least about. With a minimum coverage of 50%, it becomes
+    "not enough data", and the next step is to look it up. Without that rule, it goes to the top of someone's call list.
+  </p>
+  <p>Counting unknown as zero hides the same company at the bottom. Neither number says what's true: you don't know yet.</p>
+
+  <h2 id="turn-scores-into-three-groups">Turn scores into three groups</h2>
+  <p>Nobody acts differently on a 74 and a 77. Use groups, and tie each one to an action:</p>
+  <DataTable caption="Groups and what happens with each" columns={['Group', 'Score', 'What happens']} rows={groups} />
+  <p>If more than about a third of your list ends up in A, your criteria are too easy.</p>
+
+  <h2 id="test-it-on-deals-youve-already-closed">Test it on deals you've already closed</h2>
+  <p>Score 20 deals you won and 20 you lost, using what was true when each deal started. Then check three things:</p>
+  <ol>
+    <li>
+      <strong>Are the groups different?</strong> Most wins should be in A and B. If wins and losses are spread evenly, the
+      model isn't measuring anything.
+    </li>
+    <li>
+      <strong>Which wins scored low?</strong> Read the reasons. You may be missing a type of customer you didn't know you
+      had.
+    </li>
+    <li><strong>Which criterion is always 100%?</strong> Remove it. It isn't helping you choose.</li>
+  </ol>
+  <p>
+    Forty deals won't give you statistical proof, and that's fine. You're looking for obvious mistakes. Be careful with
+    losses caused by price or timing, because those companies may have fit perfectly well.
+  </p>
+
+  <h2 id="mistakes-that-are-easy-to-make">Mistakes that are easy to make</h2>
+  <ul>
+    <li><strong>Changing weights to rescue one lead.</strong> Change them because of a pattern, and test again.</li>
+    <li><strong>Using facts you only know after the sale.</strong> Contract value is the usual one.</li>
+    <li>
+      <strong>Letting a language model invent the number.</strong> Ask it to find the facts and to judge whether an industry
+      matches. Do the arithmetic with a formula, so the same facts give the same score tomorrow.
+    </li>
+    <li>
+      <strong>Hiding the reasons.</strong> Save them next to the score. Your colleagues will trust a 70 they can argue with
+      more than a 90 they can't.
+    </li>
+  </ul>
+
+  <h2 id="a-prompt-for-a-spreadsheet">A prompt for a spreadsheet</h2>
+  <p>You can do all of this without extra software:</p>
+  <Prompt text={prompt} />
+
+  <h2 id="product">The same model, built in</h2>
+  <p>
+    {N} is our lead intelligence for AI agents, and its fit score works the way this guide describes. It's a calculation
+    that doesn't use an AI model. You get a score from 0 to 100, a tier, the coverage and a reason for each criterion, for
+    up to 25 companies at a time. Tiers start at 80, 60 and 40, and you can change those limits and every weight. Below 50%
+    coverage the answer is <code>insufficient_data</code>.
+  </p>
+  <p>
+    <strong><a href="/features/lead-enrichment/">See an example score with its reasons</a></strong>, or
+    <strong><a href="/beta/">join the beta waitlist</a></strong> to score your own list. {BETA.now} We send invites when
+    more spots open.
+  </p>
+</PostLayout>
