@@ -14,8 +14,8 @@
 // - The section "account": what the app stores, mails and sets as a cookie
 //   (docs/DESIGN.md §18 of the product's code), and /security/#signing-in. The
 //   app invites nobody while this page does not name its address (APP_HOST).
-//   Payments are off. Before the owner switches them on, this page has to name
-//   the payment company and what it gets.
+//   Credits are sold through Stripe, which is the seller (docs/DESIGN.md §19.3).
+//   "account", "who" and "cookies" say what Stripe gets and what we keep.
 // - The section "service": the same as /security/#data and
 //   /security/#companies.
 // The owner has published no data processing agreement and no other contract
@@ -95,6 +95,7 @@ const contents = [
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
             <li>what your workspace used each day, for 13 months</li>
+            <li>how many credits you have, and for each purchase the date, the amount, the number of credits and Stripe's number for the payment</li>
           </ul>
           <p>
             You sign in with a code we email you. A code works once, for 30 minutes. A sign-in lasts 14 days, and we keep a record of it for 180 days, so the app recognizes your browser. An invite waits for 30 days.
@@ -127,11 +128,14 @@ const contents = [
             </li>
             <li><strong>Google</strong> counts visits, but only if you accept cookies.</li>
           </ul>
-          <p>Two more work for your account:</p>
+          <p>Three more work for your account:</p>
           <ul>
             <li><strong>Amazon Web Services</strong> hosts the app and stores your account.</li>
             <li>
               <strong>Resend</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes, and keeps them for 30 days. Read the <a href="https://resend.com/legal/privacy-policy">Resend privacy policy</a>.
+            </li>
+            <li>
+              <strong>Stripe</strong> sells the credits and takes the payment. You pay on a page of Stripe, so your card number goes to Stripe and never comes to us. From us Stripe gets the amount, the number of credits and the id of your workspace. When you've paid, it sends us a message that can include your name, email address and billing address. We keep only what's listed under <a href="#account">What your account keeps</a>. Read the <a href="https://stripe.com/privacy">Stripe privacy policy</a>.
             </li>
           </ul>
           <p>
@@ -166,7 +170,7 @@ const contents = [
             Your answer stays in your browser and doesn't come to us. We ask again after six months. The website loads nothing else from other companies, such as fonts or images.
           </p>
           <p>
-            The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies.
+            The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies. To buy credits you go to a page of Stripe, which sets its own cookies.
           </p>
 
           <h2 id="time">How long we keep your data</h2>
