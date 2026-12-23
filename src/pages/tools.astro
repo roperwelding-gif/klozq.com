@@ -1,5 +1,5 @@
 ---
-// Tool and prompt reference. Primary keyword: "MCP tools reference"
+// Tool and prompt reference. Primary keyword: "lead generation MCP server"
 // (src/data/seo/integrations.ts). Names, texts, scopes and hints come from
 // src/data/tools.ts. Each tool's row has id=<tool name>, and ToolChips on other
 // pages link to it. Other pages also link to #scopes, #tools and #prompts.
@@ -27,7 +27,7 @@ import type { FeatureItem } from '~/lib/types';
 const N = SITE.name;
 const route = '/tools/';
 const seo = getSEO(route);
-const h1 = 'MCP tools reference';
+const h1 = 'Lead generation MCP server tools';
 const toolNote = stillBeingFinished();
 
 const sections = [
@@ -66,7 +66,7 @@ const notes: FeatureItem[] = [
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
-    lead={`${N} has ${TOOLS.length} tools and ${PROMPTS.length} prompts. This page shows what each one does and which scopes your API key needs.`}
+    lead={`${N} is a lead generation MCP server with ${TOOLS.length} tools and ${PROMPTS.length} prompts. This page shows what each one does and which scopes your API key needs.`}
   >
     <SignInButton />
     <Button href="/integrations/" variant="secondary">Connect your agent</Button>

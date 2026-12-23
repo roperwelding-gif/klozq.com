@@ -35,8 +35,8 @@ const status = monitorStatus();
 
 export const monitoring: GroupDoc = {
   route: '/api/monitoring/',
-  h1: 'Website monitoring API',
-  lead: 'The website monitoring API watches companies for you. A monitor reads a page, a feed, a job board, a search or a website on a schedule. Every change that matters becomes a signal you can list and mark as handled.',
+  h1: 'Website change monitoring API',
+  lead: 'The website change monitoring API watches companies for you. A monitor reads a page, a feed, a job board, a search or a website on a schedule. Every change that matters becomes a signal you can list and mark as handled.',
   covers: 'Save, run, pause and delete monitors, watch a company with a set of monitors, and list and triage signals.',
   related: ['/api/', '/api/scraping/', '/api/requests/', '/features/signal-monitoring/'],
   sections: [

@@ -1,5 +1,5 @@
 ---
-// GTM engineering. Primary keyword: "GTM engineering" (src/data/seo/use-cases.ts).
+// GTM engineering. Primary keyword: "GTM engineering tools" (src/data/seo/use-cases.ts).
 // Requests use the product's own field names. The three scripts share one
 // function, shown at the top. `crm` and `readSite` are the reader's own code.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -23,7 +23,7 @@ import type { FeatureItem } from '~/lib/types';
 const N = SITE.name;
 const route = '/use-cases/gtm-engineering/';
 const seo = getSEO(route);
-const h1 = 'GTM engineering with a web data API';
+const h1 = 'GTM engineering tools for web data';
 const toolNote = stillBeingFinished();
 
 const URL_VAR = `${ENV_PREFIX}_API_URL`;
@@ -184,7 +184,7 @@ const testing: FeatureItem[] = [
 >
   <PageHero
     title={h1}
-    lead={`${N} finds companies, scrapes and crawls their websites and returns the results as JSON. Your own code adds them to your CRM. Agents can make the same calls over MCP.`}
+    lead={`These are GTM engineering tools for web data. ${N} finds companies, scrapes and crawls their websites and returns the results as JSON. Your own code adds them to your CRM. Agents can make the same calls over MCP.`}
   >
     <SignInButton />
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
