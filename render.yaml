@@ -36,16 +36,6 @@ services:
       - key: NODE_VERSION
         value: "22"
 
-      # Web3Forms access key for the waitlist form. It is a public,
-      # client-side key: Astro bakes it into the page at build time through
-      # import.meta.env.PUBLIC_WEB3FORMS_KEY and it is visible in the HTML.
-      # This key sends sign-ups to hello@klozq.com.
-      # Replace it with a key for another inbox at any time (web3forms.com) and
-      # push. Set the value to "" to switch the form off: it then says how to
-      # join by email. DEPLOY.md, step 1, says what to settle first.
-      - key: PUBLIC_WEB3FORMS_KEY
-        value: "731bda88-f6a9-4c6c-9ff0-e505e375c35d"
-
       # The site's own domain. Canonical links, the sitemap, robots.txt,
       # llms.txt and the share cards all point here, also while the site still
       # answers at its onrender.com address. The domain itself is added in the
@@ -60,10 +50,10 @@ services:
       - key: PUBLIC_GTM_ID
         value: "GTM-TX46QNJT"
 
-      # The app, where people sign in, make their API keys and see their usage.
-      # "Sign in" in the header leads there, and /sign-in/ and /create-account/
-      # send people on to it. Without a value the site uses this same address
-      # (src/lib/app.ts). README.md, "The app".
+      # The app, where people make an account, sign in, make their API keys, buy
+      # credits and see their usage. Every "Sign in" button leads there, and
+      # /sign-in/ and /create-account/ send people on to it. Without a value the
+      # site uses this same address (src/lib/app.ts). README.md, "The app".
       - key: PUBLIC_APP_URL
         value: "https://app.klozq.com"
 
@@ -76,21 +66,21 @@ services:
     headers:
       # Security headers on every response.
       #
-      # The CSP allows only this origin, plus:
-      # - the Web3Forms API, for the waitlist form (fetch POST, and
-      #   form-action for completeness). src/scripts/consent.ts names it too
-      # - Google Tag Manager and Google Analytics, which the site loads only
-      #   after a visitor accepts cookies. tagmanager.google.com, the two
-      #   gstatic.com hosts and the Google Fonts hosts are for the preview mode
-      #   of Tag Manager. Every other tag is blocked here: README.md,
-      #   "Analytics", says what else has to change before you add one.
+      # The CSP allows only this origin, plus Google Tag Manager and Google
+      # Analytics, which the site loads only after a visitor accepts cookies.
+      # tagmanager.google.com, the two gstatic.com hosts and the Google Fonts
+      # hosts are for the preview mode of Tag Manager. Every other tag is
+      # blocked here: README.md, "Analytics", says what else has to change
+      # before you add one. src/scripts/consent.ts has a second policy for a
+      # visitor who says no after a yes: what the site itself needs has to be
+      # in both.
       # The site ships no inline scripts (JSON-LD data blocks are not executed),
       # so script-src needs no 'unsafe-inline'. style-src keeps
       # 'unsafe-inline' for style attributes and for the small page stylesheets
       # that the build puts in the HTML.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.web3forms.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
       - path: /*
         name: Strict-Transport-Security
         value: "max-age=31536000"
@@ -145,10 +135,25 @@ services:
       - type: redirect
         source: /blog/agent-native-crm
         destination: /blog/ai-leads-to-crm/
-      # The page with the form became the beta waitlist.
+      # The beta waitlist closed when anybody could make an account in the app.
+      # Its page, the page that said thanks and the older address of the form go
+      # to the guide, whose first step is making an account. The app's sign-in
+      # page still links to /beta/ on a stage where accounts are by invitation.
+      - type: redirect
+        source: /beta/
+        destination: /get-started/
+      - type: redirect
+        source: /beta
+        destination: /get-started/
+      - type: redirect
+        source: /thanks/
+        destination: /get-started/
+      - type: redirect
+        source: /thanks
+        destination: /get-started/
       - type: redirect
         source: /early-access/
-        destination: /beta/
+        destination: /get-started/
       - type: redirect
         source: /early-access
-        destination: /beta/
+        destination: /get-started/

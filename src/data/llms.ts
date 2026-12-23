@@ -10,7 +10,7 @@
 // lead-ins and bullets. H2 sections hold link lists only; scripts/check-seo.mjs
 // enforces it, so never add prose that needs a heading here.
 import { APP_HOST } from '../lib/app';
-import { BETA, SITE } from './site';
+import { SITE } from './site';
 import { PENDING_MONITORS, PENDING_TOOLS, monitorStatus } from './status';
 
 const N = SITE.name;
@@ -23,7 +23,7 @@ export const LLMS = {
   principle: `The agent checks who is already in the CRM, asks ${N} for companies that are not, and adds the ones the user wants. ${N} does not connect to the CRM and does not store the leads it finds.`,
 
   status: [
-    `${SITE.stage} and is in active development. ${BETA.now} People can join the waitlist with their email address. Invites go out by email when more spots open. With an invite, a person makes an account in the app at ${APP_HOST}, signs in with a code sent by email, makes API keys there and sees the usage.`,
+    `${SITE.stage} and is in active development. Anybody can make an account in the app at ${APP_HOST}, without an invitation. A person signs in with a code sent by email, makes API keys there, buys credits and sees the usage. A new account has no credits.`,
     PENDING_TOOLS.length > 0 ? `Tools still being finished: ${list.format(PENDING_TOOLS)}.` : '',
     monitorStatus(),
   ]
@@ -41,7 +41,7 @@ export const LLMS = {
     `Storage. ${N} keeps ICP profiles, monitors, signals for 90 days, copies of the pages it read for 30 days, and API keys as hashes. For an account it keeps the email address, the name of the company, the credits that are left and what was bought. It does not keep the companies, people, emails and phone numbers it finds.`,
     'Interfaces. There are 30 MCP tools and 5 prompts (prospect_for_icp, find_people_at_company, company_deep_dive, competitor_battlecard, triage_signals). A key only sees the tools its scopes allow. get_usage shows every key what is left of the daily limits. The same tools are available over REST (GET /v1/tools, POST /v1/tools/{name}) and as OpenAPI documents (/v1/openapi.json, /v1/openapi-tools.json).',
     `Connections. ${N} connects to Claude Code, to claude.ai and Claude Desktop through a custom connector, and to other agents over MCP, REST or OpenAPI. The MCP connector in the Claude Messages API is a beta at Anthropic, and using a ${N} key as its token is untested.`,
-    `Hosting. ${N} is serverless, runs on AWS and is operated by its makers. Each workspace is kept apart. Calls that use a paid data source cost credits, which people buy in the app. Stripe sells them and takes the payment. The app lists the prices, and this website gives none. The agent's model is billed by its own provider.`,
+    `Hosting. ${N} is serverless, runs on AWS and is operated by its makers. Each workspace is kept apart. Calls that use a paid data source cost credits, which people buy in the app in packs of 20, 50, 100 or 150 dollars. One dollar buys 1,000 credits, and credits do not expire. Stripe sells them and takes the payment. The app lists what each call costs, and this website does not. Pages read without a browser, scoring and page monitors cost no credits. The agent's model is billed by its own provider.`,
     `Security. The workspace (called a tenant in the API) always comes from the verified API key. Keys are random 256-bit secrets, stored only as SHA-256 hashes and compared in constant time. They have scopes (read, write, web, admin) and expire after 180 days by default. ${N}'s own web requests go to public http(s) addresses on standard ports only. DNS is checked before every connection and redirect, responses have limits on size and time, and robots.txt is always followed. Scraping, mapping, crawling and any other page that needs a browser go through Firecrawl, a company in the United States. That happens outside the network that holds the stored data. Firecrawl's record of a request can include the content of the page.`,
   ],
 

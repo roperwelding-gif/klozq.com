@@ -3,8 +3,10 @@
 // (src/data/seo/company.ts).
 //
 // What has to follow reality, in the same commit:
-// - The waitlist form: src/components/WaitlistForm.astro, src/scripts/waitlist.ts
-//   and the form service.
+// - The beta waitlist is closed: its form went when the app opened to
+//   everybody. "waitlist", "who" and "time" say what happens to the addresses
+//   that people left. They stay until the owner has deleted the list and the
+//   copy at the form service (DEPLOY.md, step 7).
 // - The host.
 // - Cookies and analytics: src/scripts/consent.ts, src/components/CookieConsent.astro,
 //   the tags in Google Tag Manager and the settings in Google Analytics
@@ -14,6 +16,8 @@
 // - The section "account": what the app stores, mails and sets as a cookie
 //   (docs/DESIGN.md §18 of the product's code), and /security/#signing-in. The
 //   app invites nobody while this page does not name its address (APP_HOST).
+//   Anybody can make an account (§18.3), so the section also says what is kept
+//   before there is one, and that a code can reach somebody who never asked.
 //   Credits are sold through Stripe, which is the seller (docs/DESIGN.md §19.3).
 //   "account", "who" and "cookies" say what Stripe gets and what we keep.
 // - The section "service": the same as /security/#data and
@@ -48,8 +52,8 @@ const toolNote = stillBeingFinished('The search for local businesses is', [
 ]);
 
 const contents = [
-  { id: 'form', label: 'The form' },
   { id: 'account', label: 'Your account' },
+  { id: 'waitlist', label: 'The beta waitlist' },
   { id: 'use', label: 'How we use it' },
   { id: 'who', label: 'Who handles it' },
   { id: 'cookies', label: 'Cookies' },
@@ -64,7 +68,7 @@ const contents = [
 <BaseLayout>
   <PageHero
     title={`${N} privacy policy`}
-    lead={`This policy covers the website and your ${N} account. You can read every page of the website without saying who you are. We keep your email address if you join the waitlist or make an account. If you accept cookies on the website, we also record which pages you read.`}
+    lead={`This policy covers the website and your ${N} account. You can read every page of the website without saying who you are. We keep your email address when you make an account. If you accept cookies on the website, we also record which pages you read.`}
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
@@ -74,23 +78,14 @@ const contents = [
       <ContentsNav items={contents} />
       <div class="policy">
         <Prose>
-          <h2 id="form">What the form sends</h2>
-          <p>
-            The waitlist form is on the <a href="/beta/">beta page</a> and at the end of most other pages. What you type stays in your browser until you press "Join the waitlist". Then it sends this to Web3Forms over an encrypted connection:
-          </p>
-          <ul>
-            <li>your email address</li>
-            <li>three values that are the same for everyone: the key of our form, a subject line and "{N}" as the sender name</li>
-          </ul>
-          <p>
-            Your browser also passes on technical details, such as your IP address, browser type and the address of this site. Web3Forms may store those with your email address and the time you sent it.
-          </p>
-          <p>A hidden checkbox helps us spot bots. If it's ticked, the form sends nothing.</p>
-
           <h2 id="account">What your account keeps</h2>
           <p>
-            With an invite you make an account in the {N} app, at <a href={SIGN_IN}>{APP_HOST}</a>. We keep this until you delete the account:
+            Anybody can make an account in the {N} app, at <a href={SIGN_IN}>{APP_HOST}</a>. You type your email address, and we email you a code. Until you enter that code, we store only a scrambled form of the address. Resend, which sends the email, does get the address.
           </p>
+          <p>
+            From the moment you enter the code, we keep your address. Next you name your company and accept the terms, and that makes the account. If you don't do that within 24 hours, the sign-up ends. We then delete your address within a few days, and backups keep it for 14 days more.
+          </p>
+          <p>Once you have an account, we keep this until you delete it:</p>
           <ul>
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
@@ -98,31 +93,41 @@ const contents = [
             <li>how many credits you have, and for each purchase the date, the amount, the number of credits and Stripe's number for the payment</li>
           </ul>
           <p>
-            You sign in with a code we email you. A code works once, for 30 minutes. A sign-in lasts 14 days, and we keep a record of it for 180 days, so the app recognizes your browser. An invite waits for 30 days.
+            You sign in with a code we email you. A code works once, for 30 minutes. A sign-in lasts 14 days, and we keep a record of it for 180 days, so the app recognizes your browser. If we invite you, the invite waits for 30 days.
           </p>
           <p>
             The app counts sign-in attempts to keep strangers out. For that it keeps a scrambled form of your IP address and your email address, for a few days at most.
           </p>
           <p>
-            We email you your invite and your codes. We also email you when your account is made, when a key is made and when the account is deleted.
+            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made and when the account is deleted.
+          </p>
+          <p>
+            Somebody else can type your address by mistake. You then get a code that you didn't ask for, and you don't have to do anything. Nobody can sign in without the code, and we keep an address only after its code is entered.
           </p>
           <p>
             You can delete your account in the app, under Account. Your API keys stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
           </p>
 
+          <h2 id="waitlist">The beta waitlist</h2>
+          <p>
+            Until the beta opened to everybody, this website had a form for a waitlist. The form is gone, and nobody can join the list any more.
+          </p>
+          <p>
+            If you left your email address there, we still have it, unless you asked us to remove it. Web3Forms, the service that received the form, may have stored your IP address, your browser type and the time with it.
+          </p>
+          <p>
+            <a href="#time">How long we keep your data</a> says how you get off the list.
+          </p>
+
           <h2 id="use">What we use your data for</h2>
           <p>
-            We use the address you leave on the waitlist to invite you to the beta and to write to you about it. We use the address of your account to sign you in and to email you about the account. We don't add you to a newsletter, sell your address or use it for advertising. The technical details are used to deliver the form and filter out spam.
+            We use the address of your account to sign you in and to email you about the account. We use an address from the waitlist only to write to you about the beta. We don't add you to a newsletter, sell your address or use it for advertising.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
-          <p>Sending the form is your choice.</p>
 
           <h2 id="who">Who else handles your data</h2>
-          <p>Three companies work for this website:</p>
+          <p>Two companies work for this website:</p>
           <ul>
-            <li>
-              <strong>Web3Forms</strong> receives the form and emails it to our inbox. It may check your IP and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
-            </li>
             <li>
               <strong>Render</strong> hosts the site. It gets your IP address, the page address and your browser type, to send you the page and protect the site from abuse. Render decides how long it keeps them and gives us no visitor logs. Read the <a href="https://render.com/privacy">Render privacy policy</a>.
             </li>
@@ -139,6 +144,9 @@ const contents = [
             </li>
           </ul>
           <p>
+            <strong>Web3Forms</strong> received the waitlist form and emailed it to our inbox. It may have checked your IP and email address with spam filtering services. Read the <a href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.
+          </p>
+          <p>
             Our email provider stores what arrives in our inbox, including your email address. These companies may process data in countries other than yours.
           </p>
 
@@ -151,7 +159,7 @@ const contents = [
           </p>
           <ul>
             <li>
-              <strong>What Google gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are. It doesn't get what you type into the waitlist form.
+              <strong>What Google gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are.
             </li>
             <li>
               <strong>The cookies.</strong> Their names start with <code>_ga</code>. They hold a random number that shows which visits come from the same browser, and they keep track of your current visit. They last up to two years after your last visit.
@@ -174,20 +182,20 @@ const contents = [
           </p>
 
           <h2 id="time">How long we keep your data</h2>
+          <p>How long we keep your account is under <a href="#account">What your account keeps</a>.</p>
           <p>
-            We keep your email address on the waitlist until you ask us to take you off the list. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough. We also delete it when the beta is over and we no longer need the list.
+            We keep an address from the waitlist until you ask us to take it off the list. One email to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> is enough. We also delete the list when the beta is over and we no longer need it.
           </p>
           <p>
             Web3Forms keeps its own copy, with the technical details. Its policy says for up to three years. When you leave the list, we ask Web3Forms to delete that copy too.
           </p>
-          <p>How long we keep your account is under <a href="#account">What your account keeps</a>.</p>
 
           <h2 id="rights">Your choices and rights</h2>
           <p>You can ask us to:</p>
           <ul>
             <li>tell you what we hold about you and send you a copy</li>
             <li>correct it</li>
-            <li>delete it and take you off the list, or delete your account</li>
+            <li>delete it and take you off the waitlist, or delete your account</li>
             <li>stop using it while we look into a concern of yours</li>
           </ul>
           <p>

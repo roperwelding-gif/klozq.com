@@ -1,8 +1,9 @@
 ---
 // Agencies. Primary keyword: "lead generation for agencies" (src/data/seo/use-cases.ts).
-// One workspace (a tenant in the code) per client, set up by the people who run
-// the service during the beta. Leads go to the client's own CRM and are not
-// stored. The report is an example, and its numbers add up.
+// One workspace (a tenant in the code) per client: the agency makes an account
+// for each, on an address of its own, and each account has its own credits.
+// Leads go to the client's own CRM and are not stored. The report is an
+// example, and its numbers add up.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -12,9 +13,9 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
 import { ENV_PREFIX, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
@@ -42,10 +43,9 @@ const workspace: FeatureItem[] = [
 ];
 
 const onboarding: Step[] = [
-  // STATUS: rewrite this step once people can make an account without an invite.
   {
-    title: 'Ask us for an invite per client',
-    body: 'One email address opens one workspace, so each client needs an address of its own.',
+    title: 'Make an account per client',
+    body: 'One email address opens one workspace, so each client needs an address of its own. Each account has its own credits.',
   },
   {
     title: 'Make a key for your agent',
@@ -141,7 +141,7 @@ const tellClients: FeatureItem[] = [
     title="Lead generation for agencies"
     lead={`In ${N}, every client gets a separate workspace. Your agent finds leads with that client's profile and adds them to that client's CRM.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/security/#data" variant="secondary">See what is stored</Button>
   </PageHero>
 

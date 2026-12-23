@@ -10,7 +10,7 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 4. [Find the Render address](#4-find-the-render-address)
 5. [Point klozq.com at the site](#5-point-klozqcom-at-the-site)
 6. [Check the result](#6-check-the-result)
-7. [Where waitlist sign-ups go](#7-where-waitlist-sign-ups-go)
+7. [The old waitlist](#7-the-old-waitlist)
 8. [Tell the search engines](#8-tell-the-search-engines)
 9. [Change the site later](#9-change-the-site-later)
 10. [Email on klozq.com](#10-email-on-klozqcom)
@@ -30,9 +30,9 @@ You need:
 
 Then know where these three things stand:
 
-1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you before a form collects anything. When you have them, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set. Have a lawyer read both pages.
-2. **The form is open from day one.** `render.yaml` holds a working form key, and sign-ups go to `hello@klozq.com` (step 7). To launch with the form switched off instead, set `PUBLIC_WEB3FORMS_KEY` in `render.yaml` to `""`. The form then says how to join by email.
-3. **The date.** The blog posts say 21 December 2026, updated on 22 December, and the legal pages say 22 December 2026. If you publish on another day, replace every `2026-12-21` and every `2026-12-22` in the folder `src/data` with that day.
+1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you wherever you collect personal data. Anybody can make an account in the app now, and they accept the terms when they do. When you have the name and the address, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set. Have a lawyer read both pages.
+2. **Anybody can make an account.** Every "Sign in" button leads to the app at `app.klozq.com`, where people make an account and buy credits. The app decides who gets in, not this site. If accounts ever go back to invitations, change the site in the same push: [README.md](README.md), "The app", lists the places.
+3. **The dates.** The privacy policy and the terms show the day their text last changed, now 23 December 2026. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. Blog posts have their dates in `src/data/posts.ts`.
 
 ## 2. Put the site on GitHub
 
@@ -57,11 +57,11 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 2. Choose **New > Blueprint**.
 3. Connect your repository. The first time, Render asks you to install its GitHub App. Give the app access to this repository.
 4. Leave the Blueprint path at `render.yaml`. If Render asks for a name, any name will do.
-5. Look over the plan: one static site named `klozq`, 4 environment variables, 8 header rules and 8 redirects. There is nothing to fill in here.
+5. Look over the plan: one static site named `klozq`, 4 environment variables, 8 header rules and 12 redirects. There is nothing to fill in here.
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
-   check-seo: 33 indexed pages, 35 html files, 33 share cards. OK
+   check-seo: 47 indexed pages, 50 html files, 47 share cards. OK
    ```
 
 There is also a link that opens the same screen. Fill in your repository:
@@ -72,7 +72,7 @@ https://render.com/deploy?repo=https://github.com/OWNER/REPO
 
 For a private repository, it works for people whose Render account can reach the repository through the Render GitHub App.
 
-Do not use **New > Static Site**. Render then ignores `render.yaml`, and the site goes online without its security headers and with the form switched off.
+Do not use **New > Static Site**. Render then ignores `render.yaml`, and the site goes online without its security headers and its redirects.
 
 If a build fails, the log names the page and the problem. After the first deploy, a failed build never takes the site down: the last good version stays online.
 
@@ -102,7 +102,7 @@ The mail for klozq.com has records of its own on the same page (step 10). They a
 
 ## 6. Check the result
 
-First click around on https://klozq.com: the menu, a few pages, `/tools/`, a blog post, all on a phone too. If the form is on, join the waitlist with an address of your own. You should land on the thank-you page, and get an email with that address in `hello@klozq.com`.
+First click around on https://klozq.com: the menu, a few pages, `/tools/`, a blog post, all on a phone too. Then click **Sign in**. It should open the sign-in page of the app at `app.klozq.com`, where a new email address starts an account.
 
 Then run these in a terminal:
 
@@ -119,6 +119,7 @@ curl -s $SITE/robots.txt | tail -1
 curl -sI $SITE/llms.txt | head -1
 curl -sI https://www.klozq.com/ | grep -i '^location'
 curl -sI $SITE/self-hosting/ | grep -i '^location'
+curl -sI $SITE/beta/ | grep -i '^location'
 ```
 
 | Command | What you want to see | If not |
@@ -126,23 +127,20 @@ curl -sI $SITE/self-hosting/ | grep -i '^location'
 | 1 and 2 | `HTTP/2 200` | The deploy has not finished, or the domain is not verified yet (step 5). To test before the DNS works, put your onrender.com address in the first line |
 | 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the redirects from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
 | 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies until a visitor accepts them, so correct that page |
-| 5 | `33` | The build is old or incomplete |
+| 5 | `47` | The build is old or incomplete |
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |
 | 8 | `HTTP/2 200` | As for 1 and 2 |
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
-| 10 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
+| 10 and 11 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
 
-## 7. Where waitlist sign-ups go
+## 7. The old waitlist
 
-The form sends each email address to [Web3Forms](https://web3forms.com), which emails it to `hello@klozq.com`, the inbox that belongs to the key in `render.yaml` (`PUBLIC_WEB3FORMS_KEY`). Those emails are your waitlist. The key is not a secret: it is visible in the page and can only send mail to that inbox.
+The site had a waitlist form until anybody could make an account in the app. The form and its two pages are gone, and `/beta/` and `/thanks/` now lead to the guide. Each sign-up was an email from [Web3Forms](https://web3forms.com) in `hello@klozq.com`. Those emails are your list. They are still there, and Web3Forms has its own copy.
 
-- **To use another inbox:** create a key for that email address at web3forms.com, replace the value in `render.yaml`, and push. Do not change it in the Render dashboard, because the value in the file comes back at the next sync.
-- **To switch the form off:** set the value to `""` and push. It then says how to join by email.
-- **When someone wants to get off the list:** delete the email, and ask Web3Forms to delete its copy. The privacy policy promises this, so find out how it works in your Web3Forms account before the first sign-up arrives.
-- **When you invite someone:** the site promises an admin API key, the two addresses (MCP and REST) and a plain list of which tools are ready.
-- **When the beta is over and you no longer need the list:** delete the sign-up emails. The privacy policy promises this too.
-- **Before a big announcement:** the no-cost plan of Web3Forms is said to stop at 250 sign-ups a month. Check [web3forms.com/pricing](https://web3forms.com/pricing) first.
-- **When more spots open:** [README.md](README.md), "Forms", says which lines to change on the site.
+- **Nobody on the list hears about the opening by itself.** If you want them to know, write to them that anybody can now make an account at `https://app.klozq.com/create-account`. The privacy policy says that you use these addresses only to write about the beta, and this is that.
+- **When someone wants to get off the list:** delete the email, and ask Web3Forms to delete its copy. The privacy policy promises this.
+- **When you no longer need the list:** delete the sign-up emails, and ask Web3Forms to delete what it has. The privacy policy promises this too. After that the policy no longer needs its part about the waitlist: [README.md](README.md), "The old waitlist", says what to take out.
+- **The form key** is no longer in `render.yaml`. It was never a secret: it stood in every page, and whoever copied it can still send mail to that inbox through Web3Forms. To stop that, delete the key in your Web3Forms account.
 
 ## 8. Tell the search engines
 
@@ -184,11 +182,11 @@ When a part of klozq is finished, update what the site says about it: [README.md
 - under **Mail Settings**, set to **Custom MX**: the two MX records, `mx01.mail.icloud.com.` and `mx02.mail.icloud.com.`, both with Host `@` and priority 10. Leave the setting on Custom MX: another choice there replaces them, and mail stops arriving.
 - under **Host Records**: the TXT and CNAME records Apple lists. They prove that the domain is yours and help keep your mail out of spam folders.
 
-The site shows the address in the footer, on several pages, in the waitlist form when it cannot send, in `llms.txt` and in the data search engines read. It is in one place: `email` under `LEGAL` in `src/data/site.ts`. Change it there and push.
+The site shows the address in the footer, on several pages, in `llms.txt` and in the data search engines read. It is in one place: `email` under `LEGAL` in `src/data/site.ts`. Change it there and push.
 
 **To move the mail to another company later**, replace the mail records with the ones that company gives you. The address stays the same, and the site needs no change.
 
-Waitlist sign-ups arrive in this mailbox too (step 7).
+The sign-ups of the old waitlist are in this mailbox too (step 7).
 
 ## 11. What the Render plan allows
 
@@ -216,7 +214,7 @@ Tag Manager counts nothing by itself. Connect Google Analytics to it once. Googl
 
 **The site seems to have no Tag Manager?** Tools that look for it, such as the browser extension Wappalyzer, see it only after you press **Accept**. **Test your website** in Tag Manager will probably say that it cannot find the tag, because it does not press **Accept**. That is expected. Do not paste Google's code into the site to fix it: that would load Google before the question.
 
-Joining the waitlist ends on the page `/thanks/`, so the visits to that page are the sign-ups.
+The numbers stop at the **Sign in** button: the app at `app.klozq.com` has no analytics, so new accounts are not in Google Analytics.
 
 **Keep the privacy policy true.** It says that the site counts visits, and that this is not for ads:
 

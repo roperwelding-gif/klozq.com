@@ -1,8 +1,9 @@
 ---
 // Get started. Primary keyword: "get started with klozq" (src/data/seo/core.ts).
-// The setup in nine steps: from the account that an invite opens to the first
-// leads in a CRM, then a monitor. Steps 1 and 2 use the words of the app's own
-// screens (screens/src in the product's code). The hero and the search texts name the number
+// The setup in nine steps: from a new account, which anybody can make, to the
+// first leads in a CRM, then a monitor. Steps 1 and 2 use the words of the app's own
+// screens (screens/src in the product's code). Step 6 is the first that costs
+// credits, and says so. The hero and the search texts name the number
 // of steps. The commands and the JSON follow the product's code, and so does
 // Harbor Cargo's tier. The companies and the counts are invented. Never print a
 // concrete address for the API or MCP: readers find theirs in the app.
@@ -14,8 +15,8 @@ import FeatureList from '~/components/FeatureList.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import GuideStep from '~/components/core/GuideStep.astro';
 import Prompt from '~/components/usecases/Prompt.astro';
 import { ENV_PREFIX, SITE } from '~/data/site';
@@ -35,8 +36,8 @@ const toolNote = stillBeingFinished('Finding companies (step 6) and finding peop
 const needs: FeatureItem[] = [
   {
     icon: 'key',
-    title: 'A beta invite',
-    body: 'With it you make your account. In the app you make your API keys and find two addresses, one for the API and one for MCP.',
+    title: 'An account',
+    body: 'Anybody can make one. In the app you make your API keys, buy credits and find two addresses, one for the API and one for MCP.',
   },
   {
     icon: 'agent',
@@ -130,7 +131,7 @@ const beta: FeatureItem[] = [
   },
   {
     title: 'Prices',
-    body: 'You pay with credits that you buy in the app. The app lists what each call costs.',
+    body: 'A pack of credits costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs.',
   },
 ];
 ---
@@ -140,7 +141,7 @@ const beta: FeatureItem[] = [
     title={h1}
     lead="Follow these nine steps to connect your agent, add the first scored leads to your CRM and watch a page for changes. There's nothing to install."
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#setup" variant="secondary">Go to the steps</Button>
   </PageHero>
 
@@ -154,8 +155,8 @@ const beta: FeatureItem[] = [
       <ol class="guide" role="list">
         <GuideStep id="step-account" n="1" title="Make your account">
           <p>
-            Open <a href={CREATE_ACCOUNT}>the page for a new account</a> and fill in the address your invite was sent to. We email you a
-            code, so there's no password.
+            Open <a href={CREATE_ACCOUNT}>the page for a new account</a> and type your email address. We email you a code, so there's no
+            password. Then you name your company and accept the terms.
           </p>
           <p>The code works for 30 minutes. If it doesn't arrive, look in your spam folder.</p>
         </GuideStep>
@@ -209,6 +210,10 @@ const beta: FeatureItem[] = [
         </GuideStep>
 
         <GuideStep id="step-companies" n="6" title="Find and score companies">
+          <p>
+            Searching for companies costs credits, and so do the lookups in step 7. A new account has none, so buy a pack in the app under
+            <strong>Credits</strong> first.
+          </p>
           <p>Ask for new companies. Your agent looks in your CRM first.</p>
           <Prompt text={companiesPrompt} />
           <Terminal lines={firstSearch} title="Claude" />

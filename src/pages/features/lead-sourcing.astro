@@ -11,8 +11,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
@@ -100,7 +100,7 @@ const limits = [
     title="AI lead sourcing from the web"
     lead={`Tell your agent what kind of companies you're looking for. ${N} finds them on the web, each with a website, a description and a source. You don't need a list to start with.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/blog/source-b2b-leads-with-claude/" variant="secondary">Read the step-by-step guide</Button>
     <Terminal slot="aside" lines={session} title="finding new companies" />
   </PageHero>

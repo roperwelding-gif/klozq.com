@@ -10,6 +10,7 @@ import MessagePair from '~/components/blog/MessagePair.astro';
 import Prompt from '~/components/blog/Prompt.astro';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site']);
@@ -141,7 +142,7 @@ const example = `412 rows on the page
   </p>
   <p>
     <strong><a href="/features/web-scraping/">See what {N} can scrape, with an exhibitor list as the example</a></strong>,
-    or <strong><a href="/beta/">join the beta waitlist</a></strong> before your next show.
+    or <strong><a href={SIGN_IN}>sign in</a></strong> before your next show.
   </p>
   {note && <p class="fine-print">{note}</p>}
 </PostLayout>

@@ -6,11 +6,11 @@
 // the main ones. #footer-nav is also the no-JavaScript target of the header's
 // "Menu" link.
 import { FOOTER_COLUMNS, menuLabel, type FooterColumn } from '~/data/nav';
-import { BETA, GTM_ID, LEGAL, SITE } from '~/data/site';
+import { ACCESS, GTM_ID, LEGAL, SITE } from '~/data/site';
 import Badge from './Badge.astro';
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
-import WaitlistButton from './WaitlistButton.astro';
+import SignInButton from './SignInButton.astro';
 
 interface Props {
   /** The page's own path, as in BaseLayout. */
@@ -18,9 +18,9 @@ interface Props {
 }
 
 const { route } = Astro.props;
-// The waitlist button. Pages with a closing band ask there already, and someone
-// who has just joined is not asked again.
-const askToJoin = ['/beta/', '/privacy/', '/terms/', '/bot/', '/404'].includes(route);
+// The way into the app, on the pages without a closing band. The others have
+// it there already.
+const askToJoin = ['/privacy/', '/terms/', '/bot/', '/404'].includes(route);
 const year = new Date().getFullYear();
 const [product, company, legal] = FOOTER_COLUMNS;
 const label = (link: FooterColumn['links'][number]) => link.label ?? menuLabel(link.path);
@@ -57,9 +57,9 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
         {
           askToJoin && (
             <div class="foot-access">
-              <p class="foot-head">{BETA.headline}</p>
-              <p class="foot-text">{BETA.next}.</p>
-              <WaitlistButton full class="foot-join" />
+              <p class="foot-head">{ACCESS.headline}</p>
+              <p class="foot-text">{ACCESS.short}.</p>
+              <SignInButton full class="foot-join" />
             </div>
           )
         }
@@ -126,7 +126,7 @@ const id = (col: FooterColumn) => `footer-${col.title.toLowerCase()}`;
     list-style: none;
   }
 
-  /* Below 768px: brand, waitlist, folding link rows. */
+  /* Below 768px: brand, the way into the app, folding link rows. */
   .foot-grid {
     display: flex;
     flex-direction: column;

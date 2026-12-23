@@ -12,8 +12,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import FactList from '~/components/usecases/FactList.astro';
 import SplitList from '~/components/usecases/SplitList.astro';
 import { SITE } from '~/data/site';
@@ -101,7 +101,7 @@ const limits = [
     title={h1}
     lead={`You connect ${N} and your CRM to the same AI agent. The agent checks who's already in your CRM, asks ${N} for companies that aren't, and adds the ones you want.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/get-started/" variant="secondary">See the setup steps</Button>
   </PageHero>
 

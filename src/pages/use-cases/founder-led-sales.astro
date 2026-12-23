@@ -9,8 +9,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import FactList from '~/components/usecases/FactList.astro';
 import Prompt from '~/components/usecases/Prompt.astro';
 import { SITE } from '~/data/site';
@@ -68,7 +68,7 @@ const routine = [
     title="Founder-led sales with an AI agent"
     lead={`This is a weekly routine for founders who do their own sales. Your agent finds, scores and watches companies with ${N}, and you pick the ones to contact. Each step has a prompt to copy.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/get-started/" variant="secondary">See how to get started</Button>
     <Terminal slot="aside" lines={session} title="Claude" />
   </PageHero>
@@ -115,8 +115,8 @@ const routine = [
       <div class="grid content-start gap-6">
         <h2 class="h2">Set it up</h2>
         <p>
-          With your beta invite you make an account, and in the app you make an API key. Connect {N} and your CRM to the same agent, then
-          paste the prompt for your ideal customer.
+          Make an account in the app, and make an API key there. Connect {N} and your CRM to the same agent, then paste the prompt for
+          your ideal customer.
         </p>
         <p>
           <a class="link-arrow" href="/get-started/">Follow the setup steps&nbsp;<Icon name="arrow-right" size={16} /></a>

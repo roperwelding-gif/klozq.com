@@ -15,9 +15,9 @@ import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { PROMPTS, TOOLS } from '~/data/tools';
@@ -152,7 +152,7 @@ const security: FeatureItem[] = [
 const faqs = [
   {
     q: 'What do I need to start?',
-    a: '<p>A beta invite and an AI agent such as Claude. With the invite you make an account, and in the app you make your API key and find the addresses to connect to. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
+    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. In the app you make your API key and find the addresses to connect to. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
   },
   {
     q: 'Do I have to use Claude?',
@@ -164,7 +164,7 @@ const faqs = [
   },
   {
     q: 'What does it cost?',
-    a: '<p>You pay with credits that you buy in the app. The app lists the packs and what each call costs. The AI model your agent uses is billed by its own provider.</p>',
+    a: '<p>You pay with credits that you buy in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs. The AI model your agent uses is billed by its own provider.</p>',
   },
 ];
 ---
@@ -176,7 +176,7 @@ const faqs = [
     lead={`${N} is GTM (go-to-market) sales software with an API and an MCP server. Your AI agent uses it to search, scrape and crawl the web for companies and people that fit, score them, and watch them for buying signals.`}
   >
     <Fragment slot="title">Lead intelligence <span class="text-violet-300">for AI agents</span></Fragment>
-    <WaitlistButton class="w-full sm:w-auto" />
+    <SignInButton class="w-full sm:w-auto" />
     <Button href="/how-it-works/" variant="secondary" class="w-full sm:w-auto">See how it works</Button>
     <ul slot="meta" class="m-0 grid list-none gap-2 p-0 pt-1 text-[0.875rem] text-muted sm:flex sm:flex-wrap sm:gap-x-6" role="list">
       <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-violet-300" />Works with any CRM</li>

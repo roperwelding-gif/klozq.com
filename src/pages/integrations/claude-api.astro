@@ -17,8 +17,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import CodeTabs from '~/components/integrations/CodeTabs.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import Guide from '~/components/integrations/Guide.astro';
@@ -243,7 +243,7 @@ const limits = [
     title={h1}
     lead={`${N} gives Claude tools to find and research companies. Your code sends one request to the Claude API, and Anthropic's MCP connector lets Claude use those tools.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#example" variant="secondary">See the code</Button>
     <CodeBlock slot="aside" lang="json" label="Add this to your request" copy={false} code={twoParts} />
   </PageHero>

@@ -14,9 +14,9 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import ClickPath from '~/components/integrations/ClickPath.astro';
 import ConnectorFields from '~/components/integrations/ConnectorFields.astro';
 import Guide from '~/components/integrations/Guide.astro';
@@ -95,7 +95,7 @@ const faqs = [
     title={h1.replace('custom connector', 'custom\u00a0connector')}
     lead={`${N} finds and researches leads for AI agents. Add it to claude.ai or Claude Desktop once, with your API key, and then ask for new leads in any chat.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#steps" variant="secondary">See the steps</Button>
     <Terminal slot="aside" lines={chat} title={`Claude, with ${N} and a CRM`} />
   </PageHero>
@@ -105,7 +105,7 @@ const faqs = [
       <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
         <h2 class="h2">Add the connector</h2>
         <p class="lead">
-          You need a {N} account, which you make with your beta invite. On Team and Enterprise plans, an Owner has to add the connector.
+          You need a {N} account, which anybody can make in the app. On Team and Enterprise plans, an Owner has to add the connector.
         </p>
         {/* STATUS: drop this once the connector has been tested against the live service. */}
         <Callout type="note" class="mt-2">

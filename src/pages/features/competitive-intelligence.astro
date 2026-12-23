@@ -10,8 +10,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import Battlecard from '~/components/features/Battlecard.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
@@ -77,7 +77,7 @@ const follow: FeatureItem[] = [
     title="AI competitive intelligence for sales teams"
     lead={`${N} shows which of your competitors a company already uses. It also reads competitors' websites, so your agent can follow their changes and write a battlecard.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/features/signal-monitoring/" variant="secondary">How monitoring works</Button>
     <Terminal slot="aside" lines={session} title="checking open deals" />
   </PageHero>

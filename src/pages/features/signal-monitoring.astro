@@ -10,8 +10,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
@@ -75,7 +75,7 @@ const limits = [
     title="Sales signal monitoring on a schedule"
     lead={`${N} keeps checking the companies you choose. When it finds something new, such as a price change or a funding round, it saves a signal that your agent can read.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/blog/buying-signals-to-monitor/" variant="secondary">Which signals to watch</Button>
     <Terminal slot="aside" lines={signals} title="checking new signals" />
   </PageHero>

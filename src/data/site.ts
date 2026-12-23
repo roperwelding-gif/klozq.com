@@ -35,15 +35,13 @@ export const SITE = {
   sameAs: [] as string[],
   /** No X account exists, so no twitter:site tag is rendered. */
   twitter: null as string | null,
-  /** The page with the waitlist form. WaitlistButton.astro links to it. */
-  waitlistPath: '/beta/',
-  /** Status label: the badge in the footer and the small line above a headline. */
-  status: 'Exclusive beta',
+  /** Status label: the badge in the footer and the small line above the home page's headline. */
+  status: 'Open beta',
   /**
    * The state of the product, to start a sentence with: `${SITE.stage}, and some
-   * of its tools are still being finished.` Change it when the beta starts or ends.
+   * of its tools are still being finished.` Change it when the beta ends.
    */
-  stage: `${NAME} opens as an invite-only beta`,
+  stage: `${NAME} is in open beta`,
   lang: 'en',
   locale: 'en_US',
   /** Navy ink: theme-color and manifest background. */
@@ -52,28 +50,29 @@ export const SITE = {
 } as const;
 
 /**
- * What the site says while the beta list is full. "Full" is about the first
- * group: nobody uses the product yet, so no customers, no users and no numbers.
- *
- * What to change on the day more spots open: README.md, "Forms". It is more
- * than these lines.
+ * How people get in: anybody can make an account in the app, without an
+ * invitation, and buys credits there. The app decides this, not the website:
+ * it is so while the app's sign-up is open (docs/DESIGN.md §18.3 of the
+ * product's code). README.md, "The app", lists what else says it, and what to
+ * change if accounts ever go back to invitations.
  */
-export const BETA = {
-  /** Heading of the closing band, the footer block and the share card of /beta/. No full stop. */
-  headline: 'The beta list is full',
+export const ACCESS = {
+  /** Heading of the closing band and of the footer block. No full stop. */
+  headline: 'Anybody can make an account',
+  /** What to do, and what it costs: the lines under the heading of the closing band. */
+  how: "You don't need an invitation. We email you a code to sign in, and you buy credits in the app when you need them.",
+  /** The footer block. No full stop. */
+  short: 'Sign in with a code we email you',
   /** Where things stand, as a sentence, for longer texts. */
-  now: 'The first beta group is full.',
-  /** What to do about it: the line under the heading of the closing band. */
-  join: "Leave your email, and we'll invite you when more spots open.",
-  /** The footer block, and any card that links to /beta/. No full stop. */
-  next: 'Leave your email for the next spots',
+  now: 'Anybody can make an account, and you buy credits in the app.',
 } as const;
 
 /**
  * Who runs this site, for /privacy/ and /terms/. Only the owner can fill this
  * in, so a field stays null until it is known: the two pages show what is set
  * and leave out the rest. Never invent a value. Privacy laws such as the GDPR
- * expect the name and a way to reach you before a form collects anything.
+ * expect the name and a way to reach you before anything is collected, and
+ * the app keeps the address of everybody who makes an account.
  */
 export const LEGAL = {
   /** Legal name of the person or company, e.g. 'Example B.V.' */
@@ -81,13 +80,12 @@ export const LEGAL = {
   /** Postal address on one line. */
   address: null as string | null,
   /**
-   * Public contact address, never empty. The waitlist form takes an email
-   * address and nothing else, so questions, security reports and privacy
-   * requests all go here, and so does anyone whose sign-up does not get
-   * through. Change it only to a mailbox that works.
+   * Public contact address, never empty. Questions, security reports and
+   * privacy requests all go here, and so does anyone who cannot sign in.
+   * Change it only to a mailbox that works.
    */
   email: 'hello@klozq.com',
-  /** One sentence on the legal basis for keeping the waitlist, from your legal review. */
+  /** One sentence on the legal basis for what the website and the app keep, from your legal review. */
   legalBasis: null as string | null,
   /** Whose law applies to the terms, e.g. 'the Netherlands'. */
   governingLaw: null as string | null,

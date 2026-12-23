@@ -14,9 +14,9 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
@@ -225,7 +225,7 @@ const limits = [
     title="Web scraping and crawling for AI agents"
     lead={`${N} reads one page or a whole website for your agent. It returns clean text, rows of data or a screenshot.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#calls" variant="secondary">See the API calls</Button>
     <Terminal slot="aside" lines={session} title="reading an exhibitor list" />
   </PageHero>

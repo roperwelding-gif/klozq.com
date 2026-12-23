@@ -10,8 +10,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
@@ -102,7 +102,7 @@ const response = `{
     title="Lead enrichment API for companies and people"
     lead={`${N} turns a website into a company profile and finds the right people with their work emails. It can also score how well a lead fits you.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/integrations/rest-api/" variant="secondary">REST API guide</Button>
     <Terminal slot="aside" lines={session} title="filling gaps in a CRM" />
   </PageHero>

@@ -12,8 +12,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import ToolTable from '~/components/ToolTable.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import JumpLinks from '~/components/core/JumpLinks.astro';
 import SpecTable from '~/components/core/SpecTable.astro';
 import { promptAccess } from '~/components/integrations/prompt-scopes';
@@ -68,7 +68,7 @@ const notes: FeatureItem[] = [
     title={h1}
     lead={`${N} has ${TOOLS.length} tools and ${PROMPTS.length} prompts. This page shows what each one does and which scopes your API key needs.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/integrations/" variant="secondary">Connect your agent</Button>
     <JumpLinks slot="meta" links={sections} />
   </PageHero>

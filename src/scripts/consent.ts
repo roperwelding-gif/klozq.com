@@ -6,7 +6,7 @@
 // cookie is set. The answer itself is kept in localStorage, not in a cookie.
 // After a later no, the browser refuses every request to Google on this page,
 // the cookies go, and the next page starts without Google. The page is not
-// loaded again, because that would wipe a form someone is filling in.
+// loaded again, so the reader stays where they were.
 
 type Answer = 'yes' | 'no';
 
@@ -87,7 +87,8 @@ function loadTagManager(id: string) {
  * A script that has run cannot be unloaded, and Google Analytics sends a last
  * message when a page closes. So let the browser refuse all of it, with a second
  * Content-Security-Policy on top of the one in render.yaml. It names what the
- * site itself needs: when the form service changes there, change it here too.
+ * site itself needs, which is only its own address: when the site starts to
+ * use another service there, add it here too.
  */
 function blockTagManager() {
   if (google !== 'loading' && google !== 'running') return;
@@ -96,7 +97,7 @@ function blockTagManager() {
   google = 'blocked';
   const policy = document.createElement('meta');
   policy.httpEquiv = 'Content-Security-Policy';
-  policy.content = "script-src 'self'; connect-src 'self' https://api.web3forms.com; img-src 'self' data:; frame-src 'none'";
+  policy.content = "script-src 'self'; connect-src 'self'; img-src 'self' data:; frame-src 'none'";
   document.head.append(policy);
   gtag('consent', 'update', NOTHING_ALLOWED);
 }

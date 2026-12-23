@@ -13,6 +13,7 @@ import { LLMS } from '~/data/llms';
 import { NAV_GROUPS, navItem } from '~/data/nav';
 import { SITE, canonicalFor, seo } from '~/data/seo';
 import { LEGAL } from '~/data/site';
+import { SIGN_IN } from '~/lib/app';
 
 const PAGE_EXT = /\.(astro|md|mdx)$/;
 
@@ -78,7 +79,7 @@ export const GET: APIRoute = () => {
     '',
     `**Canonical URLs.** Every page lives at ${SITE.url} under a path that ends with a slash, for example ${canonicalFor('/features/')}. Please cite those URLs.`,
     '',
-    `**Contact.** ${LEGAL.email}. The beta waitlist is at ${canonicalFor(SITE.waitlistPath)}.`,
+    `**Contact.** ${LEGAL.email}. People make an account and sign in at ${SIGN_IN}.`,
     '',
     ...sections,
     '## Optional',

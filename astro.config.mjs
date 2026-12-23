@@ -62,7 +62,7 @@ export default defineConfig({
   integrations: [
     tailwind({ applyBaseStyles: false }),
     sitemap({
-      // noindex routes (/thanks/) stay out; the integration drops /404 itself.
+      // noindex routes (/sign-in/, /create-account/) stay out; the integration drops /404 itself.
       filter: (page) => !isNoindex(routeOf(page)),
       // lastmod comes from the `updated` field of the route's SEO entry.
       // changefreq and priority are deliberately absent (Google ignores both).

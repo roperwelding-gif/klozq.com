@@ -12,8 +12,8 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { SITE } from '~/data/site';
@@ -111,7 +111,7 @@ const current = [
     title="Live web intelligence and context for AI agents"
     lead={`${N} reads company websites and news when your agent asks. Your agent gets the text or a company profile, with the link and the time it was read.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#how-live" variant="secondary">See how current it is</Button>
     <Terminal slot="aside" lines={session} title="before a sales call" />
   </PageHero>

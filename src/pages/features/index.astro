@@ -9,7 +9,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
@@ -70,7 +70,7 @@ const features = spokes.map((page) => {
     title="Lead intelligence platform features"
     lead={`${N} is GTM sales software for AI agents. Each feature below has an example of what you can ask your agent.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/tools/" variant="secondary">{`See all ${TOOLS.length} tools`}</Button>
   </PageHero>
 

@@ -8,8 +8,9 @@ import CodeBlock from '~/components/CodeBlock.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import MessagePair from '~/components/blog/MessagePair.astro';
 import Prompt from '~/components/blog/Prompt.astro';
-import { BETA, SITE } from '~/data/site';
+import { ACCESS, SITE } from '~/data/site';
 import { monitorStatus } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = monitorStatus();
@@ -160,8 +161,8 @@ const prompt = `Open the job boards of the companies in this list. For each one,
     are no alerts yet, so your agent asks for what's new.
   </p>
   <p>
-    <strong><a href="/features/signal-monitoring/">See everything {N} can watch</a></strong>, or
-    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+    <strong><a href="/features/signal-monitoring/">See everything {N} can watch</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try it</a></strong>. {ACCESS.now}
   </p>
   {note && <p class="fine-print">{note}</p>}
 </PostLayout>

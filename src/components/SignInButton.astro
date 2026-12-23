@@ -1,0 +1,26 @@
+---
+// The call to action: a link to the app's sign-in page, with a fixed label, so
+// that it is the same everywhere. Signing in with a new address starts an
+// account there, so one button is for new people and for customers. One look:
+// .signin-btn in src/styles/global.css.
+import { SIGN_IN } from '~/lib/app';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** 'sm' is for the header. */
+  size?: 'md' | 'sm';
+  /** As wide as the space it stands in, and a little higher. */
+  full?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { size = 'md', full = false, class: className, ...rest } = Astro.props;
+---
+
+<a href={SIGN_IN} class:list={['signin-btn', size === 'sm' && 'signin-btn-sm', full && 'signin-btn-full', className]} {...rest}>
+  <span class="signin-btn-label">Sign in</span>
+  <span class="signin-btn-arrow">
+    <Icon name="arrow-right" strokeWidth={2} />
+  </span>
+</a>

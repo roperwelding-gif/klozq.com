@@ -4,8 +4,9 @@
 // of service, robots.txt and nine working rules. Primary keyword: "is web
 // scraping legal" (src/data/seo/blog.ts).
 import PostLayout from '~/layouts/PostLayout.astro';
-import { BETA, SITE } from '~/data/site';
+import { ACCESS, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site']);
@@ -156,8 +157,8 @@ const note = stillBeingFinished('Scraping and crawling are', ['scrape_page', 'cr
     for it.
   </p>
   <p>
-    <strong><a href="/features/web-scraping/">See what {N} can and can't scrape</a></strong>, or
-    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+    <strong><a href="/features/web-scraping/">See what {N} can and can't scrape</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try it</a></strong>. {ACCESS.now}
   </p>
   {note && <p class="fine-print">{note}</p>}
 

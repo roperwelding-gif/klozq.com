@@ -10,8 +10,8 @@ import CTABand from '~/components/CTABand.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import Fixes from '~/components/integrations/Fixes.astro';
 import Guide from '~/components/integrations/Guide.astro';
@@ -104,7 +104,7 @@ const fixes = [
     title={h1}
     lead={`${N} is an MCP server that finds and researches leads. Add it to Claude Code with one command. Claude then finds companies that aren't in your CRM and adds the ones you pick.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#setup" variant="secondary">See the setup steps</Button>
     <Terminal slot="aside" lines={session} title="claude" />
   </PageHero>
@@ -113,7 +113,7 @@ const fixes = [
     id="setup"
     tone="light"
     title={`Add ${N} to Claude Code`}
-    lead={`You need Claude Code and a ${N} account, which you make with your beta invite.`}
+    lead={`You need Claude Code and a ${N} account, which anybody can make in the app.`}
   >
     <Guide>
       {/* Other guides link here for how to make a key. */}

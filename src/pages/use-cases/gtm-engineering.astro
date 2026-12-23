@@ -11,7 +11,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import FactList from '~/components/usecases/FactList.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
 import { getSEO } from '~/data/seo';
@@ -168,7 +168,7 @@ const testing: FeatureItem[] = [
   {
     icon: 'layers',
     title: 'A workspace for tests',
-    body: 'To test monitors and signals, ask us for a second workspace (a tenant) on another email address. `GET /v1/me` shows which one a key opens.',
+    body: 'To test monitors and signals, make a second account on another email address. It has a workspace (a tenant) of its own, and `GET /v1/me` shows which one a key opens.',
   },
 ];
 ---
@@ -186,7 +186,7 @@ const testing: FeatureItem[] = [
     title={h1}
     lead={`${N} finds companies, scrapes and crawls their websites and returns the results as JSON. Your own code adds them to your CRM. Agents can make the same calls over MCP.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="/integrations/rest-api/" variant="secondary">Read the REST guide</Button>
     <div slot="aside" class="grid gap-4">
       <CodeBlock code={helper} lang="ts" title={`${SITE.slug}.ts`} />

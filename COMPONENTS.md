@@ -22,8 +22,8 @@ import { SITE } from '~/data/site';
 - **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/`, `/bot/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
 - **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
-- **A beta whose first group is full.** Nobody uses klozq yet. Take the state from `SITE.status` and `SITE.stage`, and what the site says about the full list from `BETA`, all in `src/data/site.ts`. The one call to action is "Join the waitlist": `WaitlistButton`, or the form in `CTABand`. What people get is an invite by email when more spots open. Promise no spot, date or order, and say nothing about customers, users or how many people wait.
-- **Claims:** nothing is "free". No customers, logos, testimonials, metrics, prices, ratings, certifications or partnerships. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
+- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
+- **Claims:** nothing is "free". No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
@@ -33,9 +33,9 @@ import { SITE } from '~/data/site';
 
 The owner wants short, plain text that does not read as if a machine wrote it.
 
-- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Keys and scopes: `/integrations/` and `/tools/`. The beta: `/beta/` and the closing band.
+- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Keys and scopes: `/integrations/` and `/tools/`. Making an account and what credits cost: `/faq/`, step 1 of `/get-started/` and the closing band.
 - **Normal sentences,** mostly 8 to 18 words and never above 25. No fragments for effect. Contractions are fine.
-- **Headings name the subject** in one to seven words that a customer would search for. No slogans, no wordplay. Questions only in the FAQ. No small label above a heading, except "Exclusive beta" on the home page and `/beta/`.
+- **Headings name the subject** in one to seven words that a customer would search for. No slogans, no wordplay. Questions only in the FAQ. No small label above a heading, except "Open beta" on the home page.
 - **No em dash or en dash, and nothing that stands in for one.** No colon, semicolon or middle dot in the middle of a sentence. A colon goes before a list, code or an example.
 - **Say what it does.** No "not X but Y", "instead of guessing" or "No X. No Y." Say what it does not do only where people would expect that it does.
 - **No sentence that only sums up, announces or jokes.** Cut "That is why", "Here is what" and "In short". Software does not know, decide or have manners.
@@ -49,7 +49,7 @@ The owner wants short, plain text that does not read as if a machine wrote it.
 To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add one, do all four:
 
 1. **Route entry.** Add the path (with trailing slash) to `NAV` in `src/data/nav.ts` with `label`, `group`, `blurb`, `icon` and `parent` (its hub). Add it to `MENUS` or `FOOTER_COLUMNS` if it belongs there, and link it from its hub.
-2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, the beta waitlist, legal, utility pages). Fields (see `src/data/seo/types.ts`):
+2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, legal, utility pages). Fields (see `src/data/seo/types.ts`):
    - `title`: the full `<title>` must be 50 to 60 characters and contain `primaryKeyword`. The suffix " · klozq" is added unless the title already names klozq
    - `description`: 140 to 155 characters, unique, with a reason to click
    - `primaryKeyword`: unique across the site (record it in `src/data/seo/KEYWORDS.md`)
@@ -64,7 +64,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    import FeatureList from '~/components/FeatureList.astro';
    import RelatedLinks from '~/components/RelatedLinks.astro';
    import CTABand from '~/components/CTABand.astro';
-   import WaitlistButton from '~/components/WaitlistButton.astro';
+   import SignInButton from '~/components/SignInButton.astro';
    import { SITE } from '~/data/site';
    import { getSEO } from '~/data/seo';
    import { techArticle } from '~/lib/schema';
@@ -77,9 +77,9 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
      <PageHero
        title={h1}
-       lead="There is nothing to install. An API key and two addresses come with your invite."
+       lead="There is nothing to install. You make an API key in the app, which also shows your two addresses."
      >
-       <WaitlistButton />
+       <SignInButton />
      </PageHero>
 
      <Section tone="light" title="What you need">
@@ -156,10 +156,10 @@ The top section and the page's only `<h1>`. Dark by default.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `title` | `string` | none | The h1 text; must contain the primary keyword. Or use the `title` slot for rich content |
-| `eyebrow` | `string` | none | Small label above. Home and `/beta/` only |
+| `eyebrow` | `string` | none | Small label above. Home only |
 | `lead` | `string` | none | Paragraph under the h1 |
 | `tone` | `'dark' \| 'light' \| 'muted'` | `'dark'` | Set `crumbsTone` on BaseLayout to match |
-| `size` | `'lg' \| 'md'` | `'md'` | `lg` = display size (home and `/beta/` only) |
+| `size` | `'lg' \| 'md'` | `'md'` | `lg` = display size (home only) |
 | `align` | `'left' \| 'center'` | `'left'` | Centered only without an aside |
 | `glow` | `boolean` | `true` when dark | Subtle violet glow |
 | `class` | `string` | none | |
@@ -168,7 +168,7 @@ Slots: default = actions (Buttons), `aside` = right column (Terminal, CodeBlock,
 
 ```astro
 <PageHero title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
-  <WaitlistButton />
+  <SignInButton />
   <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
   <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
 </PageHero>
@@ -237,7 +237,7 @@ Slot: default = body.
 
 ### CTABand
 
-The closing dark band with the waitlist form, so that people can join from any page. It takes no props and is the same everywhere: the words are `BETA` in `src/data/site.ts`. Use it once, as the last section. Not on `/beta/`, which has the form at the top, and not on the legal pages, `/bot/`, `/thanks/` and the 404 page.
+The closing dark band with the "Sign in" button, so that people can make an account from any page. It takes no props and is the same everywhere: the words are `ACCESS` in `src/data/site.ts`. Use it once, as the last section. Not on the legal pages, `/bot/` and the 404 page, where the footer has the button.
 
 ```astro
 <CTABand />
@@ -451,19 +451,18 @@ With neither `group` nor `names` it renders every group with headings (the `/too
 <Button href="/tools/" variant="ghost" size="sm">Browse the tool reference</Button>
 ```
 
-### WaitlistButton
+### SignInButton
 
-The call to action: a link to `SITE.waitlistPath` with a fixed label, "Join the waitlist", and an arrow on a darker square. It counts as the primary button of its group, so put it first and give the others `variant="secondary"`. The submit button of `WaitlistForm` is the same component.
+The call to action: a link to the app's sign-in page (`SIGN_IN` in `src/lib/app.ts`) with a fixed label, "Sign in", and an arrow on a darker square. Signing in with a new email address starts an account, so the same button is for new people and for customers. It counts as the primary button of its group, so put it first and give the others `variant="secondary"`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `size` | `'md' \| 'sm'` | `'md'` | `sm` is for the header |
 | `full` | `boolean` | `false` | As wide as the space it stands in, and a little higher |
-| `submit` | `boolean` | `false` | Only for `WaitlistForm`: starts disabled, and its script switches it on |
 | `class`, `data-*` | | | Passed through |
 
 ```astro
-<WaitlistButton />
+<SignInButton />
 <Button href="/how-it-works/" variant="secondary">See how it works</Button>
 ```
 
@@ -503,25 +502,10 @@ Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, m
 
 `Logo`: the white lightning bolt plus the live-text wordmark from `SITE.name` (the bolt takes the heading color on light backgrounds). Props: `href` (`'/'`, or `null` for a plain lockup), `size` (`'sm' | 'md' | 'lg'`, default `'md'`), `class`. `Mark`: the lightning bolt alone (`src/lib/mark.mjs`). Props: `size` (px, default 28), `background` (`'rounded'` violet tile or `'none'`), `color` (white by default, or `'currentColor'`), `title` (accessible name; omit next to a visible wordmark), `class`. Nav and Footer already use them.
 
-## Forms
-
-### WaitlistForm
-
-The waitlist form: one field, the email address, and a honeypot. Client-side validation; posts JSON to Web3Forms from `src/scripts/waitlist.ts`; success goes to `/thanks/`; errors show inline in a live region. The key comes only from `PUBLIC_WEB3FORMS_KEY` at build time; without it the form renders disabled. Without JavaScript the submit button stays disabled. In both cases a note says how to join by email. It is in the hero of `/beta/` and in every `CTABand`, so a page rarely needs one of its own. It works on light and dark sections. `/privacy/` lists what the form sends: change both together.
-
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `id` | `string` | `'waitlist'` | Prefix for element ids: every form on a page needs its own (`CTABand` uses `cta`) |
-| `class` | `string` | none | |
-
-```astro
-<PageHero title="..."><WaitlistForm slot="meta" /></PageHero>
-```
-
 ## Site chrome (used by the layouts)
 
-- **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Blog, FAQ), the waitlist button (not on `/beta/` and `/thanks/`), active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the panel lists the menus as collapsed groups, one open at a time, with the waitlist button fixed at the bottom. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer** (`route`): one white card on the light background: brand and one-liner, the Product and Company columns, the waitlist button with two lines from `BETA` (only on pages without a closing band: `/beta/`, `/privacy/`, `/terms/`, `/bot/` and the 404 page), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Tools, Blog, FAQ), the "Sign in" button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the bar keeps the "Sign in" button next to "Menu", without its arrow, and the panel lists the menus as collapsed groups, one open at a time. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
+- **Footer** (`route`): one white card on the light background: brand and one-liner, the Product and Company columns, the "Sign in" button with two lines from `ACCESS` (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -595,7 +579,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, `waitlistPath`, status, stage, lang, locale, themeColor, trademark), `BETA` (what the site says while the list is full), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
@@ -608,6 +592,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | Module | Exports |
 |---|---|
 | `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
+| `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
@@ -638,7 +623,7 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 | `.wrap` / `.wrap-narrow` | Page container, 75rem / 46rem, with side padding |
 | `.section` / `.section-tight` | Vertical band padding (Section sets it) |
 | `.section-head` (`.is-center`) | Heading + lead block |
-| `.eyebrow` | Small monospace upper-case label in the accent color (home, `/beta/` and contents lists) |
+| `.eyebrow` | Small monospace upper-case label in the accent color (home and contents lists) |
 | `.display`, `.h1`, `.h2`, `.h3` | Type scale: home h1, page h1, section h2, card/item h3 |
 | `.lead` | Larger intro paragraph |
 | `.muted`, `.mono` | Muted text color, monospace |
@@ -652,8 +637,7 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 | `.glow` | Subtle radial violet glow behind a dark section |
 | `.prose` | Long-form text (use Prose) |
 | `.faq` | Question list (use FAQ) |
-| `.waitlist-btn`, `.waitlist-btn-sm`, `.waitlist-btn-full` | The waitlist button (use WaitlistButton) |
-| `.input`, `.field-error`, `.form-status` | Form controls (WaitlistForm) |
+| `.signin-btn`, `.signin-btn-sm`, `.signin-btn-full` | The "Sign in" button (use SignInButton) |
 | `.code-block`, `.terminal` | Code and session surfaces (CodeBlock, Terminal) |
 | `.skip-link`, `.crumbs`, `.crumb-strip` | Layout internals |
 

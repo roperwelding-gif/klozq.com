@@ -12,7 +12,7 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, LEGAL, SITE } from '~/data/site';
@@ -200,7 +200,7 @@ const limits = [
     title={h1}
     lead={`${N} finds and researches companies. Agents and scripts that don't use MCP can call its tools over REST, with one HTTP request per tool. An OpenAPI file describes all of them.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#loop" variant="secondary">See an agent loop</Button>
     <div slot="aside" class="grid gap-3">
       <CodeBlock label="Request" code={request} />

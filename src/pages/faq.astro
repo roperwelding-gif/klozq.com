@@ -5,9 +5,12 @@
 // its own. The JSON-LD text is the answer with its tags removed: leave a space
 // between block tags. The line about this page in src/data/seo/company.ts gives
 // the number of questions, and a check below keeps it true.
-// Prices are in the app, and the website gives none. There is no region or
-// uptime figure, and there are no terms for the service: never fill one in. Do
-// not name the company that opens pages in a browser here.
+// The answer about cost names the packs and what a dollar buys: both are fixed
+// in the product's code (src/core/prices.ts). What one call costs follows the
+// owner's settings, so the app lists that and the website never does. There is
+// no region or uptime figure, and there are no terms for the service: never
+// fill one in. Do not name the company that opens pages in a browser here.
+// The answers about accounts follow the app: docs/DESIGN.md §18.3 and §18.6.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import CTABand from '~/components/CTABand.astro';
 import FaqTopic from '~/components/company/FaqTopic.astro';
@@ -15,7 +18,7 @@ import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { LEGAL, SITE } from '~/data/site';
-import { SIGN_IN } from '~/lib/app';
+import { CREATE_ACCOUNT, SIGN_IN } from '~/lib/app';
 import { faqPage } from '~/lib/schema';
 import type { FAQItem } from '~/lib/types';
 
@@ -80,16 +83,16 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
     title: 'Setup, price and the beta',
     items: [
       {
-        q: 'How do I get in?',
-        a: `<p><a href="/beta/">Join the waitlist</a> with your email, and we'll invite you when more spots open. The first beta group is full, and we can't promise a spot or a date. Only people with an invite can make an account.</p>`,
+        q: 'How do I make an account?',
+        a: `<p>Open <a href="${CREATE_ACCOUNT}">the page for a new account</a> and type your email address. We email you a code, so there's no password. Then you name your company and accept the terms. Anybody can make an account, and you don't need an invitation.</p>`,
       },
       {
         q: 'What do I need to start?',
-        a: '<p>A beta invite and an AI agent that can send an API key, such as Claude Code or claude.ai. With your invite you make an account, and in the app you make your key and find the two addresses. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
+        a: '<p>An account and an AI agent that can send an API key, such as Claude Code or claude.ai. In the app you make your key and find the two addresses. Searches and lookups cost credits, which you buy there too. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
       },
       {
         q: "I can't sign in. What can I do?",
-        a: `<p>Use the address your invite was sent to, and look in your spam folder for the code. A code works for 30 minutes. If that doesn't help, write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
+        a: `<p>Look in your spam folder for the code. A code works for 30 minutes and for 5 tries, and you can ask for a new one. On a busy day the app can stop emailing codes to new addresses until the next day. If nothing helps, write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
       },
       {
         q: 'Do I have to use Claude?',
@@ -101,7 +104,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'What does it cost?',
-        a: '<p>You pay with credits that you buy in the app. The app lists the packs and what each call costs. The AI model your agent uses is billed by its own provider.</p>',
+        a: "<p>You pay with credits that you buy in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. Credits don't expire. Sales tax may be added at checkout.</p> <p>Calls that use a paid data source cost credits, such as a web search or an email lookup. The app lists the price of each one. Reading simple pages, scoring and page monitors cost no credits. The AI model your agent uses is billed by its own provider.</p>",
       },
       // STATUS: the one place on this page that names what is unfinished (src/data/status.ts).
       {

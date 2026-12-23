@@ -7,8 +7,9 @@ import PostLayout from '~/layouts/PostLayout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import Prompt from '~/components/blog/Prompt.astro';
-import { BETA, SITE } from '~/data/site';
+import { ACCESS, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = stillBeingFinished();
@@ -166,8 +167,8 @@ const prompt = `Read the public website of [competitor domain]: homepage, pricin
     {N} doesn't store the card, so keep it in your CRM or your documents.
   </p>
   <p>
-    <strong><a href="/features/competitive-intelligence/">See how {N} follows competitors</a></strong>, or
-    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+    <strong><a href="/features/competitive-intelligence/">See how {N} follows competitors</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try it</a></strong>. {ACCESS.now}
   </p>
   {note && <p class="fine-print">{note}</p>}
 </PostLayout>

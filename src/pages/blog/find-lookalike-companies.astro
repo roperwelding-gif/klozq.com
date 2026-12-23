@@ -6,8 +6,9 @@
 import PostLayout from '~/layouts/PostLayout.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import Prompt from '~/components/blog/Prompt.astro';
-import { BETA, SITE } from '~/data/site';
+import { ACCESS, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = stillBeingFinished('The searches by technology, by open jobs and for local businesses are', ['find_companies', 'find_lookalikes', 'find_companies_by_tech', 'find_hiring_companies', 'find_local_businesses']);
@@ -148,8 +149,8 @@ Then write one sentence that describes who we should look for. After I agree, fi
     the names.
   </p>
   <p>
-    <strong><a href="/features/lead-sourcing/">See all the ways to search</a></strong>, or <strong><a href="/beta/">join the
-    beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+    <strong><a href="/features/lead-sourcing/">See all the ways to search</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try it</a></strong>. {ACCESS.now}
   </p>
   {note && <p class="fine-print">{note}</p>}
 </PostLayout>

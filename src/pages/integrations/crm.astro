@@ -17,9 +17,9 @@ import Icon from '~/components/Icon.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
-import WaitlistButton from '~/components/WaitlistButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
@@ -141,7 +141,7 @@ Mark the signals you've handled in ${N}.`,
     title={h1}
     lead={`${N} finds and scores companies for your AI agent, and your agent adds them to HubSpot, Salesforce or any other CRM. ${N} never connects to your CRM itself.`}
   >
-    <WaitlistButton />
+    <SignInButton />
     <Button href="#prompts" variant="secondary">Copy a prompt</Button>
     <Terminal slot="aside" lines={session} title={`Claude, with ${N} and HubSpot`} />
   </PageHero>

@@ -1,10 +1,10 @@
 # klozq-site
 
-The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and collects email addresses for the beta waitlist.
+The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and sends people to the app, where anybody can make an account.
 
-The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the form, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
+The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 37 pages are written (33 indexed pages, `/sign-in/`, `/create-account/`, `/thanks/` and `/404`) and the strict build that Render runs passes. klozq itself opens as an invite-only beta and some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 50 pages are written (47 indexed pages, `/sign-in/`, `/create-account/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -16,9 +16,8 @@ The site is static (Astro): no server, and only small scripts of its own (menus,
 - **Language:** TypeScript, strict (`npm run check`)
 - **Fonts:** self-hosted with Fontsource, latin subset only: Space Grotesk 700 (headings) and JetBrains Mono 400 (code). Body text uses the system font stack. TTF copies in `src/fonts/` (OFL-1.1, licences alongside) are only for the share-card renderer.
 - **Share cards:** rendered at build time with `@resvg/resvg-wasm`
-- **Forms:** [Web3Forms](https://web3forms.com), posted from the browser (no backend)
 - **Hosting:** Render static site (`render.yaml`), Node 22
-- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons) and, on every page with the waitlist form, `src/scripts/waitlist.ts`. Everything works without them except sending the form.
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies) and `src/scripts/copy-code.ts` (copy buttons). The pages work without them.
 
 `npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
 
@@ -66,7 +65,7 @@ klozq-site/
     ├── components/         # shared building blocks, plus one folder per page group
     ├── layouts/            # BaseLayout (every page), PostLayout (blog posts)
     ├── data/
-    │   ├── site.ts         # SITE: name, tagline, trademark line. BETA: the words for a full beta list. LEGAL: who runs the site
+    │   ├── site.ts         # SITE: name, tagline, trademark line. ACCESS: the words for making an account. LEGAL: who runs the site
     │   ├── status.ts       # what the product cannot do yet
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
@@ -87,7 +86,7 @@ Astro bakes `PUBLIC_*` values into the HTML at build time, so a change needs a r
 | Variable | Used for | Default |
 |---|---|---|
 | `SITE_URL` | Public origin for canonicals, the sitemap, share-card URLs, `robots.txt` and `llms.txt`. Read from the process environment by `site.config.mjs` (not from `.env`). `render.yaml` sets it to `https://klozq.com`. To build for another address: `SITE_URL=https://example.com npm run build`. | `https://klozq.com` (on Render without `SITE_URL`: the onrender.com address) |
-| `PUBLIC_WEB3FORMS_KEY` | Web3Forms access key for the waitlist form. Public by design: it ships in the page. Set in `render.yaml`. | Empty: the form renders disabled and says how to join by email |
+| `PUBLIC_APP_URL` | Address of the app, without a slash at the end. Every "Sign in" button and the links to the page for a new account use it (`src/lib/app.ts`). Set in `render.yaml`. | `https://app.klozq.com` |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console ownership meta tag | Empty: no tag |
 | `PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster Tools ownership meta tag | Empty: no tag |
 | `PUBLIC_GTM_ID` | Google Tag Manager container id (`GTM-XXXXXXX`), loaded only after a visitor accepts cookies. Set in `render.yaml`. Read "Analytics" before changing it. | Empty: no question about cookies and nothing from Google. Anything else than a container id stops the build |
@@ -124,9 +123,9 @@ Check a claim against the product's code, not only its documents, before you put
 - Every page is a folder with an `index.html` (`build.format: 'directory'`) and is served and linked **with a trailing slash**: `/features/lead-sourcing/`. Static hosts, Render included, serve a folder's `index.html` for that URL, so this form needs no rewrites.
 - Internal links are root-relative and end with `/` (`/how-it-works/`), or with a fragment after the slash (`/tools/#scrape_page`). Never link `.html` files or relative paths. `check-seo` fails the build otherwise.
 - Canonical URL = `SITE_URL` + route; the home page is `SITE_URL/`.
-- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/sign-in/`, `/create-account/` and `/thanks/` carry `noindex`.
+- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/sign-in/` and `/create-account/` carry `noindex`.
 - A new route needs three things in the same change: an entry in `src/data/nav.ts`, an SEO entry in the right `src/data/seo/<group>.ts`, and the `.astro` file. The build fails if they disagree.
-- Never rename a published URL without a redirect in `render.yaml` (`routes:`).
+- Never rename or remove a published URL without a redirect in `render.yaml` (`routes:`). `/beta/` and `/thanks/` went that way when the waitlist closed.
 
 ## SEO plumbing
 
@@ -145,28 +144,28 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 | `/robots.txt` | `src/pages/robots.txt.ts` | Search, AI search and link-preview bots are named and allowed; SEO-tool and bulk scrapers that send no visitors are disallowed; everyone else may crawl, regional search engines included. The `Sitemap:` line follows `SITE_URL`. There is deliberately no `public/robots.txt`. |
 | `/site.webmanifest` and icons | `src/pages/site.webmanifest.ts` (from `SITE`), `tools/make-icons.mjs` | `favicon.svg`, `favicon.ico`, `favicon-48.png`, `apple-touch-icon.png`, `logo.png` in `public/`. |
 | Verification tags | `PUBLIC_GOOGLE_SITE_VERIFICATION`, `PUBLIC_BING_SITE_VERIFICATION` | Rendered only when set. |
-| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse or claims ratings or offers; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from (an author's full name in `BYLINES` is allowed); `llms.txt` and `robots.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and an open waitlist form while `LEGAL` is empty. |
+| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse or claims ratings or offers; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from (an author's full name in `BYLINES` is allowed); `llms.txt` and `robots.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and a privacy policy that names nobody while `LEGAL` is empty. |
 | IndexNow | `npm run indexnow` after a deploy (`scripts/indexnow.mjs`, key file in `public/`) | Tells Bing, Yandex, Naver, Seznam and Yep that the sitemap changed. Google reads the sitemap instead. |
 
 ## The app
 
-People sign in, make their API keys and see their usage in an app at `app.klozq.com`. It is part of the product's code (the GTM-API repository), not of this site. `src/lib/app.ts` has its address, and `PUBLIC_APP_URL` in `render.yaml` can name another one. The header has one button for it, "Sign in". There is no "Sign up": the only way to a new account is the beta list, and an invite has its own link to the app. `/sign-in/` and `/create-account/` have no content of their own: `src/layouts/ForwardLayout.astro` sends the visitor on to the same page of the app, because Render applies no redirect rule to a path that has a file. Signing in stays on the app's own address, where its cookie is safe.
+People make an account, sign in, make their API keys, buy credits and see their usage in an app at `app.klozq.com`. It is part of the product's code (the GTM-API repository), not of this site. `src/lib/app.ts` has its address, and `PUBLIC_APP_URL` in `render.yaml` can name another one.
 
-**What the pages say has to follow the app**: the privacy policy (what an account keeps, the sign-in cookie, the emails through Resend), the terms (their part "Your account"), `/security/` (the rows about accounts, and "Signing in to the app"), and the steps that send people to the app's pages **API keys** and **Connect** (`/get-started/` and the guides under `/integrations/`). The app invites nobody while `/privacy/` does not contain its address.
+**Anybody can make an account**, without an invitation. The app's sign-in page starts one for an address it does not know, so the site has one call to action, the button "Sign in" (`SignInButton.astro`): in the header, in the heroes, in the closing band and in the footer of the pages without one. There is no "Sign up" next to it. Running text links to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). The words for all of this are `ACCESS` in `src/data/site.ts`. `/sign-in/` and `/create-account/` have no content of their own: `src/layouts/ForwardLayout.astro` sends the visitor on to the same page of the app, because Render applies no redirect rule to a path that has a file. Signing in stays on the app's own address, where its cookie is safe.
 
-**Payments are on.** Credits are sold in the app, with Stripe as the seller. These follow the product: `/privacy/` (what an account keeps, what Stripe gets, the cookies of its checkout), the terms (their part "Buying credits", which no lawyer has read yet), `/security/` (the rows "Credits" and "Stripe"), and the answers about price on the home page, `/faq/` and `/get-started/`. The website gives no prices: they are in the app. Stripe is named only on `/privacy/`, `/security/`, `/terms/` and in `llms.txt`.
+**What the pages say has to follow the app**: the privacy policy (what an account keeps, also before it is finished, the sign-in cookie, the emails through Resend), the terms (their part "Your account"), `/security/` (the rows about accounts, and "Signing in to the app"), the answers "How do I make an account?" and "I can't sign in" on `/faq/`, and the steps that send people to the app's pages **API keys**, **Credits** and **Connect** (`/get-started/` and the guides under `/integrations/`). The app invites nobody while `/privacy/` does not contain its address.
 
-## Forms
+**The product decides who can make an account, not this site**: its settings `signUpMailsPerDay` and `paymentProvider`, per stage. If accounts go back to invitations, change in one push: `ACCESS`, `SITE.status` and `SITE.stage` in `src/data/site.ts`, the label of `SignInButton`, and every sentence that says that anybody can make an account. Search `src` for "Anybody", "anybody" and "invitation": the FAQ, `/get-started/`, the terms, the privacy policy, `/security/`, `src/data/llms.ts` and the SEO entries of `/sign-in/` and `/create-account/` say so. In that mode the app's sign-in page links to `/beta/` on this site ("Join the waitlist"), which `render.yaml` now sends to `/get-started/`, so that page has to say how people get in.
 
-The waitlist form (`src/components/WaitlistForm.astro`) has one field, the email address. It is at the top of `/beta/` and in the closing band (`CTABand.astro`) of nearly every other page. It posts JSON from `src/scripts/waitlist.ts` to `https://api.web3forms.com/submit`, then sends the visitor to `/thanks/`. Errors show inline in a live region. The access key reaches the page only through `import.meta.env.PUBLIC_WEB3FORMS_KEY` at build time; no source file contains it. Without a key the form renders disabled, so local builds never send anything. Without JavaScript the submit button stays disabled. In both cases a note says how to join by email. A hidden honeypot field catches simple bots.
+**Payments are on.** Credits are sold in the app, with Stripe as the seller. These follow the product: `/privacy/` (what an account keeps, what Stripe gets, the cookies of its checkout), the terms (their part "Buying credits", which no lawyer has read yet), `/security/` (the rows "Credits" and "Stripe"), and the answers about price on the home page, `/faq/` and `/get-started/`. The website names the packs (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Those are fixed in the product's code (`src/core/prices.ts` and DESIGN §19). It gives no price of a call: those follow the owner's settings, and the app lists them. Stripe is named only on `/privacy/`, `/security/`, `/terms/` and in `llms.txt`.
 
-**When more spots open**, change `BETA` in `src/data/site.ts`, and in `src/pages/beta.astro` the headline and the line under it. The closing band, the footer and the share card follow. Then search `src` for "more spots" and "next spots", in upper and lower case: `/beta/` (its search title and description too), `/thanks/`, the FAQ, the terms and `/llms.txt` also say that the invite comes later. Change what is no longer right. The build stops if the headline of `/beta/` loses the words "klozq beta", if `BETA.headline` is longer than 40 characters, or if that search title is not 50 to 60 characters or its description not 140 to 155.
+## The old waitlist
 
-The key in `render.yaml` sends sign-ups to `hello@klozq.com`. To use another inbox, create a key at web3forms.com, replace the value in `render.yaml` and push. An edit in the Render dashboard does not last: the next Blueprint sync puts the value from `render.yaml` back. To switch the form off, set the value to `""`.
+The site has no form. Until anybody could make an account, a waitlist form on `/beta/` and in the closing band sent email addresses to [Web3Forms](https://web3forms.com), which mailed them to `hello@klozq.com`. The form, its script, `/beta/` and `/thanks/` are gone, and `render.yaml` sends those two addresses to `/get-started/`.
 
-**Still to do:** fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set: the footer, several pages, the waitlist form, `llms.txt` and the search data show it): the legal name and address of whoever runs the site, the legal basis for keeping the waitlist, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build with a key prints a reminder. Only the owner can supply these, so never fill in a guess.
+The addresses that people left are still in that inbox and at Web3Forms. `/privacy/` makes promises about them, in "The beta waitlist", "Who handles it" and "How long we keep it": we write to them only about the beta, we take an address off on request, and we ask Web3Forms to delete its copy. Keep those parts until the list and the copy at Web3Forms are deleted (DEPLOY.md, step 7). Then take them out in one commit, with the mention in the SEO entry of `/privacy/` (`src/data/seo/company.ts`).
 
-`/privacy/` lists exactly what the form sends and who handles it. Change it in the same commit as the form.
+**Still to do:** fill in the rest of `LEGAL` in `src/data/site.ts` (`email` is set: the footer, several pages, `llms.txt` and the search data show it): the legal name and address of whoever runs the site, the legal basis for what the website and the app keep, and whose law applies to the terms. `/privacy/` and `/terms/` show each field once it is set. Until then they leave it out, and every build prints a reminder. Strangers now make accounts and accept the terms, so this is due. No lawyer has read what `/terms/` and `/privacy/` say since sign-up opened to everybody. Only the owner can supply these, so never fill in a guess.
 
 ## Before the first customer connects
 
@@ -177,11 +176,11 @@ klozq does not store the companies, people and emails it finds. It does keep ICP
 - the AWS region
 - what happens to the data when a customer leaves
 
-When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, the last item of "Better to wait if" on `/beta/`, and the answers "Where is my data, and who can see it?" and "Is everything ready today?" on `/faq/`. The comment at the top of each file names what to keep.
+When one of these exists, change the places that say it does not: the section "What the klozq service keeps" on `/privacy/`, the clauses of `/terms/`, and the answers "Where is my data, and who can see it?" and "Is everything ready today?" on `/faq/`. The comment at the top of each file names what to keep.
 
 ## Security headers
 
-`render.yaml` sets a strict Content-Security-Policy (only this origin, plus `https://api.web3forms.com` for the form and Google's addresses for Tag Manager and Analytics), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
+`render.yaml` sets a strict Content-Security-Policy (only this origin, plus Google's addresses for Tag Manager and Analytics), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
 
 Render reads `render.yaml` only for services created from it as a Blueprint. If the service is created by hand, copy the headers into the dashboard (Settings, Headers) as well.
 
@@ -194,7 +193,7 @@ How it works:
 - `src/components/CookieConsent.astro` asks. `src/scripts/consent.ts` acts on the answer. Until "Accept", the page requests nothing from Google and sets no cookies.
 - After a yes, the script sets Google's consent mode (statistics allowed; ad storage, ad user data and ad personalization denied), gives the start signal of Google's own install code (`gtag('js', new Date())`), and loads the container.
 - The answer is in `localStorage` (`klozq-analytics`), for six months. "Cookie settings" in the footer (`data-consent-open`) asks again.
-- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again, because that would wipe a half-filled form. That second policy names the form service too: when it changes in `render.yaml`, change it there as well.
+- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again. That second policy allows only the site's own address for scripts and connections: if the site ever uses another service in `render.yaml`, add it there as well.
 - A browser that blocks storage counts as a no. Without JavaScript nothing is asked and nothing loads.
 - The two buttons look the same on purpose: refusing has to be as easy as accepting.
 

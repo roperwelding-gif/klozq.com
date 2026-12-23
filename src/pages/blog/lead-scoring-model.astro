@@ -7,7 +7,8 @@ import PostLayout from '~/layouts/PostLayout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import Prompt from '~/components/blog/Prompt.astro';
-import { BETA, SITE } from '~/data/site';
+import { ACCESS, SITE } from '~/data/site';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 
@@ -169,8 +170,7 @@ const prompt = `Score the companies in this sheet against the criteria and weigh
     coverage the answer is <code>insufficient_data</code>.
   </p>
   <p>
-    <strong><a href="/features/lead-enrichment/">See an example score with its reasons</a></strong>, or
-    <strong><a href="/beta/">join the beta waitlist</a></strong> to score your own list. {BETA.now} We send invites when
-    more spots open.
+    <strong><a href="/features/lead-enrichment/">See an example score with its reasons</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in</a></strong> to score your own list. {ACCESS.now}
   </p>
 </PostLayout>

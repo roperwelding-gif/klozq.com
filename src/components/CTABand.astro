@@ -1,18 +1,17 @@
 ---
-// The closing call to action: a dark band with the waitlist form, the same on
-// every page, so that people can join from anywhere. It takes no props: a
-// heading of its own on every page was only more to read. The words are BETA
-// in src/data/site.ts.
-import WaitlistForm from './WaitlistForm.astro';
-import { BETA } from '~/data/site';
+// The closing call to action: a dark band with the way into the app, the same
+// on every page. It takes no props: a heading of its own on every page was only
+// more to read. The words are ACCESS in src/data/site.ts.
+import SignInButton from './SignInButton.astro';
+import { ACCESS } from '~/data/site';
 ---
 
 <section class="tone-dark section-tight" aria-labelledby="cta-title">
   <div class="wrap">
     <div class="cta-card glow grid justify-items-center gap-4 overflow-hidden rounded-card border border-line px-5 py-10 text-center sm:px-12 sm:py-14">
-      <h2 id="cta-title" class="h2 max-w-2xl">{BETA.headline}</h2>
-      <p class="lead max-w-xl text-balance">{BETA.join}</p>
-      <WaitlistForm id="cta" class="mt-3" />
+      <h2 id="cta-title" class="h2 max-w-2xl">{ACCESS.headline}</h2>
+      <p class="lead max-w-xl text-balance">{ACCESS.how}</p>
+      <SignInButton class="mt-3" />
     </div>
   </div>
 </section>

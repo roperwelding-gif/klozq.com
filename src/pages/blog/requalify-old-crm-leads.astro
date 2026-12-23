@@ -7,8 +7,9 @@ import PostLayout from '~/layouts/PostLayout.astro';
 import DataTable from '~/components/blog/DataTable.astro';
 import MessagePair from '~/components/blog/MessagePair.astro';
 import Prompt from '~/components/blog/Prompt.astro';
-import { BETA, SITE } from '~/data/site';
+import { ACCESS, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = stillBeingFinished();
@@ -159,8 +160,8 @@ Show me a table before you change anything. Don't overwrite existing values. Put
     itself.
   </p>
   <p>
-    <strong><a href="/integrations/crm/">Copy the prompt for enriching companies in your CRM</a></strong>, or
-    <strong><a href="/beta/">join the beta waitlist</a></strong>. {BETA.now} We send invites when more spots open.
+    <strong><a href="/integrations/crm/">Copy the prompt for enriching companies in your CRM</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try it</a></strong>. {ACCESS.now}
   </p>
   {note && <p class="fine-print">{note}</p>}
 

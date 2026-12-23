@@ -5,7 +5,7 @@
 // Adding a page: add its entry here (path with the trailing slash), its SEO
 // entry in src/data/seo/<group>.ts and the .astro file. validateSEO() fails
 // the build when this list and the SEO map disagree.
-import { BETA, SITE } from './site';
+import { SITE } from './site';
 import type { IconName } from '../lib/icons';
 
 export type NavGroup =
@@ -403,23 +403,15 @@ export const NAV: readonly NavItem[] = [
     blurb: `Why we're building ${SITE.name}`,
     icon: 'info',
   },
-  {
-    path: '/beta/',
-    label: 'Beta waitlist',
-    group: 'Company',
-    blurb: BETA.next,
-    icon: 'key',
-  },
 
   // Legal
   { path: '/privacy/', label: 'Privacy', group: 'Legal', blurb: 'What we collect, and how to have it deleted', icon: 'lock' },
-  { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website and the beta', icon: 'file' },
+  { path: '/terms/', label: 'Terms', group: 'Legal', blurb: 'Terms for this website, your account and credits', icon: 'file' },
   { path: '/bot/', label: 'Our web crawler', group: 'Legal', blurb: 'How to keep klozqBot off your website', icon: 'globe' },
 
-  // Utility (noindex). Both only send people on to the app. The header links to the app itself (Nav.astro).
+  // Utility (noindex). The first two only send people on to the app. The header links to the app itself (Nav.astro).
   { path: '/sign-in/', label: 'Sign in', group: 'Utility' },
   { path: '/create-account/', label: 'Create an account', group: 'Utility' },
-  { path: '/thanks/', label: 'Thanks', group: 'Utility' },
   { path: '/404', label: 'Page not found', group: 'Utility' },
 ];
 
@@ -549,7 +541,7 @@ export interface FooterColumn {
 
 /**
  * The footer card's link columns, in the order it shows them: Footer.astro
- * places the waitlist button between the second and the third. Keep them
+ * places the sign-in button between the second and the third. Keep them
  * short (six links at most): the header already lists every page.
  */
 export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn] = [
@@ -570,7 +562,6 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn]
       { path: '/about/' },
       { path: '/blog/' },
       { path: '/faq/' },
-      { path: '/beta/' },
       { path: '/llms.txt', label: 'llms.txt' },
     ],
   },

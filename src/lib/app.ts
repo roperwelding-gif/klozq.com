@@ -1,7 +1,9 @@
-// The app, where people sign in, make their API keys and see their usage. It is
-// part of the product's code (the GTM-API repository), not of this site.
+// The app, where people make an account, sign in, make their API keys, buy
+// credits and see their usage. It is part of the product's code (the GTM-API
+// repository), not of this site.
 //
-// "Sign in" and "Create account" in the header lead there. So do /sign-in/ and
+// Every "Sign in" button leads there (src/components/SignInButton.astro), and
+// running text links to its page for a new account. So do /sign-in/ and
 // /create-account/, which only forward (src/layouts/ForwardLayout.astro).
 // PUBLIC_APP_URL (render.yaml) can name another address, such as a test stage.
 // README.md, "The app".
@@ -15,6 +17,6 @@ export const APP_HOST = APP_URL.replace(/^https?:\/\//, '');
 export const SIGN_IN_PATH = '/sign-in/';
 export const CREATE_ACCOUNT_PATH = '/create-account/';
 
-/** Where "Sign in" and "Create account" lead. */
+/** The app's sign-in page, where a new address starts an account, and its page for a new account. */
 export const SIGN_IN = `${APP_URL}/sign-in`;
 export const CREATE_ACCOUNT = `${APP_URL}/create-account`;

@@ -346,10 +346,9 @@ for (const file of allFiles.filter((f) => f.endsWith('.css'))) {
   await checkCss(path.relative(dist, file).split(path.sep).join('/'), await readFile(file, 'utf8'));
 }
 
-// --- a live form needs a privacy policy that names its owner ---------------------
-const formPage = await readFile(path.join(dist, 'beta', 'index.html'), 'utf8').catch(() => '');
-if (/\sdata-key="[^"]+"/.test(formPage) && !manifest.legal) {
-  advise('beta/: the form is live, but /privacy/ does not say who collects the data. Fill in LEGAL in src/data/site.ts');
+// --- anybody can make an account, so the privacy policy has to name its owner ------
+if (!manifest.legal) {
+  advise('privacy/: anybody can make an account in the app, but /privacy/ does not say who collects the data. Fill in LEGAL in src/data/site.ts');
 }
 
 // --- template leftovers --------------------------------------------------------

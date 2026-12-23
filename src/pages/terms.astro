@@ -8,17 +8,18 @@
 // The owner has written no terms of service, data processing agreement or
 // service level for klozq, so never mention or promise one here.
 // The app (app.klozq.com) asks people to accept this page when they make an
-// account. "account" says only what the app does: docs/DESIGN.md §18 of the
-// product's code. Credits are sold in the app, with Stripe as the seller.
+// account. Anybody can make one, without an invitation, so strangers accept
+// these terms. "account" says only what the app does: docs/DESIGN.md §18 of
+// the product's code. Credits are sold in the app, with Stripe as the seller.
 // "credits" says only what the app does: docs/DESIGN.md §19. No lawyer has
-// read it yet.
+// read "account" and "credits" yet.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import NumberedRows from '~/components/company/NumberedRows.astro';
 import PageHero from '~/components/PageHero.astro';
 import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import { getSEO } from '~/data/seo';
-import { BETA, LEGAL, SITE } from '~/data/site';
+import { LEGAL, SITE } from '~/data/site';
 import { CREATE_ACCOUNT } from '~/lib/app';
 
 const N = SITE.name;
@@ -31,7 +32,7 @@ const clauses = [
   {
     id: 'website',
     title: 'This website',
-    body: `<p>This website describes ${N}, a hosted service for AI agents, and lets you join the waitlist for the beta. If you have an invite, you can <a href="${CREATE_ACCOUNT}">make an account</a> in the ${N} app. This website sells nothing. You buy <a href="#credits">credits</a> for the service in the app.</p>
+    body: `<p>This website describes ${N}, a hosted service for AI agents. Anybody can <a href="${CREATE_ACCOUNT}">make an account</a> in the ${N} app, without an invitation. This website sells nothing. You buy <a href="#credits">credits</a> for the service in the app.</p>
       <p>"We" are ${LEGAL.name ? [LEGAL.name, LEGAL.address].filter(Boolean).join(', ') : `the people who run ${N} and this website`}.</p>
       <p>By using the website or making an account you accept these terms. If you make the account for a company, you accept them for that company too. If you don't agree with them, please don't use ${N}.</p>`,
   },
@@ -40,7 +41,6 @@ const clauses = [
     title: 'The beta',
     body: `<p>${SITE.stage}, and it's still in development. This website describes how it's designed to work. Parts of it may be missing, may change or may be dropped.</p>
       <ul>
-        <li>${BETA.now} You can join the waitlist, and we invite people by email when more spots open. Being on the list gives you no right to a spot, and we don't promise dates.</li>
         <li>The service is provided as is. We don't promise that it will be available, complete or without errors.</li>
         <li>Keep a copy elsewhere of anything you can't afford to lose.</li>
       </ul>`,
@@ -48,15 +48,16 @@ const clauses = [
   {
     id: 'account',
     title: 'Your account',
-    body: `<p>An invite works for one email address, for 30 days. You sign in with a code we email you, so anyone who can read your email can sign in. Keep your mailbox safe.</p>
-      <p>Every workspace has daily limits, and the app shows them. They can change during the beta. We can pause an account that breaks these terms or puts the service at risk.</p>
+    body: `<p>You make an account with an email address of your own. One address signs in to one account. If we invite you, the invite works for one email address, for 30 days.</p>
+      <p>You sign in with a code we email you, so anyone who can read your email can sign in. Keep your mailbox safe.</p>
+      <p>A new account has no credits. Every workspace has daily limits, and the app shows them. They can change during the beta. We can pause an account that breaks these terms or puts the service at risk.</p>
       <p>You can delete your account in the app, under Account. Your keys then stop within about 30 seconds, and we delete your workspace within 30 days.</p>`,
   },
   {
     id: 'credits',
     title: 'Buying credits',
     body: `<p>Some calls cost credits. The app lists what each call costs and takes that off your balance when your agent makes the call. At zero, those calls stop until you buy more. Prices can change, and the app shows the current list.</p>
-      <p>You buy credits in the app, in packs. You pay for a pack once, and it doesn't renew. Stripe is the seller. It takes the payment and adds sales tax where it applies.</p>
+      <p>You buy credits in the app, in packs. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. You pay for a pack once, and it doesn't renew. Stripe is the seller. It takes the payment and adds sales tax where it applies.</p>
       <p>Credits don't expire. Payments for credits aren't refunded, unless the law or Stripe, as the seller, says otherwise. If a payment is refunded, we take its credits off your balance. Credits that are left when an account is deleted aren't paid back.</p>`,
   },
   {
@@ -72,8 +73,8 @@ const clauses = [
     body: `<p>You can read this website, link to it and quote it. Crawlers are welcome within the limits of our <a href="/robots.txt">robots.txt</a>. Please don't:</p>
       <ul>
         <li>try to break into the website or the service, overload them or get around their limits</li>
-        <li>send spam, advertising or anything harmful through the form or to our email address</li>
-        <li>put someone else's email address on the waitlist or in the app without their permission, or pretend to be someone else</li>
+        <li>send spam, advertising or anything harmful to our email address</li>
+        <li>use someone else's email address in the app without their permission, or pretend to be someone else</li>
         <li>copy the website and present it as your own</li>
       </ul>`,
   },
@@ -104,7 +105,7 @@ const clauses = [
   {
     id: 'privacy',
     title: 'Your data',
-    body: `<p>The <a href="/privacy/">privacy policy</a> explains what the waitlist form sends and what we keep about your account, who handles it and how long we keep it. It also says <a href="/privacy/#service">what the ${N} service keeps</a>, what it doesn't keep and who can reach it.</p>`,
+    body: `<p>The <a href="/privacy/">privacy policy</a> explains what we keep about your account, who handles it and how long we keep it. It also says <a href="/privacy/#service">what the ${N} service keeps</a>, what it doesn't keep and who can reach it.</p>`,
   },
   {
     id: 'changes',
