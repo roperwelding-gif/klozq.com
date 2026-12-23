@@ -1,7 +1,8 @@
 ---
 // Lead enrichment. Primary keyword: "lead enrichment API" (src/data/seo/features.ts).
-// This page owns how the fit score works. The facts follow src/web/analyze.ts
-// and src/modules/{icp,emails,people,companydata,lists} in the product repository.
+// How the fit score works is on /features/icp-scoring/. The facts follow
+// src/web/analyze.ts and src/modules/{emails,people,companydata,lists} in the
+// product repository.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -13,7 +14,6 @@ import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
 import DataTable from '~/components/features/DataTable.astro';
-import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
@@ -57,17 +57,6 @@ const profile = [
   { term: 'Key pages', text: 'Links to pricing, careers, customers, docs, changelog and more' },
   { term: 'Feeds', text: 'RSS and Atom feeds' },
   { term: 'Competitors', text: 'Which of your competitors the company uses, if its website shows it' },
-];
-
-// Default weights. The matches are what the scoring code gives for these facts.
-const criteria: Criterion[] = [
-  { name: 'Industry', weight: 20, match: 1, reason: 'Logistics software matches logistics' },
-  { name: 'Size', weight: 15, match: 0.8448, reason: '620 employees, target 50 to 500' },
-  { name: 'Location', weight: 15, match: 1, reason: 'Germany is targeted' },
-  { name: 'Funding', weight: 10, match: null, reason: 'No funding stage found' },
-  { name: 'Hiring', weight: 10, match: 0.6, reason: '6 open roles, target 10' },
-  { name: 'Technology', weight: 15, match: 0, reason: 'Uses none of the target technologies' },
-  { name: 'Keywords', weight: 5, match: 0.5, reason: '1 of 2 found: warehouse' },
 ];
 
 // Hand-formatted to stay short. JSON.parse fails the build if one goes wrong.
@@ -134,29 +123,16 @@ const response = `{
   </Section>
 
   <Section tone="light">
-    <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
-      <div class="grid content-start gap-4">
-        <h2 class="h2 mb-2">Fit score</h2>
-        <p>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
+      <h2 class="h2">Fit score</h2>
+      <div class="grid gap-5">
+        <p class="lead">
           First you save an ideal customer profile (ICP). {N} then scores companies and people from 0 to 100 and gives a reason for each criterion.
         </p>
         <p>
-          The criteria are industry, size, revenue, location, funding, hiring, technologies and keywords, plus job titles for people.
+          <a href="/features/icp-scoring/" class="link-arrow">How ICP scoring works&nbsp;<Icon name="arrow-right" size={16} /></a>
         </p>
-        <p>Tier A starts at 80, B at 60 and C at 40. You can change these limits and the weight of each criterion.</p>
-        <p>
-          Coverage shows how much of the needed information is known. Missing information lowers the coverage, but not the score. Under 50% the tier is
-          <code>insufficient_data</code>.
-        </p>
-        <p>The score is a calculation and doesn't use an AI model.</p>
       </div>
-      <ScoreCard
-        name="Brindlecart"
-        domain="brindlecart.example"
-        criteria={criteria}
-        caption="The funding stage is missing, so the coverage is 89%."
-        class="self-start"
-      />
     </div>
   </Section>
 
@@ -171,7 +147,7 @@ const response = `{
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/features/', '/features/lead-sourcing/', '/features/signal-monitoring/', '/integrations/crm/']} />
+    <RelatedLinks paths={['/features/', '/features/icp-scoring/', '/features/lead-sourcing/', '/integrations/crm/']} />
   </Section>
 
   <CTABand />

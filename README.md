@@ -4,7 +4,7 @@ The marketing site for **klozq**, GTM sales software for AI agents: an API and a
 
 The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 59 pages are written (56 indexed pages, `/sign-in/`, `/create-account/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 64 pages are written (61 indexed pages, `/sign-in/`, `/create-account/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)

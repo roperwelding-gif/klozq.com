@@ -36,7 +36,7 @@ export const coreSEO: SEOMap = {
     title: `Get started with ${N} and find your first B2B leads`,
     description: `Set up ${N} in nine steps. Connect Claude or another AI agent with your API key, describe your ideal customer and add the first leads to your CRM.`,
     primaryKeyword: `get started with ${N}`,
-    keywords: ['MCP server setup', 'sales agent quickstart', 'ICP scoring', 'API key scopes'],
+    keywords: ['MCP server setup', 'sales agent quickstart', 'first scored lead', 'API key scopes'],
     section: 'Get started',
     linkText: 'Get started',
     llms: 'the setup in nine steps with the commands and prompts to use, from checking your API key to adding the first leads to your CRM and watching a page, and what is missing or limited during the beta',

@@ -240,7 +240,12 @@ const limits = [
     lead="Use it for exhibitor lists, directories, PDF price lists, and pages with customers, partners, prices or open roles."
   >
     <FeatureList items={onePage} cols={3} />
-    {toolNote && <p class="fine-print mt-10">{toolNote}</p>}
+    <p class="mt-10">
+      <a href="/blog/web-scraping-for-lead-generation/" class="link-arrow"
+        >Which public lists are worth scraping for leads&nbsp;<Icon name="arrow-right" size={16} /></a
+      >
+    </p>
+    {toolNote && <p class="fine-print mt-6">{toolNote}</p>}
   </Section>
 
   <Section tone="muted" title="Formats" lead="You can ask for several at once.">

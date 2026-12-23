@@ -1,0 +1,164 @@
+---
+// Post: how to build an AI SDR from an agent, a research tool and a CRM: the
+// nine jobs, the five parts, instructions to copy, four stages and where a
+// home-built one fails. Primary keyword: "build your own AI SDR"
+// (src/data/seo/blog.ts). The product does the research jobs only: it writes
+// to no CRM and sends no email. The test cases are in the post on testing.
+import PostLayout from '~/layouts/PostLayout.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
+
+const N = SITE.name;
+const note = stillBeingFinished('Some tools are', ['find_companies', 'analyze_company', 'evaluate_icp', 'find_people', 'find_emails']);
+
+const jobs = [
+  ['Build a list', 'Yes', 'A research tool and your ideal customer profile', 'Choosing the market'],
+  ['Remove the companies you know', 'Yes', 'Your CRM', 'A check of the first few runs'],
+  ['Research each company', 'Yes', 'A tool that reads websites', 'A look at the best results'],
+  ['Score the fit', 'Yes', 'A profile with weights', 'The profile itself'],
+  ['Find the right person', 'Yes', 'A people search', 'The do-not-contact check'],
+  ['Write the first message', 'A draft', 'The research, and examples of your writing', 'Editing every message'],
+  ['Send it', 'No', 'No tool for sending', 'Sending, from your own mailbox'],
+  ['Follow up', 'A draft', 'Your CRM, for what was said before', 'Deciding when to stop'],
+  ['Log the work', 'Yes', 'Your CRM', 'Deal stages and amounts'],
+];
+
+const instructions = `You help me find and research new customers.
+
+Check our CRM before you look anywhere else. Leave out customers, companies with an open deal and anyone marked do-not-contact.
+
+Find ten companies at a time that fit our ideal customer profile. Read each website and score the fit. Give me the reasons, and a link for every fact. Write "unknown" when you have no source.
+
+Show me the list and wait for my answer. Add only the companies I pick to the CRM, with the score, the reasons and the source.
+
+For each company I pick, find one person in [role]. Draft a first message of at most 80 words about their situation. Never send a message.`;
+---
+
+<PostLayout slug="build-your-own-ai-sdr" wordCount={937}>
+  <p>
+    A sales development representative (SDR) finds companies, researches them and writes the first message. An AI SDR is
+    an agent that does part of that work.
+  </p>
+  <p>
+    You can buy one as a product. You can also build your own from an agent you already use, a research tool and your
+    CRM. This guide takes the second route.
+  </p>
+
+  <h2 id="jobs">Nine jobs of an SDR</h2>
+  <p>You can hand most of these jobs to an agent. A few should stay with a person.</p>
+  <DataTable
+    caption="Nine jobs and who does them"
+    columns={['Job', 'Hand it to an agent', 'What the agent needs', 'What you keep']}
+    rows={jobs}
+    wide
+  />
+  <p>
+    Sending stays with you on purpose. A wrong fact in a draft costs you a minute. A wrong fact in a sent email costs you
+    the contact.
+  </p>
+
+  <h2 id="parts">Five parts to connect</h2>
+  <ul>
+    <li><strong>An agent.</strong> An AI assistant that can use tools, such as Claude.</li>
+    <li>
+      <strong>A research tool.</strong> It finds companies and reads their websites. Without one, the agent only knows
+      what's in your CRM.
+    </li>
+    <li>
+      <strong>Your CRM.</strong> Through its connector, the agent sees who you already know. Our guide shows how to
+      <a href="/blog/connect-claude-to-your-crm/">connect Claude to your CRM</a>.
+    </li>
+    <li><strong>Your mailbox.</strong> If the agent can reach it, let it save drafts there. You send them.</li>
+    <li><strong>Written instructions.</strong> These are the rules the agent follows in every chat.</li>
+  </ul>
+  <p>
+    The parts talk to each other through the Model Context Protocol. Our guide to
+    <a href="/blog/mcp-for-sales-teams/">MCP for sales teams</a> explains it without jargon.
+  </p>
+
+  <h2 id="instructions">Instructions to copy</h2>
+  <p>Save this text where your agent reads it at the start of every chat. Replace the role with the one you sell to.</p>
+  <Prompt text={instructions} label="Instructions" />
+  <p>Each rule is there because of a mistake an agent makes without it. Add your own as you find them.</p>
+
+  <h2 id="stages">Four stages</h2>
+  <ol>
+    <li>
+      <strong>Research only.</strong> Connect the research tool, and your CRM for reading. Ask for ten companies and
+      check every fact yourself.
+    </li>
+    <li>
+      <strong>Changes in the CRM.</strong> Let the agent add the companies you pick. Keep the setting that asks you
+      before each change.
+    </li>
+    <li>
+      <strong>Drafts.</strong> Let it draft the first messages. Edit each one, and add what you keep changing to the
+      instructions.
+    </li>
+    <li>
+      <strong>A schedule.</strong> In a chat, an agent works when you ask. For a weekly run without you, you need software
+      that starts it.
+    </li>
+  </ol>
+  <p>
+    Stay at a stage until a week passes without a mistake you had to fix. Our guide on
+    <a href="/blog/test-ai-sales-agent/">testing an AI sales agent</a> has 15 test cases for the step from the first stage to
+    the second.
+  </p>
+
+  <h2 id="failures">Where a home-built SDR fails</h2>
+  <ul>
+    <li>
+      <strong>Invented facts.</strong> The agent fills a gap with a guess. Ask for a link with every fact, and open a few
+      of them.
+    </li>
+    <li>
+      <strong>Duplicates.</strong> A company is in your CRM under another name. Tell the agent to
+      <a href="/blog/ai-leads-to-crm/">match on the domain</a>.
+    </li>
+    <li>
+      <strong>The wrong person.</strong> The same job title means different things at two companies. Read the team page
+      before you write.
+    </li>
+    <li>
+      <strong>Messages like everyone else's.</strong> The draft praises the company and asks for 15 minutes. Give the
+      agent a few of your own emails as examples.
+    </li>
+    <li>
+      <strong>Rules it doesn't know.</strong> An agent doesn't know which countries ask for consent before a cold email.
+      Put the <a href="/blog/b2b-cold-email-rules/">rules for your countries</a> in the instructions.
+    </li>
+  </ul>
+
+  <h2 id="build-or-buy">Building and buying</h2>
+  <p>
+    A finished AI SDR product is quicker to start. Building your own makes sense when you want to choose each part, see
+    every step and keep sending in your own hands.
+  </p>
+  <p>
+    You can also begin with the research jobs alone. They change nothing in your CRM and send nothing, so a mistake stays
+    on your screen.
+  </p>
+
+  <h2 id="product">The research jobs, with {N}</h2>
+  <p>
+    {N} is our lead intelligence for AI agents, and it covers the research jobs in the table. It finds companies that
+    aren't in your CRM yet and reads their websites. It scores each one against your profile, and it finds people with
+    their work emails.
+  </p>
+  <p>
+    The <code>prospect_for_icp</code> prompt finds companies that fit, leaves out the ones in your CRM, scores the rest and
+    offers to add the best.
+  </p>
+  <p>
+    {N} doesn't write to your CRM, and it sends no email. Your CRM's connector and your mailbox do those parts.
+  </p>
+  <p>
+    <strong><a href="/use-cases/founder-led-sales/">See a weekly routine with a prompt for each step</a></strong>,
+    or <strong><a href={SIGN_IN}>sign in to try the research jobs</a></strong>. {ACCESS.now}
+  </p>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

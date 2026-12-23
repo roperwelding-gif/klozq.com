@@ -1,5 +1,7 @@
 ---
 // Responsive grid: one column on phones, two from 640px, `cols` from 1024px.
+// With three columns, a card that would stand alone on the last row is avoided:
+// the last four cards then share two rows of two (seven cards are 3, 2 and 2).
 interface Props {
   cols?: 2 | 3 | 4;
   gap?: 'md' | 'lg';
@@ -12,7 +14,7 @@ const { cols = 3, gap = 'md', as = 'div', class: className } = Astro.props;
 const Tag = as;
 const colClass = {
   2: 'sm:grid-cols-2',
-  3: 'sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>:last-child:nth-child(odd)]:col-span-2',
+  3: 'grid-3 sm:grid-cols-2 sm:max-lg:[&>:last-child:nth-child(odd)]:col-span-2',
   4: 'sm:grid-cols-2 lg:grid-cols-4',
 }[cols];
 ---
@@ -23,3 +25,24 @@ const colClass = {
 >
   <slot />
 </Tag>
+
+<style>
+  /* Three columns on six tracks, so that half-width cards fit on the same grid. */
+  @media (min-width: 64rem) {
+    .grid-3 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .grid-3 > :global(*) {
+      grid-column: span 2 / span 2;
+    }
+
+    /* These four match only when the number of cards leaves one over (4, 7, 10). */
+    .grid-3 > :global(:nth-child(3n + 1):nth-last-child(4)),
+    .grid-3 > :global(:nth-child(3n + 2):nth-last-child(3)),
+    .grid-3 > :global(:nth-child(3n):nth-last-child(2)),
+    .grid-3 > :global(:nth-child(3n + 1):last-child) {
+      grid-column: span 3 / span 3;
+    }
+  }
+</style>
