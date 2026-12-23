@@ -130,7 +130,7 @@ The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme colo
 
 ### PostLayout (`src/layouts/PostLayout.astro`)
 
-Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
+Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, with that person's `url` when there is one, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|

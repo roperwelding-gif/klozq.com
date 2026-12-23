@@ -6,6 +6,13 @@
 export interface Author {
   name: string;
   role: string;
+  /**
+   * A public page about this person, as a full https address: a profile or an
+   * author page. BlogPosting gives it as the author's `url`. Real pages only;
+   * without one the key is left out. Add the address to BYLINES in
+   * scripts/check-seo.mjs too, or a first name in it fails the build.
+   */
+  url?: string;
 }
 
 const TYLER_ROPER: Author = { name: 'Tyler Roper', role: 'Founder' };

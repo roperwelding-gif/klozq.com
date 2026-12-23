@@ -28,6 +28,7 @@ const advise = (msg) => advisories.push(msg);
 // Stored encoded so this file does not contain them either.
 const BANNED = ['Z3RtZm9ybm9vYnM=', 'ZGVhbGFyZW5h', 'dHlsZXI='].map((b) => Buffer.from(b, 'base64').toString('utf8'));
 // The full name of an author in src/data/posts.ts is a byline, not a leftover.
+// Nor is the address of the author's profile (`url` in posts.ts): list it here as well.
 const BYLINES = ['Tyler Roper'].map((name) => name.toLowerCase());
 
 const exists = (p) => stat(p).then(() => true, () => false);

@@ -128,7 +128,16 @@ export function blogPosting(p: {
     description: p.description,
     datePublished: p.datePublished,
     dateModified: p.dateModified,
-    author: p.author ? { '@type': 'Person', name: p.author.name, jobTitle: p.author.role, worksFor: orgRef() } : orgAuthor(),
+    author: p.author
+      ? {
+          '@type': 'Person',
+          name: p.author.name,
+          // Only a real page about the person. Without `url` in posts.ts the key is omitted.
+          ...(p.author.url ? { url: p.author.url } : {}),
+          jobTitle: p.author.role,
+          worksFor: orgRef(),
+        }
+      : orgAuthor(),
     publisher: orgRef(),
     image: absoluteUrl(p.image),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
