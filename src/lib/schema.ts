@@ -1,9 +1,10 @@
 // JSON-LD helpers. Every node states only what is true today: no ratings, no
-// offers or prices, no review counts, no sameAs profiles that do not exist.
+// review counts, no price that the page does not state, no sameAs profiles
+// that do not exist.
 // Pass the results to BaseLayout's `jsonLd` prop (one object or an array).
-// The Organization node (and WebSite on the home page) is added for you.
+// The Organization and WebSite nodes are added for you, on every page.
 import { SITE, ORG_ID, WEBSITE_ID, orgRef, breadcrumb, canonicalFor } from '~/data/seo';
-import { LEGAL } from '~/data/site';
+import { CREDIT_PACKS, LEGAL } from '~/data/site';
 import type { Crumb } from '~/data/nav';
 import type { Author } from '~/data/posts';
 import { ogCardFor } from './og';
@@ -52,7 +53,11 @@ export function organization(): JsonLd {
   return node;
 }
 
-/** The WebSite node, rendered on the home page by SEO.astro. No SearchAction: the site has no search. */
+/**
+ * The one WebSite node, rendered on every page by SEO.astro, so that a page
+ * node's `isPartOf` finds it in the same document. No SearchAction: the site
+ * has no search.
+ */
 export function website(): JsonLd {
   return {
     '@context': CONTEXT,
@@ -71,8 +76,10 @@ export function breadcrumbList(trail: Crumb[]): JsonLd {
 }
 
 /**
- * The product as a SoftwareApplication. Deliberately without `offers` and
- * `aggregateRating`: there is no price and there are no ratings.
+ * The product as a SoftwareApplication. Its offers are the credit packs of
+ * CREDIT_PACKS, which the home page names in its answer about price. Use it
+ * only on a page that states those prices: check-seo compares the two.
+ * Deliberately without `aggregateRating` and `review`: there are no ratings.
  */
 export function softwareApplication(opts: { route?: string; description?: string } = {}): JsonLd {
   return {
@@ -84,6 +91,12 @@ export function softwareApplication(opts: { route?: string; description?: string
     description: opts.description ?? SITE.description,
     url: canonicalFor(opts.route ?? '/'),
     publisher: orgRef(),
+    offers: CREDIT_PACKS.prices.map((price) => ({
+      '@type': 'Offer',
+      name: `Credit pack, ${(price * CREDIT_PACKS.creditsPerDollar).toLocaleString('en-US')} credits`,
+      price,
+      priceCurrency: CREDIT_PACKS.currency,
+    })),
   };
 }
 
@@ -124,7 +137,16 @@ export function blogPosting(p: {
     description: p.description,
     datePublished: p.datePublished,
     dateModified: p.dateModified,
-    author: p.author ? { '@type': 'Person', name: p.author.name, jobTitle: p.author.role, worksFor: orgRef() } : orgAuthor(),
+    author: p.author
+      ? {
+          '@type': 'Person',
+          name: p.author.name,
+          // Only a real page about the person. Without `url` in posts.ts the key is omitted.
+          ...(p.author.url ? { url: p.author.url } : {}),
+          jobTitle: p.author.role,
+          worksFor: orgRef(),
+        }
+      : orgAuthor(),
     publisher: orgRef(),
     image: absoluteUrl(p.image),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
@@ -133,6 +155,39 @@ export function blogPosting(p: {
   };
   if (p.section) node.articleSection = p.section;
   if (p.wordCount) node.wordCount = p.wordCount;
+  return node;
+}
+
+/**
+ * WebPage for a page that is not an article, a hub or the FAQ: the feature
+ * pages, /about/ (as an AboutPage), /bot/ and the legal pages. `name` is the
+ * page title of the SEO entry, as on the hubs. The image is the page's share
+ * card. `mainEntity` is the node the whole page is about, when there is one
+ * (/about/ points to the Organization).
+ */
+export function webPage(p: {
+  route: string;
+  name: string;
+  description: string;
+  dateModified?: string;
+  type?: 'WebPage' | 'AboutPage';
+  mainEntity?: JsonLd;
+}): JsonLd {
+  const url = canonicalFor(p.route);
+  const node: JsonLd = {
+    '@context': CONTEXT,
+    '@type': p.type ?? 'WebPage',
+    '@id': url,
+    name: p.name,
+    description: p.description,
+    url,
+    inLanguage: SITE.lang,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: orgRef(),
+    image: absoluteUrl(ogCardFor(p.route).path),
+  };
+  if (p.mainEntity) node.mainEntity = p.mainEntity;
+  if (p.dateModified) node.dateModified = p.dateModified;
   return node;
 }
 
@@ -168,12 +223,14 @@ export function itemList(items: ReadonlyArray<{ name: string; path?: string; url
 /**
  * TechArticle for guides and reference pages (integration guides, /tools/,
  * /get-started/). `headline` is the page's h1, word for word. The image is the
- * page's share card unless another one is given.
+ * page's share card unless another one is given. `datePublished` is the
+ * `published` date of the SEO entry; without one the key is left out.
  */
 export function techArticle(p: {
   route: string;
   headline: string;
   description: string;
+  datePublished?: string;
   dateModified: string;
   image?: string;
   proficiencyLevel?: 'Beginner' | 'Expert';
@@ -184,6 +241,7 @@ export function techArticle(p: {
     '@type': 'TechArticle',
     headline: p.headline,
     description: p.description,
+    ...(p.datePublished ? { datePublished: p.datePublished } : {}),
     dateModified: p.dateModified,
     author: orgAuthor(),
     publisher: orgRef(),

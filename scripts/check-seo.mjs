@@ -28,6 +28,7 @@ const advise = (msg) => advisories.push(msg);
 // Stored encoded so this file does not contain them either.
 const BANNED = ['Z3RtZm9ybm9vYnM=', 'ZGVhbGFyZW5h', 'dHlsZXI='].map((b) => Buffer.from(b, 'base64').toString('utf8'));
 // The full name of an author in src/data/posts.ts is a byline, not a leftover.
+// Nor is the address of the author's profile (`url` in posts.ts): list it here as well.
 const BYLINES = ['Tyler Roper'].map((name) => name.toLowerCase());
 
 const exists = (p) => stat(p).then(() => true, () => false);
@@ -71,6 +72,18 @@ const stripTags = (html) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g
 /** Visible text: no scripts, styles or tags. */
 const visibleText = (html) =>
   stripTags(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' '));
+/** Every `offers` value inside a JSON-LD node, however deep. */
+const offersIn = (node) =>
+  node && typeof node === 'object'
+    ? Object.entries(node).flatMap(([key, value]) => (key === 'offers' ? [value].flat() : offersIn(value)))
+    : [];
+/** True when the text of <main> states the price: "$20", or "20 ... dollars" within one sentence. */
+const statesPrice = (html, price) => {
+  if (!/^\d+(\.\d+)?$/.test(String(price))) return false;
+  const text = visibleText(html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '').replace(/(\d),(?=\d{3}\b)/g, '$1');
+  const p = String(price).replace('.', '\\.');
+  return new RegExp(`\\$${p}\\b|\\b${p}\\b[^.]*\\bdollars\\b`).test(text);
+};
 const tagAttr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? null;
 
 if (!(await exists(dist))) {
@@ -173,14 +186,22 @@ for (const loc of locs) {
       const ld = JSON.parse(m[1]);
       if (!ld['@type']) fail(`${route}: a JSON-LD block has no @type`);
       else types.push(ld['@type']);
-      if (/"(aggregateRating|offers|review)"/.test(m[1])) fail(`${route}: JSON-LD claims ratings, offers or reviews`);
+      if (/"(aggregateRating|review)"/.test(m[1])) fail(`${route}: JSON-LD claims ratings or reviews`);
+      // An offer is a price, and the page states it too: "A pack costs 20, 50, 100 or 150 dollars".
+      for (const offer of offersIn(ld)) {
+        if (!statesPrice(html, offer.price)) fail(`${route}: JSON-LD offers a price (${offer.price}) that the page does not state`);
+      }
     } catch (e) {
       fail(`${route}: JSON-LD does not parse (${e.message})`);
     }
   }
   if (!types.includes('Organization')) fail(`${route}: no Organization JSON-LD`);
-  if (route === '/' && !types.includes('WebSite')) fail('/: no WebSite JSON-LD');
+  if (!types.includes('WebSite')) fail(`${route}: no WebSite JSON-LD`);
   if (route !== '/' && !types.includes('BreadcrumbList')) fail(`${route}: no BreadcrumbList JSON-LD`);
+  // Those three are the same on every page. A page also has a node of its own.
+  if (!types.some((type) => !['Organization', 'WebSite', 'BreadcrumbList'].includes(type))) {
+    fail(`${route}: no JSON-LD of its own (add one with a helper from src/lib/schema.ts)`);
+  }
   if (route !== '/' && !/<nav aria-label="Breadcrumb"/.test(html)) fail(`${route}: no visible breadcrumbs`);
 
   // Length guidance (advisory).

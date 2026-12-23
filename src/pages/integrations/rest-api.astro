@@ -195,7 +195,7 @@ const limits = [
 ];
 ---
 
-<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
     lead={`${N} finds and researches companies. Its OpenAPI tools for AI agents work without MCP, with one HTTP request per tool over REST. An OpenAPI file describes all of them.`}

@@ -17,11 +17,16 @@ import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
 import Terminal from '~/components/Terminal.astro';
 import SpecTable from '~/components/usecases/SpecTable.astro';
+import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { techArticle } from '~/lib/schema';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/use-cases/agencies/';
+const seo = getSEO(route);
+const h1 = 'Lead generation tools for agencies';
 const toolNote = stillBeingFinished();
 
 const workspace: FeatureItem[] = [
@@ -136,9 +141,17 @@ const tellClients: FeatureItem[] = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout
+  jsonLd={techArticle({
+    route,
+    headline: h1,
+    description: seo.description,
+    datePublished: seo.published,
+    dateModified: seo.updated!,
+  })}
+>
   <PageHero
-    title="Lead generation tools for agencies"
+    title={h1}
     lead={`${N} offers lead generation tools for agencies with several clients. Every client gets a separate workspace. Your agent finds leads with that client's profile and adds them to that client's CRM.`}
   >
     <SignInButton />

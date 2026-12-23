@@ -30,6 +30,13 @@ export interface PageSEO {
   /** Headline on the share card, at most 60 characters. */
   og?: string;
   /**
+   * First publication of the page, YYYY-MM-DD. Emitted as `datePublished` on
+   * a guide's or reference page's TechArticle. Real dates only, and never
+   * later than `updated`. An absent date beats a wrong one. A post keeps its
+   * date in src/data/posts.ts instead.
+   */
+  published?: string;
+  /**
    * Last meaningful change to the page's main content, YYYY-MM-DD. Emitted as
    * the sitemap <lastmod>. Bump it when copy, structure or structured data
    * change; never for style sweeps. An absent date beats a wrong one.

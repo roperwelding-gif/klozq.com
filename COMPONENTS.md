@@ -53,7 +53,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    - `title`: the full `<title>` must be 50 to 60 characters and contain `primaryKeyword`. The suffix " · klozq" is added unless the title already names klozq
    - `description`: 140 to 155 characters, unique, with a reason to click
    - `primaryKeyword`: unique across the site (record it in `src/data/seo/KEYWORDS.md`)
-   - `section` (share-card eyebrow), `og` (share-card headline, at most 60 characters), `linkText` and `llms` (its line in `/llms.txt`), `updated` (YYYY-MM-DD; change it when the content really changes)
+   - `section` (share-card eyebrow), `og` (share-card headline, at most 60 characters), `linkText` and `llms` (its line in `/llms.txt`), `updated` (YYYY-MM-DD; change it when the content really changes), and on a guide or reference page `published` (YYYY-MM-DD, the day the page first went online; it becomes the `datePublished` of its TechArticle, so leave it out when you don't know the day)
 3. **The page.** Create `src/pages/<route>.astro`. For a blog post, add its metadata to `src/data/posts.ts` and write the article inside `PostLayout`.
 
    ```astro
@@ -74,7 +74,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    const h1 = `Get started with ${SITE.name}: from an API key to your first scored lead`;
    ---
 
-   <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+   <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
      <PageHero
        title={h1}
        lead="There is nothing to install. You make an API key in the app, which also shows your two addresses."
@@ -95,7 +95,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
    ```
 
    - `BaseLayout` finds the route and breadcrumbs from the URL (Home > hub > page, from `nav.ts`). Pass `breadcrumbs={[...]}` only to override (the last crumb must be the page), and `crumbsTone` when the first section is not dark.
-   - Add structured data with the helpers in `src/lib/schema.ts` (below). Only what is true. A `headline` is the page's h1, word for word.
+   - Add structured data with the helpers in `src/lib/schema.ts` (below). Only what is true. A `headline` is the page's h1, word for word. Every indexable page needs a node of its own, or the build fails: use `webPage()` when no other helper fits.
    - Tool names in copy: `<ToolChip name="scrape_page" />`, or backticks inside `FeatureList`/`Steps` bodies.
    - If the page leans on a tool that is not finished, add `<p class="fine-print">{stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site'])}</p>`. If you have to say it in other words, put a comment that starts with `STATUS` next to the sentence (README.md, "Keeping the status notes true").
 4. **Check.**
@@ -117,7 +117,7 @@ The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme colo
 |---|---|---|---|
 | `route` | `string` | from the URL | SEO route, e.g. `'/features/'` |
 | `seo` | `Partial<PageSEO>` | none | Overrides merged over the route's SEO entry (rarely needed) |
-| `jsonLd` | `JsonLd \| JsonLd[]` | none | Page-level structured data. Organization is always added; WebSite on home; BreadcrumbList on indexable pages except home |
+| `jsonLd` | `JsonLd \| JsonLd[]` | none | Page-level structured data. Organization and WebSite are always added; BreadcrumbList on indexable pages except home |
 | `breadcrumbs` | `Crumb[] \| false` | from `nav.ts` | Override the trail, or `false` to hide it. Never shown on home |
 | `crumbsTone` | `'dark' \| 'light' \| 'muted'` | `'dark'` | Match the first section under it |
 | `article` | `{ published, modified, section? }` | none | `article:*` meta tags (PostLayout sets it) |
@@ -130,7 +130,7 @@ The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme colo
 
 ### PostLayout (`src/layouts/PostLayout.astro`)
 
-Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
+Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post title) and standfirst; the article in `Prose`; related posts; `CTABand`. Adds a byline and BlogPosting JSON-LD (author = the person in `author` in `posts.ts`, with that person's `url` when there is one, or the Organization without one; publisher = the Organization; image = the post's share card) and `article:*` meta. Metadata comes from `src/data/posts.ts`, SEO from `src/data/seo/blog.ts`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -630,7 +630,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | Exports |
 |---|---|
-| `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
+| `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
@@ -643,7 +643,8 @@ Typical structured data per page type:
 ```ts
 softwareApplication()                                    // home (already there)
 collectionPage({ route, name, description, items: itemList(spokesOf(route).map((i) => ({ name: i.label, path: i.path }))) }) // hubs
-techArticle({ route, headline, description, dateModified })  // guides and reference pages; headline = the h1
+techArticle({ route, headline, description, datePublished, dateModified })  // guides and reference pages; headline = the h1
+webPage({ route, name: seo.pageTitle, description, dateModified })  // every other page (feature pages, legal pages); type: 'AboutPage' on /about/
 faqPage(items, '/faq/')                                  // or <FAQ schema items={items} /> on /faq/
 ```
 

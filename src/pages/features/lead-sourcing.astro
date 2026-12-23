@@ -15,11 +15,15 @@ import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
 import DataTable from '~/components/features/DataTable.astro';
 import SpecGrid from '~/components/features/SpecGrid.astro';
+import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { webPage } from '~/lib/schema';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
+const route = '/features/lead-sourcing/';
+const seo = getSEO(route);
 const toolNote = stillBeingFinished('Some tools are', [
   'find_companies',
   'find_lookalikes',
@@ -95,7 +99,7 @@ const limits = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title="AI lead sourcing from the web"
     lead={`With AI lead sourcing, you tell your agent what kind of companies you're looking for. ${N} finds them on the web, each with a website, a description and a source. You don't need a list to start with.`}

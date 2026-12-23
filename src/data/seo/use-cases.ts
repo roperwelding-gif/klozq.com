@@ -26,6 +26,7 @@ export const useCasesSEO: SEOMap = {
     linkText: 'Founder-led sales',
     llms: 'a weekly routine for founders who do their own sales, with a prompt to copy for each step: save the ideal customer profile, find ten companies on Monday, check what changed every day, find the right person on Wednesday and update the CRM on Friday. It also says what the founder still does',
     og: 'Founder-led sales with an AI agent',
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/use-cases/gtm-engineering/': {
@@ -37,6 +38,7 @@ export const useCasesSEO: SEOMap = {
     linkText: 'GTM engineering',
     llms: 'how to build your own workflows on the API: the main REST calls, a script that takes companies from a search into a CRM, crawling a website in the background, a job that picks up signals (there are no webhooks yet), monitors kept in version control, and keys and workspaces for tests',
     og: 'GTM engineering tools for web data',
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
   '/use-cases/agencies/': {
@@ -48,6 +50,7 @@ export const useCasesSEO: SEOMap = {
     linkText: 'Agencies',
     llms: "how an agency works for several clients: a separate workspace for each one, adding a client in four steps, which API key each agent and person gets, an example of a weekly report, what to do when a client leaves and what to tell clients about their data",
     og: 'Lead generation tools for agencies',
+    published: '2026-12-21',
     updated: '2026-12-23',
   },
 };

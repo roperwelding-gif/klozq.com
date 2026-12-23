@@ -44,7 +44,7 @@ const WIDTHS: Record<number, string[]> = { 2: ['30%', 'auto'], 3: ['24%', '9rem'
 const tones = ['light', 'muted'] as const;
 ---
 
-<BaseLayout route={route} jsonLd={techArticle({ route, headline: doc.h1, description: seo.description, dateModified: seo.updated! })}>
+<BaseLayout route={route} jsonLd={techArticle({ route, headline: doc.h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero title={doc.h1} lead={doc.lead}>
     <SignInButton />
     <Button href="/api/" variant="secondary">{menuLabel('/api/')}</Button>

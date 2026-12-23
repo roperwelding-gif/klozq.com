@@ -21,9 +21,12 @@ import Section from '~/components/Section.astro';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { CREATE_ACCOUNT } from '~/lib/app';
+import { webPage } from '~/lib/schema';
 
 const N = SITE.name;
-const updated = getSEO('/terms/').updated!;
+const route = '/terms/';
+const seo = getSEO(route);
+const updated = seo.updated!;
 const updatedText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(`${updated}T00:00:00Z`),
 );
@@ -116,7 +119,7 @@ const clauses = [
 ];
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title={`${N} terms of use`}
     lead={`These terms apply when you use this website, make a ${N} account, buy credits or take part in the beta.`}
