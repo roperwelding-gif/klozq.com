@@ -393,6 +393,20 @@ An illustrative terminal or agent session, always labelled "Example". Lines are 
 
 Sessions must be believable and match the real tools and limits in `src/data/tools.ts`. The terminal keeps its dark colors on light and muted sections, so it can sit in any tone.
 
+### LayerStack
+
+The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge.
+
+| Prop | Type | Default |
+|---|---|---|
+| `class` | `string` | none |
+
+```astro
+<LayerStack slot="aside" />
+```
+
+The drawing is decorative, and the list says the same in words. From 640px the list stands beside the drawing, each entry at the height of its layer. On phones it sits under the drawing. It is drawn in the dark tone's colors, so place it on a dark section. Use it once per page, because the gradient in it has an id. Nothing in it moves.
+
 ## Tools
 
 ### ToolChip
