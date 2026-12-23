@@ -68,6 +68,23 @@ export const ACCESS = {
 } as const;
 
 /**
+ * The credit packs sold in the app, for the offers in the product's JSON-LD
+ * (softwareApplication() in src/lib/schema.ts). The same numbers stand in the
+ * answers about price on the home page, /faq/, /get-started/ and /terms/ and
+ * in llms.txt, and they follow the product's code (README.md, "The app"):
+ * change them together. check-seo fails the build when the JSON-LD of a page
+ * offers a price that the page does not state.
+ */
+export const CREDIT_PACKS = {
+  /** ISO 4217 code: the packs are priced in US dollars. */
+  currency: 'USD',
+  /** How many credits one dollar buys. */
+  creditsPerDollar: 1000,
+  /** What each pack costs, in dollars. */
+  prices: [20, 50, 100, 150],
+} as const;
+
+/**
  * Who runs this site, for /privacy/ and /terms/. Only the owner can fill this
  * in, so a field stays null until it is known: the two pages show what is set
  * and leave out the rest. Never invent a value. Privacy laws such as the GDPR

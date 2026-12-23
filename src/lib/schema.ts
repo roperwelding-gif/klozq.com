@@ -1,9 +1,10 @@
 // JSON-LD helpers. Every node states only what is true today: no ratings, no
-// offers or prices, no review counts, no sameAs profiles that do not exist.
+// review counts, no price that the page does not state, no sameAs profiles
+// that do not exist.
 // Pass the results to BaseLayout's `jsonLd` prop (one object or an array).
 // The Organization and WebSite nodes are added for you, on every page.
 import { SITE, ORG_ID, WEBSITE_ID, orgRef, breadcrumb, canonicalFor } from '~/data/seo';
-import { LEGAL } from '~/data/site';
+import { CREDIT_PACKS, LEGAL } from '~/data/site';
 import type { Crumb } from '~/data/nav';
 import type { Author } from '~/data/posts';
 import { ogCardFor } from './og';
@@ -75,8 +76,10 @@ export function breadcrumbList(trail: Crumb[]): JsonLd {
 }
 
 /**
- * The product as a SoftwareApplication. Deliberately without `offers` and
- * `aggregateRating`: there is no price and there are no ratings.
+ * The product as a SoftwareApplication. Its offers are the credit packs of
+ * CREDIT_PACKS, which the home page names in its answer about price. Use it
+ * only on a page that states those prices: check-seo compares the two.
+ * Deliberately without `aggregateRating` and `review`: there are no ratings.
  */
 export function softwareApplication(opts: { route?: string; description?: string } = {}): JsonLd {
   return {
@@ -88,6 +91,12 @@ export function softwareApplication(opts: { route?: string; description?: string
     description: opts.description ?? SITE.description,
     url: canonicalFor(opts.route ?? '/'),
     publisher: orgRef(),
+    offers: CREDIT_PACKS.prices.map((price) => ({
+      '@type': 'Offer',
+      name: `Credit pack, ${(price * CREDIT_PACKS.creditsPerDollar).toLocaleString('en-US')} credits`,
+      price,
+      priceCurrency: CREDIT_PACKS.currency,
+    })),
   };
 }
 
