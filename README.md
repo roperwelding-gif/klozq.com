@@ -4,7 +4,7 @@ The marketing site for **klozq**, GTM sales software for AI agents: an API and a
 
 The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 50 pages are written (47 indexed pages, `/sign-in/`, `/create-account/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 59 pages are written (56 indexed pages, `/sign-in/`, `/create-account/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Some of its tools are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -39,6 +39,7 @@ Other scripts:
 ```bash
 npm run icons            # regenerate the favicons and logo.png from src/lib/mark.mjs
 npm run indexnow         # after a deploy: tell IndexNow engines the sitemap changed
+npm run api:sync         # refresh the OpenAPI file behind the API reference (see "The API reference")
 ```
 
 `npm run dev` does not run the postbuild checks. Run `npm run build` before you call a page done.
@@ -57,19 +58,21 @@ klozq-site/
 ├── scripts/
 │   ├── check-seo.mjs       # postbuild guard (see "SEO plumbing")
 │   ├── normalize-sitemap.mjs
-│   └── indexnow.mjs
+│   ├── indexnow.mjs
+│   └── sync-openapi.mjs    # npm run api:sync
 ├── tools/
 │   ├── make-icons.mjs      # npm run icons
 │   └── screenshots/        # local screenshots, never committed
 └── src/
     ├── components/         # shared building blocks, plus one folder per page group
-    ├── layouts/            # BaseLayout (every page), PostLayout (blog posts)
+    ├── layouts/            # BaseLayout (every page), PostLayout (blog posts), ApiLayout (a page of endpoints)
     ├── data/
     │   ├── site.ts         # SITE: name, tagline, trademark line. ACCESS: the words for making an account. LEGAL: who runs the site
     │   ├── status.ts       # what the product cannot do yet
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
     │   ├── tools.ts        # the 30 MCP tools, 5 prompts, scopes and hints
+    │   ├── api/            # the API reference: the product's OpenAPI file, plus the texts and examples per endpoint
     │   ├── posts.ts        # blog post metadata
     │   └── llms.ts         # narrative blocks for /llms.txt
     ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), icons.ts, mark.mjs, text.ts, types.ts
@@ -118,6 +121,38 @@ The site describes the whole design of klozq and says which parts are not finish
 
 Check a claim against the product's code, not only its documents, before you put it on a page.
 
+## The API reference
+
+`/api/` and the eight pages under it describe the REST API of klozq: every endpoint with its fields, an example request, an example answer and its errors. The footer links to it from the column "Developers" (`FOOTER_COLUMNS` in `src/data/nav.ts`). The header does not. To add it there, put `'/api/'` in `TOP_LINKS` or in a column of `MENUS` in the same file, and look at the header at 1024 pixels wide afterwards.
+
+| Page | What it holds | Where its content lives |
+|---|---|---|
+| `/api/` | The start: the two things you need from the app, a first request, and every endpoint by page | `src/pages/api/index.astro` |
+| `/api/requests/` | What all calls share: the key, JSON, ids and times, lists with cursors, safe retries, versions | `src/pages/api/requests.astro` |
+| `/api/errors/` | The error answer, every code, why a page is refused, the limits and what to retry | `src/pages/api/errors.astro` |
+| `/api/companies/`, `scraping/`, `enrichment/`, `people/`, `monitoring/`, `account/` | The endpoints, one block each | `src/data/api/<page>.ts`, rendered by `src/layouts/ApiLayout.astro` |
+
+**Two sources, joined at build time.** `src/data/api/openapi.json` is a copy of the product's own OpenAPI document (`docs/openapi.json` in the GTM-API repository). Methods, paths, scopes, field names, types, limits and allowed values are read from it (`src/data/api/spec.ts`) and never typed by hand. The texts, the examples and the notes on the answers are written by hand, per page, in `src/data/api/<page>.ts`. `src/data/api/reference.ts` joins the two and stops the build when they disagree:
+
+- an endpoint of the document has no text, or a text names an endpoint that is gone
+- a note names a field that the endpoint does not have, or a field has no description at all
+- an example request does not fit the document: an unknown field, a wrong type, a value outside the limits, a missing required field
+- a text has a dash, the word "tenant", a claim that something is free, or the name of a data provider
+- the number of endpoints differs from the one in the title of `/api/` (`src/data/seo/api.ts`)
+
+The example answers are checked by hand, not by the build: the document describes most answers only loosely. They follow the product's code and recorded answers, with invented names on `.example` domains (`src/data/api/samples.ts`).
+
+**When the product's API changes:**
+
+1. In the product's repository, run `npm run openapi`.
+2. Here, run `npm run api:sync`. It reads `../gtm-api/docs/openapi.json`, or the checkout or file you name (`npm run api:sync -- <path>`), and prints which endpoints came and went. `npm run api:sync -- --check` only says whether the copy is current.
+3. Run `npm run build`. It names every text and example that no longer fits. A new endpoint needs an entry in the `endpoints` of a section in `src/data/api/<page>.ts`: `op` is its `operationId`, `anchor` its id on the page.
+4. Give the changed pages a new `updated` date in `src/data/seo/api.ts`.
+
+Three things the document gets wrong today, which the reference corrects. Making an API key answers `201` and so does saving a new monitor, where the document says `200` (`answer.status` in the page's data). Following a crawl answers with the crawl and its `pages`, where the document says a page of a list (`NOT_A_LIST` in `reference.ts`). Fix them in the product, then take the corrections out.
+
+The reference never prints the address of the service. The examples read it from `$KLOZQ_API_URL`, which is the API address from the app, under Connect. Tools that are not ready carry the same "Not ready yet" mark as in the tool reference, from `src/data/status.ts`.
+
 ## URL policy
 
 - Every page is a folder with an `index.html` (`build.format: 'directory'`) and is served and linked **with a trailing slash**: `/features/lead-sourcing/`. Static hosts, Render included, serve a folder's `index.html` for that URL, so this form needs no rewrites.
@@ -133,11 +168,11 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 
 | Surface | Where it comes from | Notes |
 |---|---|---|
-| `<title>`, meta description, canonical, Open Graph and Twitter tags | `src/components/SEO.astro`, via `BaseLayout`, reading `getSEO(route)` | Entries are split by group (`seo/core.ts`, `security.ts`, `features.ts`, `integrations.ts` incl. `/tools/`, `use-cases.ts`, `blog.ts`, `company.ts`) and merged in `seo/index.ts`. Titles get the ` · klozq` suffix (from `SITE.name`) unless the title already names the product. Indexable pages allow large image previews (`max-image-preview:large`). No `twitter:site` while `SITE.twitter` is null. |
+| `<title>`, meta description, canonical, Open Graph and Twitter tags | `src/components/SEO.astro`, via `BaseLayout`, reading `getSEO(route)` | Entries are split by group (`seo/core.ts`, `security.ts`, `features.ts`, `integrations.ts` incl. `/tools/`, `api.ts`, `use-cases.ts`, `blog.ts`, `company.ts`) and merged in `seo/index.ts`. Titles get the ` · klozq` suffix (from `SITE.name`) unless the title already names the product. Indexable pages allow large image previews (`max-image-preview:large`). No `twitter:site` while `SITE.twitter` is null. |
 | SEO rules | `validateSEO()` in `src/data/seo/index.ts`, run at build | Full title 50 to 60 characters, description 140 to 155, unique titles, descriptions and primary keywords, keyword inside the title, share-card headline at most 60 characters, nav and SEO map in step, no dashes, claim lint. Warns locally, throws in strict builds. |
 | Keyword map | `src/data/seo/KEYWORDS.md` | One primary keyword per indexable page. The page's `<h1>` must contain it too (checked after build). |
 | Share cards (`og:image`) | `src/lib/og.ts` + `src/pages/og/[slug].png.ts` | One 1200x630 PNG per route, rendered at build with the TTFs in `src/fonts/`. Eyebrow = `section`, headline = `og` from the SEO entry. Filenames carry a hash of the card, so new copy gives a new URL and link previews refresh on their own. |
-| Structured data (JSON-LD) | `src/lib/schema.ts` | Organization on every page (logo `public/logo.png`, no `sameAs` while `SITE.sameAs` is empty); WebSite on home; BreadcrumbList on every indexable page except home (from `BaseLayout`); SoftwareApplication on home; CollectionPage on the hubs; TechArticle on how it works, get started, security, the tool reference, the integration guides and GTM engineering; FAQPage from `<FAQ schema>`; BlogPosting from `PostLayout`. The author of a post is the person in its `author` field (`src/data/posts.ts`), and the Organization without one. Every other page names the Organization. The image is the page's share card. Only true statements: no ratings, reviews, offers or prices. |
+| Structured data (JSON-LD) | `src/lib/schema.ts` | Organization on every page (logo `public/logo.png`, no `sameAs` while `SITE.sameAs` is empty); WebSite on home; BreadcrumbList on every indexable page except home (from `BaseLayout`); SoftwareApplication on home; CollectionPage on the hubs; TechArticle on how it works, get started, security, the tool reference, the integration guides, the pages of the API reference and GTM engineering; FAQPage from `<FAQ schema>`; BlogPosting from `PostLayout`. The author of a post is the person in its `author` field (`src/data/posts.ts`), and the Organization without one. Every other page names the Organization. The image is the page's share card. Only true statements: no ratings, reviews, offers or prices. |
 | Breadcrumbs | `crumbsFor()` in `src/data/nav.ts`, rendered by `BaseLayout` | Visible trail plus BreadcrumbList on every page except home. |
 | `/sitemap.xml` | `@astrojs/sitemap` in `astro.config.mjs`, folded into one file by `scripts/normalize-sitemap.mjs` | `lastmod` from each entry's `updated` date (bump it only for real content changes). `noindex` routes are left out. |
 | `/llms.txt` | `src/pages/llms.txt.ts` from the SEO entries (`linkText`, `llms`), the nav groups and `src/data/llms.ts` | llmstxt.org shape. The build fails if a page has no SEO entry or an entry has no page. |

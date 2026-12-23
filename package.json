@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "indexnow": "node scripts/indexnow.mjs",
+    "api:sync": "node scripts/sync-openapi.mjs",
     "icons": "node tools/make-icons.mjs",
     "astro": "astro"
   },

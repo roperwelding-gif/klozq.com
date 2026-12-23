@@ -1,13 +1,14 @@
 // The SEO map and its helpers. Entries live in one file per page group so
 // engineers can edit in parallel; this module merges them in llms.txt order
-// (core, security, features, integrations, use cases, blog, company) and
-// validates the result.
+// (core, security, features, integrations, API reference, use cases, blog,
+// company) and validates the result.
 //
 // astro.config.mjs imports this module for the sitemap hooks, so keep it free
 // of Astro-only APIs (no astro:* imports, no Astro globals).
 import { isStrictBuild } from '../../../site.config.mjs';
 import { NAV, hasNavItem, type Crumb } from '../nav';
 import { SITE } from '../site';
+import { apiSEO } from './api';
 import { blogSEO } from './blog';
 import { companySEO } from './company';
 import { coreSEO } from './core';
@@ -28,6 +29,7 @@ const GROUPS: Array<[file: string, map: SEOMap]> = [
   ['security.ts', securitySEO],
   ['features.ts', featuresSEO],
   ['integrations.ts', integrationsSEO],
+  ['api.ts', apiSEO],
   ['use-cases.ts', useCasesSEO],
   ['blog.ts', blogSEO],
   ['company.ts', companySEO],

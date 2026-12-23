@@ -1,0 +1,121 @@
+---
+// The layout of the six pages of endpoints under /api/. A page passes its
+// route, and everything on it comes from src/data/api/: the hero, the list of
+// its calls, one section per group of calls with its tables and endpoints,
+// the related pages and the closing band. Adds TechArticle JSON-LD.
+//
+//   <ApiLayout route="/api/companies/" />
+//
+// The words are in src/data/api/<page>.ts, the SEO entry in src/data/seo/api.ts.
+import BaseLayout from './BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CTABand from '~/components/CTABand.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import Endpoint from '~/components/api/Endpoint.astro';
+import EndpointIndex from '~/components/api/EndpointIndex.astro';
+import Text from '~/components/api/Text.astro';
+import JumpLinks from '~/components/core/JumpLinks.astro';
+import SpecTable from '~/components/usecases/SpecTable.astro';
+import { EXAMPLES_NOTE, KEY_VAR, URL_VAR, groupAt } from '~/data/api/reference';
+import { menuLabel } from '~/data/nav';
+import { getSEO } from '~/data/seo';
+import { stillBeingFinished } from '~/data/status';
+import { techArticle } from '~/lib/schema';
+import { prose } from '~/lib/text';
+
+interface Props {
+  /** The route of the page, as in src/data/api/<page>.ts. */
+  route: string;
+}
+
+const { route } = Astro.props;
+const group = groupAt(route);
+const { doc } = group;
+const seo = getSEO(route);
+
+const jump = [{ id: 'calls', label: 'Calls' }, ...group.sections.map((s) => ({ id: s.doc.id, label: s.doc.title }))];
+const tools = [...new Set(group.endpoints.flatMap((e) => e.doc.tools ?? []))];
+const unfinished = stillBeingFinished('Some calls on this page are', tools);
+/** Column widths by the number of columns: a record has three, a list of kinds four. */
+const WIDTHS: Record<number, string[]> = { 2: ['30%', 'auto'], 3: ['24%', '9rem', 'auto'], 4: ['9rem', 'auto', 'auto', '16%'] };
+const tones = ['light', 'muted'] as const;
+---
+
+<BaseLayout route={route} jsonLd={techArticle({ route, headline: doc.h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero title={doc.h1} lead={doc.lead}>
+    <SignInButton />
+    <Button href="/api/" variant="secondary">{menuLabel('/api/')}</Button>
+    <JumpLinks slot="meta" links={jump} />
+  </PageHero>
+
+  <Section
+    id="calls"
+    tone="muted"
+    title="Calls on this page"
+    lead={`The examples read your API address from \`$${URL_VAR}\` and your API key from \`$${KEY_VAR}\`. You find both in the app.`}
+  >
+    <EndpointIndex endpoints={group.endpoints} label="Calls on this page" local />
+    <Text class="mt-6">
+      <p>
+        <a href="/api/requests/">{menuLabel('/api/requests/')}</a> has the rules that all calls share, and
+        <a href="/api/errors/">{menuLabel('/api/errors/')}</a> what a call answers when it fails.
+        {unfinished && <span>{unfinished}</span>}
+      </p>
+      <p>{EXAMPLES_NOTE}</p>
+    </Text>
+  </Section>
+
+  {
+    group.sections.map((section, i) => (
+      <Section id={section.doc.id} tone={tones[i % 2]} title={section.doc.title} lead={section.doc.lead}>
+        <div class="api-flow">
+          {section.doc.text && (
+            <Text>
+              {section.doc.text.map((p) => (
+                <p set:html={prose(p)} />
+              ))}
+            </Text>
+          )}
+          {(section.doc.tables ?? []).map((table) => (
+            <div id={table.anchor} class="api-table">
+              <h3 class="h3">{table.title}</h3>
+              {table.text && (
+                <Text>
+                  {table.text.map((p) => (
+                    <p set:html={prose(p)} />
+                  ))}
+                </Text>
+              )}
+              <SpecTable caption={table.title} columns={table.columns} rows={table.rows} widths={WIDTHS[table.columns.length]} />
+            </div>
+          ))}
+          {section.endpoints.map((endpoint) => (
+            <Endpoint endpoint={endpoint} />
+          ))}
+        </div>
+      </Section>
+    ))
+  }
+
+  <Section tone={tones[group.sections.length % 2]} spacing="tight">
+    <RelatedLinks paths={doc.related} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>
+
+<style>
+  .api-flow {
+    display: grid;
+    gap: 3rem;
+    min-width: 0;
+  }
+  .api-table {
+    display: grid;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+</style>

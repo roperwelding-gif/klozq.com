@@ -1,6 +1,6 @@
 # Components and conventions
 
-Everything a page needs is in `src/components/`, `src/layouts/`, `src/data/` and `src/lib/`. The shared pieces sit directly in `src/components/` and are documented one by one below. Each group of pages also has a folder of its own there (`core/`, `features/`, `integrations/`, `usecases/`, `blog/`, `company/`): see [Page-group components](#page-group-components). Build pages from these pieces; if something is missing, add a component (and a line in this file) rather than one-off markup in a page.
+Everything a page needs is in `src/components/`, `src/layouts/`, `src/data/` and `src/lib/`. The shared pieces sit directly in `src/components/` and are documented one by one below. Each group of pages also has a folder of its own there (`core/`, `features/`, `integrations/`, `api/`, `usecases/`, `blog/`, `company/`): see [Page-group components](#page-group-components). Build pages from these pieces; if something is missing, add a component (and a line in this file) rather than one-off markup in a page.
 
 Imports use the `~/` alias for `src/`:
 
@@ -49,7 +49,7 @@ The owner wants short, plain text that does not read as if a machine wrote it.
 To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add one, do all four:
 
 1. **Route entry.** Add the path (with trailing slash) to `NAV` in `src/data/nav.ts` with `label`, `group`, `blurb`, `icon` and `parent` (its hub). Add it to `MENUS` or `FOOTER_COLUMNS` if it belongs there, and link it from its hub.
-2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, legal, utility pages). Fields (see `src/data/seo/types.ts`):
+2. **SEO entry.** Add (or update) the route in the right group file: `src/data/seo/core.ts` (home, how it works, get started), `security.ts`, `features.ts`, `integrations.ts` (includes `/tools/`), `api.ts` (the API reference), `use-cases.ts`, `blog.ts` or `company.ts` (FAQ, about, legal, utility pages). Fields (see `src/data/seo/types.ts`):
    - `title`: the full `<title>` must be 50 to 60 characters and contain `primaryKeyword`. The suffix " · klozq" is added unless the title already names klozq
    - `description`: 140 to 155 characters, unique, with a reason to click
    - `primaryKeyword`: unique across the site (record it in `src/data/seo/KEYWORDS.md`)
@@ -146,6 +146,20 @@ Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post 
 ```
 
 Inside a post, headings start at `h2`. Plain HTML gets the `prose` styles; components such as `CodeBlock`, `Callout` and the ones in `blog/` work too. A post shows an update date only when `updated` differs from `date`, so change `updated` only when the content really changed.
+
+### ApiLayout (`src/layouts/ApiLayout.astro`)
+
+A page of endpoints in the API reference. The page passes its route and the layout draws the rest from `src/data/api/`: the hero with the `<h1>`, the list of the calls on the page, one section per group of calls with its tables and one `api/Endpoint` per call, the related pages and `CTABand`. Adds TechArticle JSON-LD.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `route` | `string` | required | A route of `GROUPS` in `src/data/api/reference.ts`. Another route stops the build |
+
+```astro
+<ApiLayout route="/api/people/" />
+```
+
+To change what such a page says, edit `src/data/api/<page>.ts`, not the page. To add an endpoint, a section or a whole page, read README.md, "The API reference". `/api/`, `/api/requests/` and `/api/errors/` are ordinary pages on `BaseLayout`.
 
 ## Page structure
 
@@ -505,7 +519,7 @@ Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, m
 ## Site chrome (used by the layouts)
 
 - **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Tools, Blog, FAQ), the "Sign in" button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the bar keeps the "Sign in" button next to "Menu", without its arrow, and the panel lists the menus as collapsed groups, one open at a time. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer** (`route`): one white card on the light background: brand and one-liner, the Product and Company columns, the "Sign in" button with two lines from `ACCESS` (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the Legal column, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (three columns, six links at most each; the header lists every page). Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Footer** (`route`): one white card on the light background: brand and one-liner, the "Sign in" button with two lines from `ACCESS` under them (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the columns Product, Developers, Company and Legal, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (four columns, six links at most each; the header lists the main pages). Developers holds the references: the API reference, the tool reference, the REST guide and `llms.txt`. Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -551,6 +565,16 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `Fixes` | Troubleshooting: what you see, and what to do |
 | `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector |
 
+**`api/`: the API reference**
+
+| Component | What it is for |
+|---|---|
+| `Endpoint` | One endpoint: method and path, scopes, tools, text, the tables of its fields, an example request and answer, what the answer holds, its errors. Takes an `EndpointView` from `src/data/api/reference.ts` |
+| `FieldTable` | The fields of a path, a query, the headers or a body, with type, "Required", limits and allowed values. Long nested objects fold into `<details>` |
+| `EndpointIndex` | A list of endpoints as links: method, path and title. `local` links to anchors on the same page |
+| `MethodBadge` | `GET`, `POST`, `PATCH` or `DELETE` as a label of fixed width |
+| `Text` | Paragraphs at a readable width, with inline code set apart as in the tables. Use it for running text on the pages under `/api/` |
+
 **`usecases/`: the use-case pages, also used elsewhere**
 
 | Component | What it is for |
@@ -582,8 +606,9 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status or its URL |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
-| `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
+| `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `api.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
 | `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (5), `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
+| `src/data/api/` | The API reference. `openapi.json` (a copy of the product's document, refreshed with `npm run api:sync`), `spec.ts` (reads it: `OPERATIONS`, `operation(id)`, `fieldsOf`, `problems`), one file per page of endpoints with the texts and examples (`companies.ts`, `scraping.ts`, `enrichment.ts`, `people.ts`, `monitoring.ts`, `account.ts`), `samples.ts` (the invented ids and records of the examples), `tables.ts` (`record()`), `types.ts`, and `reference.ts`, which joins and checks all of it: `REFERENCE`, `ENDPOINTS`, `groupAt(route)`, `endpoint(id)`, `ENDPOINT_COUNT`, `URL_VAR`, `KEY_VAR`, `EXAMPLES_NOTE`, `pretty` | The pages under `/api/`. Link to a call with `endpoint('emails_find').href`. Never type a path, a field or a limit by hand |
 | `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, author, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate` | Blog index and post pages |
 | `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
 
@@ -594,7 +619,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route |
-| `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `escapeHtml`, `slugify` |
+| `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
 | `src/lib/icons.ts` | `ICONS`, `IconName`, `hasIcon` |
 | `src/lib/mark.mjs` | `markSvg`, `markGlyph`, `MARK_COLORS`: the brand mark for components, share cards and `npm run icons` |

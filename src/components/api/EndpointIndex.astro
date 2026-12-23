@@ -1,0 +1,85 @@
+---
+// A list of calls, each a link to its description: the method, the path and
+// what the call does. The hub lists every call with it, and each page of the
+// reference its own.
+import MethodBadge from './MethodBadge.astro';
+import type { EndpointView } from '~/data/api/reference';
+
+interface Props {
+  endpoints: readonly EndpointView[];
+  /** The accessible name of the list. */
+  label: string;
+  /** Link within the page (#anchor), not to the page of each call. */
+  local?: boolean;
+  class?: string;
+}
+
+const { endpoints, label, local = false, class: className } = Astro.props;
+---
+
+<ul class:list={['ep-index', className]} role="list" aria-label={label}>
+  {
+    endpoints.map((e) => (
+      <li>
+        <a href={local ? `#${e.doc.anchor}` : e.href}>
+          <MethodBadge method={e.op.method} />
+          <code>{e.op.path}</code>
+          <span class="ep-index-title">{e.doc.title}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ep-index {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    list-style: none;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 1.25rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  a:hover {
+    background: var(--surface-2);
+  }
+  a:hover .ep-index-title {
+    text-decoration: underline;
+  }
+  code {
+    font-size: 0.8125rem;
+    color: var(--text-body);
+    overflow-wrap: anywhere;
+  }
+  .ep-index-title {
+    grid-column: 2;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  @media (min-width: 48rem) {
+    a {
+      grid-template-columns: auto minmax(0, 21rem) minmax(0, 1fr);
+      gap: 1rem;
+      min-height: 3rem;
+      padding-block: 0.5rem;
+    }
+    .ep-index-title {
+      grid-column: auto;
+    }
+  }
+</style>
