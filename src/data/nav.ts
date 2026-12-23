@@ -617,7 +617,7 @@ export interface FooterColumn {
 /**
  * The footer card's link columns, in the order it shows them. Keep them
  * short (six links at most): the header already lists the main pages.
- * Developers holds the references: the API, the tools and llms.txt.
+ * Developers holds the references: the API, the tools and the REST guide.
  */
 export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn, FooterColumn] = [
   {
@@ -636,7 +636,6 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn,
       { path: '/api/' },
       { path: '/tools/' },
       { path: '/integrations/rest-api/' },
-      { path: '/llms.txt', label: 'llms.txt' },
     ],
   },
   {

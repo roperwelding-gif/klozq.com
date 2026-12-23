@@ -407,6 +407,20 @@ An illustrative terminal or agent session, always labelled "Example". Lines are 
 
 Sessions must be believable and match the real tools and limits in `src/data/tools.ts`. The terminal keeps its dark colors on light and muted sections, so it can sit in any tone.
 
+### LayerStack
+
+The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there.
+
+| Prop | Type | Default |
+|---|---|---|
+| `class` | `string` | none |
+
+```astro
+<LayerStack slot="aside" />
+```
+
+The drawing is decorative, and the list says the same in words. From 640px the list stands beside the drawing, each entry at the height of its layer. On phones it sits under the drawing. It is drawn in the dark tone's colors, so place it on a dark section. Use it once per page, because the gradient in it has an id. Nothing in it moves.
+
 ## Tools
 
 ### ToolChip
@@ -519,7 +533,7 @@ Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, m
 ## Site chrome (used by the layouts)
 
 - **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Tools, Blog, FAQ), the "Sign in" button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the bar keeps the "Sign in" button next to "Menu", without its arrow, and the panel lists the menus as collapsed groups, one open at a time. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
-- **Footer** (`route`): one white card on the light background: brand and one-liner, the "Sign in" button with two lines from `ACCESS` under them (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the columns Product, Developers, Company and Legal, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (four columns, six links at most each; the header lists the main pages). Developers holds the references: the API reference, the tool reference, the REST guide and `llms.txt`. Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
+- **Footer** (`route`): one white card on the light background: brand and one-liner, the "Sign in" button with two lines from `ACCESS` under them (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the columns Product, Developers, Company and Legal, and a base bar with the year, `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (four columns, six links at most each; the header lists the main pages). Developers holds the references: the API reference, the tool reference and the REST guide. Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
@@ -618,7 +632,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 |---|---|
 | `src/lib/schema.ts` | `organization()`, `website()` (added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
-| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route |
+| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
 | `src/lib/icons.ts` | `ICONS`, `IconName`, `hasIcon` |

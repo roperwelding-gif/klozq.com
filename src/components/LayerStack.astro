@@ -1,0 +1,153 @@
+---
+// The picture in the home page's hero: three layers, with your agent on top,
+// the product in the middle and the web below, and dashed lines for what goes
+// between them. It shows how the pieces fit and holds no invented data, so it
+// carries no "Example" badge.
+//
+// The drawing is decorative: the list next to it says the same in words. From
+// 640px the list stands beside the drawing, each entry at the height of its
+// layer. On phones it sits under the drawing.
+//
+// The drawing itself comes from src/lib/layer-stack.ts, which the home page's
+// share card draws from too. The numbers come from src/data/tools.ts. The
+// colors are those of the dark tone, so use it on a dark section. Nothing
+// moves: COMPONENTS.md, "CSS", allows hover transitions only.
+import { SITE } from '~/data/site';
+import { PROMPTS, TOOLS } from '~/data/tools';
+import { LAYER_CX as CX, LAYER_HALF_W as HALF_W, LAYER_VIEW as VIEW, LAYER_Y as Y, layerStackArt } from '~/lib/layer-stack';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+// The list. `at` is the layer's height as a share of the drawing's height.
+const share = (y: number) => round(((y - VIEW.y) / VIEW.h) * 100);
+const layers = [
+  { name: 'Your agent', text: 'Claude Code, claude.ai, Claude Desktop or the API', at: share(Y.agent) },
+  {
+    name: SITE.name,
+    // The prompts come over MCP only (src/pages/integrations/rest-api.astro).
+    text: `${TOOLS.length} tools over MCP or REST, and ${PROMPTS.length} prompts`,
+    at: share(Y.product),
+  },
+  { name: 'The live web', text: 'Company sites, job boards, pricing pages, news', at: share(Y.web) },
+];
+---
+
+<figure class:list={['layer-stack', className]} aria-label={`How your agent, ${SITE.name} and the web fit together`}>
+  <svg
+    class="layer-stack-art"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+    width={VIEW.w}
+    height={VIEW.h}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <Fragment set:html={layerStackArt()} />
+
+    {/* A short line from each layer to its entry in the list */}
+    <g class="layer-stack-leads" stroke="#6a7499" fill="#6a7499">
+      {
+        Object.values(Y).map((y) => (
+          <>
+            <path d={`M${CX + HALF_W + 6} ${y}H${CX + HALF_W + 22}`} />
+            <circle cx={CX + HALF_W + 6} cy={y} r="2" stroke="none" />
+          </>
+        ))
+      }
+    </g>
+  </svg>
+
+  <ol class="layer-stack-list" role="list">
+    {
+      layers.map((layer, i) => (
+        <li class="layer" style={`--at: ${layer.at}%`}>
+          <p class="layer-name">
+            <span class="layer-num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            {layer.name}
+          </p>
+          <p class="layer-text">{layer.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .layer-stack {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 35rem;
+    margin: 0;
+  }
+  .layer-stack-art {
+    display: block;
+    width: 100%;
+    max-width: 18rem;
+    height: auto;
+  }
+  .layer-stack-leads {
+    display: none;
+  }
+  .layer-stack-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .layer-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+    color: var(--text);
+  }
+  .layer-num {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--accent-text);
+  }
+  .layer-text {
+    margin-top: 0.1875rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-body);
+  }
+  @media (min-width: 640px) {
+    .layer-stack {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .layer-stack-art {
+      max-width: none;
+    }
+    .layer-stack-leads {
+      display: inline;
+    }
+    /* As high as the drawing. Each entry is centred on its layer. */
+    .layer-stack-list {
+      position: relative;
+      display: block;
+    }
+    .layer {
+      position: absolute;
+      inset-inline: 0;
+      top: var(--at);
+      transform: translateY(-50%);
+    }
+  }
+</style>
