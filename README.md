@@ -73,7 +73,7 @@ klozq-site/
     │   ├── study.ts        # the counts of the study of 30 websites, for its post and the home page
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
-    │   ├── tools.ts        # the 30 MCP tools, 5 prompts, scopes and hints
+    │   ├── tools.ts        # the 30 MCP tools, 17 prompts, scopes and hints
     │   ├── api/            # the API reference: the product's OpenAPI file, plus the texts and examples per endpoint
     │   ├── posts.ts        # blog post metadata
     │   └── llms.ts         # narrative blocks for /llms.txt
