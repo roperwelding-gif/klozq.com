@@ -10,13 +10,13 @@ const N = SITE.name;
 export const apiSEO: SEOMap = {
   '/api/': {
     // The number is checked against the reference in src/data/api/reference.ts.
-    title: `${N} API reference with all 54 REST endpoints and examples`,
-    description: `The ${N} API reference lists all 54 REST endpoints with their fields, an example request and an example answer. Start with your API address and a key.`,
+    title: `${N} API reference with all 64 REST endpoints and examples`,
+    description: `The ${N} API reference lists all 64 REST endpoints with their fields, an example request and an example answer. Start with your API address and a key.`,
     primaryKeyword: `${N} API reference`,
     keywords: ['REST API documentation', 'API endpoints', 'API docs'],
     section: 'API reference',
     linkText: 'API reference',
-    llms: `the REST API of ${N}: how to send a first request, and all 54 endpoints by subject, each with a link to its fields and an example`,
+    llms: `the REST API of ${N}: how to send a first request, and all 64 endpoints by subject, each with a link to its fields and an example`,
     og: `${N} API reference`,
     updated: '2026-12-23',
   },

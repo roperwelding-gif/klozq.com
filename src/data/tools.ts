@@ -1,4 +1,4 @@
-// The MCP tool surface: the 30 tools and 5 prompts of the product, as planned
+// The MCP tool surface: the 40 tools and 5 prompts of the product, as planned
 // in its docs/BUILD-PLAN.md. There are no tools that store companies or people:
 // results go to the agent, and the agent puts them in its user's CRM. Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
@@ -111,6 +111,20 @@ export const TOOLS: readonly Tool[] = [
     purpose:
       'Researches a list of up to 50 companies with columns you choose, such as the number of trucks, and gives the sources for each one. It takes a few minutes.',
   },
+  {
+    name: 'find_companies_by_signal',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose: "Finds up to 50 companies that fit a description and are hiring or just raised money, with their size, place and what was noticed.",
+  },
+  {
+    name: 'research_custom',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Finding leads',
+    purpose: "Researches one question on the web and returns the answer in a form you describe as a JSON Schema.",
+  },
 
   // Scraping and crawling
   {
@@ -157,6 +171,13 @@ export const TOOLS: readonly Tool[] = [
     group: 'Scraping and crawling',
     purpose: "Returns the next part of a long page, or a page from a crawl, using the copy that's kept for 30 days.",
   },
+  {
+    name: 'check_image',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Scraping and crawling',
+    purpose: "Says whether an image, such as a profile photo, looks real or like one a machine made or changed.",
+  },
 
   // Enrichment and scoring
   {
@@ -202,6 +223,34 @@ export const TOOLS: readonly Tool[] = [
     group: 'Enrichment and scoring',
     purpose: 'Compares up to 25 companies and people with an ICP profile and returns a score from 0 to 100, a tier and the reasons.',
   },
+  {
+    name: 'get_search_keywords',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Enrichment and scoring',
+    purpose: "Lists the keywords a website is found with on Google, with searches a month, rank and cost per click.",
+  },
+  {
+    name: 'compare_search_keywords',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Enrichment and scoring',
+    purpose: "Returns the keywords that 2 to 5 websites all rank for, and can leave out the ones your own website ranks for.",
+  },
+  {
+    name: 'find_linkedin_page',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Enrichment and scoring',
+    purpose: "Finds the link to the LinkedIn page of up to 25 companies by their domain.",
+  },
+  {
+    name: 'read_linkedin_company',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'Enrichment and scoring',
+    purpose: "Returns what the LinkedIn page of a company says: what it does, its size, where it is and its followers. A data provider reads the page.",
+  },
 
   // People and contact details
   {
@@ -225,6 +274,27 @@ export const TOOLS: readonly Tool[] = [
     hints: ['readOnly', 'openWorld'],
     group: 'People and contact details',
     purpose: 'Looks up phone numbers for up to 10 people in the United States. It needs the LinkedIn link that find_people returns.',
+  },
+  {
+    name: 'enrich_contact',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'People and contact details',
+    purpose: "Looks up the work email, the mobile number or both for up to 10 people, by the link to their LinkedIn profile or by an email you have.",
+  },
+  {
+    name: 'read_linkedin_profile',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'People and contact details',
+    purpose: "Returns the public part of the LinkedIn profile of a person: headline, jobs and skills. A data provider reads the profile.",
+  },
+  {
+    name: 'read_linkedin_posts',
+    scopes: ['web'],
+    hints: ['readOnly', 'openWorld'],
+    group: 'People and contact details',
+    purpose: "Returns up to 20 of the latest LinkedIn posts of a company or a person, with their text and reactions. A data provider reads them.",
   },
 
   // Monitoring and signals
@@ -291,7 +361,7 @@ export const TOOL_GROUPS: ReadonlyArray<{ name: ToolGroup; id: string; blurb: st
     blurb: `Find new companies. ${SITE.name} lists a tool only while its data source is switched on. Without find_companies and web_search, your agent uses its own search.`,
   },
   { name: 'Scraping and crawling', id: 'scraping-and-crawling', blurb: 'Read one page or a whole website.' },
-  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, revenue, funding, search traffic and fit scores.' },
+  { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, revenue, funding, search traffic, keywords and fit scores.' },
   { name: 'People and contact details', id: 'people', blurb: 'Find the right people, and how to reach them.' },
   { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch companies and read what changed.' },
   { name: 'Your account', id: 'account', blurb: 'Every API key can use this tool.' },
@@ -369,7 +439,7 @@ export function toolsInGroup(group: ToolGroup): Tool[] {
 export const toolAnchor = (name: string) => name;
 
 // Self-check at module load: the catalog must match the product exactly.
-if (TOOLS.length !== 30) throw new Error(`[tools] expected 30 tools, found ${TOOLS.length}`);
+if (TOOLS.length !== 40) throw new Error(`[tools] expected 40 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
 if (PROMPTS.length !== 5) throw new Error(`[tools] expected 5 prompts, found ${PROMPTS.length}`);
 for (const t of TOOLS) {

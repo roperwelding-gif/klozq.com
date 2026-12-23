@@ -350,6 +350,6 @@ export const ENDPOINT_COUNT = ENDPOINTS.length;
 
 // The SEO entry of /api/ (src/data/seo/api.ts) states this number in its title,
 // its description and its llms.txt line. Change it there and here together.
-if (ENDPOINT_COUNT !== 54) {
-  throw new Error(`[api] expected 54 endpoints, found ${ENDPOINT_COUNT}. Update the number in src/data/seo/api.ts and in src/data/api/reference.ts.`);
+if (ENDPOINT_COUNT !== 64) {
+  throw new Error(`[api] expected 64 endpoints, found ${ENDPOINT_COUNT}. Update the number in src/data/seo/api.ts and in src/data/api/reference.ts.`);
 }
