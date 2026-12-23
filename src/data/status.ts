@@ -12,26 +12,12 @@ import { tool } from './tools';
 
 /** Tools in the design that the product does not offer yet. */
 export const PENDING_TOOLS: readonly string[] = [
-  'find_companies',
-  'scrape_page',
-  'map_site',
-  'crawl_site',
-  'get_crawl',
-  'find_emails',
-  'get_icp_profile',
-  'watch_companies',
-  'list_monitors',
-  'find_lookalikes',
   'find_local_businesses',
   'find_companies_by_tech',
   'find_hiring_companies',
-  'enrich_company',
   'get_search_traffic',
-  'find_people',
-  'find_phones',
   'ask_web',
   'research_leads',
-  'get_usage',
 ];
 
 type MonitorKind = 'page' | 'feed' | 'jobs' | 'search' | 'website';

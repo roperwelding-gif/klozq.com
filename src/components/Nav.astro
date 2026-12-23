@@ -101,7 +101,7 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
                 aria-current={current(path)}
                 data-active={isCurrent(route, path) ? 'true' : undefined}
               >
-                {navItem(path).label}
+                {navItem(path).topLabel ?? navItem(path).label}
               </a>
             </li>
           ))
@@ -157,7 +157,7 @@ const inMenu = (menu: (typeof MENUS)[number]) =>
           TOP_LINKS.map((path) => (
             <li>
               <a href={path} class="mobile-row" aria-current={current(path)} data-active={isCurrent(route, path) ? 'true' : undefined}>
-                {navItem(path).label}
+                {navItem(path).topLabel ?? navItem(path).label}
               </a>
             </li>
           ))

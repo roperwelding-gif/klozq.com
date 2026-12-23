@@ -42,6 +42,8 @@ export interface NavItem {
   parent?: string;
   /** Label inside a dropdown when it differs from `label` (hub entries). */
   menuLabel?: string;
+  /** Shorter name for a plain link in the header (TOP_LINKS), where room is tight. */
+  topLabel?: string;
 }
 
 export interface Crumb {
@@ -184,6 +186,7 @@ export const NAV: readonly NavItem[] = [
   {
     path: '/tools/',
     label: 'Tool reference',
+    topLabel: 'Tools',
     group: 'Integrations',
     parent: '/integrations/',
     blurb: 'All 30 tools and 5 prompts',
@@ -520,7 +523,6 @@ export const MENUS: readonly Menu[] = [
         ],
       },
       { title: 'Connect your CRM', paths: ['/integrations/crm/'] },
-      { title: 'Reference', paths: ['/tools/'] },
     ],
     hub: '/integrations/',
   },
@@ -538,7 +540,7 @@ export const MENUS: readonly Menu[] = [
 ];
 
 /** Plain links after the dropdowns. */
-export const TOP_LINKS: readonly string[] = ['/blog/', '/faq/'];
+export const TOP_LINKS: readonly string[] = ['/tools/', '/blog/', '/faq/'];
 
 export interface FooterColumn {
   title: string;
