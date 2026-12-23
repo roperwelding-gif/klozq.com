@@ -10,15 +10,8 @@
 // Change them in the same commit.
 import { TOOLS, tool } from './tools';
 
-/** Tools in the design that the product does not offer yet. */
-export const PENDING_TOOLS: readonly string[] = [
-  'find_local_businesses',
-  'find_companies_by_tech',
-  'find_hiring_companies',
-  'get_search_traffic',
-  'ask_web',
-  'research_leads',
-];
+/** Tools in the design that the product does not offer yet. Every tool is offered now, so the list is empty. */
+export const PENDING_TOOLS: readonly string[] = [];
 
 type MonitorKind = 'page' | 'feed' | 'jobs' | 'search' | 'website';
 
@@ -36,9 +29,10 @@ const MONITOR_KINDS: Record<MonitorKind, string> = {
 export const isPending = (name: string) => PENDING_TOOLS.includes(name);
 
 /**
- * How many tools are ready today, out of all of them: { ready: 24, total: 30 }.
- * The home page gives the two numbers next to each other, so nobody reads the
- * total as what works today. They follow PENDING_TOOLS by themselves.
+ * How many tools are ready today, out of all of them: { ready: 30, total: 30 }.
+ * While a tool is pending, the home page gives the two numbers next to each
+ * other, so nobody reads the total as what works today. They follow
+ * PENDING_TOOLS by themselves.
  */
 export function toolCounts(): { ready: number; total: number } {
   return { ready: TOOLS.filter((t) => !isPending(t.name)).length, total: TOOLS.length };
@@ -49,12 +43,15 @@ export function toolCounts(): { ready: number; total: number } {
  * they are ready:
  *   stillBeingFinished('Scraping and crawling are', ['scrape_page', 'crawl_site'])
  *   gives "Scraping and crawling are still being finished."
- * Without arguments it is about the product as a whole.
+ * Without tools it is about the product as a whole: the sentence about the
+ * tools while one is pending, then what monitorStatus() says about the
+ * monitors, and '' once everything is ready.
  */
 export function stillBeingFinished(subject = 'Some tools are', tools?: readonly string[]): string {
   // tool() throws on a name that does not exist, so a typo fails the build.
-  const pending = tools ? tools.filter((name) => isPending(tool(name).name)).length : PENDING_TOOLS.length + PENDING_MONITORS.length;
-  return pending > 0 ? `${subject} still being finished.` : '';
+  const pending = tools ? tools.filter((name) => isPending(tool(name).name)).length : PENDING_TOOLS.length;
+  if (pending > 0) return `${subject} still being finished.`;
+  return tools ? '' : monitorStatus();
 }
 
 /**

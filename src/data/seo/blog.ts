@@ -248,7 +248,7 @@ export const blogSEO: SEOMap = {
     linkText: "Buying signals worth monitoring on a prospect's website",
     llms: "eight pages of a company's website to watch for buying signals, what a change can mean and what to do next, how to set up monitoring without false alarms, and how to act on a signal",
     og: "Buying signals worth monitoring on a prospect's website",
-    updated: '2026-12-22',
+    updated: '2026-12-23',
   },
   '/blog/safe-web-access-for-ai-agents/': {
     title: 'SSRF protection for AI agents that fetch web pages',

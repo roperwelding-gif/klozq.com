@@ -22,7 +22,7 @@ import { ENDPOINT_COUNT, EXAMPLES_NOTE, KEY_VAR, REFERENCE, URL_VAR, endpoint } 
 import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
-import { stillBeingFinished } from '~/data/status';
+import { PENDING_TOOLS, stillBeingFinished } from '~/data/status';
 import { collectionPage, itemList } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
@@ -30,7 +30,8 @@ const N = SITE.name;
 const route = '/api/';
 const seo = getSEO(route);
 const spokes = spokesOf(route);
-const toolNote = stillBeingFinished('Some calls are');
+// Endpoints carry a mark only while a tool is pending. After that, what is left is the note about the monitors.
+const toolNote = PENDING_TOOLS.length > 0 ? `${stillBeingFinished('Some calls are')} Their endpoints are marked on the page that describes them.` : stillBeingFinished();
 
 const me = endpoint('me');
 const firstRequest = `# Find both in the app. The address is
@@ -151,7 +152,7 @@ for (const g of groups) {
         ))
       }
     </div>
-    {toolNote && <p class="fine-print mt-8">{toolNote} Their endpoints are marked on the page that describes them.</p>}
+    {toolNote && <p class="fine-print mt-8">{toolNote}</p>}
   </Section>
 
   <Section
