@@ -1,36 +1,39 @@
 ---
-// A person's picture in a 4:5 box: the photo once there is one, and the
-// person's initials until then. /about/ shows the founder this way, next to
-// "Who runs". The box keeps its shape and crops the photo to it, so a photo of
-// any shape fits. The page sets how wide the box is.
+// A person's picture in a round frame: the picture once there is one, and the
+// person's initials without one. /about/ shows the founder this way, next to
+// "Who runs". The frame crops the picture to a circle around its middle, so a
+// picture of any shape fits. The page sets how wide the frame is.
 //
-// The photo goes through Astro's image service: the page loads a WebP that is
-// twice the size of the largest box and never larger than the original.
+// The picture goes through Astro's image service: the page loads a WebP that
+// is twice the size of the largest frame and never larger than the original.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { photoSize } from '~/lib/founder-photo';
+import { pictureSize } from '~/lib/founder-picture';
 
 interface Props {
-  /** The full name. It starts the alt text of the photo, and gives the initials without one. */
+  /** The full name. It stands in the alt text of the picture, and gives the initials without one. */
   name: string;
   /** What the alt text says after the name, e.g. 'founder of klozq'. */
   role?: string;
-  /** An imported image (src/lib/founder-photo.ts). Without one the box shows the initials. */
-  photo?: ImageMetadata | null;
+  /** What the picture is, e.g. 'Illustrated portrait'. The alt text starts with it: "Illustrated portrait of <name>". */
+  kind?: string;
+  /** An imported image (src/lib/founder-picture.ts). Without one the frame shows the initials. */
+  picture?: ImageMetadata | null;
   class?: string;
 }
 
-const { name, role, photo = null, class: className } = Astro.props;
+const { name, role, kind, picture = null, class: className } = Astro.props;
 
-// The widest and highest the pages draw the box, in CSS pixels. Twice that is
-// enough for sharp screens. The photo has to cover the box in both directions,
-// so a wide photo gets a wider version than a tall one.
-const BOX = { width: 208, height: 260 };
-const original = photo ? photoSize(photo) : null;
-const scale = original ? Math.min(1, Math.max((BOX.width * 2) / original.width, (BOX.height * 2) / original.height)) : 1;
+// The widest the pages draw the frame, in CSS pixels. Twice that is enough for
+// sharp screens. The picture has to cover the frame in both directions, so the
+// shorter side of the picture decides.
+const FRAME = 208;
+const original = picture ? pictureSize(picture) : null;
+const scale = original ? Math.min(1, (FRAME * 2) / Math.min(original.width, original.height)) : 1;
 const width = original ? Math.round(original.width * scale) : 0;
-const alt = role ? `${name}, ${role}` : name;
-// The text next to the box names the person, so the initials are decoration (aria-hidden).
+const who = role ? `${name}, ${role}` : name;
+const alt = kind ? `${kind} of ${who}` : who;
+// The text next to the frame names the person, so the initials are decoration (aria-hidden).
 const initials = name
   .split(/\s+/)
   .filter(Boolean)
@@ -39,21 +42,21 @@ const initials = name
 ---
 
 <div class:list={['portrait', className]}>
-  {photo ? <Image src={photo} alt={alt} width={width} /> : <span class="portrait-initials" aria-hidden="true">{initials}</span>}
+  {picture ? <Image src={picture} alt={alt} width={width} /> : <span class="portrait-initials" aria-hidden="true">{initials}</span>}
 </div>
 
 <style>
-  /* The navy and the glow of the dark sections, so the box without a photo reads as part of the brand. */
+  /* The navy and the glow of the dark sections, so the frame without a picture reads as part of the brand. */
   .portrait {
     container-type: inline-size;
     position: relative;
     isolation: isolate;
     display: grid;
     place-items: center;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 50%;
     background: var(--ink-950);
     box-shadow: var(--shadow-card);
   }
@@ -70,7 +73,7 @@ const initials = name
     height: 100%;
     object-fit: cover;
   }
-  /* A third of the box's width, whatever width the page gives the box. */
+  /* A third of the frame's width, whatever width the page gives the frame. */
   .portrait-initials {
     font-family: var(--font-display);
     font-weight: 700;

@@ -117,8 +117,8 @@ export const LEGAL = {
  * data. The name and the role are public: every post by the founder carries
  * them. The rest is for the owner to fill in, as with LEGAL: a field stays null
  * or empty until it is known, and the pages show what is set. Never invent a
- * value, and never add a profile that does not exist. The founder's photo is a
- * file and not a field: src/lib/founder-photo.ts says where it goes.
+ * value, and never add a profile that does not exist. The founder's picture is
+ * a file and not a field: src/lib/founder-picture.ts says where it is.
  */
 export const FOUNDER = {
   name: 'Tyler Roper',
@@ -126,17 +126,18 @@ export const FOUNDER = {
   /** Where the site says who this is. The byline of a post links here. */
   path: '/about/#founder',
   /**
-   * Two or three plain sentences about the founder, in the third person: the
-   * work before this, and why this product is being built. /about/ shows it
-   * after "<name> is the founder of <product>", and so does the end of each
-   * of the founder's posts. Write the name in full: the build guard allows it
-   * only that way (BYLINES in scripts/check-seo.mjs).
+   * A few plain sentences about the founder, in the third person: the work
+   * before this, and why this product is being built. /about/ shows it after
+   * "<name> is the founder of <product>", in the same paragraph, and so does
+   * the end of each of the founder's posts. Write the name in full: the build
+   * guard allows it only that way (BYLINES in scripts/check-seo.mjs).
    *
-   * It holds what the owner has said and no more: sales, the tools, then GTM
-   * engineering. Years, employers, job titles, the names of the tools and why
-   * this product is being built go in once the owner gives them.
+   * It holds what the owner has said and no more: sales, the tools, GTM
+   * engineering, and why he built this. The last two sentences are his own
+   * words, turned from "I" to "he". Years, employers, job titles and the names
+   * of the tools go in once the owner gives them.
    */
-  bio: "He's a sales expert who worked his way up using a long list of sales tools. He then moved into GTM engineering, building and automating the systems that sales teams run on." as string | null,
+  bio: `He's a sales expert who worked his way up using a long list of sales tools. He then moved into GTM engineering, building and automating the systems that sales teams run on. He built ${NAME} because he was tired of bundling tools together and being charged thousands by the big dogs. This one's made for the masses.` as string | null,
   /**
    * The founder's own public profiles (LinkedIn, GitHub, X), as full URLs.
    * Add each address to BYLINES in scripts/check-seo.mjs too, or a first name

@@ -4,10 +4,12 @@
 // "Who runs it" shows what the owner has made public and nothing else: the
 // founder's name and role, which stand on the blog posts, and then whatever
 // FOUNDER, LEGAL and SITE.sameAs in src/data/site.ts hold. The founder's
-// background is FOUNDER.bio, in the owner's words. No team size, funding,
-// location or history: none of that is published, so never add it.
-// The box next to the text is the founder's picture: the photo once the owner
-// has added the file (src/lib/founder-photo.ts), the initials until then.
+// background and why he built the product are FOUNDER.bio, in the owner's
+// words. It runs on from the sentence that names him, as one paragraph: the
+// owner wants it that way. No team size, funding, location or history: none of
+// that is published, so never add it.
+// The round frame next to the text is the founder's picture, a file the owner
+// supplied (src/lib/founder-picture.ts). Without the file it shows his initials.
 // The posts link their byline to #founder, so keep that id. In the JSON-LD the
 // page is about the Organization, and the founder is a node of its own next to it.
 import { getImage } from 'astro:assets';
@@ -24,7 +26,7 @@ import { POSTS } from '~/data/posts';
 import { getSEO, orgRef } from '~/data/seo';
 import { FOUNDER, LEGAL, SITE, profileLabel } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
-import { FOUNDER_PHOTO, photoSize } from '~/lib/founder-photo';
+import { FOUNDER_PICTURE, FOUNDER_PICTURE_KIND, pictureSize } from '~/lib/founder-picture';
 import { person, webPage } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
 
@@ -34,9 +36,9 @@ const seo = getSEO(route);
 const h1 = `About ${N}`;
 const toolNote = stillBeingFinished();
 
-// The founder's photo for the search data: a JPEG, at most 1200 pixels wide.
-const photoForSearch = FOUNDER_PHOTO
-  ? (await getImage({ src: FOUNDER_PHOTO, width: Math.min(photoSize(FOUNDER_PHOTO).width, 1200), format: 'jpg' })).src
+// The founder's picture for the search data: a JPEG, at most 1200 pixels wide.
+const pictureForSearch = FOUNDER_PICTURE
+  ? (await getImage({ src: FOUNDER_PICTURE, width: Math.min(pictureSize(FOUNDER_PICTURE).width, 1200), format: 'jpg' })).src
   : undefined;
 
 // "The guides" when the founder wrote every post, "most of the guides" when
@@ -84,7 +86,7 @@ const principles: FeatureItem[] = [
       dateModified: seo.updated,
       mainEntity: orgRef(),
     }),
-    person(FOUNDER, photoForSearch),
+    person(FOUNDER, pictureForSearch),
   ]}
 >
   <PageHero
@@ -115,17 +117,22 @@ const principles: FeatureItem[] = [
     <FeatureList items={principles} cols={2} />
   </Section>
 
-  {/* Only what FOUNDER, LEGAL and SITE.sameAs hold. A line appears once its field is set. The picture is the photo once its file exists. */}
+  {/* Only what FOUNDER, LEGAL and SITE.sameAs hold. A line appears once its field is set. The bio runs on in the first paragraph. */}
   <Section id="founder" tone="light">
     <div class="split">
       <h2 class="h2">Who runs {N}</h2>
       <div class="founder">
-        <Portrait class="founder-picture" name={FOUNDER.name} role={`${FOUNDER.role.toLowerCase()} of ${N}`} photo={FOUNDER_PHOTO} />
+        <Portrait
+          class="founder-picture"
+          name={FOUNDER.name}
+          role={`${FOUNDER.role.toLowerCase()} of ${N}`}
+          kind={FOUNDER_PICTURE_KIND}
+          picture={FOUNDER_PICTURE}
+        />
         <div class="grid max-w-prose content-start gap-5">
           <p>
-            {FOUNDER.name} is the {FOUNDER.role.toLowerCase()} of {N}{guides && <Fragment> and writes {guides} on <a href="/blog/">our blog</a></Fragment>}.
+            {FOUNDER.name} is the {FOUNDER.role.toLowerCase()} of {N}{guides && <Fragment> and writes {guides} on <a href="/blog/">our blog</a></Fragment>}.{FOUNDER.bio && ` ${FOUNDER.bio}`}
           </p>
-          {FOUNDER.bio && <p>{FOUNDER.bio}</p>}
           {legalLine && <p>{N} is run by {legalLine}.</p>}
           {
             profiles.length > 0 && (
@@ -175,7 +182,7 @@ const principles: FeatureItem[] = [
       gap: 4rem;
     }
   }
-  /* The founder's picture next to the text. On phones it stands above the text, smaller. */
+  /* The founder's picture, a circle, next to the text. On phones it stands above the text, smaller. */
   .founder {
     display: grid;
     gap: 1.5rem;

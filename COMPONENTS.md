@@ -27,7 +27,7 @@ import { SITE } from '~/data/site';
 - **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
-- **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`. A photo goes in `src/assets/` and through Astro's `<Image>`, which sets both sizes and makes a small WebP: see `company/Portrait`.
+- **No third-party resources** (fonts, images, scripts, embeds). Images go in `public/` or next to the page with `width`, `height` and `alt`. A picture of a person goes in `src/assets/` and through Astro's `<Image>`, which sets both sizes and makes a small WebP: see `company/Portrait`.
 
 ## Copy rules
 
@@ -625,7 +625,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `NumberedRows` | Numbered clauses or rules: heading on the left, text on the right |
 | `FaqTopic` | One topic on `/faq/` |
 | `ContentsNav` | "On this page" on `/privacy/` |
-| `Portrait` | A person's picture in a 4:5 box: the photo once there is one, the initials until then. Props: `name`, `role` (both for the alt text), `photo`, `class`. The page sets the width of the box. `/about/` shows the founder this way, with `FOUNDER_PHOTO` from `src/lib/founder-photo.ts` |
+| `Portrait` | A person's picture in a round frame: the picture when there is one, the initials without one. The frame crops the picture to a circle around its middle. Props: `name`, `role` and `kind` (the alt text, such as `Illustrated portrait of <name>, <role>`), `picture`, `class`. The page sets the width of the frame. `/about/` shows the founder this way, with `FOUNDER_PICTURE` and `FOUNDER_PICTURE_KIND` from `src/lib/founder-picture.ts` |
 
 ## Data modules
 
@@ -645,9 +645,9 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 | Module | Exports |
 |---|---|
-| `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person(author?, image?)` (the founder, with the path of the photo once there is one) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
+| `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person(author?, image?)` (the founder, with the path of their picture when there is one) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
-| `src/lib/founder-photo.ts` | `FOUNDER_PHOTO` (the founder's photo as an imported image, or `null` while `src/assets/founder.jpg` does not exist), `photoSize(photo)` (the size of the original, read without making Astro publish the original) |
+| `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
@@ -663,7 +663,7 @@ collectionPage({ route, name, description, items: itemList(spokesOf(route).map((
 techArticle({ route, headline, description, datePublished, dateModified })  // guides and reference pages; headline = the h1
 webPage({ route, name: seo.pageTitle, description, dateModified })  // every other page (feature pages, legal pages); type: 'AboutPage' on /about/
 faqPage(items, '/faq/')                                  // or <FAQ schema items={items} /> on /faq/
-[webPage({ route, type: 'AboutPage', name: seo.pageTitle, description, dateModified, mainEntity: orgRef() }), person(FOUNDER, photoForSearch)] // /about/ (already there): the page, and the founder next to it
+[webPage({ route, type: 'AboutPage', name: seo.pageTitle, description, dateModified, mainEntity: orgRef() }), person(FOUNDER, pictureForSearch)] // /about/ (already there): the page, and the founder next to it
 ```
 
 ## CSS

@@ -1,7 +1,7 @@
 // JSON-LD helpers. Every node states only what is true today: no ratings, no
 // review counts, no price that the page does not state, no sameAs profiles
-// that do not exist, and no legal name, address, bio or photo before the owner
-// has supplied them.
+// that do not exist, and no legal name, address, bio or picture before the
+// owner has supplied them.
 // Pass the results to BaseLayout's `jsonLd` prop (one object or an array).
 // The Organization and WebSite nodes are added for you, on every page.
 import { SITE, ORG_ID, WEBSITE_ID, orgRef, breadcrumb, canonicalFor } from '~/data/seo';
@@ -55,7 +55,7 @@ function personNode(a: Author): JsonLd {
 
 /**
  * The founder as a block of its own. /about/ carries it. `image` is the path of
- * their photo on this site, once there is one (src/lib/founder-photo.ts).
+ * their picture on this site, when there is one (src/lib/founder-picture.ts).
  */
 export function person(a: Author = FOUNDER, image?: string): JsonLd {
   const node: JsonLd = { '@context': CONTEXT, ...personNode(a) };
