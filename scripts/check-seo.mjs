@@ -117,8 +117,17 @@ for (const loc of locs) {
   if (!loc.endsWith('/')) fail(`sitemap loc must end with "/": ${loc}`);
   if (/\.html$/.test(loc)) fail(`sitemap loc has an .html suffix: ${loc}`);
 }
+// The SEO map only knows the day a page last changed, so the sitemap gives
+// the day (scripts/normalize-sitemap.mjs cuts off the time the package adds).
 for (const m of sitemap?.matchAll(/<lastmod>([^<]+)<\/lastmod>/g) ?? []) {
-  if (!/^\d{4}-\d{2}-\d{2}/.test(m[1])) fail(`sitemap lastmod is not a date: ${m[1]}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) fail(`sitemap lastmod is not a plain date (YYYY-MM-DD): ${m[1]}`);
+}
+// The date each URL carries in the sitemap, to compare with the date the page itself prints.
+const lastmodOf = Object.fromEntries(
+  [...(sitemap ?? '').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})/g)].map((m) => [m[1], m[2]]),
+);
+for (const loc of locs) {
+  if (!lastmodOf[loc]) warn(`sitemap: ${loc} has no lastmod (give its SEO entry an \`updated\` date)`);
 }
 const indexable = Object.entries(routes).filter(([, r]) => !r.noindex).map(([route]) => route);
 for (const route of indexable) {
@@ -182,6 +191,7 @@ for (const loc of locs) {
   if (!attr(html, /<meta property="og:image:alt" content="([^"]+)"/)) fail(`${route}: no og:image:alt`);
   if (!/<meta name="twitter:card" content="summary_large_image"/.test(html)) fail(`${route}: no twitter:card`);
   const types = [];
+  let datesCompared = 0;
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
       const ld = JSON.parse(m[1]);
@@ -192,10 +202,22 @@ for (const loc of locs) {
       for (const offer of offersIn(ld)) {
         if (!statesPrice(html, offer.price)) fail(`${route}: JSON-LD offers a price (${offer.price}) that the page does not state`);
       }
+      // A post has its date twice: `updated` in src/data/posts.ts (the page) and in src/data/seo/blog.ts (the sitemap).
+      if (ld.dateModified) datesCompared += 1;
+      if (ld.dateModified && lastmodOf[loc] && ld.dateModified !== lastmodOf[loc]) {
+        fail(
+          `${route}: the page says it last changed on ${ld.dateModified} (JSON-LD dateModified), the sitemap says ${lastmodOf[loc]}. ` +
+            (expected?.kind === 'post'
+              ? 'Give `updated` the same day in src/data/posts.ts and in the entry of the post in src/data/seo/blog.ts'
+              : 'The sitemap reads `updated` of the entry of the page in src/data/seo/'),
+        );
+      }
     } catch (e) {
       fail(`${route}: JSON-LD does not parse (${e.message})`);
     }
   }
+  // A post is the one kind of page with two sources for its date, so its date has to be there to compare.
+  if (expected?.kind === 'post' && datesCompared === 0) fail(`${route}: a post without dateModified in its JSON-LD, so its date cannot be compared with the sitemap`);
   if (!types.includes('Organization')) fail(`${route}: no Organization JSON-LD`);
   if (!types.includes('WebSite')) fail(`${route}: no WebSite JSON-LD`);
   if (route !== '/' && !types.includes('BreadcrumbList')) fail(`${route}: no BreadcrumbList JSON-LD`);

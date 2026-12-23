@@ -145,7 +145,7 @@ Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post 
 </PostLayout>
 ```
 
-Inside a post, headings start at `h2`. Plain HTML gets the `prose` styles; components such as `CodeBlock`, `Callout` and the ones in `blog/` work too. A post shows an update date only when `updated` differs from `date`, so change `updated` only when the content really changed.
+Inside a post, headings start at `h2`. Plain HTML gets the `prose` styles; components such as `CodeBlock`, `Callout` and the ones in `blog/` work too. A post shows an update date only when `updated` differs from `date`, so change `updated` only when the content really changed. When you do, give `updated` in the post's entry in `src/data/seo/blog.ts` the same day, because the sitemap reads that one and the build fails when the two differ.
 
 ### ApiLayout (`src/layouts/ApiLayout.astro`)
 

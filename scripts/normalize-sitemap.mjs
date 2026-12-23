@@ -4,7 +4,7 @@
 // limit) the index is dead weight, and crawlers and SEO tools expect
 // /sitemap.xml. Runs as `postbuild` BEFORE scripts/check-seo.mjs, which
 // validates the result (and fails on stale split files).
-import { readdir, readFile, rename, rm } from 'node:fs/promises';
+import { readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const dist = path.join(process.cwd(), 'dist');
@@ -44,6 +44,11 @@ if (children[0] !== 'sitemap.xml') {
   await rm(outFile, { force: true }); // stale file from a previous build
   await rename(child, outFile);
 }
+// The sitemap package behind @astrojs/sitemap writes every lastmod as a full
+// timestamp (2026-12-23T00:00:00.000Z), and the integration has no option to
+// stop it. The SEO map only knows the day (`updated`, YYYY-MM-DD), so write the
+// day and no time that nobody recorded. scripts/check-seo.mjs insists on it.
+await writeFile(outFile, xml.replace(/<lastmod>(\d{4}-\d{2}-\d{2})T00:00:00\.000Z<\/lastmod>/g, '<lastmod>$1</lastmod>'));
 await rm(indexFile, { force: true });
 // Belt and braces: clear any other split-sitemap strays from dist/.
 for (const f of await readdir(dist)) {
@@ -51,4 +56,4 @@ for (const f of await readdir(dist)) {
     await rm(path.join(dist, f), { force: true });
   }
 }
-console.log(`normalize-sitemap: dist/${children[0]} -> dist/sitemap.xml (index removed)`);
+console.log(`normalize-sitemap: dist/${children[0]} -> dist/sitemap.xml (index removed, lastmod as plain dates)`);

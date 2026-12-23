@@ -45,7 +45,11 @@ export interface Post {
   author?: Author;
   /** First publication, YYYY-MM-DD. A promise to the reader: real dates only. */
   date: string;
-  /** Last meaningful content change, YYYY-MM-DD. */
+  /**
+   * Last meaningful content change, YYYY-MM-DD. The entry of the post in
+   * src/data/seo/blog.ts holds the same day as its `updated`, for the sitemap:
+   * change both together, or the build fails.
+   */
   updated: string;
   /** The article's word count divided by 230, rounded. Keep it in step with wordCount in the page. */
   readMinutes: number;

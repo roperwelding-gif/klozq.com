@@ -208,6 +208,9 @@ export function validateSEO(): string[] {
     if (e.og && e.og.length > OG_MAX) w.push(`[seo] ${route} og headline is ${e.og.length} chars (max ${OG_MAX})`);
     if (e.updated && !/^\d{4}-\d{2}-\d{2}$/.test(e.updated)) {
       w.push(`[seo] ${route} updated must be YYYY-MM-DD, got "${e.updated}"`);
+    } else if (e.updated && (Number.isNaN(Date.parse(e.updated)) || new Date(e.updated).toISOString().slice(0, 10) !== e.updated)) {
+      // 2026-11-31 has the right form, and the sitemap would show 2026-12-01 for it.
+      w.push(`[seo] ${route} updated is not a day of the calendar: "${e.updated}"`);
     }
     if (e.published && !/^\d{4}-\d{2}-\d{2}$/.test(e.published)) {
       w.push(`[seo] ${route} published must be YYYY-MM-DD, got "${e.published}"`);
