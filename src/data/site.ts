@@ -117,7 +117,8 @@ export const LEGAL = {
  * data. The name and the role are public: every post by the founder carries
  * them. The rest is for the owner to fill in, as with LEGAL: a field stays null
  * or empty until it is known, and the pages show what is set. Never invent a
- * value, and never add a profile that does not exist.
+ * value, and never add a profile that does not exist. The founder's photo is a
+ * file and not a field: src/lib/founder-photo.ts says where it goes.
  */
 export const FOUNDER = {
   name: 'Tyler Roper',
@@ -130,8 +131,12 @@ export const FOUNDER = {
    * after "<name> is the founder of <product>", and so does the end of each
    * of the founder's posts. Write the name in full: the build guard allows it
    * only that way (BYLINES in scripts/check-seo.mjs).
+   *
+   * It holds what the owner has said and no more: sales, the tools, then GTM
+   * engineering. Years, employers, job titles, the names of the tools and why
+   * this product is being built go in once the owner gives them.
    */
-  bio: null as string | null,
+  bio: "He's a sales expert who worked his way up using a long list of sales tools. He then moved into GTM engineering, building and automating the systems that sales teams run on." as string | null,
   /**
    * The founder's own public profiles (LinkedIn, GitHub, X), as full URLs.
    * Add each address to BYLINES in scripts/check-seo.mjs too, or a first name
