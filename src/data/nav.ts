@@ -12,6 +12,7 @@ export type NavGroup =
   | 'Product'
   | 'Features'
   | 'Integrations'
+  | 'API reference'
   | 'Use cases'
   | 'Resources'
   | 'Company'
@@ -23,6 +24,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   'Product',
   'Features',
   'Integrations',
+  'API reference',
   'Use cases',
   'Resources',
   'Company',
@@ -190,6 +192,79 @@ export const NAV: readonly NavItem[] = [
     group: 'Integrations',
     parent: '/integrations/',
     blurb: 'All 30 tools and 5 prompts',
+    icon: 'wrench',
+  },
+
+  // API reference. The six pages of endpoints are drawn from src/data/api/.
+  {
+    path: '/api/',
+    label: 'API reference',
+    group: 'API reference',
+    blurb: 'Every REST endpoint, with fields and examples',
+    icon: 'braces',
+  },
+  {
+    path: '/api/requests/',
+    label: 'Requests and pagination',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'Keys, lists, retries and versions',
+    icon: 'key',
+  },
+  {
+    path: '/api/errors/',
+    label: 'Errors and rate limits',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'Every error code, and the limits',
+    icon: 'alert',
+  },
+  {
+    path: '/api/companies/',
+    label: 'Company search API',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'Find companies and search the web',
+    icon: 'search',
+  },
+  {
+    path: '/api/scraping/',
+    label: 'Scrape and crawl API',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'Read pages, crawl websites, keep page copies',
+    icon: 'globe',
+  },
+  {
+    path: '/api/enrichment/',
+    label: 'Enrichment and scoring API',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'Company data, ICP profiles and scores',
+    icon: 'target',
+  },
+  {
+    path: '/api/people/',
+    label: 'People and email API',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'People, work emails and phone numbers',
+    icon: 'users',
+  },
+  {
+    path: '/api/monitoring/',
+    label: 'Monitoring API',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'Monitors, and the signals they write',
+    icon: 'radar',
+  },
+  {
+    path: '/api/account/',
+    label: 'Keys, usage and tools API',
+    group: 'API reference',
+    parent: '/api/',
+    blurb: 'API keys, daily limits and tool calls',
     icon: 'wrench',
   },
 
@@ -540,11 +615,11 @@ export interface FooterColumn {
 }
 
 /**
- * The footer card's link columns, in the order it shows them: Footer.astro
- * places the sign-in button between the second and the third. Keep them
- * short (six links at most): the header already lists every page.
+ * The footer card's link columns, in the order it shows them. Keep them
+ * short (six links at most): the header already lists the main pages.
+ * Developers holds the references: the API, the tools and the REST guide.
  */
-export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn] = [
+export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn, FooterColumn] = [
   {
     title: 'Product',
     links: [
@@ -552,17 +627,20 @@ export const FOOTER_COLUMNS: readonly [FooterColumn, FooterColumn, FooterColumn]
       { path: '/how-it-works/' },
       { path: '/get-started/' },
       { path: '/integrations/', label: 'Integrations' },
-      { path: '/tools/' },
       { path: '/use-cases/', label: 'Use cases' },
     ],
   },
   {
-    title: 'Company',
+    title: 'Developers',
     links: [
-      { path: '/about/' },
-      { path: '/blog/' },
-      { path: '/faq/' },
+      { path: '/api/' },
+      { path: '/tools/' },
+      { path: '/integrations/rest-api/' },
     ],
+  },
+  {
+    title: 'Company',
+    links: [{ path: '/about/' }, { path: '/blog/' }, { path: '/faq/' }],
   },
   {
     title: 'Legal',

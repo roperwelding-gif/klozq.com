@@ -1,0 +1,300 @@
+---
+// API guide: what every call shares. Primary keyword: "API requests and
+// pagination" (src/data/seo/api.ts). Facts: the product's DESIGN.md sections
+// 3.1 to 3.6 and 3.9, and its docs/openapi.json. Other pages link to the ids
+// of the sections (#lists, #idempotency, #versions). Ids and values in the
+// examples are invented, the shape of the answers is the product's.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import EndpointIndex from '~/components/api/EndpointIndex.astro';
+import Text from '~/components/api/Text.astro';
+import JumpLinks from '~/components/core/JumpLinks.astro';
+import SpecTable from '~/components/usecases/SpecTable.astro';
+import { ENDPOINTS, EXAMPLES_NOTE, KEY_VAR, URL_VAR, endpoint, pretty } from '~/data/api/reference';
+import { menuLabel } from '~/data/nav';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { techArticle } from '~/lib/schema';
+
+const N = SITE.name;
+const route = '/api/requests/';
+const seo = getSEO(route);
+const h1 = 'API requests and pagination';
+
+const sections = [
+  { id: 'format', label: 'A request' },
+  { id: 'records', label: 'Ids and times' },
+  { id: 'lists', label: 'Lists' },
+  { id: 'idempotency', label: 'Safe retries' },
+  { id: 'versions', label: 'Versions' },
+  { id: 'changes', label: 'Changes' },
+];
+
+const example = endpoint('emails_find');
+const parts = [
+  ['Address', `Your API address, then a path that starts with \`/v1\`. The examples read the address from \`$${URL_VAR}\`.`],
+  [
+    '`Authorization`',
+    `The word \`Bearer\` and your API key. The examples read the key from \`$${KEY_VAR}\`. Three calls need no key. They are \`GET /v1/health\`, \`GET /v1/openapi.json\` and \`GET /v1/openapi-tools.json\`.`,
+  ],
+  ['`content-type`', '`application/json`, for every call with a body. Another type answers `415`.'],
+  ['Body', 'A JSON object of at most 256 KB. A field that the call does not know answers `400`, so a typo never goes unnoticed.'],
+  ['Answer', 'JSON. Every answer has the header `x-request-id`. Give us that id when you write to us about a request.'],
+];
+
+const prefixes = [
+  ['`icp_`', 'An ICP profile'],
+  ['`mon_`', 'A monitor'],
+  ['`sig_`', 'A signal'],
+  ['`snap_`', 'A snapshot, which is a stored copy of a page'],
+  ['`crawl_`', 'A crawl'],
+  ['`key_`', 'An API key'],
+];
+
+const shared = [
+  ['`id`', 'The prefix of the record and 26 characters. Ids made later sort later.'],
+  ['`createdAt`', 'When the record was made. `updatedAt` is when it last changed.'],
+  ['`createdBy`', 'Who made it. That is `apiKey:` with the id of a key, or `system:` with the name of a job. `updatedBy` is who changed it last.'],
+  ['`version`', 'A number that starts at 1 and goes up by one with every change.'],
+];
+
+const crawl = (endpoint('crawls_list').doc.answer!.body as { items: Array<Record<string, unknown>> }).items[0];
+const CURSOR = 'eyJ2IjoxLCJxIjoiYjcwNWVkMjdmOTE1In0';
+const listRequest = `curl -s "$${URL_VAR}/v1/crawls?limit=2" \\
+  -H "Authorization: Bearer $${KEY_VAR}"`;
+const listAnswer = pretty({
+  items: [
+    crawl,
+    {
+      id: 'crawl_01MA4VBS9CC02PHP8291T39BFQ',
+      url: 'https://quillroute.example/',
+      status: 'completed',
+      limit: 50,
+      pagesDone: 50,
+      pagesFound: 212,
+      createdAt: '2026-12-18T14:02:09.004Z',
+      finishedAt: '2026-12-18T14:05:47.930Z',
+      expiresAt: '2027-01-17T14:02:09.004Z',
+    },
+  ],
+  nextCursor: CURSOR,
+  scanned: 2,
+});
+const nextRequest = `curl -s "$${URL_VAR}/v1/crawls?limit=2&cursor=${CURSOR}" \\
+  -H "Authorization: Bearer $${KEY_VAR}"`;
+
+const listFields = [
+  ['`limit`', 'In the address. How many items a page holds, from 1 to 100. The default is 25.'],
+  ['`cursor`', 'In the address. `nextCursor` of the page before.'],
+  ['`items`', 'In the answer. The records of this page.'],
+  ['`nextCursor`', 'In the answer. The cursor of the next page, or `null` when this was the last one.'],
+  ['`scanned`', 'In the answer. How many records the service looked at for this page.'],
+];
+const lists = ENDPOINTS.filter((e) => e.list);
+
+const replays = [
+  ['The same key and the same input', 'The first answer again, with the header `idempotent-replayed: true`.'],
+  ['The same key and another input', '`422 IDEMPOTENCY_KEY_REUSED`'],
+  ['The same key while the first request still runs', '`409 IDEMPOTENCY_IN_PROGRESS`'],
+  ['The same key after the first request failed', 'The request runs again. An error is never kept.'],
+];
+const keepers = ENDPOINTS.filter((e) => e.op.idempotencyKey);
+
+const update = endpoint('monitors_update');
+const matches = [
+  ['The version is still the same', 'The change is made, and the answer has the new version.'],
+  ['The record changed in between', '`412 PRECONDITION_FAILED`. `details.currentVersion` holds the version it has now.'],
+  ['You sent no `If-Match`', 'The change is made, whatever happened in between.'],
+];
+
+const merges = [
+  ['A field with a value', 'The value takes the place of the stored one.'],
+  ['A field you leave out', 'It stays as it is.'],
+  ['A field set to `null`', 'It is cleared, if the field is optional.'],
+  ['A list or an object', 'It takes the place of the stored one as a whole. To add one keyword, send all keywords.'],
+  ['A field the call does not know', '`400 VALIDATION_FAILED`. The same goes for a field that only the service writes, such as `version`.'],
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero
+    title={h1}
+    lead={`Every call of the ${N} API follows the same rules. This page covers the key, JSON bodies, lists with cursors, safe retries and versions.`}
+  >
+    <SignInButton />
+    <Button href="/api/" variant="secondary">{menuLabel('/api/')}</Button>
+    <JumpLinks slot="meta" links={sections} />
+  </PageHero>
+
+  <Section
+    id="format"
+    tone="light"
+    title="The parts of a request"
+    lead="A request goes to your API address over HTTPS, with your key in a header and JSON in the body."
+  >
+    <div class="grid gap-8">
+      <SpecTable caption="The parts of a request" columns={['Part', 'What goes in it']} rows={parts} widths={['24%', 'auto']} />
+      <div class="grid items-start gap-4 lg:grid-cols-2">
+        <CodeBlock title="Example request" code={example.curl!} />
+        <CodeBlock lang="json" title="Example answer" label={String(example.status)} code={example.answer!} />
+      </div>
+      <Text>
+        <p>{EXAMPLES_NOTE}</p>
+      </Text>
+      <p>
+        <a href={example.href} class="link-arrow">See this call in the reference&nbsp;<Icon name="arrow-right" size={16} /></a>
+      </p>
+    </div>
+  </Section>
+
+  <Section
+    id="records"
+    tone="muted"
+    title="Ids, times and shared fields"
+    lead="Stored records look alike. Each has an id with a prefix, times in UTC and a version."
+  >
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <div class="grid content-start gap-4">
+        <h3 class="h3">Ids by prefix</h3>
+        <SpecTable caption="Ids by prefix" columns={['Prefix', 'What it names']} rows={prefixes} widths={['32%', 'auto']} />
+      </div>
+      <div class="grid content-start gap-4">
+        <h3 class="h3">Fields of every record</h3>
+        <SpecTable caption="Fields of every record" columns={['Field', 'What it holds']} rows={shared} widths={['32%', 'auto']} />
+      </div>
+    </div>
+    <Text class="mt-8">
+      <p>
+        A time is written in UTC with milliseconds, such as <code>2026-12-22T09:30:00.412Z</code>. A day is written as <code>2026-12-22</code>.
+        A time you send with an offset is converted to UTC.
+      </p>
+      <p>
+        Some answers have a <code>tenantId</code>. That is the id of your workspace.
+      </p>
+    </Text>
+  </Section>
+
+  <Section
+    id="lists"
+    tone="light"
+    title="Lists and cursors"
+    lead="A call that lists records returns one page at a time. The answer has a cursor that gets you the next page."
+  >
+    <div class="grid gap-8">
+      <SpecTable caption="Fields of a list" columns={['Field', 'What it is']} rows={listFields} widths={['24%', 'auto']} />
+      <div class="grid items-start gap-4 lg:grid-cols-2">
+        <div class="grid min-w-0 content-start gap-4">
+          <CodeBlock title="The first page" code={listRequest} />
+          <CodeBlock title="The next page" code={nextRequest} />
+        </div>
+        <CodeBlock lang="json" title="Answer to the first page" label="200" code={listAnswer} />
+      </div>
+      <Text>
+        <p>
+          A page can hold fewer items than <code>limit</code> while <code>nextCursor</code> is set. With a filter it can even be empty. Keep
+          reading until <code>nextCursor</code> is <code>null</code>.
+        </p>
+        <p>
+          A cursor belongs to your workspace and to the query that returned it. Send it with the same filters. Anywhere else the call answers
+          <code>400 INVALID_CURSOR</code>.
+        </p>
+        <p>
+          <a href={endpoint('crawls_get').href}>Following a crawl</a> works the same way for the pages of a crawl. Its cursor returns what came
+          in since the answer before.
+        </p>
+      </Text>
+      <div class="grid gap-4">
+        <h3 class="h3">Calls that return a list</h3>
+        <EndpointIndex endpoints={lists} label="Calls that return a list" />
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="idempotency"
+    tone="muted"
+    title="Safe retries"
+    lead="A request can time out before you see its answer. With an `Idempotency-Key` you can send it again and nothing happens twice."
+  >
+    <div class="grid gap-8">
+      <Text>
+        <p>
+          Send the header <code>Idempotency-Key</code> with a value of your own, such as a UUID. It takes 1 to 255 printable ASCII characters.
+          The service keeps the answer for 24 hours.
+        </p>
+      </Text>
+      <SpecTable caption="What a retry answers" columns={['What you send again', 'What it answers']} rows={replays} widths={['44%', 'auto']} />
+      <Text>
+        <p>
+          An answer with companies, people, emails, phone numbers or text from web pages is never kept. Such a call takes the header and
+          runs again on a retry.
+        </p>
+        <p>
+          Creating an API key keeps no token either. A retry answers <code>409</code> and names the first key in
+          <code>details.primaryRef</code>.
+        </p>
+      </Text>
+      <div class="grid gap-4">
+        <h3 class="h3">Calls that keep their answer</h3>
+        <EndpointIndex endpoints={keepers} label="Calls that keep their answer" />
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="versions"
+    tone="light"
+    title="Versions and If-Match"
+    lead="Every record has a `version`. Send it back with a change, and the change is made only if nobody changed the record first."
+  >
+    <div class="grid gap-8">
+      <Text>
+        <p>
+          An answer with one record has the header <code>ETag</code>, with the version between quotes. Send that version as
+          <code>If-Match</code> when you change or delete the record. <code>9</code>, <code>"9"</code> and <code>W/"9"</code> all work.
+        </p>
+      </Text>
+      <SpecTable caption="What If-Match does" columns={['Case', 'What happens']} rows={matches} widths={['36%', 'auto']} />
+      <div class="grid items-start gap-4 lg:grid-cols-2">
+        <CodeBlock title="Example request" code={update.curl!} />
+        <CodeBlock lang="json" title="Example answer" label={String(update.status)} code={update.answer!} />
+      </div>
+      <Text>
+        <p>
+          Two changes at the same moment can still collide. The service then tries again by itself. If that keeps failing, the call answers
+          <code>409 CONCURRENT_MODIFICATION</code>, and you can send it again.
+        </p>
+      </Text>
+    </div>
+  </Section>
+
+  <Section
+    id="changes"
+    tone="muted"
+    title="Changing and deleting"
+    lead="`PATCH` changes the fields you send and leaves the rest. `DELETE` removes a record for good."
+  >
+    <div class="grid gap-8">
+      <SpecTable caption="What PATCH does with a field" columns={['What you send', 'What happens']} rows={merges} widths={['36%', 'auto']} />
+      <Text>
+        <p>
+          <code>DELETE</code> is permanent and answers <code>204</code> without a body. It exists for ICP profiles, monitors and snapshots.
+        </p>
+        <p>An API key is revoked, not deleted. Signals, crawls and snapshots are removed by the service when they expire.</p>
+      </Text>
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/api/', '/api/errors/', '/api/account/', '/integrations/rest-api/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

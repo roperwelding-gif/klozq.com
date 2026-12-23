@@ -1,0 +1,228 @@
+---
+// API guide: errors and limits. Primary keyword: "API error codes"
+// (src/data/seo/api.ts). Facts: the product's DESIGN.md sections 3.4, 3.5 and
+// 12, src/core/errors.ts and src/web/safe-fetch.ts. The limits are the
+// product's current defaults, the same numbers as on /integrations/rest-api/
+// and /features/signal-monitoring/. The messages in the examples are the
+// product's own.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import Text from '~/components/api/Text.astro';
+import JumpLinks from '~/components/core/JumpLinks.astro';
+import SpecTable from '~/components/usecases/SpecTable.astro';
+import { endpoint, pretty } from '~/data/api/reference';
+import { REQUEST_ID } from '~/data/api/samples';
+import { menuLabel } from '~/data/nav';
+import { getSEO } from '~/data/seo';
+import { LEGAL, SITE } from '~/data/site';
+import { techArticle } from '~/lib/schema';
+
+const N = SITE.name;
+const route = '/api/errors/';
+const seo = getSEO(route);
+const h1 = 'API error codes and rate limits';
+
+const sections = [
+  { id: 'shape', label: 'The error answer' },
+  { id: 'codes', label: 'Codes' },
+  { id: 'blocked', label: 'Pages that are refused' },
+  { id: 'limits', label: 'Limits' },
+  { id: 'retries', label: 'Retries' },
+];
+
+const errorAnswer = pretty({
+  error: {
+    code: 'VALIDATION_FAILED',
+    message: 'Invalid request',
+    details: [{ path: 'maxChars', message: 'Too big: expected number to be <=50000' }],
+    requestId: REQUEST_ID,
+  },
+});
+
+const fields = [
+  ['`code`', 'What went wrong, in capitals. A code does not change, so let your software decide by the code.'],
+  ['`message`', 'The same in words, for a person or a model. It often says what to do next.'],
+  ['`details`', 'More facts, when the code has them. The table of codes says what each one holds.'],
+  ['`requestId`', 'The id of the request. The header `x-request-id` has the same value. We can look a request up by it for 30 days.'],
+];
+
+const codes = [
+  ['400 `VALIDATION_FAILED`', 'A field is missing, unknown or has a wrong value. `details` lists each one with its `path` and a `message`.', 'Correct the fields it names.'],
+  ['400 `BAD_REQUEST`', 'The request cannot be read. The body is not valid JSON, or a header has a wrong form.', 'Correct the request.'],
+  ['400 `INVALID_CURSOR`', 'The cursor does not belong to this query, or it is too old.', 'Start the list again without a cursor.'],
+  ['401 `UNAUTHORIZED`', 'The API key is missing, mistyped, expired or revoked.', 'Check the key, or make a new one in the app.'],
+  ['402 `OUT_OF_CREDITS`', 'The call can cost more credits than are left. `details` has `needed` and `left`.', 'Ask for less, or buy credits in the app.'],
+  ['403 `INSUFFICIENT_SCOPE`', 'The key lacks a scope that the call needs. `details.required` names the scopes.', 'Use a key with those scopes.'],
+  ['403 `FORBIDDEN`', 'The key may not do this. A key cannot give a new key a scope that it lacks itself, for example.', 'Use a key that may.'],
+  ['403 `ACCOUNT_PAUSED`', 'Your workspace is on hold, so its keys do not work for now. Nothing was deleted.', `Write to ${LEGAL.email}.`],
+  ['403 `ORIGIN_NOT_ALLOWED`', 'A web page called the MCP endpoint from a browser, and its website is not allowed to.', 'Call from a server or an MCP client.'],
+  ['404 `NOT_FOUND`', 'There is no such path, record or tool. A call whose data source is switched off can be missing too.', 'Check the path, the id or the name.'],
+  ['405 `METHOD_NOT_ALLOWED`', 'The path exists, and this method does not work on it. The header `allow` lists the ones that do.', 'Use one of those methods.'],
+  ['409 `DUPLICATE`', 'A record like this one exists already. `details.existingId` is its id.', 'Use the record that exists.'],
+  ['409 `CONCURRENT_MODIFICATION`', 'Several changes to one record collided, and trying again did not help.', 'Send the request again.'],
+  ['409 `MONITOR_BUSY`', 'A run of this monitor is going on.', 'Try again when the run is over.'],
+  [
+    '409 `IDEMPOTENCY_IN_PROGRESS`',
+    'The first request with this `Idempotency-Key` still runs, or it was done and its answer was not kept.',
+    'Wait a moment and send it again. `details.primaryRef` names what the first request made, when it made something.',
+  ],
+  ['409 `ID_COLLISION`', 'A new id was taken already. This is very rare.', 'Send the request again.'],
+  ['410 `SNAPSHOT_EXPIRED`', 'The text of this snapshot was removed.', 'Read the page again.'],
+  ['412 `PRECONDITION_FAILED`', '`If-Match` is not the version that the record has now. `details.currentVersion` is.', 'Read the record again, then decide.'],
+  ['413 `PAYLOAD_TOO_LARGE`', 'The body is larger than 256 KB.', 'Send less in one request.'],
+  ['415 `UNSUPPORTED_MEDIA_TYPE`', 'The body has another content type than JSON.', 'Send `content-type: application/json`.'],
+  ['422 `FETCH_BLOCKED`', 'The address may not be read. `details.reason` says why.', 'See the reasons under this table.'],
+  [
+    '422 `FETCH_FAILED`',
+    'The website could not be read. It does not exist, it answered with an error, or it showed a bot check in place of the page.',
+    'Check the address, or try later.',
+  ],
+  ['422 `UNSUPPORTED_CONTENT`', 'The address holds a kind of file that the call cannot read.', 'Give the address of a page or a feed.'],
+  [
+    '422 `SEARCH_NOT_CONFIGURED`',
+    'The data source behind the call is switched off. The other codes of this kind start with `BROWSER`, `EMAIL`, `DATA` and `RESEARCH`.',
+    'Read the message. It names another way.',
+  ],
+  [
+    '422 `QUOTA_EXCEEDED`',
+    'The workspace has as many of something as it may have, or one call asks for more than a whole day allows.',
+    'Delete or stop one, or ask for less.',
+  ],
+  [
+    '422 `INVALID_STATE`',
+    'The request is valid, and it cannot be done as things are. A careers page without a job board is one example.',
+    'Read the message. It says what to change.',
+  ],
+  ['422 `RELATED_RECORD_NOT_FOUND`', 'The request names a record that does not exist. `details` has the `field` and the `id`.', 'Correct the id.'],
+  ['422 `RECORD_TOO_LARGE`', 'The record would be larger than the service can store.', 'Send less text or fewer items.'],
+  ['422 `TOO_MANY_CHANGES`', 'One request would change more than the service changes at once.', 'Split it into smaller requests.'],
+  ['422 `IDEMPOTENCY_KEY_REUSED`', 'This `Idempotency-Key` was used with another request.', 'Use a new key for a new request.'],
+  [
+    '429 `RATE_LIMITED`',
+    'A limit of your workspace was reached, or a data source asked the service to slow down.',
+    'Wait as many seconds as the header `retry-after` says.',
+  ],
+  ['500 `INTERNAL`', 'Something broke on our side.', 'Try again. If it stays, write to us with the `requestId`.'],
+  ['502 `UPSTREAM_ERROR`', 'A data source of the service answered with an error.', 'Try again later.'],
+  ['503 `PROVIDER_UNAVAILABLE`', 'A data source of the service is not available right now.', 'Try again later.'],
+  ['504 `UPSTREAM_TIMEOUT`', 'A website or a data source took too long to answer.', 'Try again.'],
+];
+
+const reasons = [
+  ['`invalid_url`', 'The address is not a valid URL.'],
+  ['`url_too_long`', 'The address is too long.'],
+  ['`scheme`', 'The address does not start with `http` or `https`.'],
+  ['`credentials`', 'The address holds a user name or a password.'],
+  ['`port`', 'The address names a port that is not allowed.'],
+  ['`private_host`', 'The address points into a private network. `private_address` means the same for the address a name leads to.'],
+  ['`robots`', 'The robots.txt of the website rules the page out for our crawler.'],
+  ['`source_prohibited`', 'The website is one that the service never reads, such as a network behind a login.'],
+];
+
+const limits = [
+  ['Requests', '600 a minute'],
+  ['Pages read without a browser', '300 a minute and 10,000 a day'],
+  ['Searches, browser pages and lookups', 'A daily limit for each. Getting your usage shows every limit and what is left of it.'],
+  ['Monitors', '500, and 20 of them can be web searches'],
+  ['ICP profiles', '10'],
+  ['Request body', '256 KB'],
+  ['Answer of a tool', '40,000 characters. A list that was cut has `truncated` set to `true`.'],
+];
+
+const limitAnswer = pretty({
+  error: {
+    code: 'RATE_LIMITED',
+    message: 'Rate limit exceeded: at most 600 API requests per minute',
+    requestId: REQUEST_ID,
+  },
+});
+
+const retries = [
+  ['`429`', 'Wait as many seconds as `retry-after` says, then send the request again.'],
+  ['`500`, `502`, `503` and `504`', 'Send the request again after a short wait. Wait longer before each further try.'],
+  ['`409` with `CONCURRENT_MODIFICATION`, `MONITOR_BUSY` or `IDEMPOTENCY_IN_PROGRESS`', 'Send the request again a moment later.'],
+  ['`412`', 'Read the record again. Send the change with the new version, if it still makes sense.'],
+  ['Other codes that start with 4', 'Do not send the same request again. Correct it first.'],
+  ['No answer at all', 'The request may have been done. Send it again with the same `Idempotency-Key`.'],
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, dateModified: seo.updated! })}>
+  <PageHero
+    title={h1}
+    lead={`A call of the ${N} API that fails answers with a status, a code and a message. This page lists every code with what to do about it, and the limits of a workspace.`}
+  >
+    <SignInButton />
+    <Button href="/api/" variant="secondary">{menuLabel('/api/')}</Button>
+    <JumpLinks slot="meta" links={sections} />
+    <CodeBlock slot="aside" lang="json" title="An error answer" label="400" copy={false} code={errorAnswer} />
+  </PageHero>
+
+  <Section id="shape" tone="light" title="The error answer" lead="Every error has the same shape, whatever the call.">
+    <SpecTable caption="Fields of an error" columns={['Field', 'What it holds']} rows={fields} widths={['24%', 'auto']} />
+    <Text class="mt-8">
+      <p>If a model makes your calls, give it the whole error. The message is written so that a model can correct its own call.</p>
+    </Text>
+  </Section>
+
+  <Section
+    id="codes"
+    tone="muted"
+    title="Error codes"
+    lead="The codes by HTTP status. A few calls have errors of their own, which the page of the call explains."
+  >
+    <SpecTable caption="Error codes" columns={['Status and code', 'What it means', 'What to do']} rows={codes} widths={['30%', 'auto', '27%']} />
+  </Section>
+
+  <Section
+    id="blocked"
+    tone="light"
+    title="Pages that are refused"
+    lead="A call answers `422 FETCH_BLOCKED` for an address it may not read. `details.reason` holds one of these reasons."
+  >
+    <SpecTable caption="Reasons of FETCH_BLOCKED" columns={['Reason', 'What it means']} rows={reasons} widths={['30%', 'auto']} />
+    <p class="mt-8">
+      <a href="/bot/" class="link-arrow">Read how our crawler follows robots.txt&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section id="limits" tone="muted" title="Limits" lead="These are the current limits for one workspace.">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+      <SpecTable caption="Current limits" columns={['What', 'Limit']} rows={limits} widths={['40%', 'auto']} />
+      <CodeBlock lang="json" title="Over a limit" label="429" copy={false} code={limitAnswer} class="self-start" />
+    </div>
+    <Text class="mt-8">
+      <p>
+        A call over a limit answers <code>429 RATE_LIMITED</code>. The header <code>retry-after</code> says after how many seconds the limit has
+        room again. A daily limit starts again at 00:00 UTC.
+      </p>
+      <p>
+        A call that could take more than what is left of a daily limit is refused before it starts. Its message says how much you can still
+        ask for.
+      </p>
+    </Text>
+    <p class="mt-8">
+      <a href={endpoint('usage_today').href} class="link-arrow">See the call that returns your usage&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section id="retries" tone="light" title="When to retry" lead="Some errors pass by themselves, and others come back until you change the request.">
+    <SpecTable caption="When to retry" columns={['Answer', 'What to do']} rows={retries} widths={['40%', 'auto']} />
+    <p class="mt-8">
+      <a href="/api/requests/#idempotency" class="link-arrow">Read how an Idempotency-Key makes a retry safe&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/api/', '/api/requests/', '/api/account/', '/bot/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

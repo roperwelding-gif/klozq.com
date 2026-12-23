@@ -1,0 +1,183 @@
+---
+// API reference hub. Primary keyword: "klozq API reference"
+// (src/data/seo/api.ts). It says what a first request needs, links every page
+// under /api/ and lists every endpoint. The endpoints come from
+// src/data/api/reference.ts, which joins the product's OpenAPI document with
+// the words written for it. Ids and values in the example are invented.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import Card from '~/components/Card.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Grid from '~/components/Grid.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import EndpointIndex from '~/components/api/EndpointIndex.astro';
+import Text from '~/components/api/Text.astro';
+import { ENDPOINT_COUNT, EXAMPLES_NOTE, KEY_VAR, REFERENCE, URL_VAR, endpoint } from '~/data/api/reference';
+import { spokesOf } from '~/data/nav';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { collectionPage, itemList } from '~/lib/schema';
+import type { FeatureItem } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/api/';
+const seo = getSEO(route);
+const spokes = spokesOf(route);
+const toolNote = stillBeingFinished('Some calls are');
+
+const me = endpoint('me');
+const firstRequest = `# Find both in the app. The address is
+# under Connect, the key under API keys.
+export ${URL_VAR}="<your API address>"
+export ${KEY_VAR}="<your API key>"
+
+${me.curl}`;
+
+const basics: FeatureItem[] = [
+  {
+    title: 'Your API address',
+    icon: 'globe',
+    body: `You find it in the app, under Connect. The examples read it from \`$${URL_VAR}\`, and every path starts with \`/v1\`.`,
+  },
+  {
+    title: 'Your API key',
+    icon: 'key',
+    body: 'You make one in the app, under API keys. Send it in the `Authorization` header, after the word `Bearer`.',
+  },
+  {
+    title: 'Scopes',
+    icon: 'shield',
+    body: 'A key can use the calls that its scopes allow. Every endpoint names the scopes it needs.',
+  },
+  {
+    title: 'JSON in, JSON out',
+    icon: 'braces',
+    body: 'Bodies and answers are JSON. A call that fails answers with a code that says what to do.',
+  },
+];
+
+// One text per guide. The six pages of endpoints bring their own (`covers`).
+const guideTexts: Record<string, string> = {
+  '/api/requests/': 'The rules all calls share: the key, ids and times, lists with cursors, safe retries and versions.',
+  '/api/errors/': 'What a failed call answers, every error code with what to do about it, and the limits.',
+};
+const guides = spokes.filter((s) => s.path in guideTexts);
+const groups = REFERENCE.map((g) => ({ ...g, nav: spokes.find((s) => s.path === g.doc.route) }));
+for (const s of spokes) {
+  if (!(s.path in guideTexts) && !REFERENCE.some((g) => g.doc.route === s.path)) {
+    throw new Error(`[api] ${s.path} is under /api/ in src/data/nav.ts, and the hub has no text for it`);
+  }
+}
+for (const g of groups) {
+  if (!g.nav) throw new Error(`[api] ${g.doc.route} has no entry under /api/ in src/data/nav.ts`);
+}
+---
+
+<BaseLayout
+  jsonLd={collectionPage({
+    route,
+    name: seo.pageTitle,
+    description: seo.description,
+    items: itemList(spokes.map((i) => ({ name: i.label, path: i.path }))),
+  })}
+>
+  <PageHero
+    title={`${N} API reference`}
+    lead={`The ${N} API is a REST API that takes and returns JSON. This reference describes all ${ENDPOINT_COUNT} endpoints, each with its fields and an example.`}
+  >
+    <SignInButton />
+    <Button href="#endpoints" variant="secondary">See all endpoints</Button>
+    <div slot="aside" class="grid gap-3">
+      <CodeBlock title="A first request" code={firstRequest} />
+      <CodeBlock lang="json" title="Answer" copy={false} code={me.answer!} />
+    </div>
+  </PageHero>
+
+  <Section tone="light" id="start" title="Before your first request" lead="You need two things from the app, an API address and an API key.">
+    <FeatureList items={basics} cols={2} />
+    <Text class="mt-10">
+      <p>{EXAMPLES_NOTE}</p>
+    </Text>
+    <p class="mt-6">
+      <a href="/api/requests/" class="link-arrow">Read how requests work&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section tone="muted" id="pages" title="Pages of this reference" lead="Two guides cover what all calls share. Six pages describe the endpoints by subject.">
+    <div class="grid gap-10">
+      <Grid cols={2} as="ul">
+        {
+          guides.map((g) => (
+            <Card as="li" href={g.path} icon={g.icon} title={g.label}>
+              <p>{guideTexts[g.path]}</p>
+            </Card>
+          ))
+        }
+      </Grid>
+      <Grid cols={3} as="ul">
+        {
+          groups.map((g) => (
+            <Card as="li" href={g.doc.route} icon={g.nav!.icon} title={g.nav!.label}>
+              <p>{g.doc.covers}</p>
+            </Card>
+          ))
+        }
+      </Grid>
+    </div>
+  </Section>
+
+  <Section
+    tone="light"
+    id="endpoints"
+    title="All endpoints"
+    lead={`The API has ${ENDPOINT_COUNT} endpoints. Each one links to its fields, an example request and an example answer.`}
+  >
+    <div class="grid gap-12">
+      {
+        groups.map((g) => (
+          <div class="grid gap-4">
+            <h3 class="h3">
+              <a href={g.doc.route}>{g.nav!.label}</a>
+            </h3>
+            <EndpointIndex endpoints={g.endpoints} label={`Endpoints of the ${g.nav!.label}`} />
+          </div>
+        ))
+      }
+    </div>
+    {toolNote && <p class="fine-print mt-8">{toolNote} Their endpoints are marked on the page that describes them.</p>}
+  </Section>
+
+  <Section
+    tone="muted"
+    id="openapi"
+    title="The same reference as a file"
+    lead={`This reference is drawn from the OpenAPI description of ${N}. The service returns that description as a file too.`}
+  >
+    <Text>
+      <p>
+        <code>GET /v1/openapi.json</code> returns an OpenAPI 3.1 file of the calls that are switched on today. Import it into a client generator
+        or an API tool. It needs no key.
+      </p>
+      <p>
+        An agent can skip all of this. Over MCP it gets the same work as tools, with their descriptions, and needs no code of yours.
+      </p>
+    </Text>
+    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      <a href={endpoint('meta_openapi').href} class="link-arrow">Get the OpenAPI file&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/" class="link-arrow">Connect an agent over MCP&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/integrations/rest-api/', '/tools/', '/get-started/', '/security/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

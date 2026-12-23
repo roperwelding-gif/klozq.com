@@ -60,6 +60,24 @@ files they are built from `SITE.name`, so a rename carries through.
 | `/integrations/rest-api/` | OpenAPI tools for AI agents | REST tools, function calling, openapi-tools.json, agent framework | Use it without MCP |
 | `/tools/` | MCP tools reference | MCP tool list, API key scopes, MCP prompts | Look up a tool |
 
+## API reference
+
+The nine pages under `/api/` are reference pages: a developer looks something
+up there. Each endpoint page owns the "... API" term of its subject, and the
+feature page of the same subject owns the term a buyer searches for.
+
+| Route | Primary keyword | Supporting terms | Intent |
+|---|---|---|---|
+| `/api/` | klozq API reference | REST API documentation, API endpoints, API docs | Find the endpoint for a job, or judge the API before building on it |
+| `/api/requests/` | API requests and pagination | idempotency key, cursor pagination, If-Match and ETag, Bearer API key | Learn the rules that every call shares |
+| `/api/errors/` | API error codes | API rate limits, HTTP status codes, retry-after, error handling | Look up an error or a limit while building |
+| `/api/companies/` | company search API | find companies API, lookalike companies, web search API, local business search | Look up a call that finds companies |
+| `/api/scraping/` | scrape and crawl API | web scraping API, crawl API, page snapshots, markdown from a web page | Look up a call that reads pages or sites |
+| `/api/enrichment/` | ICP scoring API | company enrichment API, ideal customer profile, lead scoring API, firmographics | Look up a call that enriches or scores |
+| `/api/people/` | email finder API | people search API, email verification API, phone lookup API, contact data API | Look up a call that finds people or contact details |
+| `/api/monitoring/` | website monitoring API | page change monitoring, buying signals API, job board monitoring, signal triage | Look up a call for monitors or signals |
+| `/api/account/` | API keys and usage | usage API, manage API keys, tools over REST, OpenAPI file | Look up usage, keys, the tool calls or the OpenAPI files |
+
 ## Use cases
 
 | Route | Primary keyword | Supporting terms | Intent |
@@ -139,3 +157,30 @@ files they are built from `SITE.name`, so a rename carries through.
 - `/blog/sales-battlecard-template/` (sales battlecard template) and
   `/features/competitive-intelligence/` (AI competitive intelligence): the post
   is a template to fill in; the page shows how an agent keeps it current.
+- `/api/` (klozq API reference), `/integrations/rest-api/` (OpenAPI tools for
+  AI agents) and `/tools/` (MCP tools reference): the guide shows how an agent
+  uses the tools over REST; the tool reference lists the tools; the API
+  reference describes every REST endpoint with its fields. Keep "OpenAPI
+  tools" and "MCP tools" out of the titles under `/api/`.
+- `/api/scraping/` (scrape and crawl API, reference) and
+  `/features/web-scraping/` (web scraping and crawling, product): the feature
+  page says what can be read; the reference lists the fields of each call.
+  Keep "web scraping and crawling" out of the reference page's title and h1.
+- `/api/enrichment/` (ICP scoring API, reference) and
+  `/features/lead-enrichment/` (lead enrichment API, product): the feature page
+  owns "lead enrichment API". The reference page leads with ICP scoring and
+  says "company enrichment" for the rest.
+- `/api/monitoring/` (website monitoring API, reference) and
+  `/features/signal-monitoring/` (sales signal monitoring, product): the
+  feature page explains signals to a seller; the reference lists the calls for
+  monitors and signals.
+- `/api/companies/` (company search API, reference) and
+  `/features/lead-sourcing/` (AI lead sourcing, product): the feature page
+  shows an agent finding companies; the reference lists the calls behind it.
+- `/api/people/` (email finder API, reference) and
+  `/blog/verified-work-email/` (verified work email, explainer): the post
+  explains what verification means; the reference lists the fields of the
+  lookup. Keep "verified work email" out of the reference page's title.
+- `/api/errors/` (API error codes) and `/api/requests/` (API requests and
+  pagination): codes and limits live on the first. The second names a code
+  only where one of its rules answers with it.

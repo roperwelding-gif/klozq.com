@@ -245,7 +245,8 @@ const limits = [
     lead="A script can skip the tools and use these calls. They do the same work, and their answers have no `result` around them."
   >
     <CompareTable caption={`REST calls for web work with ${N}`} columns={['Call', 'What it does']} rows={direct} headWidth="44%" />
-    <p class="mt-8">
+    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      <a href="/api/" class="link-arrow">See every endpoint in the API reference&nbsp;<Icon name="arrow-right" size={16} /></a>
       <a href="/features/web-scraping/" class="link-arrow">See all scraping and crawling settings&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
@@ -264,6 +265,9 @@ const limits = [
       </div>
       <CompareTable caption="Errors and what to do" columns={['Error', 'What to do']} rows={statuses} headWidth="38%" />
     </div>
+    <p class="mt-8">
+      <a href="/api/errors/#codes" class="link-arrow">See every error code&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
   </Section>
 
   <Section id="loop" tone="muted" title="An agent loop">
@@ -291,6 +295,9 @@ const limits = [
 
   <Section tone="muted" title="Limits" lead="These are the current limits for one workspace.">
     <CompareTable caption="Current limits" columns={['What', 'Limit']} rows={limits} headWidth="44%" />
+    <p class="mt-8">
+      <a href="/api/errors/#limits" class="link-arrow">See what a call answers at a limit&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
   </Section>
 
   <Section tone="light" spacing="tight">

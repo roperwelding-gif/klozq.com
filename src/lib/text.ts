@@ -13,6 +13,15 @@ export function rich(text: string): string {
   return escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
+/**
+ * rich(), plus links to pages of this site:
+ * prose('See [errors](/api/errors/)') -> 'See <a href="/api/errors/">errors</a>'
+ * Only paths and anchors are accepted, so a data file cannot link elsewhere.
+ */
+export function prose(text: string): string {
+  return rich(text).replace(/\[([^\]]+)\]\(((?:\/|#)[^)\s]*)\)/g, '<a href="$2">$1</a>');
+}
+
 /** Lowercase, hyphenated id from a heading: 'How it works' -> 'how-it-works'. */
 export function slugify(text: string): string {
   return text

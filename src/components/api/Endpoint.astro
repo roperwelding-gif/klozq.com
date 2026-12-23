@@ -1,0 +1,239 @@
+---
+// One call of the API: its name, the method and the path, the scopes a key
+// needs, the tool that does the same, what the call takes, an example request
+// with its answer, and what the answer holds. Everything comes from
+// endpoint() or groupAt() in src/data/api/reference.ts.
+import Badge from '../Badge.astro';
+import CodeBlock from '../CodeBlock.astro';
+import ToolChip from '../ToolChip.astro';
+import SpecTable from '../usecases/SpecTable.astro';
+import FieldTable from './FieldTable.astro';
+import MethodBadge from './MethodBadge.astro';
+import Text from './Text.astro';
+import type { EndpointView } from '~/data/api/reference';
+import { prose } from '~/lib/text';
+
+interface Props {
+  endpoint: EndpointView;
+  class?: string;
+}
+
+const { endpoint: e, class: className } = Astro.props;
+const { doc, op } = e;
+const titleId = `${doc.anchor}-title`;
+const tools = doc.tools ?? [];
+
+const tables = [
+  { title: 'Path', fields: e.path },
+  { title: 'Query', fields: e.query },
+  { title: 'Headers', fields: e.headers },
+  { title: 'Body', fields: e.body, fold: doc.fold },
+].filter((t) => t.fields.length > 0);
+
+const answerHeaders = Object.entries(doc.answer?.headers ?? {});
+const hasAnswer = e.answer !== undefined;
+const returns = (doc.returns ?? []).map(([name, note]) => [`\`${name}\``, note]);
+const errors = doc.errors ?? [];
+---
+
+<article id={doc.anchor} class:list={['ep', className]} aria-labelledby={titleId}>
+  <header class="ep-head">
+    <h3 id={titleId} class="h3">{doc.title}</h3>
+    <p class="ep-call">
+      <MethodBadge method={op.method} />
+      <code>{op.path}</code>
+    </p>
+    <ul class="ep-meta" role="list">
+      <li>
+        {
+          op.public ? (
+            'No API key needed'
+          ) : op.scopes.length === 0 ? (
+            'Any API key'
+          ) : (
+            <>
+              <span>{op.scopes.length === 1 ? 'Scope' : 'Scopes'}</span>
+              {op.scopes.map((s) => (
+                <Badge mono>{s}</Badge>
+              ))}
+            </>
+          )
+        }
+      </li>
+      {
+        tools.length > 0 && (
+          <li>
+            <span>{tools.length === 1 ? 'Tool' : 'Tools'}</span>
+            {tools.map((name) => (
+              <ToolChip name={name} />
+            ))}
+          </li>
+        )
+      }
+      {
+        e.pending && (
+          <li>
+            <Badge tone="warning">Not ready yet</Badge>
+          </li>
+        )
+      }
+    </ul>
+  </header>
+
+  <Text>
+    {doc.text.map((p) => <p set:html={prose(p)} />)}
+    {
+      e.pending && (
+        <p class="fine-print">
+          Until this call is switched on, it answers <code>422</code> with a code that ends in <code>_NOT_CONFIGURED</code>.
+        </p>
+      )
+    }
+  </Text>
+
+  {
+    tables.map((t) => (
+      <div class="ep-part">
+        <h4 class="ep-label">{t.title}</h4>
+        <FieldTable title={t.title} of={doc.title} fields={t.fields} fold={t.fold} />
+      </div>
+    ))
+  }
+
+  {
+    e.curl && (
+      <div class:list={['ep-examples', hasAnswer && 'ep-examples-pair']}>
+        <CodeBlock code={e.curl} lang="bash" title="Example request" />
+        {hasAnswer && <CodeBlock code={e.answer!} lang="json" title="Example answer" label={String(e.status)} />}
+      </div>
+    )
+  }
+  {
+    e.curl && (answerHeaders.length > 0 || (!hasAnswer && e.status === 204)) && (
+      <div class="ep-after">
+        <Text>
+        {!hasAnswer && e.status === 204 && (
+          <p>
+            It answers <code>204</code> without a body.
+          </p>
+        )}
+        {answerHeaders.length > 0 && (
+          <p>
+            The answer has the header{' '}
+            {answerHeaders.map(([name, value]) => (
+              <code>{`${name}: ${value}`}</code>
+            ))}
+            , which holds the <code>version</code> of the record.
+          </p>
+        )}
+        </Text>
+      </div>
+    )
+  }
+
+  {
+    (returns.length > 0 || doc.returnsNote || e.list) && (
+      <div class="ep-part">
+        <h4 class="ep-label">In the answer</h4>
+        {(e.list || doc.returnsNote) && (
+          <Text>
+            {e.list && (
+              <p>
+                The answer is one page of the list, with <code>items</code>, <code>nextCursor</code> and <code>scanned</code>.{' '}
+                <a href="/api/requests/#lists">Lists and cursors</a> explains them.
+              </p>
+            )}
+            {doc.returnsNote && <p set:html={prose(doc.returnsNote)} />}
+          </Text>
+        )}
+        {returns.length > 0 && (
+          <SpecTable caption={`In the answer of ${doc.title}`} columns={['Field', 'What it holds']} rows={returns} widths={['30%', 'auto']} />
+        )}
+      </div>
+    )
+  }
+
+  {
+    errors.length > 0 && (
+      <div class="ep-part">
+        <h4 class="ep-label">Errors of this call</h4>
+        <SpecTable caption={`Errors of ${doc.title}`} columns={['Status and code', 'When']} rows={errors} widths={['30%', 'auto']} />
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .ep {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border-strong);
+  }
+  .ep-head {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ep-head .h3 {
+    font-size: 1.375rem;
+  }
+  .ep-call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+  }
+  .ep-call code {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .ep-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    list-style: none;
+  }
+  .ep-meta li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .ep-part {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .ep-label {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .ep-after {
+    margin-top: -0.5rem;
+  }
+  .ep-examples {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .ep-examples > :global(*) {
+    min-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .ep-examples-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+</style>
