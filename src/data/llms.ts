@@ -23,7 +23,7 @@ export const LLMS = {
   principle: `The agent checks who is already in the CRM, asks ${N} for companies that are not, and adds the ones the user wants. ${N} does not connect to the CRM and does not store the leads it finds.`,
 
   status: [
-    `${SITE.stage} and is in active development. Anybody can make an account in the app at ${APP_HOST}, without an invitation. A person signs in with a code sent by email, makes API keys there, buys credits and sees the usage. A new account has no credits.`,
+    `${SITE.stage} and is in active development. Anybody can make an account in the app at ${APP_HOST}, without an invitation. A person signs in with a code sent by email, makes API keys there, buys credits and sees the usage. A new account starts with 1,000 free credits.`,
     PENDING_TOOLS.length > 0 ? `Tools still being finished: ${list.format(PENDING_TOOLS)}.` : '',
     monitorStatus(),
   ]
