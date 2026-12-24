@@ -21,7 +21,7 @@ const tasks = [
 const prompt = `Look at my open deals. List the ones with no activity in the last 14 days or no next step. For each one, tell me what the last note says and suggest one next step. Don't change anything in the CRM.`;
 ---
 
-<PostLayout slug="mcp-for-sales-teams" wordCount={1052}>
+<PostLayout slug="mcp-for-sales-teams" wordCount={1076}>
   <p>
     MCP stands for Model Context Protocol. It's an open standard for connecting AI assistants to other software. Its
     <a href="https://modelcontextprotocol.io/docs/getting-started/intro">own documentation</a> compares it to a USB-C port:
@@ -137,12 +137,13 @@ const prompt = `Look at my open deals. List the ones with no activity in the las
       change nothing. {N} never connects to your CRM, so it can't change or delete anything there.
     </li>
     <li>
-      <strong>Limits.</strong> You choose what each key may do. A key for reading only can't open web pages or change
-      anything.
+      <strong>Limits.</strong> Claude gets every tool when you sign in, and you can block tools in its settings. With an API
+      key you choose the scopes. A key for reading only can't open web pages or change anything.
     </li>
     <li>
-      <strong>Access.</strong> You sign in with a key in a header. OAuth is planned and not built yet. A key expires after
-      180 days unless you choose otherwise, and it stops within about 30 seconds when you switch it off.
+      <strong>Access.</strong> In Claude you sign in with your {N} account, and other clients send an API key. A connection ends
+      after 90 days without use, and a key after 180 days unless you choose otherwise. Both stop within about 30 seconds when
+      you switch them off.
     </li>
     <li><strong>Storage.</strong> We don't store the leads it finds. Signals are kept for 90 days and page copies for 30.</li>
     <li>

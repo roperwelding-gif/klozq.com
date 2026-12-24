@@ -56,12 +56,13 @@ const prefixes = [
   ['`snap_`', 'A snapshot, which is a stored copy of a page'],
   ['`crawl_`', 'A crawl'],
   ['`key_`', 'An API key'],
+  ['`con_`', 'A connected app, such as Claude'],
 ];
 
 const shared = [
   ['`id`', 'The prefix of the record and 26 characters. Ids made later sort later.'],
   ['`createdAt`', 'When the record was made. `updatedAt` is when it last changed.'],
-  ['`createdBy`', 'Who made it. That is `apiKey:` with the id of a key, or `system:` with the name of a job. `updatedBy` is who changed it last.'],
+  ['`createdBy`', 'Who made it. That is `apiKey:` with the id of a key, `connection:` with the id of a connected app, or `system:` with the name of a job. `updatedBy` is who changed it last.'],
   ['`version`', 'A number that starts at 1 and goes up by one with every change.'],
 ];
 

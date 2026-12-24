@@ -1,9 +1,12 @@
 ---
-// Integrations hub: the four ways to connect an agent, and API keys. Primary
-// keyword: "MCP server for sales" (src/data/seo/integrations.ts). Facts:
-// product README, "Connect Claude and other agents", and src/modules/apikeys.
-// No hostname is printed anywhere: readers find their addresses in the app,
-// under Connect. The app makes the keys. The calls are for a key with `admin`.
+// Integrations hub: the four ways to connect an agent, connected apps and API
+// keys. Primary keyword: "MCP server for sales" (src/data/seo/integrations.ts).
+// Facts: product README, "Connect Claude and other agents", and
+// src/modules/connections and src/modules/apikeys. Only Claude and Claude Code
+// can sign in. Anything else sends a key. This is the page for what a connected
+// app can do and how to stop it. No address is printed here: the two guides for
+// Claude give the one for MCP, and the app shows both under Connect. The app
+// makes the keys. The calls are for a key with `admin`.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -62,20 +65,42 @@ const clients: Array<{ href: string; icon: IconName; title: string; body: string
 const compare = [
   {
     head: 'Claude Code',
-    cells: ['On your computer', 'As slash commands', 'Your computer', 'Works with an API key'],
+    cells: ['You sign in, or it sends a key', 'As slash commands', 'Your computer', 'Works'],
   },
   {
-    // STATUS: test the claude.ai connector against the live service, then say so here.
     head: 'claude.ai and Claude Desktop',
-    cells: ['In the connector', 'Depends on the app', "Anthropic's servers", 'Not tested end to end yet'],
+    cells: ['You sign in, or it sends a key', 'Depends on the app', "Anthropic's servers", 'Works'],
   },
   {
     head: 'Claude API',
-    cells: ["In your code's environment", 'Not available', "Anthropic's servers", `In beta at Anthropic, and not tested with a ${N} key yet`],
+    cells: ['Your code sends a key', 'Not available', "Anthropic's servers", `In beta at Anthropic, and not tested with a ${N} key yet`],
   },
   {
     head: 'REST and OpenAPI',
-    cells: ["In your code's environment", 'Not available', 'Wherever your agent runs', 'Works with an API key'],
+    cells: ['Your code sends a key', 'Not available', 'Wherever your agent runs', 'Works'],
+  },
+];
+
+const connected: FeatureItem[] = [
+  {
+    icon: 'agent',
+    title: 'What Claude can do',
+    body: 'Claude can use every tool, with the scopes `read`, `write` and `web`. It works in the workspace of the person who signed in.',
+  },
+  {
+    icon: 'bolt',
+    title: 'Credits',
+    body: "Claude uses the credits of your workspace, and it can't buy more.",
+  },
+  {
+    icon: 'clock',
+    title: 'Ends after 90 days without use',
+    body: 'Claude then asks you to connect again. Your profiles and monitors stay in your workspace.',
+  },
+  {
+    icon: 'ban',
+    title: 'Disconnect',
+    body: 'In the app, open API keys and choose Disconnect next to Claude. The connection stops within about 30 seconds.',
   },
 ];
 
@@ -83,7 +108,7 @@ const keys: FeatureItem[] = [
   {
     icon: 'key',
     title: 'One key per agent',
-    body: 'You can then switch one key off without affecting the other agents. They all share your ideal customer profiles, monitors and signals.',
+    body: 'You can then switch one key off without affecting the others. They all share your ideal customer profiles, monitors and signals.',
   },
   {
     icon: 'shield',
@@ -123,7 +148,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
 >
   <PageHero
     title="MCP server for sales"
-    lead={`${N} is an MCP server for sales that finds, researches and monitors companies. MCP is a standard for adding tools to an AI agent. Claude and other agents connect with an API key.`}
+    lead={`${N} is an MCP server for sales that finds, researches and monitors companies. MCP is a standard for adding tools to an AI agent. Claude connects when you sign in, and other agents use an API key.`}
   >
     <SignInButton />
     <Button href="/tools/" variant="secondary">See all {TOOLS.length} tools</Button>
@@ -140,8 +165,8 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
       }
     </Grid>
     <div class="mt-8 grid max-w-prose gap-3">
-      <p>If you're not sure, start with Claude Code. You'll see right away whether the connection works.</p>
-      <p>Other MCP clients work too if they can send your API key in a request header. Signing in with OAuth is planned.</p>
+      <p>If you're not sure, start with the app you already use. Claude and Claude Code need no API key, because you sign in to {N}.</p>
+      <p>Other MCP clients work too if they can send an API key in a request header.</p>
       {toolNote && <p class="fine-print">{toolNote}</p>}
     </div>
   </Section>
@@ -149,17 +174,27 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
   <Section tone="muted" title="Compare the four ways">
     <CompareTable
       caption={`How each client connects to ${N}`}
-      columns={['Client', 'Where the key is', 'Built-in prompts', 'Requests come from', 'Status']}
+      columns={['Client', 'How it connects', 'Built-in prompts', 'Requests come from', 'Status']}
       rows={compare}
       headWidth="22%"
     />
   </Section>
 
+  {/* Other pages link here for what a connected app can do and how to stop it. */}
+  <Section
+    id="connected-apps"
+    tone="light"
+    title="Connected apps"
+    lead={`Claude and Claude Code connect when you sign in to ${N} and press Allow. The app lists them under API keys.`}
+  >
+    <FeatureList items={connected} cols={2} />
+  </Section>
+
   <Section
     id="api-keys"
-    tone="light"
+    tone="muted"
     title="API keys"
-    lead="You make your API keys in the app, under API keys. You switch them off there too, and your addresses are under Connect."
+    lead="Your own software uses an API key, and so does an agent that can't sign in. You make your keys in the app and switch them off there."
   >
     <FeatureList items={keys} cols={2} />
     <p class="mt-8">
@@ -186,7 +221,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
   </Section>
 
   <Section
-    tone="muted"
+    tone="light"
     title="Your CRM"
     lead="Connect your CRM to the same agent. It then leaves out the companies you already have and adds the new ones you pick."
   >
@@ -195,7 +230,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     </p>
   </Section>
 
-  <Section tone="light" spacing="tight">
+  <Section tone="muted" spacing="tight">
     <RelatedLinks paths={['/get-started/', '/tools/', '/security/']} />
   </Section>
 

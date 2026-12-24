@@ -97,6 +97,7 @@ const contents = [
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
             <li>what your workspace used each day, for 13 months</li>
+            <li>which apps you connected, such as Claude, and when you connected and last used each one, with a scrambled form of your email address</li>
             <li>how many credits you have, and for each purchase the date, the amount, the number of credits and the number of the payment</li>
           </ul>
           <p>
@@ -106,13 +107,13 @@ const contents = [
             The app counts sign-in attempts to keep strangers out. For that it keeps a scrambled form of your IP address and your email address, for a few days at most.
           </p>
           <p>
-            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made and when the account is deleted.
+            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made, when an app is connected and when the account is deleted.
           </p>
           <p>
             Somebody else can type your address by mistake. You then get a code that you didn't ask for, and you don't have to do anything. Nobody can sign in without the code, and we keep an address only after its code is entered.
           </p>
           <p>
-            You can delete your account in the app, under Account. Your API keys stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
+            You can delete your account in the app, under Account. Your API keys and connected apps stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
           </p>
 
           <h2 id="waitlist">The beta waitlist</h2>
@@ -241,13 +242,13 @@ const contents = [
               <strong>Not kept.</strong> The companies, people, email addresses, phone numbers and scores it gives your agent, and the lists of who to leave out. {N} never connects to your CRM.
             </li>
             <li>
-              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors and a fingerprint of each API key, signals for 90 days and page copies for 30 days. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
+              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors, signals for 90 days and page copies for 30 days. {N} also keeps a fingerprint of each API key, and of the codes and tokens of connected apps. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Who can reach it.</strong> {N} keeps the data in its own cloud account. You get a separate workspace, and an API key reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
+              <strong>Who can reach it.</strong> {N} keeps the data in its own cloud account. You get a separate workspace, and an API key or a connected app reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
             </li>
             <li>
-              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key, the workspace and the account. They don't hold request or answer content, API keys, email addresses or page text.
+              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key or connected app, the workspace and the account. They don't hold request or answer content, API keys, tokens, email addresses or page text.
             </li>
             <li>
               <strong>Your responsibility.</strong> You decide what your agents collect about people. You need a lawful reason and are responsible for following the law that applies to you.

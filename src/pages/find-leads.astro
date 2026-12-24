@@ -69,7 +69,7 @@ const abilities: Array<{ title: string; icon: IconName; body: string }> = [
   {
     title: 'Use the agent you have',
     icon: 'agent',
-    body: 'Claude Code, claude.ai and Claude Desktop connect with your API key. Other agents call the same tools over REST.',
+    body: 'Claude Code, claude.ai and Claude Desktop connect when you sign in. Other agents call the same tools over REST, with an API key.',
   },
 ];
 
@@ -100,7 +100,7 @@ const steps = [
   },
   {
     title: 'Connect your agent',
-    body: 'Make an API key in the app. Claude Code takes one command, and claude.ai and Claude Desktop take a connector.',
+    body: `Add ${N} as a connector in claude.ai or Claude Desktop, or to Claude Code with one command. Then sign in and press Allow.`,
   },
   {
     title: 'Ask for leads',
@@ -154,7 +154,7 @@ const beta = [
 const faqs: FAQItem[] = [
   {
     q: 'What do I need to start?',
-    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. In the app you make your API key and find the addresses to connect to.</p>',
+    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. You connect Claude by signing in, and other agents with an API key from the app.</p>',
   },
   {
     q: 'Do I have to use Claude?',
@@ -291,7 +291,7 @@ const faqs: FAQItem[] = [
     tone="light"
     class="lp-sec"
     title="Start in three steps"
-    lead="There is nothing to install. You make a key in the app and give it to your agent."
+    lead="There is nothing to install. You connect Claude by signing in."
   >
     <ol class="lp-steps" role="list">
       {

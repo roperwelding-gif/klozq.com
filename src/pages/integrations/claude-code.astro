@@ -1,8 +1,10 @@
 ---
 // Claude Code guide. Primary keyword: "Claude Code lead generation"
 // (src/data/seo/integrations.ts). The commands and the messages quoted here
-// were run with Claude Code 2.1.355. Product facts: its README ("Claude Code")
-// and src/mcp/prompts.ts. The keys and both addresses come from the app.
+// were run on 2026-12-24 with Claude Code 2.1.358 and the product's own code,
+// the sign-in included. Product facts: its README ("Claude Code") and
+// src/mcp/prompts.ts. People sign in when they connect. An API key is the
+// second way. What a connected app can do is on /integrations/#connected-apps.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -20,7 +22,7 @@ import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { PROMPTS } from '~/data/tools';
-import { SIGN_IN } from '~/lib/app';
+import { MCP_URL, SIGN_IN } from '~/lib/app';
 import { techArticle } from '~/lib/schema';
 import type { TerminalLine } from '~/lib/types';
 
@@ -44,28 +46,42 @@ const session: TerminalLine[] = [
   { kind: 'call', tool: 'your CRM: create', detail: '7 companies added' },
 ];
 
-const addCommand = `MCP_URL="<your MCP address>"
-export ${KEY}="<your key>"
+const addCommand = `claude mcp add --transport http ${S} ${MCP_URL}`;
 
-claude mcp add --transport http ${S} "$MCP_URL" \\
-  --header "Authorization: Bearer $${KEY}"`;
+const signInCommand = `claude mcp login ${S}`;
 
 const crmCommand = `claude mcp add --transport http crm "<your CRM's MCP address>"`;
 
-const projectCommand = `claude mcp add --transport http ${S} --scope project "<your MCP address>" \\
-  --header 'Authorization: Bearer \${${KEY}}'`;
+const projectCommand = `claude mcp add --transport http ${S} --scope project \\
+  ${MCP_URL}`;
 
 const mcpJson = `{
   "mcpServers": {
     "${S}": {
       "type": "http",
-      "url": "<your MCP address>",
+      "url": "${MCP_URL}"
+    }
+  }
+}`;
+
+const keyCommand = `export ${KEY}="<your key>"
+
+claude mcp add --transport http ${S} ${MCP_URL} \\
+  --header "Authorization: Bearer $${KEY}"`;
+
+const keyJson = `{
+  "mcpServers": {
+    "${S}": {
+      "type": "http",
+      "url": "${MCP_URL}",
       "headers": {
         "Authorization": "Bearer \${${KEY}}"
       }
     }
   }
 }`;
+// A typo in an example fails the build.
+[mcpJson, keyJson].forEach((example) => JSON.parse(example));
 
 const places = [
   { head: 'Local (default)', cells: ['You, in this project', '<code>~/.claude.json</code>', 'Nothing'] },
@@ -80,9 +96,20 @@ const promptRows = PROMPTS.map((p) => ({
 
 const fixes = [
   {
+    see: 'Needs authentication',
+    body: `<p>You haven't signed in yet, or the connection has ended. That happens after 90 days without use, or when you <a href="/integrations/#connected-apps">disconnect it in the app</a>. Run <code>${signInCommand}</code> again.</p>`,
+  },
+  {
+    see: "unknown command 'login'",
+    body: '<p>Your version of Claude Code is older than this command. Run <code>claude update</code> and try again.</p>',
+  },
+  {
+    see: 'No browser opens',
+    body: `<p>Claude Code prints an address, which you can open on any computer. After you press Allow there, the browser may show an error. Copy the address of that page and paste it into the terminal.</p>`,
+  },
+  {
     see: 'Failed to connect (HTTP 401)',
-    body: `<p>${N} didn't accept the key. Test it with <code>curl -s "&lt;your API address&gt;/v1/me" -H "Authorization: Bearer &lt;your key&gt;"</code>.</p>
-<p>If the answer lists its scopes, the key works. Run <code>claude mcp remove ${S}</code> and repeat step 2. If you get an error, the key is mistyped, expired or revoked. Step 1 makes a new one.</p>`,
+    body: `<p>${N} didn't accept your API key. It's mistyped, expired or revoked. Run <code>claude mcp remove ${S}</code> and repeat steps 1 and 2 without a key, or <a href="#make-a-key">make a new one</a>.</p>`,
   },
   {
     see: 'Missing environment variables',
@@ -94,7 +121,7 @@ const fixes = [
   },
   {
     see: 'Tools or prompts are missing',
-    body: `<p>Claude only sees what the key's <a href="/tools/#scopes">scopes</a> allow. You can't change them, so make a new key with the scopes you need.</p>`,
+    body: `<p>Your API key has fewer <a href="/tools/#scopes">scopes</a>, and Claude only sees what they allow. You can't change them, so sign in without a key or make a new one.</p>`,
   },
 ];
 ---
@@ -113,25 +140,27 @@ const fixes = [
     id="setup"
     tone="light"
     title={`Add ${N} to Claude Code`}
-    lead={`You need Claude Code and a ${N} account, which anybody can make in the app.`}
+    lead={`You need Claude Code. You sign in to ${N} when you connect it, so you need no API key.`}
   >
     <Guide>
-      {/* Other guides link here for how to make a key. */}
-      <GuideStep n={1} id="make-a-key" title="Make a key for Claude Code">
-        <p>
-          <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose <strong>New key</strong>. Name it after the
-          agent and keep "Use every tool".
-        </p>
-        <p>
-          The key starts with <code>{`${S}_`}</code> and is shown only once, so copy it now. Your MCP address is under
-          <strong>Connect</strong>.
-        </p>
-      </GuideStep>
-      <GuideStep n={2} title="Add the server">
-        <p>Fill in your MCP address and the key from step 1. Run this in the project where you want to use {N}.</p>
+      <GuideStep n={1} title="Add the server">
+        <p>Run this in the project where you want to use {N}. The address is the same for everyone.</p>
         <CodeBlock slot="aside" code={addCommand} />
         <p slot="result">
           Claude Code answers <code>{`Added HTTP MCP server ${S}`}</code>.
+        </p>
+      </GuideStep>
+      <GuideStep n={2} id="sign-in" title={`Sign in to ${N}`}>
+        <p>
+          Run this, and a page of {N} opens in your browser. Enter your email address, and then the code we send you. If you don't have an
+          account yet, you make one there.
+        </p>
+        <p>
+          The page shows what Claude Code can do. Press <strong>Allow</strong>, and go back to the terminal.
+        </p>
+        <CodeBlock slot="aside" code={signInCommand} />
+        <p slot="result">
+          Claude Code answers <code>{`Authenticated with "${S}"`}</code>. You do this once for all your projects.
         </p>
       </GuideStep>
       <GuideStep n={3} title="Check the connection">
@@ -177,11 +206,12 @@ const fixes = [
         <div class="grid gap-3">
           <h3 class="h3">Project setup</h3>
           <p>
-            This command writes a <code>.mcp.json</code> that you can commit. The key isn't in the file. Make a key for each person with
-            <a href="#make-a-key">step 1</a>, and ask them to set it as <code>{KEY}</code>.
+            This command writes a <code>.mcp.json</code> that you can commit. It holds only the address.
           </p>
-          <p>Keep the single quotes. With double quotes, your real key ends up in the file.</p>
-          <p>Claude Code asks everyone to approve the server before its first use.</p>
+          <p>
+            Claude Code asks everyone to approve the server before its first use. Each person then signs in as in
+            <a href="#sign-in">step 2</a>, with their own {N} account and workspace.
+          </p>
         </div>
         <div class="grid min-w-0 gap-4">
           <CodeBlock code={projectCommand} />
@@ -191,7 +221,37 @@ const fixes = [
     </div>
   </Section>
 
-  <Section tone="light" title="Slash commands">
+  {/* Other guides link here for how to make a key. */}
+  <Section
+    id="make-a-key"
+    tone="light"
+    title="Use an API key"
+    lead="Claude Code can send a key too. Use one on a server where nobody can sign in, or when a team shares one workspace."
+  >
+    <div class="grid items-start gap-6 lg:grid-cols-2 lg:gap-12">
+      <div class="grid gap-3">
+        <h3 class="h3">Make the key</h3>
+        <p>
+          <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose <strong>New key</strong>. Name it after the
+          agent and keep "Use every tool". The key starts with <code>{`${S}_`}</code> and is shown only once, so copy it now.
+        </p>
+        <h3 class="h3 mt-4">Add the server with the key</h3>
+        <p>
+          If you added {N} before, run <code>{`claude mcp remove ${S}`}</code> first.
+        </p>
+        <p>
+          A shared <code>.mcp.json</code> names the variable, so the key isn't in the file. Each person sets <code>{KEY}</code> on their own
+          computer.
+        </p>
+      </div>
+      <div class="grid min-w-0 gap-4">
+        <CodeBlock code={keyCommand} />
+        <CodeBlock lang="json" label=".mcp.json with a key" code={keyJson} />
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="muted" title="Slash commands">
     <p slot="head" class="lead">
       Each {N} prompt is a slash command. Put arguments after it in the order shown below, with quotes around one that has spaces.
       <code>{`/mcp__${S}__prospect_for_icp`} <span class="whitespace-nowrap">"" 20 Germany</span></code> skips the first argument and finds 20
@@ -205,11 +265,11 @@ const fixes = [
     />
   </Section>
 
-  <Section id="troubleshooting" tone="muted" title="Troubleshooting">
+  <Section id="troubleshooting" tone="light" title="Troubleshooting">
     <Fixes items={fixes} />
   </Section>
 
-  <Section tone="light" spacing="tight">
+  <Section tone="muted" spacing="tight">
     <RelatedLinks paths={['/integrations/crm/', '/integrations/', '/tools/', '/blog/source-b2b-leads-with-claude/']} />
   </Section>
 

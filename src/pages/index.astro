@@ -1,8 +1,9 @@
 ---
 // Home. Primary keyword: "lead intelligence for AI agents" (src/data/seo/core.ts).
 // Every claim here is backed by the product docs and code; keep it that way.
-// The product is a hosted service: its makers run it on AWS, and readers
-// connect with an API key. Nothing here may ask them to install or host it.
+// The product is a hosted service: its makers run it on AWS. Readers connect
+// Claude by signing in, and other agents with an API key. Nothing here may ask
+// them to install or host it.
 // Short on purpose: each section says one thing and links to the page that
 // says the rest. How the site is written: COMPONENTS.md, "Copy rules".
 // Three things here are about trust, and each follows its data by itself:
@@ -153,7 +154,7 @@ const integrations: Array<{ href: string; title: string; icon: IconName; body: s
     href: '/integrations/claude-desktop/',
     title: 'claude.ai and Claude Desktop',
     icon: 'window',
-    body: `Add ${N} as a custom connector with your API key.`,
+    body: `Add ${N} as a custom connector and sign in.`,
   },
   {
     href: '/integrations/claude-api/',
@@ -190,7 +191,7 @@ const security: FeatureItem[] = [
 const faqs = [
   {
     q: 'What do I need to start?',
-    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. In the app you make your API key and find the addresses to connect to. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
+    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. You connect Claude by signing in, and other agents with an API key from the app. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
   },
   {
     q: 'Do I have to use Claude?',

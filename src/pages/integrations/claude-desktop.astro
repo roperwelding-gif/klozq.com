@@ -1,11 +1,12 @@
 ---
 // claude.ai and Claude Desktop guide. Primary keyword: "Claude custom
 // connector" (src/data/seo/integrations.ts). Client facts:
-// claude.com/docs/connectors/custom and .../connectors/building/authentication,
-// read on 2026-12-21. The dialog has more than one form, so the page covers both.
+// claude.com/docs/connectors/custom, read on 2026-12-24. People sign in when they
+// connect. An API key is the second way, and the dialog has more than one form
+// for it, so the page covers both. What a connected app can do is on
+// /integrations/#connected-apps.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
-import Callout from '~/components/Callout.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
 import CTABand from '~/components/CTABand.astro';
 import FAQ from '~/components/FAQ.astro';
@@ -25,7 +26,7 @@ import { getSEO } from '~/data/seo';
 import { SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { TOOLS, type Scope } from '~/data/tools';
-import { SIGN_IN } from '~/lib/app';
+import { MCP_URL } from '~/lib/app';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem, Step, TerminalLine } from '~/lib/types';
 
@@ -50,42 +51,59 @@ const chat: TerminalLine[] = [
   { kind: 'call', tool: 'your CRM: create', detail: '2 tasks, due tomorrow' },
 ];
 
-const access: FeatureItem[] = [
+const teams: FeatureItem[] = [
   {
-    icon: 'help',
-    title: 'For questions',
-    body: `A key with \`read\` gives Claude ${toolCount(['read'])} tools. It can read signals, monitors and ideal customer profiles, and score companies.`,
+    icon: 'user',
+    title: 'A workspace for each person',
+    body: `Each ${N} account has one person. Everyone has their own ideal customer profiles, monitors and credits.`,
   },
   {
-    icon: 'search',
-    title: 'For finding leads',
-    body: `A key with \`read\`, \`write\` and \`web\` gives Claude all ${toolCount(['read', 'write', 'web'])} tools. It can also find companies and people, scrape websites, look up work emails and set up monitors.`,
+    icon: 'users',
+    title: 'One workspace for the team',
+    body: 'The Owner adds the connector with an API key. Everyone who uses it then shares the workspace and the credits of that key.',
   },
 ];
 
-const newKey: Step[] = [
-  { title: 'Make a new key', body: 'In the app, open API keys and choose "New key". Keys work for 180 days unless you change that.' },
-  { title: 'Remove the connector', body: 'On Team and Enterprise plans, an Owner does this and the next step.' },
-  { title: 'Add it again', body: 'Use the same address and the new key.' },
-  { title: 'Switch the old key off', body: 'It stops working within about 30 seconds.' },
+const withKey: Step[] = [
+  {
+    title: 'Make a key',
+    body: `In the app, open API keys and choose "New key". "Only read" gives Claude ${toolCount(['read'])} of the ${TOOLS.length} tools, for reading signals and profiles and for scoring companies. The key works for 180 days unless you choose another time.`,
+  },
+  {
+    title: 'Add the connector with the key',
+    body: 'Follow the first two steps above, and enter the key in the sign-in settings. The dialog has one of the two forms shown here. Request headers may be under Advanced.',
+  },
+  {
+    title: 'Change the key later',
+    body: "Claude doesn't let you edit the key of a connector. Remove the connector and add it again with a new key. Then switch the old key off in the app.",
+  },
 ];
 
 const faqs = [
   {
     q: 'The connection fails. What can I check?',
-    a: `<p>The address has to be your MCP address, with <code>/mcp</code> at the end. The word <code>Bearer</code> has to be there once, either added by the dialog or typed by you. If both are right, the key may be mistyped, expired or revoked.</p>`,
+    a: `<p>The address has to be <code>${MCP_URL}</code>, with <code>/mcp</code> at the end. Your browser also has to allow pop-ups from claude.ai, because the page of ${N} opens in a new window.</p>
+<p>With an API key, the word <code>Bearer</code> has to be there once, either added by the dialog or typed by you. If it is, the key may be mistyped, expired or revoked.</p>`,
+  },
+  {
+    q: 'Why does Claude ask me to connect again?',
+    a: `<p>A connection ends after 90 days without use, or when you <a href="/integrations/#connected-apps">disconnect it in the app</a>. Choose Connect and sign in again. Your profiles and monitors are still there.</p>`,
+  },
+  {
+    q: 'I connected Claude with an API key before. Do I have to change it?',
+    a: '<p>No. It works until the key expires or you revoke it. To sign in from now on, remove the connector and add it again with the steps above. Then switch the key off in the app.</p>',
   },
   {
     q: 'Do I have to add it again in the desktop app?',
     a: '<p>No. Connectors belong to your Claude account, so the one you add on claude.ai is in Claude Desktop too.</p>',
   },
   {
-    q: 'Can everyone use their own key?',
-    a: `<p>Not in a connector. That needs a sign-in for each person (OAuth), which is planned. Until then, ${N} can't tell the people in your team apart. In <a href="/integrations/claude-code/">Claude Code</a>, each person can have a key.</p>`,
+    q: 'Can I block some of the tools?',
+    a: '<p>Yes. Open the connector in Claude and set the tools you don\'t want to Blocked. You can also give it an API key with fewer <a href="/tools/#scopes">scopes</a>.</p>',
   },
   {
-    q: 'Can I block some of the tools?',
-    a: '<p>Yes. Open the connector in Claude and change its tool permissions. You can also give it a key with fewer <a href="/tools/#scopes">scopes</a>.</p>',
+    q: "Does it work on Claude's Free plan?",
+    a: '<p>Yes. The Free plan has room for one custom connector.</p>',
   },
 ];
 ---
@@ -93,7 +111,7 @@ const faqs = [
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1.replace('custom connector', 'custom\u00a0connector')}
-    lead={`${N} finds and researches leads for AI agents. Add it once as a Claude custom connector in claude.ai or Claude Desktop, with your API key. Then ask for new leads in any chat.`}
+    lead={`${N} finds and researches leads for AI agents. Add it once as a Claude custom connector in claude.ai or Claude Desktop, and sign in. Then ask for new leads in any chat.`}
   >
     <SignInButton />
     <Button href="#steps" variant="secondary">See the steps</Button>
@@ -105,42 +123,36 @@ const faqs = [
       <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
         <h2 class="h2">Add the connector</h2>
         <p class="lead">
-          You need a {N} account, which anybody can make in the app. On Team and Enterprise plans, an Owner has to add the connector.
+          You sign in to {N} when you connect Claude, so you need no API key. If you don't have an account yet, you make one on the way.
         </p>
-        {/* STATUS: drop this once the connector has been tested against the live service. */}
-        <Callout type="note" class="mt-2">
-          <p>These steps follow Anthropic's documentation. We haven't tested the connection end to end yet.</p>
-        </Callout>
       </div>
       <div class="grid gap-10">
         <Guide>
-          <GuideStep n={1} title="Make a key for the connector">
-            <p>
-              <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose <strong>New key</strong>. Copy the key,
-              because it's shown only once. Your MCP address is under <strong>Connect</strong>.
-            </p>
-          </GuideStep>
-          <GuideStep n={2} title="Open the connector settings">
-            <p>On a personal plan, go to:</p>
+          <GuideStep n={1} title="Open the connector settings">
+            <p>Use claude.ai or Claude Desktop on a computer. On a personal plan, go to:</p>
             <ClickPath steps={['Customize', 'Connectors', 'Add', 'Add custom connector']} />
-            <p>On a Team or Enterprise plan, go here and choose the option for a custom connector:</p>
+            <p>On a Team or Enterprise plan, an Owner goes here and chooses the option for a custom connector:</p>
             <ClickPath steps={['Organization settings', 'Connectors', 'Add']} />
           </GuideStep>
-          <GuideStep n={3} title="Enter the address">
+          <GuideStep n={2} title="Enter the address">
+            <p>Paste this address. It's the same for everyone.</p>
+            <CodeBlock lang="text" label="MCP address" code={MCP_URL} wrap />
             <p>
-              Paste your MCP address, including the <code>/mcp</code> at the end, and name the connector {N}. If the dialog asks for a type,
-              choose Web. If it shows Continue, select it.
+              If the dialog asks for a type, choose Web. If it shows Continue, select it. Name the connector {N}, leave the sign-in settings as
+              they are and choose <strong>Add</strong>.
             </p>
           </GuideStep>
-          <GuideStep n={4} title="Enter the key">
-            <p>The dialog has one of these two forms. Request headers may be under Advanced.</p>
-            <ConnectorFields class="my-2" />
+          <GuideStep n={3} title={`Sign in to ${N}`}>
             <p>
-              If you see neither, your account can't send a key yet. You can use <a href="/integrations/claude-code/">Claude Code</a> or the
-              <a href="/integrations/claude-api/">Claude API</a> for now.
+              If the new connector shows <strong>Connect</strong>, choose it. A page of {N} opens. Enter your email address, and then the code
+              we send you.
+            </p>
+            <p>
+              The page now shows what Claude can do. Press <strong>Allow</strong>, and you're back in Claude. The app lists Claude under
+              <a href="/integrations/#connected-apps">Connected apps</a>, where you can disconnect it.
             </p>
           </GuideStep>
-          <GuideStep n={5} title="Test it">
+          <GuideStep n={4} title="Test it">
             <p>In a chat, open the <strong>+</strong> menu, choose Connectors and switch {N} on. Then ask:</p>
             <CodeBlock lang="text" label="Prompt" code={`Are there new signals in ${N}?`} wrap />
             <p>
@@ -148,7 +160,7 @@ const faqs = [
               yet.
             </p>
           </GuideStep>
-          <GuideStep n={6} title="Connect your CRM">
+          <GuideStep n={5} title="Connect your CRM">
             <p>
               Add your CRM's connector from Claude's directory and switch it on in the same chat. Zapier and Make reach most CRMs that aren't
               in the directory.
@@ -170,20 +182,29 @@ const faqs = [
   <Section
     tone="muted"
     title="Team and Enterprise plans"
-    lead="Everyone who uses the connector shares one key with the same scopes."
+    lead={`An Owner adds the connector once. Everyone then chooses Connect and signs in with their own ${N} account.`}
   >
-    <FeatureList items={access} cols={2} />
+    <FeatureList items={teams} cols={2} />
   </Section>
 
   <Section
+    id="use-a-key"
     tone="light"
-    title="Change the key"
-    lead="Claude doesn't let you edit the key of a connector. You remove the connector and add it again."
+    title="Use an API key"
+    lead="A key lets a team share one workspace. It can also give Claude fewer tools."
   >
-    <Steps steps={newKey} variant="horizontal" />
-    <p class="mt-10">
-      <a href="/integrations/#revoke-a-key" class="link-arrow">See how to switch a key off&nbsp;<Icon name="arrow-right" size={16} /></a>
-    </p>
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <Steps steps={withKey} />
+      <div class="grid content-start gap-5">
+        <ConnectorFields />
+        <p class="text-[0.9375rem] leading-relaxed">
+          If you see neither form, your Claude account can't send a key yet. Connect it by signing in.
+        </p>
+        <p>
+          <a href="/integrations/#revoke-a-key" class="link-arrow">See how to switch a key off&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+    </div>
   </Section>
 
   <Section tone="muted">

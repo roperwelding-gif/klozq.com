@@ -12,6 +12,9 @@
 //   opened by a scraping service. No company that works for klozq is named on
 //   the website: say what it does and gets, never who it is.
 // - The stored data and the companies are the same as on /privacy/.
+// - Only Claude and Claude Code can connect by signing in
+//   (src/modules/connections/apps.ts in the product's code). How long their
+//   tokens work is in tokens.ts next to it.
 // - "Report a security issue" keeps the id "report" and the address in
 //   LEGAL.email: security.txt points at both (src/lib/security-txt.ts).
 // Never add a certification, an access policy, a data location or an uptime
@@ -60,6 +63,7 @@ const stored = [
   ['Signals', '90 days. What changed, when and where.'],
   ['Page copies and crawls', '30 days, so your agent can read a long page in parts.'],
   ['API keys', 'The name, scopes, dates and a fingerprint of the key, also after you revoke it.'],
+  ['Connected apps', 'Which app it is, its scopes, the dates and a fingerprint of your email address, also after you disconnect it.'],
   ['Research jobs', '7 days. Only the id, so nobody else can collect the result.'],
   ['Retry records', '24 hours. They keep a repeated request from creating the same thing twice.'],
   ['Your workspace', 'Its name and limits, and daily usage counts for 13 months.'],
@@ -73,17 +77,17 @@ const stored = [
 const signIn = [
   ['Codes', 'We email you a code with 8 digits. It works once, for 30 minutes, and you get 5 tries.'],
   ['No password', 'Anyone who can read your email can sign in, so keep your mailbox safe.'],
-  ['Sessions', 'You stay signed in for 14 days. Under Account you can sign out on all devices at once.'],
+  ['Sessions', 'You stay signed in for 14 days. Under Account you can sign out on all devices at once. Connected apps and API keys keep working after that.'],
   ['Cookie', "One cookie keeps you signed in. Scripts can't read it, and other websites can't send it."],
   ['New accounts', 'Anybody can make one. We keep your address only after you enter the code we sent to it.'],
   ['Attempts', 'The app limits how many codes and tries one visitor and one email address get. It also limits how many codes go to new addresses in a day.'],
-  ['Deleting', 'You delete your account under Account. Your keys stop within about 30 seconds, and we delete the workspace within 30 days.'],
+  ['Deleting', 'You delete your account under Account. Your keys and connected apps stop within about 30 seconds, and we delete the workspace within 30 days.'],
 ];
 
 const access: FeatureItem[] = [
   {
     title: 'Your workspace',
-    body: "You get a workspace (a tenant) of your own. Each API key belongs to one workspace and can't reach another.",
+    body: "You get a workspace (a tenant) of your own. Each API key and each connected app belongs to one workspace and can't reach another.",
   },
   {
     title: 'One shared database',
@@ -101,6 +105,15 @@ const keys = [
   ['Scopes', "You choose them for each key, and a key can't grant scopes it doesn't have."],
   ['Expiry', 'After 180 days, unless you choose another time or no end date.'],
   ['Switching off', 'A key you switch off (revoke) stops working within about 30 seconds.'],
+];
+
+const connected = [
+  ['Which apps', 'Claude and Claude Code. They sign in with OAuth 2.1 and PKCE. Every other app needs an API key.'],
+  ['Allowing', `You sign in to ${N} and press Allow on a page that shows what the app can do. We email you each time an app is connected.`],
+  ['Scopes', 'Always `read`, `write` and `web`. A connected app can never make API keys.'],
+  ['Tokens', 'Only fingerprints of them are stored (SHA-256 hashes). An access token works for one hour, and only for MCP.'],
+  ['Expiry', 'A connection ends after 90 days without use.'],
+  ['Disconnecting', 'You do it in the app, under API keys. The connection stops within about 30 seconds.'],
 ];
 
 const checks = [
@@ -193,7 +206,7 @@ const companies = [
 const operations: FeatureItem[] = [
   {
     title: 'Request logs',
-    body: 'Kept for 30 days. They show the route, tool, status, duration and ids. They never contain page text, email addresses, API keys or the content of a request.',
+    body: 'Kept for 30 days. They show the route, tool, status, duration and ids. They never contain page text, email addresses, API keys, tokens or the content of a request.',
   },
   {
     title: 'Backups',
@@ -213,10 +226,9 @@ const missing = [
   { label: 'Certificate or audit report', text: 'There is none.' },
   {
     label: 'IP allow list',
-    text: 'There is none, and a key works from any IP address. You need a key for everything except the health check and the API descriptions, and `/mcp` refuses calls from web pages.',
+    text: 'There is none, and a key or a connected app works from any IP address. Without one of them, only the health check and the public descriptions of the API answer. `/mcp` refuses calls from web pages.',
   },
   { label: 'User roles', text: 'Whoever holds a key can use all its scopes. Give each person and agent their own key.' },
-  { label: 'OAuth', text: 'MCP clients send the key in a header. OAuth is planned.' },
   { label: 'Several people in one account', text: 'One email address signs in to each workspace.' },
 ];
 ---
@@ -262,11 +274,13 @@ const missing = [
     <FeatureList items={access} cols={3} />
   </Section>
 
-  <Section id="keys" tone="light" title="API keys">
+  <Section id="keys" tone="light" title="API keys and connected apps">
     <SpecTable caption="How API keys work" columns={['Property', 'How it works']} rows={keys} widths={['22%', '78%']} />
     <p class="mt-6">
       See how to <a href="/integrations/#api-keys">make keys and switch them off</a> and <a href="/tools/#scopes">what each scope allows</a>.
     </p>
+    <h3 id="connected-apps" class="h3 mb-4 mt-12">Connected apps</h3>
+    <SpecTable caption="How connected apps work" columns={['Property', 'How it works']} rows={connected} widths={['22%', '78%']} />
     <h3 id="signing-in" class="h3 mb-4 mt-12">Signing in to the app</h3>
     <SpecTable caption="How signing in to the app works" columns={['Property', 'How it works']} rows={signIn} widths={['22%', '78%']} />
   </Section>

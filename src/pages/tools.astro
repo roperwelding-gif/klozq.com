@@ -72,7 +72,7 @@ const notes: FeatureItem[] = [
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
-    lead={`${N} is a lead generation MCP server with ${TOOLS.length} tools and ${PROMPTS.length} prompts. This page shows what each one does and which scopes your API key needs.`}
+    lead={`${N} is a lead generation MCP server with ${TOOLS.length} tools and ${PROMPTS.length} prompts. This page shows what each one does and which scopes it needs.`}
   >
     <SignInButton />
     <Button href="/integrations/" variant="secondary">Connect your agent</Button>
@@ -83,7 +83,7 @@ const notes: FeatureItem[] = [
     id="scopes"
     tone="muted"
     title="API key scopes"
-    lead="An API key can only see and use the tools that its scopes allow. You choose the scopes when you make the key."
+    lead="An API key can only see and use the tools that its scopes allow. You choose them when you make the key. Claude and Claude Code get `read`, `write` and `web` when you sign in."
   >
     <SpecTable caption="What each API key scope allows" columns={['Scope', 'What it allows']} rows={scopeRows} layout="short-key" boxed />
     <h3 class="h3 mb-4 mt-12">Suggested sets of scopes</h3>
@@ -123,7 +123,7 @@ const notes: FeatureItem[] = [
     id="prompts"
     tone="muted"
     title="Prompts"
-    lead="A prompt tells your agent how to do a whole job, step by step. It names only the tools your key can use, and it asks before it writes to your CRM or spends on people and emails. In Claude Code, each prompt is a slash command."
+    lead="A prompt tells your agent how to do a whole job, step by step. It names only the tools your agent can use, and it asks before it writes to your CRM or spends on people and emails. In Claude Code, each prompt is a slash command."
   >
     {promptNote && <p class="fine-print">{promptNote}</p>}
     <div class="mt-8 flex flex-col gap-12">
