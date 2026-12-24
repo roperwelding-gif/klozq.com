@@ -12,9 +12,12 @@
 //
 // The rest is motion, and a visitor who asked their system for less of it gets
 // none: parts come in as they scroll into view, the example in the hero plays,
-// the scores count up, a light follows the pointer across a card, and "Pause
-// motion" stops what keeps moving by itself.
+// the scores count up, and a light follows the pointer across a card. "Pause
+// motion" stops what keeps moving by itself. The button belongs to the band of
+// tools and has a script of its own (src/scripts/motion.ts), because the home
+// page shows the band too. Here the example in the hero stops and goes on with it.
 import { track } from './consent';
+import { MOTION_EVENT, type MotionDetail } from './motion';
 
 const root = document.documentElement;
 const canObserve = 'IntersectionObserver' in window;
@@ -374,18 +377,15 @@ function setUpSpotlight() {
   }
 }
 
-/** "Pause motion" stops what keeps moving by itself, and the example with it. */
-function setUpMotionButton(demo: Player | null) {
-  const button = document.querySelector<HTMLButtonElement>('[data-lp-motion]');
-  if (!button) return;
-  const label = button.querySelector<HTMLElement>('[data-lp-motion-label]');
-  button.hidden = false;
-  button.addEventListener('click', () => {
-    const paused = root.classList.toggle('lp-paused');
-    button.dataset.state = paused ? 'paused' : 'playing';
-    if (label) label.textContent = paused ? 'Play motion' : 'Pause motion';
-    if (paused) demo?.pause();
-    else demo?.resume();
+/**
+ * "Pause motion" stops what keeps moving by itself, and the example with it.
+ * src/scripts/motion.ts has the button and sets "lp-paused" for the styles.
+ */
+function followMotionButton(demo: Player | null) {
+  if (!demo) return;
+  document.addEventListener(MOTION_EVENT, (event) => {
+    if ((event as CustomEvent<MotionDetail>).detail.paused) demo.pause();
+    else demo.resume();
   });
 }
 
@@ -402,6 +402,6 @@ if (document.querySelector('[data-lp-header]')) {
     setUpReveals();
     root.classList.add('lp-ready');
     setUpSpotlight();
-    setUpMotionButton(demo);
+    followMotionButton(demo);
   }
 }

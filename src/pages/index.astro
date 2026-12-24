@@ -13,6 +13,10 @@
 //   and the mistakes
 // - the question "Who runs klozq?" names the founder, and the legal name once
 //   LEGAL in src/data/site.ts has it
+// One thing on this page moves: the band of tool names under the hero, which
+// the landing page for ads has too. It comes with its button "Pause motion"
+// and stands still for a visitor who asked for less motion. The band names
+// itself here, because the hero already gives the counts.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -27,6 +31,7 @@ import PageHero from '~/components/PageHero.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
+import ToolMarquee from '~/components/landing/ToolMarquee.astro';
 import { postPath } from '~/data/posts';
 import { FOUNDER, SITE, whoRuns } from '~/data/site';
 import { monitorStatus, toolCounts } from '~/data/status';
@@ -217,6 +222,8 @@ const faqs = [
     </ul>
     <LayerStack slot="aside" />
   </PageHero>
+
+  <ToolMarquee label="Tools your agent gets" />
 
   <Section
     id="features"
