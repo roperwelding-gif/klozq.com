@@ -217,7 +217,7 @@ A new account starts with 1,000 free credits during the open beta. The home page
 
 - **The app gives the credits, not this site.** The number has to be the one that the product gives: `WELCOME_CREDITS` in `src/core/prices.ts` of the GTM-API repository, live since 24 December 2026. Other pages say it in their own words, and `OFFER` does not change those: `ACCESS` in `src/data/site.ts`, `/terms/` ("Your account"), `/get-started/`, `/find-leads/`, the answers about price on the home page and `/faq/`, and `src/data/llms.ts`. When the number changes or the offer ends, search `src` for "free credits" and "free ones".
 - **It is the one thing the site calls free.** For anything else that word stays out.
-- **The pop-up is polite.** It opens once, for a visitor who has read past the features, and never while the question about cookies is on screen. Then it stays away for a month. Closing the bar or going to the app also ends it. `src/scripts/offer.ts` has the rules.
+- **The pop-up opens 3 seconds after the home page, on every visit.** The owner chose that on 24 December 2026, so it waits for nothing: no scrolling, no answer about cookies, and it comes back for somebody who closed it before. The bar does stay closed, for a month. `src/scripts/offer.ts` has both. Google advises against large pop-ups ([its page about them](https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials)), so look here first when the home page drops in search.
 - **The pop-up has the only form of this site, and the form sends nothing.** It takes the address to the app behind a `#`, as the app's own invitations do, so no server and no log sees it.
 - `/privacy/#cookies` says what the browser remembers, so it changes in the same commit.
 

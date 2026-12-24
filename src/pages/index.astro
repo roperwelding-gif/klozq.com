@@ -17,8 +17,8 @@
 // which the landing page for ads has too. It comes with its button "Pause
 // motion" and stands still for a visitor who asked for less motion. The band
 // names itself here, because the hero already gives the counts.
-// The offer for new accounts stands above the header (OfferBar), comes up for a
-// visitor who reads on (OfferPopup), and closes the page (CTABand). OFFER in
+// The offer for new accounts stands above the header (OfferBar), comes up after
+// 3 seconds (OfferPopup), and closes the page (CTABand). OFFER in
 // src/data/site.ts takes all three away.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
@@ -348,5 +348,5 @@ const faqs = [
 
   <CTABand offer />
 
-  <OfferPopup after="crm" />
+  <OfferPopup />
 </BaseLayout>
