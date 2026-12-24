@@ -4,10 +4,8 @@
 // The address travels after a # in the link, so no server and no log sees it,
 // and the app takes it out of the address bar. This site keeps nothing of it.
 //
-// src/scripts/offer.ts opens it, once a visitor has read past the section that
-// `after` names. It never opens while the question about cookies is on screen,
-// and once somebody has seen it, it stays away for a month. Without JavaScript
-// there is no pop-up.
+// src/scripts/offer.ts opens it, 3 seconds after the page, on every visit.
+// Without JavaScript there is no pop-up.
 //
 // It is a <dialog>, so the browser keeps the focus inside, closes it on Escape
 // and gives the focus back. The dialog itself fills the window and scrolls, so
@@ -18,18 +16,11 @@ import Icon from './Icon.astro';
 import { OFFER } from '~/data/site';
 import { CREATE_ACCOUNT } from '~/lib/app';
 import { STACK_VIEW as VIEW, violetStackArt } from '~/lib/layer-stack';
-
-interface Props {
-  /** The id of a section of the page. The pop-up can open from there on. */
-  after: string;
-}
-
-const { after } = Astro.props;
 ---
 
 {
   OFFER && (
-    <dialog class="offer-pop" aria-labelledby="offer-title" data-offer-pop data-offer-after={after}>
+    <dialog class="offer-pop" aria-labelledby="offer-title" data-offer-pop>
       <div class="offer-card tone-light" data-offer-card data-nosnippet>
         {/* The credits, as a stack of plates */}
         <svg

@@ -278,17 +278,17 @@ The closing dark band with the "Sign in" button, so that people can make an acco
 
 ### OfferBar and OfferPopup
 
-The offer for new accounts, on the home page only (README.md, "The offer for new accounts"). The number is `OFFER` in `src/data/site.ts`. Both load `src/scripts/offer.ts`, which decides when the pop-up opens and what the browser remembers.
+The offer for new accounts, on the home page only (README.md, "The offer for new accounts"). The number is `OFFER` in `src/data/site.ts`. Both load `src/scripts/offer.ts`, which opens the pop-up and keeps a closed bar closed.
 
 - `OfferBar` takes no props. It goes in the slot `banner` of `BaseLayout`, above the header, and scrolls away with the page. Its light stays inside the bar. The thin edge under it ends above the menu, because the owner found more light too strong there.
-- `OfferPopup` is a `<dialog>` with a field for an email address. Its prop `after` is the id of the section from where it can open. Put it last on the page.
+- `OfferPopup` is a `<dialog>` with a field for an email address. It takes no props, and opens 3 seconds after the page. Put it last on the page.
 
 ```astro
 <BaseLayout>
   <OfferBar slot="banner" />
   ...sections...
   <CTABand offer />
-  <OfferPopup after="crm" />
+  <OfferPopup />
 </BaseLayout>
 ```
 
