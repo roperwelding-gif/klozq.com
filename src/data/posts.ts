@@ -55,6 +55,58 @@ export interface Post {
 
 export const POSTS: readonly Post[] = [
   {
+    slug: 'sales-signal-alerts',
+    title: 'How to get sales signal alerts in your inbox',
+    excerpt: 'Turn on the email, choose what it holds and act on an alert while the news is fresh.',
+    standfirst:
+      'Use this guide to get sales signal alerts by email, keep them short and act on one while the news is fresh. It also says why an alert may not arrive.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-24',
+    updated: '2026-12-24',
+    readMinutes: 5,
+    related: ['signal-based-selling', 'buying-signals-to-monitor', 'sales-signal-webhooks'],
+  },
+  {
+    slug: 'claude-code-mcp-events',
+    title: 'How to use Claude Code MCP events for sales signals',
+    excerpt: 'Claude starts working when a company you watch changes. The setup, three jobs to copy and the limits.',
+    standfirst:
+      'Use this guide to set up Claude Code MCP events, so Claude starts working when a company you watch changes. It has three jobs to copy, rules for safe use and the limits of the beta.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-24',
+    updated: '2026-12-24',
+    readMinutes: 5,
+    related: ['chatgpt-mcp-events', 'sales-signal-alerts', 'mcp-for-sales-teams'],
+  },
+  {
+    slug: 'chatgpt-mcp-events',
+    title: 'How to use ChatGPT MCP events for sales signals',
+    excerpt: 'A change at a company you watch starts a job in ChatGPT. Plans, admin settings, prompts and limits.',
+    standfirst:
+      'Use this guide to set up ChatGPT MCP events, so a change at a company you watch starts a job in ChatGPT. It covers plans, admin settings, two jobs for a sales team and the limits.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-24',
+    updated: '2026-12-24',
+    readMinutes: 5,
+    related: ['claude-code-mcp-events', 'sales-signal-alerts', 'mcp-for-sales-teams'],
+  },
+  {
+    slug: 'sales-signal-webhooks',
+    title: 'How to set up sales signal webhooks, step by step',
+    excerpt: 'What a request holds, a signature check in Node and Python, and what happens when your server is down.',
+    standfirst:
+      'Use this guide to set up sales signal webhooks that send each new signal to your own server, Zapier, Make or n8n. It has code to check the signature, which we tested with altered requests.',
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-24',
+    updated: '2026-12-24',
+    readMinutes: 7,
+    related: ['sales-signal-alerts', 'signal-based-selling', 'safe-web-access-for-ai-agents'],
+  },
+  {
     slug: 'web-scraping-for-lead-generation',
     title: 'Web scraping for lead generation from public lists',
     excerpt: 'Seven kinds of public lists, four ways to read them and five things that break a scrape.',
