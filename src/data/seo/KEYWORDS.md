@@ -80,6 +80,7 @@ about 30 days before it shows in search results.
 | `/features/lead-enrichment/` | lead enrichment API | C | analyze_company, work email finder, find people by job title, company size data, technographics | Enrich companies and people from code | Hunter, Cognism, Apollo, Crustdata, Reply |
 | `/features/icp-scoring/` | ICP scoring | A | ICP fit score, account scoring, ICP scoring tool, score companies against an ICP, evaluate_icp | See how accounts are scored against an ideal customer profile | Guides from Tomba, CUFinder, Understory and Miniloop, and help pages from Keyplay, Snitcher, Reply and RollWorks. The same search returns medical pages, where ICP means intracranial pressure |
 | `/features/signal-monitoring/` | sales signal monitoring | A | sales signals, signal-based selling tools, website change monitoring, job board monitoring, watch_companies, signal triage | Watch companies for timing signals | Letterdrop with a page on the exact phrase, a ClickUp template, Salesmotion |
+| `/features/signal-alerts/` | buying signal alerts | C | signal alerts by email, signal webhook, signed webhooks, MCP events, website change alerts, save_alerts | Hear about a change at a company without asking for it | Checked on 2026-12-24. Zapier with several templates, one on the exact phrase, UnifyGTM with a guide, Similarweb, ZoomInfo, Salesloft, Apollo and Mixmax. Posts on signal webhooks and on alerts for sales belong to the blog |
 | `/features/competitive-intelligence/` | AI competitive intelligence | C | competitor battlecards, incumbent detection, competitor website monitoring, competitor pricing changes | Track competitors and incumbents | Semrush, Glean, Meltwater, Klue, AlphaSense |
 
 ## Integrations and reference
@@ -375,6 +376,10 @@ None of these pages exists yet.
   alerts, how-to): the post is about the email and what to do with it. The two
   posts on alerts and webhooks link to each other and don't repeat the other's
   setup.
+- `/features/signal-alerts/` (buying signal alerts, product) and the four posts of
+  2026-12-24: the page says which ways there are, how they differ and what the
+  limits are. Each post is the how-to for one way. Keep "sales signal alerts" and
+  "sales signal webhooks" out of the page's title and h1.
 - `/integrations/claude-code/` and `/blog/claude-code-mcp-events/` (Claude Code
   MCP events, how-to): the page connects Claude Code, the post starts from there
   and only covers events.

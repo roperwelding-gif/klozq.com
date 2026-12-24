@@ -50,7 +50,7 @@ export const SITE = {
   locale: 'en_US',
   /** Navy ink: theme-color and manifest background. */
   themeColor: '#0B1020',
-  trademark: `Claude is a trademark of Anthropic, PBC. ${NAME} is not affiliated with Anthropic.`,
+  trademark: `Claude is a trademark of Anthropic, PBC, and ChatGPT of OpenAI. ${NAME} is not affiliated with either.`,
 } as const;
 
 /**

@@ -10,15 +10,15 @@ const N = SITE.name;
 export const apiSEO: SEOMap = {
   '/api/': {
     // The number is checked against the reference in src/data/api/reference.ts.
-    title: `${N} lead generation API reference with 54 endpoints`,
-    description: `The ${N} lead generation API reference lists all 54 REST endpoints with their fields and an example for each. Start with your API address and a key.`,
+    title: `${N} lead generation API reference with 63 endpoints`,
+    description: `The ${N} lead generation API reference lists all 63 REST endpoints with their fields and an example for each. Start with your API address and a key.`,
     primaryKeyword: 'lead generation API',
     keywords: [`${N} API reference`, 'REST API documentation', 'API endpoints', 'API docs'],
     section: 'API reference',
     linkText: 'API reference',
-    llms: `the REST API of ${N}: how to send a first request, and all 54 endpoints by subject, each with a link to its fields and an example`,
+    llms: `the REST API of ${N}: how to send a first request, and all 63 endpoints by subject, each with a link to its fields and an example`,
     og: `${N} lead generation API reference`,
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/api/requests/': {
     title: 'API requests and pagination, with idempotency keys',
@@ -94,15 +94,15 @@ export const apiSEO: SEOMap = {
   },
   '/api/monitoring/': {
     title: 'Website change monitoring API for sales signals',
-    description: 'The website change monitoring API watches pages, feeds, job boards and searches on a schedule. Save monitors, run one now and triage the signals.',
+    description: 'The website change monitoring API watches pages, feeds, job boards and searches on a schedule. Get each new signal by webhook, or by email if you prefer.',
     primaryKeyword: 'website change monitoring API',
-    keywords: ['website monitoring API', 'page change monitoring', 'buying signals API', 'job board monitoring', 'signal triage'],
+    keywords: ['website monitoring API', 'page change monitoring', 'buying signals API', 'job board monitoring', 'signal triage', 'signal webhook API'],
     section: 'API reference',
     linkText: 'Website monitoring API',
-    llms: 'the REST endpoints that save, list, change, run and delete monitors, set up monitors for a company, and list and triage signals, with the kinds of monitor, the records, every field and an example each',
+    llms: 'the REST endpoints that save, list, change, run and delete monitors, set up monitors for a company, list and triage signals, manage webhooks that send each new signal, and change the settings of the email alerts, with the kinds of monitor, the records, the webhook headers and retries, every field and an example each',
     og: 'Website change monitoring API',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/api/account/': {
     title: 'API keys and usage endpoints, plus the tool calls',

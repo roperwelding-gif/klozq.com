@@ -1,6 +1,7 @@
 // Invented values for the examples of the API reference: the same companies
 // and people as on the rest of the site, and ids in the product's own form
 // (a prefix and a 26-character ULID). Nothing here exists.
+import { createHmac } from 'node:crypto';
 import { SITE } from '../site';
 
 /** The product name, for the `source` texts the API writes into its answers. */
@@ -20,6 +21,7 @@ export const ID = {
   snapshotPricing: 'snap_01MAEHE6YJMETGRV5DN4AETSKY',
   snapshotAbout: 'snap_01MAEHJ986A958A3DNNQ38803F',
   crawl: 'crawl_01MAEHDE3JE9FSYA4PCNCVFDK5',
+  webhook: 'wh_01M9WCKAWHT6V9XKJ4N8RZ5C3W',
   /** The key that sends the example requests. */
   key: 'key_01M482RY3CKQFTKKXNKRNBQKT6',
   /** A key the examples make and revoke. */
@@ -113,6 +115,48 @@ export const SIGNAL = {
   createdBy: BY_MONITOR,
   updatedBy: BY_MONITOR,
   version: 1,
+} as const;
+
+/** A webhook, as the API returns it. The secret is never part of it. */
+export const WEBHOOK = {
+  id: ID.webhook,
+  url: 'https://hooks.example.com/signals',
+  name: 'Signals to our CRM',
+  types: ['pricing_change', 'funding'],
+  minStrength: 3,
+  status: 'active',
+  lastDeliveryAt: '2026-12-21T06:12:11.204Z',
+  lastResult: 200,
+  createdAt: '2026-12-15T08:20:12.305Z',
+  updatedAt: '2026-12-15T08:20:12.305Z',
+  createdBy: BY_KEY,
+  updatedBy: BY_KEY,
+  version: 1,
+} as const;
+
+/**
+ * A signing secret in the product's form: the prefix and 32 bytes as base64.
+ * These bytes are the words in quotes, so nobody can take it for a real one.
+ */
+export const WEBHOOK_SECRET = `whsec_${Buffer.from('an example, this is not a secret').toString('base64')}`;
+
+/** The request that the webhook above gets for the signal above, signed for real with the secret above. */
+export const DELIVERY = (() => {
+  const { id, type, title, summary, strength, domain, url, monitorId, detectedAt } = SIGNAL;
+  const body = { type: 'signal.detected', timestamp: detectedAt, data: { id, type, title, summary, strength, domain, url, monitorId, detectedAt } };
+  const timestamp = '1797833531';
+  const signature = createHmac('sha256', Buffer.from(WEBHOOK_SECRET.slice('whsec_'.length), 'base64'))
+    .update(`${id}.${timestamp}.${JSON.stringify(body)}`)
+    .digest('base64');
+  return { id, timestamp, signature: `v1,${signature}`, body };
+})();
+
+/** The settings of the email alerts, as the API returns them. */
+export const ALERTS = {
+  email: 'daily',
+  types: [],
+  minStrength: 3,
+  lastMailAt: '2026-12-21T12:00:41.090Z',
 } as const;
 
 /** A page copy, as the API returns it. */

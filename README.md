@@ -4,7 +4,7 @@ The marketing site for **klozq**, GTM sales software for AI agents: an API and a
 
 The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the offer for new accounts, the button that pauses the band of tools, the demo on the home page, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 69 pages are written (65 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Most kinds of monitor are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 70 pages are written (66 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. The site describes every tool, monitor and alert as finished. The owner chose that on 2026-12-24, while the last of them were being built. How a page says that a part is missing: [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -74,7 +74,7 @@ klozq-site/
     │   ├── demo.ts         # the demo on the home page: its sample profiles, its example and the shape of an answer
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
-    │   ├── tools.ts        # the 30 MCP tools, 17 prompts, scopes and hints
+    │   ├── tools.ts        # the 31 MCP tools, 17 prompts, scopes and hints
     │   ├── api/            # the API reference: the product's OpenAPI file, plus the texts and examples per endpoint
     │   ├── posts.ts        # blog post metadata
     │   └── llms.ts         # narrative blocks for /llms.txt
@@ -117,7 +117,7 @@ The mark (a white lightning bolt) is defined once in `src/lib/mark.mjs`. It stan
 
 ## Keeping the status notes true
 
-The site describes the whole design of klozq and says which parts are not finished. When a tool or a kind of monitor ships in the product:
+The site describes the whole design of klozq and says which parts are not finished. Both lists in `status.ts` are empty now, so no page says that a part is missing. When a tool or a kind of monitor ships in the product:
 
 1. Take it off `PENDING_TOOLS` or `PENDING_MONITORS` in `src/data/status.ts`. The "Not ready yet" marks in the tool reference, the sentences on the pages that come from `stillBeingFinished()` and `monitorStatus()`, and the status line in `/llms.txt` follow by themselves.
 2. Run `grep -rn "STATUS" src`. Every sentence that describes the state in its own words has a comment starting with `STATUS`. Change the ones that are out of date.

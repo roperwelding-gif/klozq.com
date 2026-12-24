@@ -15,8 +15,8 @@ export const PENDING_TOOLS: readonly string[] = [];
 
 type MonitorKind = 'page' | 'feed' | 'jobs' | 'search' | 'website';
 
-/** Monitor kinds that do not run yet. They can be saved, search only while the service's own search is on. */
-export const PENDING_MONITORS: readonly MonitorKind[] = ['feed', 'jobs', 'search', 'website'];
+/** Monitor kinds that do not run yet. Every kind runs now, so the list is empty. */
+export const PENDING_MONITORS: readonly MonitorKind[] = [];
 
 const MONITOR_KINDS: Record<MonitorKind, string> = {
   page: 'page',
@@ -29,7 +29,7 @@ const MONITOR_KINDS: Record<MonitorKind, string> = {
 export const isPending = (name: string) => PENDING_TOOLS.includes(name);
 
 /**
- * How many tools are ready today, out of all of them: { ready: 30, total: 30 }.
+ * How many tools are ready today, out of all of them: { ready: 31, total: 31 }.
  * While a tool is pending, the home page gives the two numbers next to each
  * other, so nobody reads the total as what works today. They follow
  * PENDING_TOOLS by themselves.

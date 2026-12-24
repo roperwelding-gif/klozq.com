@@ -1,4 +1,4 @@
-// SEO entries for the Features hub and the seven feature pages.
+// SEO entries for the Features hub and the eight feature pages.
 // Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
 import { SITE } from '../site';
 import type { SEOMap } from './types';
@@ -8,14 +8,14 @@ const N = SITE.name;
 export const featuresSEO: SEOMap = {
   '/features/': {
     title: 'Lead intelligence software features, with examples',
-    description: `${N} is lead intelligence software for AI agents. See its seven features, what you get from each one and an example of what to ask your agent.`,
+    description: `${N} is lead intelligence software for AI agents. See its eight features, what you get from each one and an example of what to ask your agent.`,
     primaryKeyword: 'lead intelligence software',
     keywords: ['lead intelligence platform', 'AI prospecting tools', 'sales agent tools', 'MCP tools for sales'],
     section: 'Features',
     linkText: 'Features',
-    llms: 'the seven features (live web intelligence, lead sourcing, web scraping and crawling, lead enrichment, ICP scoring, signal monitoring and competitive intelligence) with an example question for each',
+    llms: 'the eight features (live web intelligence, lead sourcing, web scraping and crawling, lead enrichment, ICP scoring, signal monitoring, signal alerts and competitive intelligence) with an example question for each',
     og: 'Lead intelligence software features',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/features/live-web-intelligence/': {
     title: 'Live web data for AI agents, with sources and dates',
@@ -82,7 +82,19 @@ export const featuresSEO: SEOMap = {
     linkText: 'Signal monitoring',
     llms: 'the five kinds of monitors and how often they run, watching up to ten companies at once, how false alarms are avoided, the types of signals, and the limits',
     og: 'Sales signal monitoring on a schedule',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
+  },
+  '/features/signal-alerts/': {
+    title: 'Buying signal alerts by email, webhook or in Claude',
+    description: `Buying signal alerts from ${N}. Get new signals by email, send each one to your own server as a webhook, or let Claude Code or ChatGPT act on it.`,
+    primaryKeyword: 'buying signal alerts',
+    keywords: ['signal alerts by email', 'signal webhook', 'signed webhooks', 'MCP events', 'website change alerts', 'save_alerts'],
+    section: 'Signal alerts',
+    linkText: 'Signal alerts',
+    llms: 'the three ways to get a new signal without asking for it: by email, by webhook, and as an MCP event in Claude Code or ChatGPT. It compares them, shows what a webhook sends and how to check its signature in Node, and gives the retries, the setup for both agents and the limits',
+    og: 'Buying signal alerts by email, webhook or agent',
+    published: '2026-12-24',
+    updated: '2026-12-24',
   },
   '/features/competitive-intelligence/': {
     title: 'AI competitive intelligence and sales battlecards',
