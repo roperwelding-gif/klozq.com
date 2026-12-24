@@ -1,0 +1,374 @@
+---
+// The landing page for ads. People reach it from an ad and from nowhere else:
+// it is noindex, no menu lists it and no page links to it.
+//
+// It is one page with one thing to do, which is to make an account. So it has
+// no menu and no links to other pages: the header jumps to parts of this page,
+// and every button opens the app's page for a new account (StartButton). The
+// footer keeps privacy, terms and "Cookie settings".
+//
+// Every claim here already stands on another page, mostly in the same words:
+// the home page, /faq/, /get-started/, /features/icp-scoring/, /integrations/crm/
+// and /terms/. When one of those changes, change it here too. The copy rules of
+// COMPONENTS.md hold here as everywhere. Two things differ on purpose, and
+// COMPONENTS.md, "The landing page for ads", says why: the button says "Create
+// your account", and the page moves (src/styles/landing.css, src/scripts/landing.ts).
+import Button from '~/components/Button.astro';
+import FAQ from '~/components/FAQ.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import Icon from '~/components/Icon.astro';
+import Section from '~/components/Section.astro';
+import ScoreCard, { type Criterion } from '~/components/features/ScoreCard.astro';
+import AgentDemo from '~/components/landing/AgentDemo.astro';
+import StartButton from '~/components/landing/StartButton.astro';
+import ToolMarquee from '~/components/landing/ToolMarquee.astro';
+import LandingLayout from '~/layouts/LandingLayout.astro';
+import { ACCESS, CREDIT_PACKS, SITE, whoRuns } from '~/data/site';
+import { monitorStatus, toolCounts } from '~/data/status';
+import { escapeHtml } from '~/lib/text';
+import type { IconName } from '~/lib/icons';
+import type { FAQItem, FeatureItem } from '~/lib/types';
+
+const N = SITE.name;
+
+const links = [
+  { href: '#what', label: 'What it does' },
+  { href: '#start', label: 'How to start' },
+  { href: '#cost', label: 'What it costs' },
+  { href: '#questions', label: 'Questions' },
+] as const;
+
+const promises = ['Works with any CRM', 'Nothing to install', "Your leads aren't stored"];
+
+const abilities: Array<{ title: string; icon: IconName; body: string }> = [
+  {
+    title: 'Find companies that fit',
+    icon: 'target',
+    body: `${N} finds companies by description, technology, job ad or place, and leaves out the ones in your CRM.`,
+  },
+  {
+    title: 'Read every website',
+    icon: 'globe',
+    body: `Company websites, prices, open roles and news, read when your agent asks. ${N} turns each website into a company profile.`,
+  },
+  {
+    title: 'Score every company',
+    icon: 'check-circle',
+    body: 'Score companies and people against your ideal customer profile, from 0 to 100, with a reason for every criterion.',
+  },
+  {
+    title: 'Find the right people',
+    icon: 'users',
+    body: `Name a company and a job title, and ${N} finds the people who have that job. It looks up their work emails and says whether each one was verified.`,
+  },
+  {
+    title: 'Add them to your CRM',
+    icon: 'database',
+    body: `You pick the good ones and your agent adds them, with a score and a source. ${N} never connects to your CRM itself.`,
+  },
+  {
+    title: 'Use the agent you have',
+    icon: 'agent',
+    body: 'Claude Code, claude.ai and Claude Desktop connect with your API key. Other agents call the same tools over REST.',
+  },
+];
+
+const crms = ['HubSpot', 'Salesforce', 'Pipedrive', 'Zoho CRM', 'Attio', 'Close', 'monday.com'];
+
+// The example of /features/icp-scoring/, so keep the two alike. ScoreCard works
+// out the score (70), the tier (B) and the coverage (89%) from it.
+const criteria: Criterion[] = [
+  { name: 'Industry', weight: 20, match: 1, reason: 'Logistics software matches logistics' },
+  { name: 'Size', weight: 15, match: 0.8448, reason: '620 employees, target 50 to 500' },
+  { name: 'Location', weight: 15, match: 1, reason: 'Germany is targeted' },
+  { name: 'Funding', weight: 10, match: null, reason: 'No funding stage found' },
+  { name: 'Hiring', weight: 10, match: 0.6, reason: '6 open roles, target 10' },
+  { name: 'Technology', weight: 15, match: 0, reason: 'Uses none of the target technologies' },
+  { name: 'Keywords', weight: 5, match: 0.5, reason: '1 of 2 found: warehouse' },
+];
+
+const scoring = [
+  "The score is a calculation and doesn't use an AI model.",
+  'The same facts always give the same score.',
+  "A criterion without facts is unknown, and it doesn't count for or against a company.",
+];
+
+const steps = [
+  {
+    title: 'Create your account',
+    body: "Type your email address and we email you a code. You don't need a password or an invitation.",
+  },
+  {
+    title: 'Connect your agent',
+    body: 'Make an API key in the app. Claude Code takes one command, and claude.ai and Claude Desktop take a connector.',
+  },
+  {
+    title: 'Ask for leads',
+    body: 'Buy a credit pack, then tell your agent who you want, such as "logistics software companies in Germany".',
+  },
+];
+
+// The packs follow CREDIT_PACKS (src/data/site.ts), like every other page that names them.
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: CREDIT_PACKS.currency, maximumFractionDigits: 0 });
+const count = new Intl.NumberFormat('en-US');
+const packs = CREDIT_PACKS.prices.map((price) => ({
+  price: dollars.format(price),
+  credits: `${count.format(price * CREDIT_PACKS.creditsPerDollar)} credits`,
+}));
+
+const costs = [
+  'Reading simple pages, scoring and page monitors cost no credits.',
+  'Calls that use a paid data source cost credits, such as a web search or an email lookup. The app lists the price of each one.',
+  'The AI model your agent uses is billed by its own provider.',
+];
+
+const security: FeatureItem[] = [
+  {
+    icon: 'database',
+    title: "Your leads aren't stored",
+    body: `The companies, people and contact details ${N} finds go to your agent.`,
+  },
+  {
+    icon: 'globe',
+    title: 'Public pages only',
+    body: `${N} follows robots.txt and never opens LinkedIn or anything behind a login.`,
+  },
+  {
+    icon: 'lock',
+    title: 'Your own workspace',
+    body: "Your profiles and monitors are kept apart from everyone else's.",
+  },
+];
+
+// STATUS: the one place on this page that names what is unfinished. It follows
+// src/data/status.ts, and it shortens by itself once every monitor works.
+const { ready, total } = toolCounts();
+const beta = [
+  ready < total ? `${ready} of the ${total} tools are ready.` : `All ${total} tools are ready.`,
+  monitorStatus(),
+  "During the beta, tools and limits can change and the service can be down for a while. We don't guarantee uptime or support, so don't build anything critical on it yet.",
+]
+  .filter(Boolean)
+  .join(' ');
+
+const faqs: FAQItem[] = [
+  {
+    q: 'What do I need to start?',
+    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. In the app you make your API key and find the addresses to connect to.</p>',
+  },
+  {
+    q: 'Do I have to use Claude?',
+    a: '<p>No. Any agent that can send an API key works, over REST or over MCP, a standard for adding tools to an AI agent.</p>',
+  },
+  {
+    q: 'Do I need a list of companies to start?',
+    a: `<p>No. Tell your agent what you want, such as "logistics software companies in Germany", and ${N} searches the web for them. If you do have a list, paste it in or give your agent the page it's on.</p>`,
+  },
+  {
+    q: `Does ${N} keep my leads?`,
+    a: `<p>No. They go to your agent. ${N} keeps your profiles and monitors, their signals for 90 days, and copies of the pages it read for 30 days.</p>`,
+  },
+  {
+    q: `What does ${SITE.status.toLowerCase()} mean?`,
+    a: `<p>${escapeHtml(beta)}</p>`,
+  },
+  {
+    q: `Who runs ${N}?`,
+    a: `<p>${escapeHtml(whoRuns())}</p>`,
+  },
+];
+---
+
+<LandingLayout links={links}>
+  <section class="lp-hero tone-dark" aria-labelledby="page-title">
+    <div class="lp-hero-bg" aria-hidden="true">
+      <div class="lp-hero-lines"><span class="lp-hero-grid"></span></div>
+      <span class="lp-aurora lp-aurora-a"></span>
+      <span class="lp-aurora lp-aurora-b"></span>
+    </div>
+    <div class="wrap lp-hero-inner">
+      <div class="lp-hero-copy">
+        <p class="eyebrow" data-lp-in style="--lp-i:0"><span class="lp-live-dot" aria-hidden="true"></span>{SITE.status}</p>
+        <h1 id="page-title" class="display" data-lp-in style="--lp-i:1">Find leads with <span class="lp-accent">your AI agent</span></h1>
+        <p class="lead max-w-2xl" data-lp-in style="--lp-i:2">
+          {N} gives Claude and other AI agents live web data for sales. Your agent finds companies that fit, scores them and adds the ones
+          you pick to your CRM.
+        </p>
+        <div class="lp-hero-actions" data-lp-in style="--lp-i:3">
+          <StartButton size="lg" shine place="hero" class="w-full sm:w-auto" />
+          <Button href="#what" variant="secondary" class="lp-btn-lg w-full sm:w-auto">See what it does</Button>
+        </div>
+        <p class="lp-hero-note" data-lp-in style="--lp-i:4">You don't need an invitation or a password. We email you a code to sign in.</p>
+        <ul class="lp-checks" role="list" data-lp-in style="--lp-i:5">
+          {
+            promises.map((text) => (
+              <li>
+                <Icon name="check" size={16} />
+                {text}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="lp-hero-demo" data-lp-in="demo" style="--lp-i:3">
+        <AgentDemo />
+      </div>
+    </div>
+  </section>
+
+  <ToolMarquee />
+
+  <Section
+    id="what"
+    tone="light"
+    class="lp-sec"
+    title="What your agent can do"
+    lead="You ask in plain words and your agent does the research. Every page it reads comes with its link and date."
+  >
+    <ul class="lp-cards" role="list">
+      {
+        abilities.map((item, i) => (
+          <li data-lp-reveal style={`--lp-i:${i % 3}`}>
+            <article class="card lp-card" data-lp-spot>
+              <span class="icon-tile">
+                <Icon name={item.icon} size={22} />
+              </span>
+              <h3 class="h3">{item.title}</h3>
+              <p class="text-[0.9375rem] leading-relaxed text-body">{item.body}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="lp-crm" data-lp-reveal>
+      <div class="grid gap-2">
+        <h3 class="h3">Works with the CRM you already have</h3>
+        <p class="text-[0.9375rem] leading-relaxed text-body">
+          Claude has a connector for each of these. Zapier and Make reach most others, and most CRMs can import a CSV file.
+        </p>
+      </div>
+      <div class="grid gap-3">
+        <ul class="lp-crm-list" role="list">
+          {crms.map((name) => <li>{name}</li>)}
+        </ul>
+        <p class="fine-print">CRM names are trademarks of their owners. {N} isn't affiliated with them.</p>
+      </div>
+    </div>
+  </Section>
+
+  <section id="scores" class="tone-dark glow section lp-scores" aria-labelledby="scores-title">
+    <div class="wrap lp-scores-inner">
+      <div class="grid content-start gap-5" data-lp-reveal>
+        <h2 id="scores-title" class="h2">Scores come with reasons</h2>
+        <p class="lead">
+          Your agent scores every company against your ideal customer profile, from 0 to 100. Every criterion comes with a reason, so you can
+          check the result.
+        </p>
+        <ul class="lp-points" role="list">
+          {
+            scoring.map((text) => (
+              <li>
+                <Icon name="check" size={18} />
+                <span>{text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="lp-score tone-light" data-lp-reveal="zoom" data-lp-score>
+        <ScoreCard
+          name="Brindlecart"
+          domain="brindlecart.example"
+          criteria={criteria}
+          caption="The funding stage is missing, so the coverage is 89%."
+        />
+      </div>
+    </div>
+  </section>
+
+  <Section
+    id="start"
+    tone="light"
+    class="lp-sec"
+    title="Start in three steps"
+    lead="There is nothing to install. You make a key in the app and give it to your agent."
+  >
+    <ol class="lp-steps" role="list">
+      {
+        steps.map((step, i) => (
+          <li class="lp-step" data-lp-reveal style={`--lp-i:${i}`}>
+            <span class="lp-step-num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="h3">{step.title}</h3>
+            <p class="text-[0.9375rem] leading-relaxed text-body">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="lp-after" data-lp-reveal>
+      <StartButton place="steps" />
+      <p class="text-[0.9375rem] text-muted">{ACCESS.now}</p>
+    </div>
+  </Section>
+
+  <Section
+    id="cost"
+    tone="muted"
+    class="lp-sec"
+    title="What it costs"
+    lead={`You pay with credits that you buy in the app. One dollar buys ${count.format(CREDIT_PACKS.creditsPerDollar)} credits, and credits don't expire.`}
+  >
+    <ul class="lp-packs" role="list" aria-label="Credit packs">
+      {
+        packs.map((pack, i) => (
+          <li data-lp-reveal style={`--lp-i:${i}`}>
+            <div class="card lp-card lp-pack" data-lp-spot>
+              <p class="lp-pack-price">{pack.price}</p>
+              <p class="lp-pack-credits">{pack.credits}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="lp-cost">
+      <ul class="lp-points" role="list" data-lp-reveal>
+        {
+          costs.map((text) => (
+            <li>
+              <Icon name="check" size={18} />
+              <span>{text}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="card lp-cost-start" data-lp-reveal style="--lp-i:1">
+        <p class="text-body">A new account has no credits. Buy a pack in the app when you want to search.</p>
+        <StartButton place="price" full />
+        <p class="fine-print">Sales tax may be added at checkout.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="light" spacing="tight" class="lp-sec" title="Security and privacy">
+    <div data-lp-reveal>
+      <FeatureList items={security} cols={3} />
+    </div>
+  </Section>
+
+  <Section id="questions" tone="muted" width="narrow" class="lp-sec" title="Questions">
+    <div data-lp-reveal>
+      <FAQ items={faqs} />
+    </div>
+  </Section>
+
+  <section class="lp-close tone-dark section-tight" aria-labelledby="close-title" data-lp-close>
+    <div class="wrap">
+      <div class="lp-close-card" data-lp-reveal>
+        <h2 id="close-title" class="h2">{ACCESS.headline}</h2>
+        <p class="lead max-w-xl">{ACCESS.how}</p>
+        <StartButton size="lg" shine place="closing" class="mt-2" />
+      </div>
+    </div>
+  </section>
+</LandingLayout>

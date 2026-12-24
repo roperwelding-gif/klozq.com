@@ -74,6 +74,15 @@ export const companySEO: SEOMap = {
     og: `Create your ${N} account`,
     noindex: true,
   },
+  // The landing page for ads. It is noindex so that it takes no search term
+  // from the home page: people reach it from an ad, never from a search.
+  '/find-leads/': {
+    title: `Find leads with your AI agent and ${N}, for any CRM`,
+    description: `Connect ${N} to Claude or another AI agent. It finds companies that fit, scores each one with reasons and adds the ones you pick to your CRM.`,
+    section: SITE.status,
+    og: 'Find leads with your AI agent',
+    noindex: true,
+  },
   '/404': {
     title: 'Page not found, or moved to a different address',
     description: `This page doesn't exist or has moved. Start from the home page, look at the features, or read how ${N} helps AI agents find leads on the web.`,

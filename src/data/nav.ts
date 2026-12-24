@@ -527,6 +527,8 @@ export const NAV: readonly NavItem[] = [
   // Utility (noindex). The first two only send people on to the app. The header links to the app itself (Nav.astro).
   { path: '/sign-in/', label: 'Sign in', group: 'Utility' },
   { path: '/create-account/', label: 'Create an account', group: 'Utility' },
+  // The landing page for ads (noindex). No menu and no page links to it: an ad does.
+  { path: '/find-leads/', label: 'Find leads with your AI agent', group: 'Utility' },
   { path: '/404', label: 'Page not found', group: 'Utility' },
 ];
 

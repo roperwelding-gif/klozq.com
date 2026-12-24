@@ -2,9 +2,9 @@
 
 The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and sends people to the app, where anybody can make an account.
 
-The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
+The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 64 pages are written (61 indexed pages, `/sign-in/`, `/create-account/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Most kinds of monitor are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 65 pages are written (61 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Most kinds of monitor are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
@@ -17,7 +17,7 @@ The site is static (Astro): no server, and only small scripts of its own (menus,
 - **Fonts:** self-hosted with Fontsource, latin subset only: Space Grotesk 700 (headings) and JetBrains Mono 400 (code). Body text uses the system font stack. TTF copies in `src/fonts/` (OFL-1.1, licences alongside) are only for the share-card renderer.
 - **Share cards:** rendered at build time with `@resvg/resvg-wasm`
 - **Hosting:** Render static site (`render.yaml`), Node 22
-- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies) and `src/scripts/copy-code.ts` (copy buttons). The pages work without them.
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons) and, on the landing page for ads only, `src/scripts/landing.ts` (what moves there). The pages work without them.
 
 `npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
 
@@ -66,7 +66,7 @@ klozq-site/
 │   └── screenshots/        # local screenshots, never committed
 └── src/
     ├── components/         # shared building blocks, plus one folder per page group
-    ├── layouts/            # BaseLayout (every page), PostLayout (blog posts), ApiLayout (a page of endpoints)
+    ├── layouts/            # BaseLayout (every page), PostLayout (blog posts), ApiLayout (a page of endpoints), LandingLayout (the landing page for ads)
     ├── data/
     │   ├── site.ts         # SITE: name, tagline, trademark line. ACCESS: the words for making an account. LEGAL and FOUNDER: who runs the site
     │   ├── status.ts       # what the product cannot do yet
@@ -81,7 +81,7 @@ klozq-site/
     ├── pages/              # one .astro per route, plus llms.txt, robots.txt, security.txt, site.webmanifest and og/ endpoints
     ├── scripts/            # the client scripts listed above
     ├── fonts/              # TTFs for the share-card renderer
-    └── styles/global.css   # tokens, tones, base styles, component classes
+    └── styles/             # global.css (tokens, tones, base styles, component classes) and landing.css (the landing page for ads only)
 ```
 
 ## Environment variables
@@ -160,7 +160,7 @@ The reference never prints the address of the service. The examples read it from
 - Every page is a folder with an `index.html` (`build.format: 'directory'`) and is served and linked **with a trailing slash**: `/features/lead-sourcing/`. Static hosts, Render included, serve a folder's `index.html` for that URL, so this form needs no rewrites.
 - Internal links are root-relative and end with `/` (`/how-it-works/`), or with a fragment after the slash (`/tools/#scrape_page`). Never link `.html` files or relative paths. `check-seo` fails the build otherwise.
 - Canonical URL = `SITE_URL` + route; the home page is `SITE_URL/`.
-- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/sign-in/` and `/create-account/` carry `noindex`.
+- `/404` is built to `dist/404.html`, carries `noindex` and has no canonical. `/sign-in/`, `/create-account/` and `/find-leads/` (the landing page for ads) carry `noindex`, and stay out of the sitemap and `/llms.txt`.
 - A new route needs three things in the same change: an entry in `src/data/nav.ts`, an SEO entry in the right `src/data/seo/<group>.ts`, and the `.astro` file. The build fails if they disagree.
 - Never rename or remove a published URL without a redirect in `render.yaml` (`routes:`). `/beta/` and `/thanks/` went that way when the waitlist closed.
 
@@ -189,13 +189,27 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 
 People make an account, sign in, make their API keys, buy credits and see their usage in an app at `app.klozq.com`. It is part of the product's code (the GTM-API repository), not of this site. `src/lib/app.ts` has its address, and `PUBLIC_APP_URL` in `render.yaml` can name another one.
 
-**Anybody can make an account**, without an invitation. The app's sign-in page starts one for an address it does not know, so the site has one call to action, the button "Sign in" (`SignInButton.astro`): in the header, in the heroes, in the closing band and in the footer of the pages without one. There is no "Sign up" next to it. Running text links to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). The words for all of this are `ACCESS` in `src/data/site.ts`. `/sign-in/` and `/create-account/` have no content of their own: `src/layouts/ForwardLayout.astro` sends the visitor on to the same page of the app, because Render applies no redirect rule to a path that has a file. Signing in stays on the app's own address, where its cookie is safe.
+**Anybody can make an account**, without an invitation. The app's sign-in page starts one for an address it does not know, so the site has one call to action, the button "Sign in" (`SignInButton.astro`): in the header, in the heroes, in the closing band and in the footer of the pages without one. There is no "Sign up" next to it. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). Running text links to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). The words for all of this are `ACCESS` in `src/data/site.ts`. `/sign-in/` and `/create-account/` have no content of their own: `src/layouts/ForwardLayout.astro` sends the visitor on to the same page of the app, because Render applies no redirect rule to a path that has a file. Signing in stays on the app's own address, where its cookie is safe.
 
 **What the pages say has to follow the app**: the privacy policy (what an account keeps, also before it is finished, the sign-in cookie, the emails through Resend), the terms (their part "Your account"), `/security/` (the rows about accounts, and "Signing in to the app"), the answers "How do I make an account?" and "I can't sign in" on `/faq/`, and the steps that send people to the app's pages **API keys**, **Credits** and **Connect** (`/get-started/` and the guides under `/integrations/`). The app invites nobody while `/privacy/` does not contain its address.
 
-**The product decides who can make an account, not this site**: its settings `signUpMailsPerDay` and `paymentProvider`, per stage. If accounts go back to invitations, change in one push: `ACCESS`, `SITE.status` and `SITE.stage` in `src/data/site.ts`, the label of `SignInButton`, and every sentence that says that anybody can make an account. Search `src` for "Anybody", "anybody" and "invitation": the FAQ, `/get-started/`, the terms, the privacy policy, `/security/`, `src/data/llms.ts` and the SEO entries of `/sign-in/` and `/create-account/` say so. In that mode the app's sign-in page links to `/beta/` on this site ("Join the waitlist"), which `render.yaml` now sends to `/get-started/`, so that page has to say how people get in.
+**The product decides who can make an account, not this site**: its settings `signUpMailsPerDay` and `paymentProvider`, per stage. If accounts go back to invitations, change in one push: `ACCESS`, `SITE.status` and `SITE.stage` in `src/data/site.ts`, the label of `SignInButton` and of `landing/StartButton`, and every sentence that says that anybody can make an account. Search `src` for "Anybody", "anybody" and "invitation": the FAQ, `/get-started/`, the terms, the privacy policy, `/security/`, `src/data/llms.ts`, the landing page for ads and the SEO entries of `/sign-in/` and `/create-account/` say so. In that mode the app's sign-in page links to `/beta/` on this site ("Join the waitlist"), which `render.yaml` now sends to `/get-started/`, so that page has to say how people get in.
 
-**Payments are on.** Credits are sold in the app, with Stripe as the seller. These follow the product: `/privacy/` (what an account keeps, what Stripe gets, the cookies of its checkout), the terms (their part "Buying credits", which no lawyer has read yet), `/security/` (the rows "Credits" and "Stripe"), and the answers about price on the home page, `/faq/` and `/get-started/`. The website names the packs (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Those are fixed in the product's code (`src/core/prices.ts` and DESIGN §19). The home page's JSON-LD lists the same packs as offers in US dollars, from `CREDIT_PACKS` in `src/data/site.ts`: change it together with those answers. It gives no price of a call: those follow the owner's settings, and the app lists them. Stripe is named only on `/privacy/`, `/security/`, `/terms/` and in `llms.txt`.
+**Payments are on.** Credits are sold in the app, with Stripe as the seller. These follow the product: `/privacy/` (what an account keeps, what Stripe gets, the cookies of its checkout), the terms (their part "Buying credits", which no lawyer has read yet), `/security/` (the rows "Credits" and "Stripe"), and the answers about price on the home page, `/faq/`, `/get-started/` and the landing page for ads. The website names the packs (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Those are fixed in the product's code (`src/core/prices.ts` and DESIGN §19). The home page's JSON-LD lists the same packs as offers in US dollars, from `CREDIT_PACKS` in `src/data/site.ts`: change it together with those answers. It gives no price of a call: those follow the owner's settings, and the app lists them. Stripe is named only on `/privacy/`, `/security/`, `/terms/` and in `llms.txt`.
+
+## The landing page for ads
+
+`/find-leads/` is where an ad sends people. It is one page with one thing to do, which is to make an account.
+
+- **Nobody finds it without an ad.** It is `noindex`, no menu lists it and no page links to it. So it takes no search term from the home page.
+- **It has no menu and no links to other pages.** The header jumps to parts of the page. Every button says "Create your account" and opens the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). The footer keeps what an ad platform asks for: the contact address, `/privacy/`, `/terms/` and "Cookie settings".
+- **It says nothing new.** Every claim already stands on another page, mostly in the same words. When the home page, `/faq/`, `/get-started/`, `/features/icp-scoring/`, `/integrations/crm/` or `/terms/` changes, read this page again.
+- **It moves, and the rest of the site does not.** Parts come in as they scroll into view, the example in the hero plays once, and a few things keep moving until the visitor presses "Pause motion". A visitor who asked their system for less motion gets a still page. So does a browser without JavaScript.
+- **It counts the clicks on its buttons**, for visitors who accepted cookies: see [Analytics](#analytics).
+
+The files: `src/pages/find-leads.astro` (the text), `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` and `src/scripts/landing.ts`. The styles and the script load on this page only. [COMPONENTS.md](COMPONENTS.md#the-landing-page-for-ads) has the rules, and says how to make a second page for another ad. DEPLOY.md, step 13, is the owner's side of it.
+
+The page has no tag of an ad platform, so Google Ads, Meta and LinkedIn cannot count the accounts that an ad led to. [Analytics](#analytics) says what such a tag needs first.
 
 ## The old waitlist
 
@@ -238,6 +252,7 @@ How it works:
 - A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again. That second policy allows only the site's own address for scripts and connections: if the site ever uses another service in `render.yaml`, add it there as well.
 - A browser that blocks storage counts as a no. Without JavaScript nothing is asked and nothing loads.
 - The two buttons look the same on purpose: refusing has to be as easy as accepting.
+- The landing page for ads reports a click on one of its "Create your account" buttons: the event `cta_click`, with `cta_place` (`header`, `hero`, `steps`, `price`, `closing` or `dock`). `track()` in `consent.ts` does that, called from `src/scripts/landing.ts`, and only after a yes. Google Analytics gets the event once a tag in the container sends it: DEPLOY.md, step 13.
 
 `/privacy/#cookies` describes all of this and what Google gets, so it changes in the same commit. It is true as long as Tag Manager holds nothing but Google Analytics, and in Google Analytics:
 
@@ -245,7 +260,7 @@ How it works:
 - in the account's data sharing settings, "Google products & services" stays off
 - data retention is 2 or 14 months, the two settings a standard property has
 
-Another tag (Google Ads, Meta, LinkedIn) needs four changes in one go: the question, the consent settings in `consent.ts`, the privacy policy, and its addresses in the Content-Security-Policy in `render.yaml`, which blocks it until then. Custom HTML tags and custom JavaScript variables stay blocked: they would need `'unsafe-inline'` or `'unsafe-eval'`.
+Another tag (Google Ads, Meta, LinkedIn) needs four changes in one go: the question, the consent settings in `consent.ts`, the privacy policy, and its addresses in the Content-Security-Policy in `render.yaml`, which blocks it until then. A conversion tag for the landing page for ads is such a tag. Custom HTML tags and custom JavaScript variables stay blocked: they would need `'unsafe-inline'` or `'unsafe-eval'`.
 
 To switch analytics off, set `PUBLIC_GTM_ID` to `""` and take the parts about Google out of the privacy policy, its SEO entry (`src/data/seo/company.ts`) and the Content-Security-Policy.
 
@@ -253,4 +268,4 @@ To switch analytics off, set `PUBLIC_GTM_ID` to `""` and take the parts about Go
 
 - Skip link, one `<h1>` per page, headings in order, visible focus rings, `prefers-reduced-motion` respected, menus usable by keyboard and without JavaScript (the small-screen "Menu" link falls back to the footer navigation).
 - Accessibility checks with axe (WCAG 2.2 AA and best practices) find nothing on any page, at 390 and 1440 pixels wide. Run them again after a change to colors or components.
-- A page waits for one shared stylesheet. Only two font files load on a typical page (Space Grotesk 700 and JetBrains Mono 400, preloaded). Hashed assets in `/_astro/` and share cards in `/og/` are cached for a year; pages use Render's default.
+- A page waits for one shared stylesheet, and the landing page for ads for a second one of its own. Only two font files load on a typical page (Space Grotesk 700 and JetBrains Mono 400, preloaded). Hashed assets in `/_astro/` and share cards in `/og/` are cached for a year; pages use Render's default.

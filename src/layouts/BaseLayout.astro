@@ -9,6 +9,10 @@
 // link, the question about cookies (only with PUBLIC_GTM_ID), the header,
 // <main id="main"> with the breadcrumb strip, and the footer. Pages put
 // sections straight into the default slot and never add their own <main>.
+//
+// The slots "header" and "footer" take the place of the site's menu and of its
+// footer. Only LandingLayout fills them, for the landing page that ads lead to,
+// which has no links to other pages. Every other page leaves them alone.
 import '@fontsource/space-grotesk/latin-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '~/styles/global.css';
@@ -83,7 +87,7 @@ const CRUMB_TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     {GTM_ID && <CookieConsent />}
-    <Nav route={route} />
+    <slot name="header"><Nav route={route} /></slot>
     <main id="main">
       {
         trail && (
@@ -96,6 +100,6 @@ const CRUMB_TONES = { light: 'tone-light', muted: 'tone-muted', dark: 'tone-dark
       }
       <slot />
     </main>
-    <Footer route={route} />
+    <slot name="footer"><Footer route={route} /></slot>
   </body>
 </html>

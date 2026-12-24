@@ -1,0 +1,142 @@
+---
+// The example in the hero of the landing page for ads: an agent session, and
+// the best company it found on a card that lies over the corner of the session.
+// It is the session of /integrations/crm/ and the company of
+// /features/lead-sourcing/, so keep all three alike. Everything in it is
+// invented, which is why both parts carry the "Example" badge.
+//
+// The page holds the finished session. With src/scripts/landing.ts it plays
+// once when it comes into view: the question is typed, each call turns from a
+// spinner into a check mark, the answer comes in word by word and the score
+// counts up. The button in the title bar pauses it and plays it again.
+// Visitors who asked their system for less motion, and browsers without
+// JavaScript, get the finished session.
+import Badge from '~/components/Badge.astro';
+import { SITE } from '~/data/site';
+import { tool } from '~/data/tools';
+import type { TerminalLine } from '~/lib/types';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const N = SITE.name;
+
+type SessionLine = Extract<TerminalLine, { kind: 'prompt' | 'call' | 'reply' }>;
+
+const lines: SessionLine[] = [
+  { kind: 'prompt', text: "Find 10 freight software companies in the Netherlands that aren't in HubSpot yet." },
+  { kind: 'call', tool: 'your CRM: search', detail: '34 companies found' },
+  { kind: 'call', tool: 'find_companies', detail: '10 new companies' },
+  { kind: 'call', tool: 'analyze_company ×10', detail: '10 websites read' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '10 scored' },
+  { kind: 'reply', who: 'Claude', text: 'Fernlight Freight fits best, with a score of 86. Which ones shall I add to HubSpot?' },
+  { kind: 'prompt', text: 'The top five.' },
+  { kind: 'call', tool: 'your CRM: create', detail: '5 companies, with score and source' },
+];
+
+/** The call that the card shows the result of. The card comes up when it is done. */
+const SCORED_BY = 'evaluate_icp';
+
+// tool() throws on a name that does not exist, so a typo fails the build.
+// The calls to the CRM are the agent's own and have no entry there.
+for (const line of lines) {
+  if (line.kind === 'call' && !line.tool.startsWith('your CRM')) tool(line.tool.split(' ')[0] ?? '');
+}
+
+const lead = {
+  name: 'Fernlight Freight',
+  domain: 'fernlight.example',
+  score: 86,
+  facts: [
+    { term: 'What', text: 'Dock planning software' },
+    { term: 'Where', text: 'Netherlands' },
+    { term: 'Size', text: '51 to 200 employees' },
+  ],
+};
+// The tiers of the product: A starts at 80, B at 60 and C at 40.
+const tier = lead.score >= 80 ? 'A' : lead.score >= 60 ? 'B' : lead.score >= 40 ? 'C' : 'D';
+---
+
+<figure
+  class:list={['lp-demo', className]}
+  aria-label={`Example session: an agent finds companies with ${N} and adds five of them to a CRM`}
+  data-lp-demo
+>
+  <div class="terminal lp-demo-term">
+    <div class="terminal-head">
+      <Badge tone="accent" mono>Example</Badge>
+      <span class="lp-demo-title font-mono text-xs text-ink-400">Claude, with {N} and HubSpot</span>
+      <button type="button" class="lp-demo-control" data-lp-demo-control hidden>Play</button>
+    </div>
+    <div class="terminal-body">
+      {
+        lines.map((line) => {
+          switch (line.kind) {
+            case 'prompt':
+              return (
+                <p class="pt-2" data-lp-step="type">
+                  <span class="t-role">{line.who ?? 'you'}</span>
+                  <span class="t-user" data-lp-text>{line.text}</span>
+                </p>
+              );
+            case 'call':
+              return (
+                <p class="t-call" data-lp-step="call" data-lp-shows={line.tool === SCORED_BY ? 'card' : undefined}>
+                  <span class="t-tool">
+                    <span class="lp-call-mark" aria-hidden="true" />
+                    {line.tool}
+                  </span>
+                  {line.detail && <span class="t-detail">{line.detail}</span>}
+                </p>
+              );
+            default:
+              return (
+                <p class="pt-2" data-lp-step="say">
+                  <span class="t-role">{line.who ?? 'agent'}</span>
+                  <span class="t-reply" data-lp-text>{line.text}</span>
+                </p>
+              );
+          }
+        })
+      }
+    </div>
+  </div>
+
+  <div class="lp-lead" data-lp-card style={`--lp-score:${lead.score}`}>
+    <div class="lp-lead-card tone-light">
+      <div class="lp-lead-head">
+        <Badge tone="accent" mono>Example</Badge>
+        <span>{SCORED_BY}</span>
+      </div>
+      <div class="lp-lead-main">
+        <div class="min-w-0">
+          <p class="lp-lead-name">{lead.name}</p>
+          <p class="lp-lead-domain">{lead.domain}</p>
+        </div>
+        <p class="lp-lead-score">
+          <span class="sr-only">Fit score {lead.score} out of 100,</span>
+          <span class="lp-ring" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="64" height="64" focusable="false">
+              <circle class="lp-ring-track" cx="32" cy="32" r="27"></circle>
+              <circle class="lp-ring-value" cx="32" cy="32" r="27" pathLength="100"></circle>
+            </svg>
+            <span class="lp-ring-num" data-lp-count>{lead.score}</span>
+          </span>
+          <Badge tone="accent" mono>tier {tier}</Badge>
+        </p>
+      </div>
+      <dl class="lp-lead-facts">
+        {
+          lead.facts.map((fact) => (
+            <div>
+              <dt>{fact.term}</dt>
+              <dd>{fact.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</figure>

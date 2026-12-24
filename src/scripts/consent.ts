@@ -102,6 +102,18 @@ function blockTagManager() {
   gtag('consent', 'update', NOTHING_ALLOWED);
 }
 
+/**
+ * Tells Tag Manager about something a visitor did on a page, such as a click on
+ * a call to action: an event that a tag in the container can count. It does
+ * nothing unless the visitor said yes and Google is running on this page, so a
+ * page can call it without asking first. The landing page for ads uses it
+ * (src/scripts/landing.ts, and README.md, "Analytics").
+ */
+export function track(event: string, details: Record<string, string> = {}) {
+  if (google !== 'loading' && google !== 'running') return;
+  window.dataLayer?.push({ ...details, event });
+}
+
 /** Google Analytics sets _ga and _ga_<id> on the widest domain it can. */
 function removeAnalyticsCookies() {
   const names = document.cookie

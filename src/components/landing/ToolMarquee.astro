@@ -1,0 +1,61 @@
+---
+// The band under the hero of the landing page for ads: the names of the tools,
+// in two rows that move sideways in opposite directions. The names come from
+// src/data/tools.ts and the count from src/data/status.ts, so the band follows
+// the product by itself.
+//
+// Each row holds its names twice. The second copy only fills the row while it
+// moves, so screen readers skip it. Where nothing moves (less motion asked for,
+// or no JavaScript), every name stands in the band once, on as many lines as
+// it takes.
+//
+// "Pause motion" stops everything on the page that keeps moving by itself: this
+// band, the light behind the hero and the band of light on the buttons. A page
+// needs such a button for motion that lasts longer than five seconds (WCAG 2.2.2).
+// src/scripts/landing.ts shows the button, and without it nothing loops.
+import Icon from '~/components/Icon.astro';
+import { toolCounts } from '~/data/status';
+import { PROMPTS, TOOLS } from '~/data/tools';
+
+// STATUS: the same line as in the hero of the home page. It gives the tools
+// that are ready next to all of them while one is still pending.
+const { ready, total } = toolCounts();
+const label = ready < total ? `${ready} of ${total} tools ready, and ${PROMPTS.length} prompts` : `${total} tools and ${PROMPTS.length} prompts`;
+
+const names = TOOLS.map((t) => t.name);
+const half = Math.ceil(names.length / 2);
+const rows = [names.slice(0, half), names.slice(half)];
+---
+
+<section class="lp-marquee tone-dark" aria-label="The tools your agent gets">
+  <div class="wrap lp-marquee-head">
+    <p class="eyebrow">{label}</p>
+    <button type="button" class="lp-motion" data-lp-motion hidden>
+      <Icon name="pause" size={14} strokeWidth={2} class="lp-motion-pause" />
+      <Icon name="play" size={14} strokeWidth={2} class="lp-motion-play" />
+      <span data-lp-motion-label>Pause motion</span>
+    </button>
+  </div>
+  <div class="lp-marquee-rows">
+    {
+      rows.map((row, i) => (
+        <div class:list={['lp-marquee-row', i % 2 === 1 && 'is-reverse']}>
+          <ul class="lp-marquee-track" role="list">
+            {row.map((name) => (
+              <li>
+                <code class="chip">{name}</code>
+              </li>
+            ))}
+          </ul>
+          <ul class="lp-marquee-track is-copy" role="list" aria-hidden="true">
+            {row.map((name) => (
+              <li>
+                <code class="chip">{name}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
