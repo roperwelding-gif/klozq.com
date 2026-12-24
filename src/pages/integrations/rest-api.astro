@@ -118,7 +118,7 @@ const statuses = [
   { head: '403 <code>INSUFFICIENT_SCOPE</code>', cells: ['Use a key with the scope named in <code>details.required</code>.'] },
   {
     head: '403 <code>ACCOUNT_PAUSED</code>',
-    cells: [`Your workspace is on hold. Write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.`],
+    cells: [`Your account is paused. Write to <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.`],
   },
   { head: '404 <code>NOT_FOUND</code>', cells: ['Check the name or the id. There is no such tool, crawl or monitor.'] },
   {
@@ -171,7 +171,9 @@ for (let turn = 0; turn < 20; turn++) {
 }
 console.log(messages.at(-1).content);`;
 
-// The same rules as the product's MCP instructions (src/mcp/instructions.ts).
+// The rules follow the product's MCP instructions (src/mcp/instructions.ts). Those give the
+// rules for a CRM only for a user who works with one, and they never send an agent to
+// another tool. So the last rule here is not among them.
 const rules = `Use ${N} to find and research companies. ${N} can't see the user's CRM, and it doesn't store leads.
 
 - Before you search for companies, look in the CRM and pass the domains you find there as "exclude".
@@ -288,7 +290,7 @@ const limits = [
 
   <Section tone="light" title="System prompt">
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-12">
-      <p>MCP clients get these rules from {N} when they connect. Over REST, add them to your system prompt yourself.</p>
+      <p>MCP clients get most of these rules from {N} when they connect. Over REST, add them to your system prompt yourself.</p>
       <CodeBlock lang="text" label="System prompt" code={rules} wrap />
     </div>
   </Section>

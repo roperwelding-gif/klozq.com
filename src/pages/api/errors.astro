@@ -61,7 +61,7 @@ const codes = [
   ['402 `OUT_OF_CREDITS`', 'The call can cost more credits than are left. `details` has `needed` and `left`.', 'Ask for less, or buy credits in the app.'],
   ['403 `INSUFFICIENT_SCOPE`', 'The key lacks a scope that the call needs. `details.required` names the scopes.', 'Use a key with those scopes.'],
   ['403 `FORBIDDEN`', 'The key may not do this. A key cannot give a new key a scope that it lacks itself, for example.', 'Use a key that may.'],
-  ['403 `ACCOUNT_PAUSED`', 'Your workspace is on hold, so its keys do not work for now. Nothing was deleted.', `Write to ${LEGAL.email}.`],
+  ['403 `ACCOUNT_PAUSED`', 'Your account is paused, so its API keys and connected apps do not work for now. Nothing was deleted.', `Write to ${LEGAL.email}.`],
   ['403 `ORIGIN_NOT_ALLOWED`', 'A web page called the MCP endpoint from a browser, and its website is not allowed to.', 'Call from a server or an MCP client.'],
   ['404 `NOT_FOUND`', 'There is no such path, record or tool. A call whose data source is switched off can be missing too.', 'Check the path, the id or the name.'],
   ['405 `METHOD_NOT_ALLOWED`', 'The path exists, and this method does not work on it. The header `allow` lists the ones that do.', 'Use one of those methods.'],
