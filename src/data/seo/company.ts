@@ -2,7 +2,7 @@
 // ('/' and '/404' excepted). Titles are written WITHOUT the " · {SITE.name}"
 // suffix: the build adds it to titles that do not name the product. The rules
 // for every field are in types.ts.
-import { SITE } from '../site';
+import { SITE, WELCOME_OFFER } from '../site';
 import type { SEOMap } from './types';
 
 const N = SITE.name;
@@ -77,10 +77,10 @@ export const companySEO: SEOMap = {
   // The landing page for ads. It is noindex so that it takes no search term
   // from the home page: people reach it from an ad, never from a search.
   '/find-leads/': {
-    title: `Find leads with your AI agent and ${N}, for any CRM`,
-    description: `Connect ${N} to Claude or another AI agent. It finds companies that fit, scores each one with reasons and adds the ones you pick to your CRM.`,
-    section: SITE.status,
-    og: 'Find leads with your AI agent',
+    title: `New users get ${WELCOME_OFFER} to find leads`,
+    description: `With ${N}, your AI agent finds companies that fit, scores each one with reasons and adds the ones you pick to your CRM. New users get ${WELCOME_OFFER}.`,
+    section: 'Find leads with your AI agent',
+    og: `New users get ${WELCOME_OFFER}`,
     noindex: true,
   },
   '/404': {

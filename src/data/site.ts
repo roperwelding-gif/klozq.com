@@ -73,6 +73,14 @@ export const ACCESS = {
 } as const;
 
 /**
+ * What a new account starts with, for the link preview of the landing page for
+ * ads (src/data/seo/company.ts). The number is WELCOME_CREDITS in the product's
+ * code. These are the only words with "free" in them that the SEO rules let
+ * through (src/data/seo/index.ts).
+ */
+export const WELCOME_OFFER = '1,000 free credits';
+
+/**
  * The credit packs sold in the app, for the offers in the product's JSON-LD
  * (softwareApplication() in src/lib/schema.ts). The same numbers stand in the
  * answers about price on the home page, /faq/, /get-started/ and /terms/ and
