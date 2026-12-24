@@ -17,6 +17,7 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 11. [What the Render plan allows](#11-what-the-render-plan-allows)
 12. [Count visitors](#12-count-visitors)
 13. [Send an ad to the landing page](#13-send-an-ad-to-the-landing-page)
+14. [The demo on the home page](#14-the-demo-on-the-home-page)
 
 ## 1. Before you start
 
@@ -33,7 +34,7 @@ Then know where these three things stand:
 
 1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you wherever you collect personal data. Anybody can make an account in the app now, and they accept the terms when they do. When you have the name and the address, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set, and the name and address also appear on `/about/`, in the footer and in the answer to "Who runs klozq?". Have a lawyer read both pages. Next to `LEGAL` is `FOUNDER`: its `bio` is on `/about/` and under your posts, so change it there, and add your public profiles when you want them on `/about/`. Your picture on `/about/` is `src/assets/founder.jpg`, so replace that file to change it (README.md, "The founder's picture").
 2. **Anybody can make an account.** Every "Sign in" button leads to the app at `app.klozq.com`, where people make an account and buy credits. The app decides who gets in, not this site. If accounts ever go back to invitations, change the site in the same push: [README.md](README.md), "The app", lists the places.
-3. **The dates.** The privacy policy and the terms show the day their text last changed, now 23 December 2026. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. Blog posts have their dates in `src/data/posts.ts`.
+3. **The dates.** The privacy policy and the terms show the day their text last changed, now 24 December 2026. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. Blog posts have their dates in `src/data/posts.ts`.
 
 ## 2. Put the site on GitHub
 
@@ -58,7 +59,7 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 2. Choose **New > Blueprint**.
 3. Connect your repository. The first time, Render asks you to install its GitHub App. Give the app access to this repository.
 4. Leave the Blueprint path at `render.yaml`. If Render asks for a name, any name will do.
-5. Look over the plan: one static site named `klozq`, 4 environment variables, 8 header rules and 12 redirects. There is nothing to fill in here.
+5. Look over the plan: one static site named `klozq`, 5 environment variables, 8 header rules and 12 redirects. There is nothing to fill in here.
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
@@ -243,8 +244,19 @@ The site has one page that is made for ads: https://klozq.com/find-leads/. Give 
 3. Under **Tags**, add a tag of the type **Google Analytics: GA4 Event**. If the list has no such name, take the Google Analytics tag that sends an event. Enter the measurement ID of step 12 and the event name `cta_click`. Add an event parameter with the name `cta_place` and the value `{{cta_place}}`. Give the tag the trigger of step 2.
 4. Click **Submit**, then **Publish**.
 
-Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. The home page counts clicks on the offer for new accounts in the same event, as `bar`, `popup` or `closing`. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
+Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. The home page counts clicks on the offer for new accounts in the same event, as `bar`, `popup` or `closing`, and those on "Make an account" in the demo as `demo`. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
 
 **What this cannot count.** The numbers cover the visitors who press **Accept**, and they stop at the button, as in step 12. Who finished an account is in the app, not in Google Analytics.
 
 **Before you add the tag of an ad platform**, such as Google Ads, Meta or LinkedIn: the site blocks those tags, and the privacy policy says that visits are not counted for ads. [README.md](README.md), "Analytics", lists what has to change first. Without such a tag, an ad platform still counts the clicks on your ad. It cannot count the accounts they led to.
+
+## 14. The demo on the home page
+
+Below "What klozq does", visitors can try klozq on one company without an account. The website only shows the form and the answer. The work is done by klozq itself, in your AWS account.
+
+- **To switch it on**, deploy klozq first: part 16 of `docs/LAUNCH-WINDOWS.md` in the GTM-API repository. After that, `PUBLIC_DEMO_URL` in `render.yaml` has to be `"https://api.klozq.com"`. Push, and Render puts the demo online.
+- **To switch it off**, go the other way. Set `PUBLIC_DEMO_URL` to `""` and push. When the demo is gone from the home page, switch it off in klozq too.
+- **What it costs you.** Every run looks one company up at your data providers, for about 2.7 cents at most. klozq stops at a number of runs a day, 100 at the start. The same part 16 says how to change that.
+- **Check it** after every deploy of klozq: type the website of a company you know. "The demo isn't available right now" or "The demo didn't answer" means that klozq did not answer the website.
+
+The privacy policy says what happens with what a visitor types, and it does so only while the demo is on. No lawyer has read that part yet.

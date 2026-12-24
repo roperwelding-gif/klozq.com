@@ -363,6 +363,18 @@ for (const { rel, file, id, href } of fragmentChecks) {
   if (!found) fail(`${rel}: ${href ?? `#${id}`} has no element with id="${id}"`);
 }
 
+// --- the demo on the home page ---------------------------------------------------
+// The browser may ask only the addresses in connect-src of the policy in
+// render.yaml. Without the one of the demo, the form would never get an answer.
+// A build for a product on your own computer has an http address, and no policy.
+const demoUrl = attr(await readHtml(path.join(dist, 'index.html')), /data-demo-url="([^"]+)"/);
+if (demoUrl?.startsWith('https:')) {
+  const policy = (await readFile(path.join(root, 'render.yaml'), 'utf8')).match(/name: Content-Security-Policy\s+value: "([^"]+)"/)?.[1] ?? '';
+  const allowed = policy.match(/connect-src ([^;]+)/)?.[1].split(/\s+/) ?? [];
+  const { origin } = new URL(demoUrl);
+  if (!allowed.includes(origin)) fail(`index.html: the demo asks ${origin}, which connect-src in render.yaml does not allow`);
+}
+
 // --- CSS files -----------------------------------------------------------------
 for (const file of allFiles.filter((f) => f.endsWith('.css'))) {
   await checkCss(path.relative(dist, file).split(path.sep).join('/'), await readFile(file, 'utf8'));

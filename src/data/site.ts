@@ -74,8 +74,9 @@ export const ACCESS = {
 
 /**
  * What a new account starts with during the open beta. The home page says it in
- * the bar above the header (OfferBar.astro), in a pop-up (OfferPopup.astro) and
- * in its closing band (CTABand.astro). Set this to null to take all three away.
+ * the bar above the header (OfferBar.astro), in a pop-up (OfferPopup.astro), in
+ * its closing band (CTABand.astro) and under an answer of the demo
+ * (CompanyDemo.astro). Set this to null to take all of them away.
  * ACCESS above and a few pages name the number in their own words.
  * The app gives the credits, not this site: README.md, "The offer for new
  * accounts", says what has to stay in step.
