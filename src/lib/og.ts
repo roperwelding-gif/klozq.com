@@ -9,8 +9,8 @@
 //
 // Two cards also carry a drawing (src/lib/layer-stack.ts), on the right, with
 // the headline in a narrower column beside it: the home page's card has the one
-// from that page's hero, and the card of the landing page for ads has a violet
-// stack. A change to a drawing changes its card with it.
+// from that page's hero, and the card of the landing page for ads has the stack
+// from the offer's pop-up. A change to a drawing changes its card with it.
 //
 // Filenames carry a hash of the final SVG: any copy or design change yields a
 // NEW URL. LinkedIn, Slack, Discord and iMessage cache previews by image URL,
@@ -20,7 +20,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { SITE, seo, getSEO } from '~/data/seo';
-import { LAYER_ART, VIOLET_STACK_ART, layerStackArt, violetStackArt } from './layer-stack';
+import { LAYER_ART, STACK_ART, layerStackArt, violetStackArt } from './layer-stack';
 import { BOLT_EDGES, MARK_GRID, markGlyph } from './mark.mjs';
 
 export const OG_WIDTH = 1200;
@@ -63,11 +63,11 @@ const ART: Record<string, CardArt | undefined> = {
     alt: `A drawing of three layers, with your agent on top, ${SITE.name} in the middle and the live web below.`,
   },
   '/find-leads/': {
-    svg: () => violetStackArt('og-stack-violet'),
-    box: VIOLET_STACK_ART,
-    scale: 1.4,
-    top: 141,
-    alt: `A drawing of four violet layers in a stack, with the ${SITE.name} bolt on top.`,
+    svg: () => violetStackArt('og-violet-stack'),
+    box: STACK_ART,
+    scale: 2.1,
+    top: 140,
+    alt: `A drawing of four violet plates in a stack, with the ${SITE.name} bolt on top.`,
     // The offer is mostly digits and thin letters.
     em: 0.5,
     accent: true,

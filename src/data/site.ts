@@ -73,20 +73,25 @@ export const ACCESS = {
 } as const;
 
 /**
- * What a new account starts with, for the link preview of the landing page for
- * ads (src/data/seo/company.ts). The number is WELCOME_CREDITS in the product's
- * code. These are the only words with "free" in them that the SEO rules let
- * through (src/data/seo/index.ts).
+ * What a new account starts with during the open beta. The home page says it in
+ * the bar above the header (OfferBar.astro), in a pop-up (OfferPopup.astro) and
+ * in its closing band (CTABand.astro), and the link preview of the landing page
+ * for ads says it too (seo/company.ts). Set this to null to take all four away.
+ * ACCESS above and a few pages name the number in their own words.
+ * The app gives the credits, not this site: README.md, "The offer for new
+ * accounts", says what has to stay in step.
  */
-export const WELCOME_OFFER = '1,000 free credits';
+export const OFFER = { credits: '1,000' } as { credits: string } | null;
+
+/** The offer in words. The SEO rules let nothing else be called free (seo/index.ts). */
+export const FREE_CREDITS = OFFER && `${OFFER.credits} free credits`;
 
 /**
  * The credit packs sold in the app, for the offers in the product's JSON-LD
  * (softwareApplication() in src/lib/schema.ts). The same numbers stand in the
  * answers about price on the home page, /faq/, /get-started/ and /terms/ and
  * in llms.txt, and they follow the product's code (README.md, "The app"):
- * change them together. The free credits of a new account are in ACCESS above
- * and in the same places. check-seo fails the build when the JSON-LD of a page
+ * change them together. check-seo fails the build when the JSON-LD of a page
  * offers a price that the page does not state.
  */
 export const CREDIT_PACKS = {

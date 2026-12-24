@@ -22,8 +22,8 @@ import { SITE } from '~/data/site';
 - **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/`, `/bot/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
 - **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
-- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
-- **Claims:** nothing is "free", except the 1,000 credits that a new account starts with. No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
+- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). So has the offer for new accounts on the home page (`OfferBar`). In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
+- **Claims:** nothing is "free", except the credits that a new account starts with (README.md, "The offer for new accounts"). No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
@@ -111,7 +111,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
 ### BaseLayout (`src/layouts/BaseLayout.astro`)
 
-The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. With `PUBLIC_GTM_ID` set it also asks about cookies (`CookieConsent.astro`), and `Footer` shows "Cookie settings". The slots `header` and `footer` take the place of `Nav` and `Footer`. Only `LandingLayout` fills them.
+The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. With `PUBLIC_GTM_ID` set it also asks about cookies (`CookieConsent.astro`), and `Footer` shows "Cookie settings". The slots `header` and `footer` take the place of `Nav` and `Footer`. Only `LandingLayout` fills them. The slot `banner` is the place above the header, for `OfferBar`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -266,10 +266,30 @@ Slot: default = body.
 
 ### CTABand
 
-The closing dark band with the "Sign in" button, so that people can make an account from any page. It takes no props and is the same everywhere: the words are `ACCESS` in `src/data/site.ts`. Use it once, as the last section. Not on the legal pages, `/bot/` and the 404 page, where the footer has the button.
+The closing dark band with the "Sign in" button, so that people can make an account from any page. It is the same everywhere: the words are `ACCESS` in `src/data/site.ts`. Use it once, as the last section. Not on the legal pages, `/bot/` and the 404 page, where the footer has the button.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `offer` | `boolean` | `false` | Home only: the offer for new accounts and a button to it, while `OFFER` is set |
 
 ```astro
 <CTABand />
+```
+
+### OfferBar and OfferPopup
+
+The offer for new accounts, on the home page only (README.md, "The offer for new accounts"). The number is `OFFER` in `src/data/site.ts`. Both load `src/scripts/offer.ts`, which decides when the pop-up opens and what the browser remembers.
+
+- `OfferBar` takes no props. It goes in the slot `banner` of `BaseLayout`, above the header, and scrolls away with the page. Its light stays inside the bar. The thin edge under it ends above the menu, because the owner found more light too strong there.
+- `OfferPopup` is a `<dialog>` with a field for an email address. Its prop `after` is the id of the section from where it can open. Put it last on the page.
+
+```astro
+<BaseLayout>
+  <OfferBar slot="banner" />
+  ...sections...
+  <CTABand offer />
+  <OfferPopup after="crm" />
+</BaseLayout>
 ```
 
 ### RelatedLinks
@@ -437,7 +457,7 @@ Sessions must be believable and match the real tools and limits in `src/data/too
 
 ### LayerStack
 
-The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there. That file also has the violet stack on the share card of the landing page for ads.
+The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there. That file also has the violet stack of `OfferPopup`, which the share card of the landing page for ads shows too.
 
 | Prop | Type | Default |
 |---|---|---|
@@ -663,7 +683,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 - **It moves.** What moves is in the table below, with the rules that keep it safe.
 - **No hub and no related links.** The page checklist asks for them, and this page leaves them out.
 - **Not for search.** It is `noindex`, stands in the group `Utility` of `nav.ts` and has its SEO entry in `src/data/seo/company.ts`. It has no `primaryKeyword`, no line in `/llms.txt` and no JSON-LD of its own.
-- **Its link preview names the offer.** The title, the description and the share card say that new users get 1,000 free credits (`WELCOME_OFFER` in `src/data/site.ts`), and the card shows a violet stack. The product decides that, so change them when it does.
+- **Its link preview names the offer for new accounts.** The title, the description and the share card say that new users get 1,000 free credits, and the card shows the violet stack of `OfferPopup`. The number comes from `OFFER` in `src/data/site.ts`. With `null` there, the title and the texts without the offer come back (`src/data/seo/company.ts`).
 
 **The copy is borrowed.** Every claim on the page already stands on another one, mostly in the same words: the home page, `/faq/`, `/get-started/`, `/features/icp-scoring/`, `/integrations/crm/` and `/terms/`. Write nothing there that those pages do not say, and change both together. The copy rules hold in full: nothing is "free" but the credits of a new account, there are no customers or numbers to show, and an invented session or company carries the "Example" badge.
 
@@ -694,7 +714,7 @@ Keep these when you change the page:
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `OFFER` (the credits that a new account starts with, or `null`) and `FREE_CREDITS` (the same in words), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `toolCounts()` (how many tools are ready, out of all of them), `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/study.ts` | `WEBSITE_STUDY` (the date, the 30 websites, the 28 that could be read, and the count per fact), `foundOn(fact)` | The table in the post about the study and the counts on the home page. Change them only for a new run |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
@@ -712,7 +732,7 @@ Keep these when you change the page:
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence, and for the button of the landing page for ads), `APP_HOST` (the address as a page prints it), `APP_URL` |
 | `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
-| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads a violet stack (both in `src/lib/layer-stack.ts`) |
+| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads the stack of `OfferPopup` (both in `src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
 | `src/lib/icons.ts` | `ICONS`, `IconName`, `hasIcon` |
