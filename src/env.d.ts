@@ -10,8 +10,6 @@ interface ImportMetaEnv {
   readonly PUBLIC_GTM_ID?: string;
   /** Address of the app, without a slash at the end. Empty means https://app.klozq.com (src/lib/app.ts). */
   readonly PUBLIC_APP_URL?: string;
-  /** Address of the product's API, which answers the demo on the home page. Empty: no demo (src/lib/demo.ts). */
-  readonly PUBLIC_DEMO_URL?: string;
 }
 
 interface ImportMeta {

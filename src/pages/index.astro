@@ -17,17 +17,12 @@
 // which the landing page for ads has too. It comes with its button "Pause
 // motion" and stands still for a visitor who asked for less motion. The band
 // names itself here, because the hero already gives the counts.
-// Below "What klozq does" stands the demo, where a visitor enters the website of
-// a company and gets its profile and its score without an account
-// (src/components/CompanyDemo.astro). The owner chose that place. PUBLIC_DEMO_URL
-// switches it on: README.md, "The demo on the home page".
 // The offer for new accounts stands above the header (OfferBar), comes up after
 // 3 seconds (OfferPopup), and closes the page (CTABand). OFFER in
 // src/data/site.ts takes all three away.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
-import CompanyDemo from '~/components/CompanyDemo.astro';
 import CTABand from '~/components/CTABand.astro';
 import FAQ from '~/components/FAQ.astro';
 import FeatureList from '~/components/FeatureList.astro';
@@ -47,7 +42,6 @@ import { FOUNDER, SITE, whoRuns } from '~/data/site';
 import { monitorStatus, toolCounts } from '~/data/status';
 import { WEBSITE_STUDY, foundOn } from '~/data/study';
 import { PROMPTS, TOOLS } from '~/data/tools';
-import { HAS_DEMO } from '~/lib/demo';
 import { softwareApplication } from '~/lib/schema';
 import { escapeHtml } from '~/lib/text';
 import type { IconName } from '~/lib/icons';
@@ -254,20 +248,6 @@ const faqs = [
       }
     </Grid>
   </Section>
-
-  {
-    HAS_DEMO && (
-      <Section
-        id="demo"
-        tone="dark"
-        glow
-        title={`Try ${N} on a company`}
-        lead={`Enter a company's website. ${N} reads it, looks up its size, industry and funding, and scores the company against a sample profile.`}
-      >
-        <CompanyDemo />
-      </Section>
-    )
-  }
 
   <Section id="crm" tone="muted" title="Works with the CRM you already have">
     <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">

@@ -22,9 +22,6 @@
 //   Credits are sold through the payment company, which is the seller
 //   (docs/DESIGN.md §19.3). "account", "who" and "cookies" say what it gets and
 //   what we keep.
-// - The section "demo": what the demo on the home page sends, asks and counts
-//   (docs/DESIGN.md §20 of the product's code). It is there only while the demo
-//   is switched on, and so are the lines about it on /security/.
 // - No company that works for us is named on the website, here included. The
 //   page says what each one does and gets, and that we name them on request.
 // - The section "service": the same as /security/#data and
@@ -42,7 +39,6 @@ import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { APP_HOST, SIGN_IN } from '~/lib/app';
-import { HAS_DEMO } from '~/lib/demo';
 import { webPage } from '~/lib/schema';
 
 const N = SITE.name;
@@ -64,7 +60,6 @@ const toolNote = stillBeingFinished('The search for local businesses is', [
 
 const contents = [
   { id: 'account', label: 'Your account' },
-  ...(HAS_DEMO ? [{ id: 'demo', label: 'The demo' }] : []),
   { id: 'waitlist', label: 'The beta waitlist' },
   { id: 'use', label: 'How we use it' },
   { id: 'who', label: 'Who handles it' },
@@ -120,24 +115,6 @@ const contents = [
             You can delete your account in the app, under Account. Your API keys stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
           </p>
 
-          {
-            HAS_DEMO && (
-              <Fragment>
-                <h2 id="demo">The demo on the home page</h2>
-                <p>
-                  On the home page you can enter a company's website and see what {N} finds. You don't need an account for that, and we don't ask who you are.
-                </p>
-                <p>
-                  When you press "Read and score", your browser sends us the website you entered. The demo runs at the cloud hosting company that also hosts the app. It reads that website and asks a contact data provider and a research provider about the company. They get the company's domain and nothing about you. The research provider can keep the domain and use it to improve its service.
-                </p>
-                <p>We don't store the website you entered, what we found or the score. The answer is only on your screen, and it's gone when you leave the page.</p>
-                <p>
-                  Each visitor gets a few runs a day. To count them, we keep a scrambled form of your IP address for a few days at most.
-                </p>
-              </Fragment>
-            )
-          }
-
           <h2 id="waitlist">The beta waitlist</h2>
           <p>
             Until the beta opened to everybody, this website had a form for a waitlist. The form is gone, and nobody can join the list any more.
@@ -173,7 +150,6 @@ const contents = [
               <strong>A payment company</strong> sells the credits and takes the payment. You pay on a page of that company, so your card number goes there and never comes to us. From us it gets the amount, the number of credits and the id of your workspace. When you've paid, it sends us a message that can include your name, email address and billing address. We keep only what's listed under <a href="#account">What your account keeps</a>. The checkout page names the company and links to its privacy policy.
             </li>
           </ul>
-          {HAS_DEMO && <p>Two others work for the demo on the home page. <a href="#demo">The part about the demo</a> says what they get.</p>}
           <p>
             <strong>A form service</strong> received the waitlist form and emailed it to our inbox. It may have checked your IP and email address with spam filtering services.
           </p>

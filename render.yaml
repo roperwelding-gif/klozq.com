@@ -57,15 +57,6 @@ services:
       - key: PUBLIC_APP_URL
         value: "https://app.klozq.com"
 
-      # The product's API, which answers the demo on the home page. This is the
-      # switch of the demo: with "" the home page has none, and the privacy
-      # policy and the security page don't mention one. Switch it on after the
-      # product has its own switch on (demoRunsPerDay), and off before. The same
-      # address stands in connect-src below, and the build checks that.
-      # README.md, "The demo on the home page".
-      - key: PUBLIC_DEMO_URL
-        value: "https://api.klozq.com"
-
       # Optional, empty by default.
       # - key: PUBLIC_GOOGLE_SITE_VERIFICATION
       #   value: ""
@@ -75,8 +66,7 @@ services:
     headers:
       # Security headers on every response.
       #
-      # The CSP allows only this origin, plus the product's API for the demo on
-      # the home page (connect-src), and Google Tag Manager and Google
+      # The CSP allows only this origin, plus Google Tag Manager and Google
       # Analytics, which the site loads only after a visitor accepts cookies.
       # tagmanager.google.com, the two gstatic.com hosts and the Google Fonts
       # hosts are for the preview mode of Tag Manager. Every other tag is
@@ -90,7 +80,7 @@ services:
       # that the build puts in the HTML.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.klozq.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
       - path: /*
         name: Strict-Transport-Security
         value: "max-age=31536000"
