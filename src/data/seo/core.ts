@@ -27,7 +27,7 @@ export const coreSEO: SEOMap = {
     keywords: ['agent tool loop', 'MCP architecture', 'data provenance', 'MCP server next to a CRM'],
     section: 'How it works',
     linkText: 'How it works',
-    llms: `how the agent, ${N} and the CRM work together in eight steps with the tools for each step, the three ways web pages are read, monitoring, what is stored and for how long, and the limits today`,
+    llms: `how the agent, ${N} and the CRM work together in eight steps with the tools for each step, the three ways web pages are read, monitoring, and what is stored and for how long`,
     og: `How ${N} works`,
     published: '2026-12-21',
     updated: '2026-12-24',
