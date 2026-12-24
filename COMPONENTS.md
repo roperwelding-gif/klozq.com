@@ -457,7 +457,7 @@ Sessions must be believable and match the real tools and limits in `src/data/too
 
 ### LayerStack
 
-The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there.
+The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there. That file also has the violet stack of `OfferPopup`, which the share card of the landing page for ads shows too.
 
 | Prop | Type | Default |
 |---|---|---|
@@ -683,8 +683,9 @@ Each folder belongs to one group of pages. Use a component from another folder w
 - **It moves.** What moves is in the table below, with the rules that keep it safe.
 - **No hub and no related links.** The page checklist asks for them, and this page leaves them out.
 - **Not for search.** It is `noindex`, stands in the group `Utility` of `nav.ts` and has its SEO entry in `src/data/seo/company.ts`. It has no `primaryKeyword`, no line in `/llms.txt` and no JSON-LD of its own.
+- **Its link preview names the offer for new accounts.** The title, the description and the share card say that new users get 1,000 free credits, and the card shows the violet stack of `OfferPopup`. The number comes from `OFFER` in `src/data/site.ts`. With `null` there, the title and the texts without the offer come back (`src/data/seo/company.ts`).
 
-**The copy is borrowed.** Every claim on the page already stands on another one, mostly in the same words: the home page, `/faq/`, `/get-started/`, `/features/icp-scoring/`, `/integrations/crm/` and `/terms/`. Write nothing there that those pages do not say, and change both together. The copy rules hold in full: nothing is "free", there are no customers or numbers to show, and an invented session or company carries the "Example" badge.
+**The copy is borrowed.** Every claim on the page already stands on another one, mostly in the same words: the home page, `/faq/`, `/get-started/`, `/features/icp-scoring/`, `/integrations/crm/` and `/terms/`. Write nothing there that those pages do not say, and change both together. The copy rules hold in full: nothing is "free" but the credits of a new account, there are no customers or numbers to show, and an invented session or company carries the "Example" badge.
 
 **What moves.** `src/styles/landing.css` has the styles and `src/scripts/landing.ts` drives them.
 
@@ -713,7 +714,7 @@ Keep these when you change the page:
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `OFFER` (the credits that a new account starts with, or `null`), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `OFFER` (the credits that a new account starts with, or `null`) and `FREE_CREDITS` (the same in words), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `toolCounts()` (how many tools are ready, out of all of them), `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/study.ts` | `WEBSITE_STUDY` (the date, the 30 websites, the 28 that could be read, and the count per fact), `foundOn(fact)` | The table in the post about the study and the counts on the home page. Change them only for a new run |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
@@ -731,7 +732,7 @@ Keep these when you change the page:
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence, and for the button of the landing page for ads), `APP_HOST` (the address as a page prints it), `APP_URL` |
 | `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
-| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
+| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads the stack of `OfferPopup` (both in `src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
 | `src/lib/icons.ts` | `ICONS`, `IconName`, `hasIcon` |

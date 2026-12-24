@@ -15,40 +15,23 @@
 import Icon from './Icon.astro';
 import { OFFER } from '~/data/site';
 import { CREATE_ACCOUNT } from '~/lib/app';
-import { markGlyph } from '~/lib/mark.mjs';
-
-// The credits as a stack of the violet plates of the picture in the hero
-// (src/lib/layer-stack.ts), from the bottom one up.
-const PLATES = [
-  { y: 54, top: '#3f31b0', edge: '#5b4ae8' },
-  { y: 36, top: '#4f3fd6', edge: '#6d5ff0' },
-  { y: 18, top: '#5b4ae8', edge: '#7c6cff' },
-  { y: 0, top: 'url(#offer-plate)', edge: '#b4abff' },
-];
+import { STACK_VIEW as VIEW, violetStackArt } from '~/lib/layer-stack';
 ---
 
 {
   OFFER && (
     <dialog class="offer-pop" aria-labelledby="offer-title" data-offer-pop>
       <div class="offer-card tone-light" data-offer-card data-nosnippet>
-        <svg class="offer-plates" width="220" height="184" viewBox="0 4 220 184" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="offer-plate" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stop-color="#8577ff" />
-              <stop offset="1" stop-color="#5546dd" />
-            </linearGradient>
-          </defs>
-          {PLATES.map(({ y, top, edge }) => (
-            <g transform={`translate(0 ${y})`}>
-              <path d="M10 60L110 110V120L10 70Z" fill="#3527a0" />
-              <path d="M110 110L210 60V70L110 120Z" fill="#2a1f80" />
-              <path d="M10 60L110 10L210 60L110 110Z" fill={top} stroke={edge} stroke-linejoin="round" />
-            </g>
-          ))}
-          <g transform="matrix(1 0.5 -1 0.5 110 10)">
-            <circle cx="50" cy="50" r="34" fill="none" stroke="#e6e2ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 7.12" />
-            <g transform="rotate(-45 50 50) translate(34 33)" set:html={markGlyph()} />
-          </g>
+        {/* The credits, as a stack of plates */}
+        <svg
+          class="offer-plates"
+          width={VIEW.w}
+          height={VIEW.h}
+          viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <Fragment set:html={violetStackArt('offer-plate')} />
         </svg>
         <button type="button" class="offer-pop-close" aria-label="Close" data-offer-close>
           <Icon name="close" size={20} strokeWidth={2} />

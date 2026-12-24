@@ -2,7 +2,7 @@
 // ('/' and '/404' excepted). Titles are written WITHOUT the " · {SITE.name}"
 // suffix: the build adds it to titles that do not name the product. The rules
 // for every field are in types.ts.
-import { SITE } from '../site';
+import { FREE_CREDITS, SITE } from '../site';
 import type { SEOMap } from './types';
 
 const N = SITE.name;
@@ -75,14 +75,23 @@ export const companySEO: SEOMap = {
     noindex: true,
   },
   // The landing page for ads. It is noindex so that it takes no search term
-  // from the home page: people reach it from an ad, never from a search.
-  '/find-leads/': {
-    title: `Find leads with your AI agent and ${N}, for any CRM`,
-    description: `Connect ${N} to Claude or another AI agent. It finds companies that fit, scores each one with reasons and adds the ones you pick to your CRM.`,
-    section: SITE.status,
-    og: 'Find leads with your AI agent',
-    noindex: true,
-  },
+  // from the home page: people reach it from an ad, never from a search. Its
+  // link preview names the offer for new accounts, while OFFER in site.ts is set.
+  '/find-leads/': FREE_CREDITS
+    ? {
+        title: `New users get ${FREE_CREDITS} to find leads`,
+        description: `With ${N}, your AI agent finds companies that fit, scores each one with reasons and adds the ones you pick to your CRM. New users get ${FREE_CREDITS}.`,
+        section: 'Find leads with your AI agent',
+        og: `New users get ${FREE_CREDITS}`,
+        noindex: true,
+      }
+    : {
+        title: `Find leads with your AI agent and ${N}, for any CRM`,
+        description: `Connect ${N} to Claude or another AI agent. It finds companies that fit, scores each one with reasons and adds the ones you pick to your CRM.`,
+        section: SITE.status,
+        og: 'Find leads with your AI agent',
+        noindex: true,
+      },
   '/404': {
     title: 'Page not found, or moved to a different address',
     description: `This page doesn't exist or has moved. Start from the home page, look at the features, or read how ${N} helps AI agents find leads on the web.`,
