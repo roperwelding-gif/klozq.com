@@ -673,6 +673,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 |---|---|
 | `Prompt`, `DataTable` | A prompt to copy; a table that may be wider than the text |
 | `MessagePair` | A message before and after, side by side |
+| `PostCTA` | The call to action inside a post: a box with a title, one or two sentences in the slot and the "Sign in" button. Prop: `title`, which is no heading. Use one about half way and one at the end, each in its own words |
 | `PostCard` | A post on `/blog/` |
 
 **`company/`: FAQ, about, legal**
