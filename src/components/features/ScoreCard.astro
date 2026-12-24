@@ -2,6 +2,10 @@
 // An example ICP score with its breakdown, as evaluate_icp explains it. The
 // numbers follow the product's scoring rules: coverage = known weight over
 // defined weight, score = weighted match over the known criteria.
+//
+// The slot "top" stands above the name. The demo on the home page puts its
+// choice of sample profiles there, and src/scripts/demo.ts fills the card with
+// a real score by the class names below, so keep those.
 import Badge from '~/components/Badge.astro';
 import ExampleCard from './ExampleCard.astro';
 
@@ -32,6 +36,7 @@ const tier = coverage < 50 ? 'insufficient_data' : score >= 80 ? 'A' : score >= 
 ---
 
 <ExampleCard title="evaluate_icp" label={`Example ICP score for ${name}`} caption={caption} class={className}>
+  <slot name="top" />
   <div class="score-head">
     <div>
       <p class="score-name">{name}</p>
