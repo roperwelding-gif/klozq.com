@@ -15,6 +15,9 @@
 // - Only Claude and Claude Code can connect by signing in
 //   (src/modules/connections/apps.ts in the product's code). How long their
 //   tokens work is in tokens.ts next to it.
+// - The demo on the home page needs no key, so it is named under "What is
+//   stored", "Companies that handle data" and "What we don't have". These
+//   lines are there only while the demo is switched on (src/lib/demo.ts).
 // - "Report a security issue" keeps the id "report" and the address in
 //   LEGAL.email: security.txt points at both (src/lib/security-txt.ts).
 // Never add a certification, an access policy, a data location or an uptime
@@ -32,6 +35,7 @@ import SpecTable from '~/components/usecases/SpecTable.astro';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { HAS_DEMO } from '~/lib/demo';
 import { techArticle } from '~/lib/schema';
 import { SECURITY_TXT_PATH } from '~/lib/security-txt';
 import type { FeatureItem } from '~/lib/types';
@@ -72,6 +76,7 @@ const stored = [
   ['Sign-ins', '14 days each. A record stays for 180 days, so the app recognizes your browser. It gives no access.'],
   ['Sign-in codes and invites', 'A code is stored in scrambled form and works for 30 minutes. An invite, if we send you one, waits for 30 days.'],
   ['An account you started', "Your email address, from the moment you enter your first code. If you don't finish the account within 24 hours, we delete the address."],
+  ...(HAS_DEMO ? [['Runs of the demo', 'A count per visitor, with a scrambled form of the IP address, for a few days at most. We store no company and no score.']] : []),
 ];
 
 const signIn = [
@@ -184,7 +189,7 @@ const companies = [
   [
     'A contact data provider',
     "Company domains, job titles, a person's name or LinkedIn link, or an email address to check",
-    'When your agent looks up people, emails, phone numbers, company size or similar companies',
+    `When your agent looks up people, emails, phone numbers, company size or similar companies${HAS_DEMO ? ', and when somebody runs the demo on our home page' : ''}`,
   ],
   [
     'A business data provider',
@@ -194,7 +199,7 @@ const companies = [
   [
     'A research provider',
     'A question, a description of people, a research task with the companies to leave out, or a company domain. It can keep these and use them to improve its service.',
-    'When your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding',
+    `When your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding${HAS_DEMO ? ', and when somebody runs the demo' : ''}`,
   ],
   [
     'A scraping service (United States)',
@@ -226,7 +231,7 @@ const missing = [
   { label: 'Certificate or audit report', text: 'There is none.' },
   {
     label: 'IP allow list',
-    text: 'There is none, and a key or a connected app works from any IP address. Without one of them, only the health check and the public descriptions of the API answer. `/mcp` refuses calls from web pages.',
+    text: `There is none, and a key or a connected app works from any IP address. Without one of them, only the health check${HAS_DEMO ? ', the public descriptions of the API and the demo on our home page' : ' and the public descriptions of the API'} answer. \`/mcp\` refuses calls from web pages.`,
   },
   { label: 'User roles', text: 'Whoever holds a key can use all its scopes. Give each person and agent their own key.' },
   { label: 'Several people in one account', text: 'One email address signs in to each workspace.' },
