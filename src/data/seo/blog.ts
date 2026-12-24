@@ -196,7 +196,7 @@ export const blogSEO: SEOMap = {
     linkText: 'MCP for sales teams, explained without jargon',
     llms: 'a plain explanation of the Model Context Protocol for sales teams: what changes in a normal week, what it does not do, risks and permissions, and ten questions to ask a vendor',
     og: 'MCP for sales teams, explained without jargon',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/blog/test-ai-sales-agent/': {
     title: 'How to test an AI sales agent with 15 test cases',
@@ -235,7 +235,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to use Claude for lead generation with MCP',
     llms: 'seven steps to find B2B leads with Claude over MCP, from the ideal customer profile to the CRM and monitoring, with a prompt for each, the GDPR and email rules to check, and the same steps with a spreadsheet',
     og: 'How to use Claude for lead generation with MCP',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/blog/buying-signals-to-monitor/': {
     title: "Buying signals worth monitoring on a prospect's site",
@@ -313,6 +313,6 @@ export const blogSEO: SEOMap = {
     linkText: 'How to connect Claude to your CRM, with notes on seven CRMs',
     llms: 'six steps to connect a CRM to Claude through its connector, what the listings of seven CRMs say, the separate route for Salesforce, tool permissions for a safe start, three test prompts and the routes for a CRM without a connector',
     og: 'How to connect Claude to your CRM, with notes on seven CRMs',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
 };

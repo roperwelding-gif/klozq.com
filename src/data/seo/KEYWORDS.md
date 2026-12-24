@@ -59,7 +59,7 @@ about 30 days before it shows in search results.
 |---|---|---|---|---|---|
 | `/` | lead intelligence for AI agents | B | GTM sales software, lead intelligence API, MCP server for sales, web scraping for AI agents | Understand what the product is and whether it fits | The head term "lead intelligence software" belongs to G2, ZoomInfo and Reply. The form with "for AI agents" is a niche |
 | `/how-it-works/` | how klozq works | Brand | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it | |
-| `/get-started/` | get started with klozq | Brand | MCP server setup, sales agent quickstart, first scored lead, API key scopes | Go from an API key to the first scored lead, or judge the effort | |
+| `/get-started/` | get started with klozq | Brand | MCP server setup, sales agent quickstart, first scored lead, connect Claude | Go from a new account to the first scored lead, or judge the effort | |
 | `/security/` | klozq security | Brand | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption | |
 | `/about/` | about klozq | Brand | agent-first software, lead intelligence, open beta | Why it exists and where it stands now | |
 | `/faq/` | klozq FAQ | Brand | hosted service, MCP clients, data access, pricing, robots.txt | Quick answers before committing | |

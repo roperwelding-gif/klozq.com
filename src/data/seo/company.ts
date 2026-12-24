@@ -28,7 +28,7 @@ export const companySEO: SEOMap = {
     linkText: 'About',
     llms: `what ${N} is, why we're building it, what we stick to (we don't store your leads, you can check the source, we only read public pages, scores come with reasons), who runs it and where it stands. ${SITE.stage} and is a hosted service`,
     og: `About ${N}`,
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/privacy/': {
     title: `${N} privacy policy for this website and your account`,
@@ -69,7 +69,7 @@ export const companySEO: SEOMap = {
   },
   '/create-account/': {
     title: `Create your ${N} account with only your email address`,
-    description: `Anybody can make a ${N} account, without an invitation. With an account, you make a key for each agent, buy credits and see how much you have used.`,
+    description: `Anybody can make a ${N} account, without an invitation. With an account you connect Claude or another agent, buy credits and see how much you have used.`,
     section: SITE.status,
     og: `Create your ${N} account`,
     noindex: true,

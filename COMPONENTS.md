@@ -21,7 +21,7 @@ import { SITE } from '~/data/site';
 - **Next to any CRM, never one itself.** klozq has no CRM and keeps no leads. The reader connects klozq and their own CRM to the same agent; the agent checks who is already in the CRM, klozq finds the ones who are not, and the agent writes the good ones into the CRM. klozq never connects to the CRM. Say "companies" and "people". CRM names are plain text, never logos, and never "partner" or "official". Example sessions show the CRM's side as calls named `your CRM: search`, `your CRM: create` and `your CRM: note`.
 - **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/`, `/bot/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
-- **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
+- **A hosted service.** Its makers build it and run it on AWS. Readers connect Claude and Claude Code by signing in, and every other agent with an API key and the addresses from the app. Only those two can sign in, so never write that nobody needs a key. Never write an install, deploy or AWS step for them, and never say that data stays in their own account or that nobody else can reach it. Print the service's address only as `MCP_URL` (`src/lib/app.ts`), in `/get-started/` and the two Claude guides. Other examples read it from a variable (`$API_URL`, `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
 - **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). So has the offer for new accounts on the home page (`OfferBar`). In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
 - **Claims:** nothing is "free", except the credits that a new account starts with (README.md, "The offer for new accounts"). No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Wording:** see [Copy rules](#copy-rules).
@@ -33,7 +33,7 @@ import { SITE } from '~/data/site';
 
 The owner wants short, plain text that does not read as if a machine wrote it.
 
-- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Keys and scopes: `/integrations/` and `/tools/`. Making an account and what credits cost: `/faq/`, step 1 of `/get-started/` and the closing band.
+- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Connected apps, keys and scopes: `/integrations/` and `/tools/`. Making an account and what credits cost: `/faq/`, step 1 of `/get-started/` and the closing band.
 - **Normal sentences,** mostly 8 to 18 words and never above 25. No fragments for effect. Contractions are fine.
 - **Headings name the subject** in one to seven words that a customer would search for. No slogans, no wordplay. Questions only in the FAQ. No small label above a heading, except "Open beta" on the home page and on the landing page for ads.
 - **No em dash or en dash, and nothing that stands in for one.** No colon, semicolon or middle dot in the middle of a sentence. A colon goes before a list, code or an example.
@@ -71,13 +71,13 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
    const route = '/get-started/';
    const seo = getSEO(route);
-   const h1 = `Get started with ${SITE.name}: from an API key to your first scored lead`;
+   const h1 = `Get started with ${SITE.name}`;
    ---
 
    <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
      <PageHero
        title={h1}
-       lead="There is nothing to install. You make an API key in the app, which also shows your two addresses."
+       lead="There is nothing to install. You connect Claude by signing in."
      >
        <SignInButton />
      </PageHero>
@@ -199,7 +199,7 @@ Slots: default = actions (Buttons), `aside` = right column (Terminal, CodeBlock,
 <PageHero title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
   <SignInButton />
   <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
-  <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
+  <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} ${MCP_URL}`} />
 </PageHero>
 ```
 
@@ -626,7 +626,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `CodeTabs` | One example in several languages: tabs with JavaScript, headings without |
 | `CompareTable` | Comparison and reference tables |
 | `Fixes` | Troubleshooting: what you see, and what to do |
-| `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector |
+| `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector that sends an API key |
 
 **`api/`: the API reference**
 
@@ -729,7 +729,7 @@ Keep these when you change the page:
 | Module | Exports |
 |---|---|
 | `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person(author?, image?)` (the founder, with the path of their picture when there is one) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
-| `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence, and for the button of the landing page for ads), `APP_HOST` (the address as a page prints it), `APP_URL` |
+| `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence, and for the button of the landing page for ads), `APP_HOST` (the address as a page prints it), `APP_URL`, and `MCP_URL` (what Claude and other MCP clients connect to) |
 | `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads the stack of `OfferPopup` (both in `src/lib/layer-stack.ts`) |
