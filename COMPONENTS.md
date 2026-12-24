@@ -651,7 +651,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `LandingHeader` | The header: the logo without a link, the links to parts of the page (`links`, shown from 1024px) and the button. It sticks from 640px and marks the part of the page that is on screen |
 | `LandingFooter` | The footer: the year and the name, the contact address, `/privacy/`, `/terms/`, "Cookie settings", the status badge and the trademark line. Its slot takes `StartDock` |
 | `AgentDemo` | The example session in the hero, with the best company on a card over its corner. The session is the one of `/integrations/crm/` and the company the one of `/features/lead-sourcing/`: keep them alike. The build checks its tool names against `tools.ts` |
-| `ToolMarquee` | The names of the tools in two rows that move, with the counts from `toolCounts()` and the button "Pause motion". Where nothing moves it is a list on as many lines as it takes |
+| `ToolMarquee` | The names of the tools in two rows that move, with the button "Pause motion". Where nothing moves it is a list on as many lines as it takes. The home page shows it under its hero too, so it brings its styles and its script (`src/scripts/motion.ts`) along. Prop: `label`, the line above the rows. Without one it is the counts from `toolCounts()`. The home page passes one, because its hero already gives the counts. Use it once per page |
 | `StartDock` | The bar with the button at the bottom of a phone's screen. It shows after the hero's button has left the screen, until the closing band comes |
 
 ## The landing page for ads
@@ -675,13 +675,13 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | The example session plays | `landing/AgentDemo`, once, when it is on screen. Its own button pauses it and plays it again |
 | A score counts up and its bars fill | The ring of the example, and `data-lp-score` around a `features/ScoreCard` |
 | A light follows the pointer across a card | `data-lp-spot` on a `.card.lp-card` |
-| The light behind the hero, the dot of the status, the shine of a button, the rows of tools | They loop. "Pause motion" (`data-lp-motion`, in `landing/ToolMarquee`) stops them, and the example with them |
+| The light behind the hero, the dot of the status, the shine of a button, the rows of tools | They loop. "Pause motion" (`data-lp-motion`, in `landing/ToolMarquee`) stops them, and the example with them. `src/scripts/motion.ts` has the button: it sets `lp-paused` on `<html>` for the styles and sends `MOTION_EVENT` for `landing.ts` |
 
 Keep these when you change the page:
 
 - **The page is finished in the HTML.** Every part stands there in its end state, so the page is whole without the script. The styles hide a part only in a browser that runs scripts and wants motion. If the script then never starts, everything shows after four seconds.
 - **Less motion means none.** All of it sits inside `@media (prefers-reduced-motion: no-preference)`, and the script leaves its motion out for those visitors. The global rule in `global.css` shortens durations but not delays, so it is not enough here.
-- **What loops can be stopped.** Motion that starts by itself and lasts longer than five seconds needs a way to stop it (WCAG 2.2.2). A new loop goes into the part "what keeps moving by itself" of `landing.css`, with its rule under `.lp-paused`.
+- **What loops can be stopped.** Motion that starts by itself and lasts longer than five seconds needs a way to stop it (WCAG 2.2.2). A new loop goes into the part "what keeps moving by itself" of `landing.css`, with its rule under `.lp-paused`. The rows of tools have theirs in `landing/ToolMarquee.astro`.
 - **Nothing shifts.** A part that comes in has its room from the start, so animate `opacity` and `transform` and no sizes. The example keeps the height of its last line while it plays.
 - **Colors, type and radii** come from `global.css` and the tones. `landing.css` adds what this page alone needs.
 
@@ -769,9 +769,9 @@ Tailwind keeps only class names it can find literally in `src/`. Never build a c
 
 Scoped `<style>` in a component reaches child components only if the child passes its attributes through (`Icon`, `Badge` and `Logo` do). Otherwise use `:global()` inside a scoped selector, as `FeatureList` does for `code`.
 
-`src/styles/landing.css` holds the styles of the landing page for ads and loads on that page only. Its classes start with `lp-`. It is plain CSS: `@apply` and `@layer` do not work there.
+`src/styles/landing.css` holds the styles of the landing page for ads and loads on that page only. Its classes start with `lp-`. It is plain CSS: `@apply` and `@layer` do not work there. The band of tools keeps its `lp-` classes in its own component, `landing/ToolMarquee.astro`, because the home page shows it too.
 
-Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. The landing page for ads is the one page that moves: see [The landing page for ads](#the-landing-page-for-ads). Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
+Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. Two pages differ. The landing page for ads moves as a whole: see [The landing page for ads](#the-landing-page-for-ads). The home page shows one part of it, the band of tools under its hero (`landing/ToolMarquee`), with the button "Pause motion". Nothing else on the home page moves. Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
 
 ## Before you call a page done
 

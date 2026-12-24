@@ -2,7 +2,7 @@
 
 The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect with an API key and install nothing. The site explains the product and sends people to the app, where anybody can make an account.
 
-The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
+The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the button that pauses the band of tools, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
 **Status:** all 65 pages are written (61 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Most kinds of monitor are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
@@ -17,7 +17,7 @@ The site is static (Astro): no server, and only small scripts of its own (menus,
 - **Fonts:** self-hosted with Fontsource, latin subset only: Space Grotesk 700 (headings) and JetBrains Mono 400 (code). Body text uses the system font stack. TTF copies in `src/fonts/` (OFL-1.1, licences alongside) are only for the share-card renderer.
 - **Share cards:** rendered at build time with `@resvg/resvg-wasm`
 - **Hosting:** Render static site (`render.yaml`), Node 22
-- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons) and, on the landing page for ads only, `src/scripts/landing.ts` (what moves there). The pages work without them.
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons), `src/scripts/motion.ts` (the button "Pause motion", on the two pages that show the band of tools) and, on the landing page for ads only, `src/scripts/landing.ts` (what moves there). The pages work without them.
 
 `npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
 
@@ -204,10 +204,10 @@ People make an account, sign in, make their API keys, buy credits and see their 
 - **Nobody finds it without an ad.** It is `noindex`, no menu lists it and no page links to it. So it takes no search term from the home page.
 - **It has no menu and no links to other pages.** The header jumps to parts of the page. Every button says "Create your account" and opens the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). The footer keeps what an ad platform asks for: the contact address, `/privacy/`, `/terms/` and "Cookie settings".
 - **It says nothing new.** Every claim already stands on another page, mostly in the same words. When the home page, `/faq/`, `/get-started/`, `/features/icp-scoring/`, `/integrations/crm/` or `/terms/` changes, read this page again.
-- **It moves, and the rest of the site does not.** Parts come in as they scroll into view, the example in the hero plays once, and a few things keep moving until the visitor presses "Pause motion". A visitor who asked their system for less motion gets a still page. So does a browser without JavaScript.
+- **It moves.** Parts come in as they scroll into view, the example in the hero plays once, and a few things keep moving until the visitor presses "Pause motion". A visitor who asked their system for less motion gets a still page. So does a browser without JavaScript. The home page shows one of these parts too: the band of tool names under its hero, with the same button and the same rules. Nothing else on the site moves.
 - **It counts the clicks on its buttons**, for visitors who accepted cookies: see [Analytics](#analytics).
 
-The files: `src/pages/find-leads.astro` (the text), `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` and `src/scripts/landing.ts`. The styles and the script load on this page only. [COMPONENTS.md](COMPONENTS.md#the-landing-page-for-ads) has the rules, and says how to make a second page for another ad. DEPLOY.md, step 13, is the owner's side of it.
+The files: `src/pages/find-leads.astro` (the text), `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` and `src/scripts/landing.ts`. The styles and the script load on this page only. The band of tools is the exception: `landing/ToolMarquee.astro` brings its styles and `src/scripts/motion.ts` along, because the home page shows it too. [COMPONENTS.md](COMPONENTS.md#the-landing-page-for-ads) has the rules, and says how to make a second page for another ad. DEPLOY.md, step 13, is the owner's side of it.
 
 The page has no tag of an ad platform, so Google Ads, Meta and LinkedIn cannot count the accounts that an ad led to. [Analytics](#analytics) says what such a tag needs first.
 
