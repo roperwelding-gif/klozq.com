@@ -10,6 +10,8 @@
 // - The host.
 // - Cookies and analytics: src/scripts/consent.ts, src/components/CookieConsent.astro,
 //   the tags and the settings of the analytics service (README, "Analytics").
+// - What the browser keeps about the offer on the home page, and what happens to
+//   an address that somebody types there: src/scripts/offer.ts.
 // - Who "we" are and the legal basis: LEGAL in src/data/site.ts. Only the owner
 //   can fill that in. Until then the page names nobody.
 // - The section "account": what the app stores, mails and sets as a cookie
@@ -181,6 +183,9 @@ const contents = [
           </p>
           <p>
             Your answer stays in your browser and doesn't come to us. We ask again after six months. The website loads nothing else from other companies, such as fonts or images.
+          </p>
+          <p>
+            The home page has an offer for new accounts. Your browser remembers for a month that you closed it or saw it, and that doesn't come to us either. If you type your email address there, your browser takes it to the app, which fills it in for you. This website doesn't keep it, and we don't get it until you ask the app for a code.
           </p>
           <p>
             The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies. To buy credits you go to a page of the payment company, which sets its own cookies.

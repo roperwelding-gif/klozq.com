@@ -1,17 +1,46 @@
 ---
 // The closing call to action: a dark band with the way into the app, the same
-// on every page. It takes no props: a heading of its own on every page was only
-// more to read. The words are ACCESS in src/data/site.ts.
+// on every page. A heading of its own on every page was only more to read, so
+// the words are ACCESS in src/data/site.ts.
+//
+// The home page is the exception. It passes `offer`, and the band then ends the
+// page with the offer for new accounts, for as long as OFFER in site.ts is set.
+import Icon from './Icon.astro';
 import SignInButton from './SignInButton.astro';
-import { ACCESS } from '~/data/site';
+import { ACCESS, OFFER } from '~/data/site';
+import { CREATE_ACCOUNT } from '~/lib/app';
+
+interface Props {
+  /** Say what a new account starts with, in place of the usual words. Home only. */
+  offer?: boolean;
+}
+
+const offer = Astro.props.offer ? OFFER : null;
 ---
 
 <section class="tone-dark section-tight" aria-labelledby="cta-title">
   <div class="wrap">
     <div class="cta-card glow grid justify-items-center gap-4 overflow-hidden rounded-card border border-line px-5 py-10 text-center sm:px-12 sm:py-14">
-      <h2 id="cta-title" class="h2 max-w-2xl">{ACCESS.headline}</h2>
-      <p class="lead max-w-xl text-balance">{ACCESS.how}</p>
-      <SignInButton class="mt-3" />
+      <h2 id="cta-title" class="h2 max-w-2xl">{offer ? `Start with ${offer.credits}\u00a0free\u00a0credits` : ACCESS.headline}</h2>
+      <p class="lead max-w-xl text-balance">
+        {
+          offer
+            ? 'Anybody can make an account during the open beta. We email you a code, and your credits are waiting when you sign in.'
+            : ACCESS.how
+        }
+      </p>
+      {
+        offer ? (
+          <a href={CREATE_ACCOUNT} class="signin-btn mt-3" data-offer-cta="closing">
+            <span class="signin-btn-label">Get {offer.credits} free credits</span>
+            <span class="signin-btn-arrow">
+              <Icon name="arrow-right" strokeWidth={2} />
+            </span>
+          </a>
+        ) : (
+          <SignInButton class="mt-3" />
+        )
+      }
     </div>
   </div>
 </section>

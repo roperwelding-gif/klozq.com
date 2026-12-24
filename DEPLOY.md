@@ -243,7 +243,7 @@ The site has one page that is made for ads: https://klozq.com/find-leads/. Give 
 3. Under **Tags**, add a tag of the type **Google Analytics: GA4 Event**. If the list has no such name, take the Google Analytics tag that sends an event. Enter the measurement ID of step 12 and the event name `cta_click`. Add an event parameter with the name `cta_place` and the value `{{cta_place}}`. Give the tag the trigger of step 2.
 4. Click **Submit**, then **Publish**.
 
-Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
+Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. The home page counts clicks on the offer for new accounts in the same event, as `bar`, `popup` or `closing`. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
 
 **What this cannot count.** The numbers cover the visitors who press **Accept**, and they stop at the button, as in step 12. Who finished an account is in the app, not in Google Analytics.
 
