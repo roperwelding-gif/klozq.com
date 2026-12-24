@@ -76,12 +76,16 @@ export const ACCESS = {
  * What a new account starts with during the open beta. The home page says it in
  * the bar above the header (OfferBar.astro), in a pop-up (OfferPopup.astro), in
  * its closing band (CTABand.astro) and under an answer of the demo
- * (CompanyDemo.astro). Set this to null to take all of them away.
+ * (CompanyDemo.astro). The link preview of the landing page for ads says it too
+ * (seo/company.ts). Set this to null to take all of them away.
  * ACCESS above and a few pages name the number in their own words.
  * The app gives the credits, not this site: README.md, "The offer for new
  * accounts", says what has to stay in step.
  */
 export const OFFER = { credits: '1,000' } as { credits: string } | null;
+
+/** The offer in words. The SEO rules let nothing else be called free (seo/index.ts). */
+export const FREE_CREDITS = OFFER && `${OFFER.credits} free credits`;
 
 /**
  * The credit packs sold in the app, for the offers in the product's JSON-LD

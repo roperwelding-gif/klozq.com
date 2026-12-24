@@ -7,7 +7,7 @@
 // of Astro-only APIs (no astro:* imports, no Astro globals).
 import { isStrictBuild } from '../../../site.config.mjs';
 import { NAV, hasNavItem, type Crumb } from '../nav';
-import { SITE } from '../site';
+import { FREE_CREDITS, SITE } from '../site';
 import { apiSEO } from './api';
 import { blogSEO } from './blog';
 import { companySEO } from './company';
@@ -224,8 +224,10 @@ export function validateSEO(): string[] {
     })) {
       if (!text) continue;
       if (DASHES.test(text)) w.push(`[seo] ${route} ${field} uses an en or em dash; use a comma, colon, period or " · "`);
+      // The credits of a new account are the one thing that the site calls free.
+      const claims = FREE_CREDITS ? text.replaceAll(FREE_CREDITS, '') : text;
       for (const re of CLAIMS) {
-        if (re.test(text)) w.push(`[seo] ${route} ${field} makes a claim the site cannot back (${re}): "${text}"`);
+        if (re.test(claims)) w.push(`[seo] ${route} ${field} makes a claim the site cannot back (${re}): "${text}"`);
       }
     }
   }
