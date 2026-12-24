@@ -104,7 +104,7 @@ const steps = [
   },
   {
     title: 'Ask for leads',
-    body: 'Buy a credit pack, then tell your agent who you want, such as "logistics software companies in Germany".',
+    body: 'Tell your agent who you want, such as "logistics software companies in Germany". Your free credits pay for the first searches.',
   },
 ];
 
@@ -317,7 +317,7 @@ const faqs: FAQItem[] = [
     tone="muted"
     class="lp-sec"
     title="What it costs"
-    lead={`You pay with credits that you buy in the app. One dollar buys ${count.format(CREDIT_PACKS.creditsPerDollar)} credits, and credits don't expire.`}
+    lead={`A new account starts with 1,000 free credits. After that you buy credits in the app. One dollar buys ${count.format(CREDIT_PACKS.creditsPerDollar)} credits, and credits don't expire.`}
   >
     <ul class="lp-packs" role="list" aria-label="Credit packs">
       {
@@ -343,7 +343,7 @@ const faqs: FAQItem[] = [
         }
       </ul>
       <div class="card lp-cost-start" data-lp-reveal style="--lp-i:1">
-        <p class="text-body">A new account has no credits. Buy a pack in the app when you want to search.</p>
+        <p class="text-body">Your account starts with 1,000 free credits. Buy a pack in the app when you need more.</p>
         <StartButton place="price" full />
         <p class="fine-print">Sales tax may be added at checkout.</p>
       </div>

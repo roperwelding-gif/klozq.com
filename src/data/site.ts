@@ -55,7 +55,8 @@ export const SITE = {
 
 /**
  * How people get in: anybody can make an account in the app, without an
- * invitation, and buys credits there. The app decides this, not the website:
+ * invitation, starts with free credits and buys more there. The app decides
+ * this, not the website:
  * it is so while the app's sign-up is open (docs/DESIGN.md §18.3 of the
  * product's code). README.md, "The app", lists what else says it, and what to
  * change if accounts ever go back to invitations.
@@ -64,11 +65,11 @@ export const ACCESS = {
   /** Heading of the closing band and of the footer block. No full stop. */
   headline: 'Anybody can make an account',
   /** What to do, and what it costs: the lines under the heading of the closing band. */
-  how: "You don't need an invitation. We email you a code to sign in, and you buy credits in the app when you need them.",
+  how: "You don't need an invitation. We email you a code to sign in. You start with 1,000 free credits, and you buy more in the app when you need them.",
   /** The footer block. No full stop. */
   short: 'Sign in with a code we email you',
   /** Where things stand, as a sentence, for longer texts. */
-  now: 'Anybody can make an account, and you buy credits in the app.',
+  now: 'Anybody can make an account, and it starts with 1,000 free credits.',
 } as const;
 
 /**
@@ -76,7 +77,8 @@ export const ACCESS = {
  * (softwareApplication() in src/lib/schema.ts). The same numbers stand in the
  * answers about price on the home page, /faq/, /get-started/ and /terms/ and
  * in llms.txt, and they follow the product's code (README.md, "The app"):
- * change them together. check-seo fails the build when the JSON-LD of a page
+ * change them together. The free credits of a new account are in ACCESS above
+ * and in the same places. check-seo fails the build when the JSON-LD of a page
  * offers a price that the page does not state.
  */
 export const CREDIT_PACKS = {
