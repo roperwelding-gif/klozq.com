@@ -116,6 +116,17 @@ function lostTo({ name, reason }: DemoCriterion, { industry, country }: DemoAnsw
   }
 }
 
+/**
+ * What nothing was found on. The score needs the stage of the funding and the
+ * country. The card can show a total or a city without them, so the text must
+ * not say that there is no data on the funding or the location.
+ */
+function unknownPart({ name }: DemoCriterion, { fundingTotal, city }: DemoAnswer['company']): string {
+  if (name === 'funding' && fundingTotal) return 'the funding stage';
+  if (name === 'location' && city) return 'the country';
+  return name;
+}
+
 /** Why there is less to see than usual. */
 const UNREAD: Record<string, string> = {
   robots: "The website keeps crawlers out, so we didn't read it.",
@@ -134,7 +145,7 @@ export function whyOf({ company, unread, lookup }: DemoAnswer, score: DemoScore)
   // Less than half a point doesn't show in the score.
   const lost = criteria.filter((criterion) => points(criterion) >= 0.5);
   const most = [...lost].sort((a, b) => points(b) - points(a)).slice(0, 2);
-  const unknown = criteria.filter(({ match }) => match === null).map(({ name }) => name);
+  const unknown = criteria.filter(({ match }) => match === null).map((criterion) => unknownPart(criterion, company));
 
   const sentences: string[] = [];
   if (!hasScore(score)) {
