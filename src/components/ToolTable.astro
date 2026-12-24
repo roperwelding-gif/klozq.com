@@ -67,7 +67,11 @@ const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool
                   </span>
                 </td>
                 <td role="cell" data-label="Hints">
-                  {t.hints.length ? t.hints.map((h) => HINTS[h].label).join(', ') : <span class="muted">None</span>}
+                  {t.hints.map((h, i) => (
+                    <Fragment>
+                      <span class="whitespace-nowrap">{HINTS[h].label}{i < t.hints.length - 1 && ','}</span>{' '}
+                    </Fragment>
+                  ))}
                 </td>
               </tr>
             ))}
@@ -90,6 +94,10 @@ const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool
     border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: top;
+  }
+  .tool-table th:last-child,
+  .tool-table td:last-child {
+    padding-right: 0;
   }
   .tool-table thead th {
     font-size: 0.75rem;
@@ -122,7 +130,7 @@ const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool
       width: 5rem;
     }
     .tool-table thead th:nth-child(4) {
-      width: 6.75rem;
+      width: 9rem;
     }
   }
   @media (min-width: 1200px) {
@@ -131,9 +139,6 @@ const sections: Array<{ title?: string; id?: string; blurb?: string; tools: Tool
     }
     .tool-table thead th:nth-child(3) {
       width: 8.25rem;
-    }
-    .tool-table thead th:nth-child(4) {
-      width: 8rem;
     }
   }
   @media (max-width: 47.99rem) {

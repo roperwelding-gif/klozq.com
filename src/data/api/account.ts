@@ -187,7 +187,7 @@ export const account: GroupDoc = {
                     required: ['url'],
                     additionalProperties: false,
                   },
-                  annotations: { title: 'Fetch page', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+                  annotations: { title: 'Fetch page', readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
                   scopes: ['web'],
                 },
               ],

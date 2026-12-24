@@ -8,7 +8,7 @@
 import { SITE } from './site';
 
 export type Scope = 'read' | 'write' | 'web' | 'admin';
-export type Hint = 'readOnly' | 'idempotent' | 'openWorld';
+export type Hint = 'readOnly' | 'destructive' | 'idempotent' | 'openWorld';
 export type ToolGroup =
   | 'Finding leads'
   | 'Scraping and crawling'
@@ -21,7 +21,7 @@ export interface Tool {
   name: string;
   /** Every scope listed is required to see and call the tool. Empty: any key can. */
   scopes: Scope[];
-  /** MCP annotations. */
+  /** MCP annotations. Each tool is either `readOnly` or `destructive`, because Claude's connector directory asks for one of the two. */
   hints: Hint[];
   group: ToolGroup;
   purpose: string;
@@ -46,6 +46,7 @@ export const SCOPE_PRESETS: ReadonlyArray<{ name: string; scopes: Scope[] }> = [
 
 export const HINTS: Record<Hint, { label: string; annotation: string; meaning: string }> = {
   readOnly: { label: 'Read-only', annotation: 'readOnlyHint', meaning: 'Changes nothing' },
+  destructive: { label: 'Can make changes', annotation: 'destructiveHint', meaning: 'Can change or delete something' },
   idempotent: { label: 'Idempotent', annotation: 'idempotentHint', meaning: 'Safe to repeat with the same input' },
   openWorld: { label: 'Open world', annotation: 'openWorldHint', meaning: 'Reaches the public web' },
 };
@@ -116,14 +117,14 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'fetch_page',
     scopes: ['web'],
-    hints: ['openWorld'],
+    hints: ['readOnly', 'openWorld'],
     group: 'Scraping and crawling',
     purpose: 'Reads a web page, feed or text file without a browser and returns it as markdown.',
   },
   {
     name: 'scrape_page',
     scopes: ['web'],
-    hints: ['openWorld'],
+    hints: ['destructive', 'openWorld'],
     group: 'Scraping and crawling',
     purpose:
       'Opens a page in a real browser and returns text, links, images, contact details, a screenshot or your own fields. It can click, type and scroll before it reads the page. It also reads PDF and Office files.',
@@ -138,7 +139,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'crawl_site',
     scopes: ['web'],
-    hints: ['openWorld'],
+    hints: ['destructive', 'openWorld'],
     group: 'Scraping and crawling',
     purpose:
       'Reads a whole website, a section or a list of pages in the background and returns the ID of the crawl. It can also stop a crawl.',
@@ -162,7 +163,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'analyze_company',
     scopes: ['web'],
-    hints: ['openWorld', 'idempotent'],
+    hints: ['readOnly', 'openWorld', 'idempotent'],
     group: 'Enrichment and scoring',
     purpose:
       "Reads a company's website and returns a profile with contact details, technologies, key pages, open roles and any of your competitors it already uses.",
@@ -191,7 +192,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'save_icp_profile',
     scopes: ['write'],
-    hints: [],
+    hints: ['destructive'],
     group: 'Enrichment and scoring',
     purpose: 'Creates or changes an ICP profile, with criteria such as industry, size, location and roles, and returns the saved profile.',
   },
@@ -231,14 +232,14 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'save_monitor',
     scopes: ['web', 'write'],
-    hints: ['openWorld', 'idempotent'],
+    hints: ['destructive', 'openWorld', 'idempotent'],
     group: 'Monitoring and signals',
     purpose: 'Creates, changes, pauses or removes a monitor for a page, feed, job board, web search or website, and returns the monitor.',
   },
   {
     name: 'watch_companies',
     scopes: ['web', 'write'],
-    hints: ['openWorld', 'idempotent'],
+    hints: ['destructive', 'openWorld', 'idempotent'],
     group: 'Monitoring and signals',
     purpose:
       'Sets up website, job, news, blog and pricing monitors for up to 10 companies, and returns what it created and what it skipped.',
@@ -253,7 +254,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'run_monitor',
     scopes: ['web', 'write'],
-    hints: ['openWorld'],
+    hints: ['destructive', 'openWorld'],
     group: 'Monitoring and signals',
     purpose: 'Runs a monitor right away and returns its status and any new signals.',
   },
@@ -267,7 +268,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'update_signal',
     scopes: ['write'],
-    hints: ['idempotent'],
+    hints: ['destructive', 'idempotent'],
     group: 'Monitoring and signals',
     purpose: 'Marks up to 50 signals as reviewed, actioned or dismissed, with an optional note, and returns a result for each one.',
   },
@@ -288,7 +289,7 @@ export const TOOL_GROUPS: ReadonlyArray<{ name: ToolGroup; id: string; blurb: st
   {
     name: 'Finding leads',
     id: 'finding-leads',
-    blurb: `Find new companies. ${SITE.name} lists a tool only while its data source is switched on. Without find_companies and web_search, your agent uses its own search.`,
+    blurb: `Find new companies. ${SITE.name} lists a tool only while its data source is switched on. Without find_companies and web_search, your agent needs a search of its own.`,
   },
   { name: 'Scraping and crawling', id: 'scraping-and-crawling', blurb: 'Read one page or a whole website.' },
   { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, revenue, funding, search traffic and fit scores.' },

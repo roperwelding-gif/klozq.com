@@ -42,7 +42,7 @@ export const apiSEO: SEOMap = {
     llms: 'the error answer of the REST API, every error code with its HTTP status and what to do about it, the limits per minute and per day, and which calls are safe to retry',
     og: 'API error codes and rate limits',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/api/companies/': {
     title: 'Company search API endpoints for finding leads',

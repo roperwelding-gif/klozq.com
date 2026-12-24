@@ -75,7 +75,7 @@ export const integrationsSEO: SEOMap = {
     llms: `how to call the ${N} tools over REST, with the endpoints, example answers, error codes, an agent loop in TypeScript, a system prompt and the current limits`,
     og: 'OpenAPI tools for AI agents',
     published: '2026-12-21',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/tools/': {
     title: 'Lead generation MCP server: 30 tools and 17 prompts',

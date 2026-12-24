@@ -54,6 +54,6 @@ export const LLMS = {
     'It always follows robots.txt and stops when a page answers with a bot check.',
     'It uses no AI model to read, analyze or score pages and companies, and leaves the reasoning to the agent. The exceptions are ask_web and research_leads, whose answers are written by an AI model at a research provider.',
     'Only Claude and Claude Code can connect by signing in (OAuth). Other MCP clients send an API key in a header. There are no webhooks yet, so agents and jobs ask for new signals.',
-    'A tool is listed only while the data source behind it is switched on. Without find_companies and web_search, agents use their own search.',
+    'A tool is listed only while the data source behind it is switched on. Without find_companies and web_search, agents need a search of their own.',
   ],
 } as const;
