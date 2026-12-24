@@ -15,6 +15,9 @@
       "name": "API keys"
     },
     {
+      "name": "Alerts"
+    },
+    {
       "name": "Crawls"
     },
     {
@@ -40,6 +43,9 @@
     },
     {
       "name": "Web"
+    },
+    {
+      "name": "Webhooks"
     }
   ],
   "paths": {
@@ -597,7 +603,7 @@
       "post": {
         "operationId": "companies_enrich",
         "summary": "Look up the size, industry, revenue and funding of companies",
-        "description": "Takes up to 25 domains and returns one result per company, in the same order: name, industry, employeeRange (1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000 or 10001+), description, linkedinUrl, country, city, foundedYear, annualRevenue (USD, an estimate), fundingTotal (USD), lastFunding {name, date, amountUsd} and fundingStage, as far as the data providers know them, or a reason: not_found or failed (this one can be tried again). `employeeCount` takes the place of employeeRange when only that is known, and `incomplete` is true when a part of the lookup failed. An ICP evaluation reads industry, employeeRange or employeeCount, annualRevenue, fundingStage, country and city. Nothing is stored. Every company looked up counts against the daily budget of company lookups.",
+        "description": "Takes up to 25 domains and returns one result per company, in the same order: name, industry, employeeRange (1-10, 11-50, 51-200, 201-500, 501-1000, 1001-5000, 5001-10000 or 10001+), description, linkedinUrl, country, city, foundedYear, annualRevenue (USD, an estimate), fundingTotal (USD), lastFunding {name, date, amountUsd} and fundingStage, as far as the data providers know them, or a reason: not_found or failed (this one can be tried again). `employeeCount` takes the place of employeeRange when only that is known, and `incomplete` is true when a part of the lookup failed. An ICP evaluation reads industry, employeeRange or employeeCount, annualRevenue, fundingStage, country and city. Nothing is stored. Give the domain of the company itself: for a site where many companies have a page, such as facebook.com, only the company behind that site is returned. Every company looked up counts against the daily budget of company lookups.",
         "tags": [
           "Web"
         ],
@@ -5422,6 +5428,763 @@
           },
           "412": {
             "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "operationId": "webhooks_list",
+        "summary": "List webhooks (newest first)",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "post": {
+        "operationId": "webhooks_create",
+        "summary": "Create a webhook, which gets each new signal (the secret is returned once)",
+        "description": "Returns {webhook, secret}. A retry with the same Idempotency-Key creates no second webhook: it gets 409 IDEMPOTENCY_IN_PROGRESS with the id of the first one in details.primaryRef.",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Replays the stored response of an earlier request with the same key for 24 hours",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "description": "Where signals go: https on port 443, at a public host. Kept as it is",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "types": {
+                    "description": "Only signals of these types. Default, and with []: all",
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "page_changed",
+                        "pricing_change",
+                        "product_launch",
+                        "leadership_change",
+                        "hiring",
+                        "funding",
+                        "acquisition",
+                        "expansion",
+                        "tech_change",
+                        "news",
+                        "feed_item",
+                        "job_posting",
+                        "search_result",
+                        "keyword_match",
+                        "monitor_error",
+                        "other"
+                      ]
+                    }
+                  },
+                  "minStrength": {
+                    "description": "Only signals at least this strong. Default: 1, all",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "ETag": {
+                "description": "The record version",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "get": {
+        "operationId": "webhooks_get",
+        "summary": "Get a webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record",
+            "headers": {
+              "ETag": {
+                "description": "The record version",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "webhooks_update",
+        "summary": "Change, pause or resume a webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "The record version you read (its ETag); the write fails with 412 when it moved on",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "description": "Where signals go: https on port 443, at a public host. Kept as it is",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "types": {
+                    "description": "Only signals of these types. Default, and with []: all",
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "page_changed",
+                        "pricing_change",
+                        "product_launch",
+                        "leadership_change",
+                        "hiring",
+                        "funding",
+                        "acquisition",
+                        "expansion",
+                        "tech_change",
+                        "news",
+                        "feed_item",
+                        "job_posting",
+                        "search_result",
+                        "keyword_match",
+                        "monitor_error",
+                        "other"
+                      ]
+                    }
+                  },
+                  "minStrength": {
+                    "description": "Only signals at least this strong. Default: 1, all",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "status": {
+                    "description": "Active again after a pause, or after klozq disabled it: only what is new from then on is sent",
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "paused"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The record",
+            "headers": {
+              "ETag": {
+                "description": "The record version",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "webhooks_delete",
+        "summary": "Permanently delete a webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "The record version you read (its ETag); the write fails with 412 when it moved on",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/rotate-secret": {
+      "post": {
+        "operationId": "webhooks_rotateSecret",
+        "summary": "Give a webhook a new secret (returned once)",
+        "description": "Returns {webhook, secret}. The old secret signs along for 24 hours.",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Replays the stored response of an earlier request with the same key for 24 hours",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record",
+            "headers": {
+              "ETag": {
+                "description": "The record version",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "operationId": "webhooks_test",
+        "summary": "Send a test to a webhook now",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/alerts": {
+      "get": {
+        "operationId": "alerts_get",
+        "summary": "Get the settings of the email alerts",
+        "tags": [
+          "Alerts"
+        ],
+        "x-scopes": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "alerts_save",
+        "summary": "Change the settings of the email alerts",
+        "tags": [
+          "Alerts"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "description": "When to mail new signals: off, instant (at most one mail an hour and 5 a day) or daily (12:00 UTC). Default: off",
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "instant",
+                      "daily"
+                    ]
+                  },
+                  "types": {
+                    "description": "Only signals of these types. Default, and with []: all",
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "page_changed",
+                        "pricing_change",
+                        "product_launch",
+                        "leadership_change",
+                        "hiring",
+                        "funding",
+                        "acquisition",
+                        "expansion",
+                        "tech_change",
+                        "news",
+                        "feed_item",
+                        "job_posting",
+                        "search_result",
+                        "keyword_match",
+                        "monitor_error",
+                        "other"
+                      ]
+                    }
+                  },
+                  "minStrength": {
+                    "description": "Only signals at least this strong. Default: 3",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           },
           "413": {
             "$ref": "#/components/responses/PayloadTooLarge"

@@ -47,6 +47,7 @@ const ID_NOUNS: Record<string, string> = {
   snap: 'snapshot',
   crawl: 'crawl',
   key: 'API key',
+  wh: 'webhook',
 };
 
 /** Notes for the parameters that mean the same on every call. */
@@ -350,6 +351,6 @@ export const ENDPOINT_COUNT = ENDPOINTS.length;
 
 // The SEO entry of /api/ (src/data/seo/api.ts) states this number in its title,
 // its description and its llms.txt line. Change it there and here together.
-if (ENDPOINT_COUNT !== 54) {
-  throw new Error(`[api] expected 54 endpoints, found ${ENDPOINT_COUNT}. Update the number in src/data/seo/api.ts and in src/data/api/reference.ts.`);
+if (ENDPOINT_COUNT !== 63) {
+  throw new Error(`[api] expected 63 endpoints, found ${ENDPOINT_COUNT}. Update the number in src/data/seo/api.ts and in src/data/api/reference.ts.`);
 }

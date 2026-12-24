@@ -5,6 +5,9 @@
 // the sign-in included. Product facts: its README ("Claude Code") and
 // src/mcp/prompts.ts. People sign in when they connect. An API key is the
 // second way. What a connected app can do is on /integrations/#connected-apps.
+// The section "events" follows Anthropic's document (code.claude.com/docs/en/mcp,
+// "Subscribe to events from an MCP server") and the product's plan for its
+// events. It was not run like the rest.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -14,6 +17,7 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
+import FactList from '~/components/usecases/FactList.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
 import Fixes from '~/components/integrations/Fixes.astro';
 import Guide from '~/components/integrations/Guide.astro';
@@ -93,6 +97,22 @@ const promptRows = PROMPTS.map((p) => ({
   head: `<code>/mcp__${S}__${p.name}</code>`,
   cells: [p.description, p.arguments.map((a) => `<code>${a.name}</code>${a.required ? ' (required)' : ''}`).join(', ')],
 }));
+
+const eventsCommand = `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`;
+
+const eventsPowerShell = `$env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
+claude`;
+
+const eventsPrompt = `Subscribe to signal.detected from ${N}, for funding and hiring signals.
+When one arrives, read it, look the company up in my CRM and tell me who should call.`;
+
+const eventsFacts = [
+  { label: 'What you need', text: 'Claude Code 2.1.345 or later, in a terminal on your own computer. You also need a Claude account on a Pro, Max or Ultra plan.' },
+  { label: 'How soon', text: `Claude Code asks ${N} for new signals about every five minutes. It reacts about seven minutes after the check that found one.` },
+  { label: 'How long', text: 'Until you leave Claude Code or run `/clear`. To stop it earlier, run `/tasks`, select the subscription and press `x`.' },
+  { label: 'While you are away', text: 'Claude stops after 20 answers without a message from you. Send a message, and it goes on.' },
+  { label: 'Permissions', text: 'Claude acts with the permissions of the session, so allow only what it may do on its own.' },
+];
 
 const fixes = [
   {
@@ -265,12 +285,35 @@ const fixes = [
     />
   </Section>
 
-  <Section id="troubleshooting" tone="light" title="Troubleshooting">
+  {/* Other pages link here for how to subscribe to signals. */}
+  <Section
+    id="events"
+    tone="light"
+    title="React to new signals"
+    lead={`Claude Code can wait for signals from ${N} and start working when one arrives. This uses MCP events, which are in public beta at Anthropic.`}
+  >
+    <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="grid min-w-0 gap-4">
+        <h3 class="h3">Start Claude Code with events</h3>
+        <CodeBlock code={eventsCommand} label="macOS, Linux and WSL" />
+        <CodeBlock code={eventsPowerShell} label="Windows PowerShell" lang="powershell" />
+        <h3 class="h3 mt-4">Subscribe</h3>
+        <p>Ask for it in your own words, and approve the subscription when Claude asks.</p>
+        <CodeBlock lang="text" label="Claude Code" code={eventsPrompt} wrap />
+        <p>
+          The event holds no text from the web. See <a href="/features/signal-alerts/#agents">what Claude gets with each signal</a>.
+        </p>
+      </div>
+      <FactList items={eventsFacts} />
+    </div>
+  </Section>
+
+  <Section id="troubleshooting" tone="muted" title="Troubleshooting">
     <Fixes items={fixes} />
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/integrations/crm/', '/integrations/', '/tools/', '/blog/source-b2b-leads-with-claude/']} />
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/integrations/crm/', '/integrations/', '/blog/claude-code-mcp-events/', '/blog/source-b2b-leads-with-claude/']} />
   </Section>
 
   <CTABand />

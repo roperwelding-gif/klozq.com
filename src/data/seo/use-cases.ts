@@ -31,15 +31,15 @@ export const useCasesSEO: SEOMap = {
   },
   '/use-cases/gtm-engineering/': {
     title: 'GTM engineering tools for web data, over MCP or REST',
-    description: 'GTM engineering tools over one API. Find and score companies and crawl websites, then copy scripts that add leads to your CRM and pick up signals.',
+    description: 'GTM engineering tools over one API. Find and score companies and crawl websites, then copy scripts that add leads to your CRM and get signals by webhook.',
     primaryKeyword: 'GTM engineering tools',
     keywords: ['GTM engineering', 'GTM engineer tools', 'agent workflows', 'web data API for sales'],
     section: 'GTM engineering',
     linkText: 'GTM engineering',
-    llms: 'how to build your own workflows on the API: the main REST calls, a script that takes companies from a search into a CRM, crawling a website in the background, a job that picks up signals (there are no webhooks yet), monitors kept in version control, and keys and workspaces for tests',
+    llms: 'how to build your own workflows on the API: the main REST calls, a script that takes companies from a search into a CRM, crawling a website in the background, a webhook that adds new signals to a CRM as they are found, monitors kept in version control, and keys and workspaces for tests',
     og: 'GTM engineering tools for web data',
     published: '2026-12-21',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/use-cases/agencies/': {
     title: 'Lead generation tools for agencies with many clients',

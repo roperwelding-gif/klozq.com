@@ -1,0 +1,207 @@
+---
+// Signal alerts. Primary keyword: "buying signal alerts" (src/data/seo/features.ts).
+// The three ways a new signal reaches somebody who didn't ask: email, webhook
+// and MCP events. Facts: docs/DESIGN.md §8.7 of the product's code, its
+// src/modules/alerts and src/modules/webhooks, and for the events the documents
+// of Claude Code (code.claude.com/docs/en/mcp) and of ChatGPT
+// (developers.openai.com/plugins/build/mcp-events). The fields and the calls are
+// on /api/monitoring/, and the setup of each agent is on its integration page.
+// The example request is signed for real (src/data/api/samples.ts).
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import Terminal from '~/components/Terminal.astro';
+import DataTable from '~/components/features/DataTable.astro';
+import SpecGrid from '~/components/features/SpecGrid.astro';
+import FactList from '~/components/usecases/FactList.astro';
+import Prompt from '~/components/usecases/Prompt.astro';
+import { pretty } from '~/data/api/reference';
+import { DELIVERY, WEBHOOK } from '~/data/api/samples';
+import { getSEO } from '~/data/seo';
+import { ENV_PREFIX, SITE } from '~/data/site';
+import { SIGN_IN } from '~/lib/app';
+import { webPage } from '~/lib/schema';
+import type { TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/features/signal-alerts/';
+const seo = getSEO(route);
+
+const session: TerminalLine[] = [
+  { kind: 'prompt', text: `Subscribe to funding signals from ${N}. When one arrives, check our CRM and tell me who should call.` },
+  { kind: 'call', tool: 'signal.detected', detail: 'funding, fernlight.example, strength 4' },
+  { kind: 'call', tool: 'list_signals', detail: '1 signal, with its link' },
+  { kind: 'call', tool: 'your CRM: search', detail: '1 open deal, owned by Dana' },
+  { kind: 'reply', who: 'Claude', text: 'Fernlight Freight announced a Series A. Dana has an open deal with them, so Dana should call.' },
+];
+
+const ways = [
+  ['Email', 'You read the signals yourself', 'At most once an hour, or once a day', 'In the app, or ask your agent'],
+  ['Webhook', 'Your own server, Zapier, Make or n8n does something with them', 'About two minutes after the check', 'In the app, or over the API'],
+  ['Claude Code', 'Claude acts on them while your terminal is open', 'About seven minutes after the check', 'Ask Claude in your terminal'],
+  ['ChatGPT', 'ChatGPT acts on them, even when your computer is off', 'A few minutes after the check', 'Ask ChatGPT'],
+];
+
+const email = [
+  { label: "As they're found", text: 'At most one email an hour and five a day. Signals that have to wait go in the next one.' },
+  { label: 'Once a day', text: 'One email at 12:00 UTC, which is the morning in New York.' },
+  { label: 'What you get', text: 'Signals with a strength of 3 or more. You can change that, and pick the types you want.' },
+  { label: 'In each email', text: 'Up to 20 signals, the strongest first, and how many more there are. When nothing is new, you get no email.' },
+  { label: 'Where it goes', text: "Only to the address you sign in with. Your agent can change the settings, but it can't send your signals to anybody else." },
+];
+
+const secretVar = `${ENV_PREFIX}_WEBHOOK_SECRET`;
+const { host, pathname } = new URL(WEBHOOK.url);
+
+const request = `POST ${pathname} HTTP/1.1
+host: ${host}
+content-type: application/json
+user-agent: ${N}Webhook/1.0 (+${SITE.url}/bot/)
+webhook-id: ${DELIVERY.id}
+webhook-timestamp: ${DELIVERY.timestamp}
+webhook-signature: ${DELIVERY.signature}
+
+${pretty(DELIVERY.body)}`;
+
+const verify = `import { Webhook } from 'standardwebhooks';
+
+const webhook = new Webhook(process.env.${secretVar}!);
+
+// body: the text of the request, before you parse it
+// headers: the headers, with names in lower case
+// Throws when the signature is wrong or older than 5 minutes.
+const { type, data } = webhook.verify(body, headers) as any;`;
+
+const webhookFacts = [
+  { term: 'Your answer', text: 'Answer with a `2xx` status within 10 seconds. A redirect counts as a failure.' },
+  { term: 'Retries', text: 'A signal your server misses is sent again. There are up to eight tries in almost two days.' },
+  { term: 'Doubles', text: 'A signal can arrive twice, and in any order. Skip a `webhook-id` you already have.' },
+  { term: 'Filters', text: 'Each webhook has its own types and minimum strength. You can have ten of them.' },
+  { term: 'Switched off', text: `When your server takes nothing for almost two days, ${N} switches the webhook off and emails you.` },
+  { term: 'Slack', text: "Slack expects a format of its own. Send the signal to Zapier, Make or n8n, and post it from there." },
+];
+
+const event = [
+  { term: 'In the event', text: 'The type, the strength, the time and the company. The ids of the signal and its monitor are there too.' },
+  { term: 'Left out', text: 'Titles and texts from the web, because a page could use them to give your agent instructions.' },
+  { term: 'Then', text: 'Your agent reads the rest with `list_signals`, where web text is marked as untrusted.' },
+];
+
+const limits = [
+  { term: 'Credits', text: 'Alerts cost none, whichever way you get them.' },
+  { term: 'Older signals', text: 'Each alert starts with what is new after you switch it on. Your agent can list older signals for 90 days.' },
+  { term: 'Webhooks', text: 'A workspace can have ten, with 2,000 requests a day for all of them together.' },
+  { term: 'ChatGPT', text: 'A workspace can have ten subscriptions to events.' },
+];
+---
+
+<BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
+  <PageHero
+    title="Buying signal alerts by email, webhook or agent"
+    lead={`${N} tells you when something changes at a company you watch. You get buying signal alerts by email or on your own server, or Claude Code and ChatGPT act on them.`}
+  >
+    <SignInButton />
+    <Button href="#webhooks" variant="secondary">See what a webhook sends</Button>
+    <Terminal slot="aside" lines={session} title="claude" />
+  </PageHero>
+
+  <Section tone="light" title="Choose where your signals go">
+    <DataTable
+      label="Ways to get a new signal"
+      columns={['Way', 'Use it when', 'How soon', 'Where you set it up']}
+      widths={['14%', '38%', '24%', '24%']}
+      rows={ways}
+    />
+    <p class="mt-8 max-w-prose text-[0.9375rem]">
+      You can use several at once. The signals come from your monitors, so first <a href="/features/signal-monitoring/">choose what to watch</a>.
+    </p>
+  </Section>
+
+  <Section id="email" tone="muted" title="Email alerts">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="grid content-start gap-5">
+        <p>
+          Email alerts are off until you switch them on. <a href={SIGN_IN}>Sign in to the app</a> and open <strong>Alerts</strong>, or ask your
+          agent.
+        </p>
+        <Prompt text="Email me new signals once a day, but only funding and hiring." />
+        <p>Your agent uses <code>save_alerts</code> for this. To stop the emails, tell it so or switch them off in the app.</p>
+      </div>
+      <FactList items={email} />
+    </div>
+  </Section>
+
+  <Section
+    id="webhooks"
+    tone="light"
+    title="Webhooks"
+    lead={`${N} sends one signed request per signal, in the Standard Webhooks format. Add the address of your server in the app under Alerts, and send a test from there.`}
+  >
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
+      <div class="grid min-w-0 content-start gap-4">
+        <h3 class="h3">What your server gets</h3>
+        <CodeBlock code={request} lang="http" title="A new signal" />
+        <p class="text-[0.875rem] text-muted">The body is spread over several lines here. In the request it's on one line.</p>
+      </div>
+      <div class="grid min-w-0 content-start gap-4">
+        <h3 id="check-the-signature" class="h3">Check the signature</h3>
+        <p>
+          You get a signing secret when you add the webhook, and it's shown only once. Use it to check that a request really came from {N}.
+          Libraries for <a href="https://www.standardwebhooks.com/" rel="noopener">Standard Webhooks</a> do the check in most languages.
+        </p>
+        <CodeBlock code="npm install standardwebhooks" />
+        <CodeBlock code={verify} lang="ts" title="Check a request in Node" />
+        <p>
+          <a href="/use-cases/gtm-engineering/#signals" class="link-arrow">See a whole server&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+    </div>
+    <div class="mt-12">
+      <SpecGrid items={webhookFacts} />
+    </div>
+    <p class="mt-8">
+      <a href="/api/monitoring/#webhooks" class="link-arrow">Every field and call in the API reference&nbsp;<Icon name="arrow-right" size={16} /></a>
+    </p>
+  </Section>
+
+  <Section
+    id="agents"
+    tone="dark"
+    title="Claude Code and ChatGPT"
+    lead={`Your agent can subscribe to new signals and start working when one arrives. This uses MCP events, and ${N} has one, called signal.detected.`}
+  >
+    <SpecGrid items={event} />
+    <div class="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="grid content-start gap-4">
+        <h3 class="h3">Claude Code</h3>
+        <p>Claude reacts in the session where you subscribed. It uses the permissions of that session, so allow only what it may do while you're away.</p>
+        <p>
+          <a href="/integrations/claude-code/#events" class="link-arrow">Set it up in Claude Code&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+      <div class="grid content-start gap-4">
+        <h3 class="h3">ChatGPT</h3>
+        <p>ChatGPT runs the task in the cloud each time a signal arrives. You need a Business, Enterprise or Edu plan.</p>
+        <p>
+          <a href="/integrations/#chatgpt" class="link-arrow">Set it up in ChatGPT&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="light" title="Limits">
+    <SpecGrid items={limits} layout="cols-4" />
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/features/signal-monitoring/', '/blog/sales-signal-alerts/', '/blog/sales-signal-webhooks/', '/api/monitoring/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

@@ -10,12 +10,12 @@ const N = SITE.name;
 export const companySEO: SEOMap = {
   '/faq/': {
     title: `${N} FAQ about your CRM, your data, setup and price`,
-    description: `What ${N} does, which CRMs and AI agents it works with, where your data is, how you make an account, what credits cost and what isn't ready yet.`,
+    description: `What ${N} does, which CRMs and AI agents it works with, where your data is, how you make an account, what credits cost and what the beta means.`,
     primaryKeyword: `${N} FAQ`,
     keywords: ['hosted service', 'MCP clients', 'data access', 'pricing', 'robots.txt'],
     section: 'FAQ',
     linkText: 'FAQ',
-    llms: `18 questions with short answers. They cover what ${N} does, which CRMs and agents it works with, what is stored and who can see it, who runs ${N}, how to make an account, what you need to start, what credits cost and what isn't ready yet`,
+    llms: `19 questions with short answers. They cover what ${N} does, which CRMs and agents it works with, how you hear about changes, what is stored and who can see it, who runs ${N}, how to make an account, what you need to start, what credits cost and what the beta means`,
     og: 'Your CRM, your data, setup and price',
     updated: '2026-12-24',
   },
@@ -58,7 +58,7 @@ export const companySEO: SEOMap = {
     linkText: 'klozqBot, our web crawler',
     llms: 'how website owners can recognize klozqBot in their logs and block it in robots.txt, how it visits a site and what happens to a page it reads. A scraping service opens pages in a browser and crawls whole websites for it',
     og: 'The klozqBot web crawler',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/sign-in/': {
     title: `Sign in to ${N} with a code we send to your email`,

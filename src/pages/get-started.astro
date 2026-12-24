@@ -5,8 +5,8 @@
 // screens (screens/src in the product's code). Step 5 is the first that costs
 // credits, and says so. The hero and the search texts name the number
 // of steps. The commands and the JSON follow the product's code, and so does
-// Harbor Cargo's tier. The companies and the counts are invented. Only Claude and
-// Claude Code can sign in. The address for MCP is the same for everybody
+// Harbor Cargo's tier. The companies and the counts are invented. Claude,
+// Claude Code and ChatGPT can sign in. The address for MCP is the same for everybody
 // (src/lib/app.ts). Never print the one of the API: readers find it in the app.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
@@ -37,12 +37,12 @@ const needs: FeatureItem[] = [
   {
     icon: 'user',
     title: 'An account',
-    body: 'Anybody can make one. You sign in with it when you connect Claude, and you buy credits and see your usage in the app.',
+    body: 'Anybody can make one. You sign in with it when you connect your agent, and you buy credits and see your usage in the app.',
   },
   {
     icon: 'agent',
     title: 'An AI agent',
-    body: 'Claude Code, claude.ai, Claude Desktop or your own agent. The AI model it uses is billed by its own provider.',
+    body: 'Claude Code, claude.ai, Claude Desktop, ChatGPT or your own agent. The AI model it uses is billed by its own provider.',
   },
   {
     icon: 'database',
@@ -101,14 +101,16 @@ const crmPrompt =
 
 const monitorPrompt = "Check Acme Freight's pricing page every day.";
 
+const alertPrompt = 'Email me new signals once a day.';
+
 const beta: FeatureItem[] = [
   {
     title: 'The app',
-    body: 'In the app you see your usage, buy credits, and manage your connected apps and API keys. For everything else you use your agent or the API.',
+    body: 'In the app you see your usage, buy credits, and manage your alerts, connected apps and API keys. For everything else you use your agent or the API.',
   },
   {
-    title: 'No alerts',
-    body: `${N} doesn't send alerts or webhooks yet. Your agent asks for new signals.`,
+    title: 'Changes',
+    body: "Tools and limits can change, and the service can be down for a while. We don't guarantee uptime or support during the beta.",
   },
   {
     title: 'Limits',
@@ -162,6 +164,7 @@ const beta: FeatureItem[] = [
             away, because it's shown only once. Your addresses are under <strong>Connect</strong>. Then follow the guide for the
             <a href="/integrations/claude-api/">Claude API</a> or for <a href="/integrations/rest-api/">REST</a>.
           </p>
+          <p>In ChatGPT you sign in too. The <a href="/integrations/#chatgpt">steps for ChatGPT</a> are on the integrations page.</p>
         </GuideStep>
 
         <GuideStep id="step-crm-connect" n="3" title="Connect your CRM">
@@ -231,6 +234,11 @@ const beta: FeatureItem[] = [
             The first check saves how the page looks now. After that, {N} checks it every day, even when your agent isn't running. When the
             page changes, {N} records a signal. Ask your agent what's new to see it.
           </p>
+          <p>
+            You can also get new signals by email. Switch that on in the app under <strong>Alerts</strong>, or ask your agent. The page about
+            <a href="/features/signal-alerts/">signal alerts</a> shows the other ways to get them.
+          </p>
+          <Prompt text={alertPrompt} />
         </GuideStep>
       </ol>
     </div>

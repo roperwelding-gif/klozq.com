@@ -1,12 +1,15 @@
 ---
-// Integrations hub: the four ways to connect an agent, connected apps and API
-// keys. Primary keyword: "MCP server for sales" (src/data/seo/integrations.ts).
+// Integrations hub: the five ways to connect an agent, ChatGPT, connected apps
+// and API keys. Primary keyword: "MCP server for sales" (src/data/seo/integrations.ts).
 // Facts: product README, "Connect Claude and other agents", and
-// src/modules/connections and src/modules/apikeys. Only Claude and Claude Code
-// can sign in. Anything else sends a key. This is the page for what a connected
-// app can do and how to stop it. No address is printed here: the two guides for
-// Claude give the one for MCP, and the app shows both under Connect. The app
-// makes the keys. The calls are for a key with `admin`.
+// src/modules/connections and src/modules/apikeys. Only Claude, Claude Code
+// and ChatGPT can sign in. Anything else sends a key. This is the page for what a
+// connected app can do and how to stop it. The section "chatgpt" gives the address
+// for MCP, as the two guides for Claude do, and the app shows both addresses
+// under Connect. The app makes the keys. The calls are for a key with `admin`.
+// The steps for ChatGPT follow OpenAI's documents: "Connecting custom MCP servers
+// in ChatGPT" and "Scheduled tasks in ChatGPT" (help.openai.com) and "MCP Events"
+// (developers.openai.com). Nobody has run them against the service yet.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -20,10 +23,12 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
+import Guide from '~/components/integrations/Guide.astro';
+import GuideStep from '~/components/integrations/GuideStep.astro';
 import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
-import { SIGN_IN } from '~/lib/app';
+import { MCP_URL, SIGN_IN } from '~/lib/app';
 import { stillBeingFinished } from '~/data/status';
 import { TOOLS } from '~/data/tools';
 import { collectionPage, itemList } from '~/lib/schema';
@@ -49,6 +54,12 @@ const clients: Array<{ href: string; icon: IconName; title: string; body: string
     body: `Add ${N} once as a custom connector, for both the browser and the desktop app.`,
   },
   {
+    href: '#chatgpt',
+    icon: 'agent',
+    title: 'ChatGPT',
+    body: `Add ${N} as a custom MCP server on a Business, Enterprise or Edu plan.`,
+  },
+  {
     href: '/integrations/claude-api/',
     icon: 'code',
     title: 'Claude API',
@@ -60,6 +71,12 @@ const clients: Array<{ href: string; icon: IconName; title: string; body: string
     title: 'REST and OpenAPI',
     body: "Call each tool with one HTTP request, from a script or an agent framework that doesn't use MCP.",
   },
+  {
+    href: '#api-keys',
+    icon: 'plug',
+    title: 'Another MCP client',
+    body: 'Any client works if it can send an API key in a request header.',
+  },
 ];
 
 const compare = [
@@ -70,6 +87,10 @@ const compare = [
   {
     head: 'claude.ai and Claude Desktop',
     cells: ['You sign in, or it sends a key', 'Depends on the app', "Anthropic's servers", 'Works'],
+  },
+  {
+    head: 'ChatGPT',
+    cells: ['You sign in', 'Depends on the app', "OpenAI's servers", 'Works on Business, Enterprise and Edu plans'],
   },
   {
     head: 'Claude API',
@@ -84,23 +105,23 @@ const compare = [
 const connected: FeatureItem[] = [
   {
     icon: 'agent',
-    title: 'What Claude can do',
-    body: 'Claude can use every tool, with the scopes `read`, `write` and `web`. It works in the workspace of the person who signed in.',
+    title: 'What it can do',
+    body: 'A connected app can use every tool, with the scopes `read`, `write` and `web`. It works in the workspace of the person who signed in.',
   },
   {
     icon: 'bolt',
     title: 'Credits',
-    body: "Claude uses the credits of your workspace, and it can't buy more.",
+    body: "It uses the credits of your workspace, and it can't buy more.",
   },
   {
     icon: 'clock',
     title: 'Ends after 90 days without use',
-    body: 'Claude then asks you to connect again. Your profiles and monitors stay in your workspace.',
+    body: 'The app then asks you to connect again. Your profiles and monitors stay in your workspace.',
   },
   {
     icon: 'ban',
     title: 'Disconnect',
-    body: 'In the app, open API keys and choose Disconnect next to Claude. The connection stops within about 30 seconds.',
+    body: `In the ${N} app, open API keys and choose Disconnect next to it. The connection stops within about 30 seconds, and so do its events.`,
   },
 ];
 
@@ -148,7 +169,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
 >
   <PageHero
     title="MCP server for sales"
-    lead={`${N} is an MCP server for sales that finds, researches and monitors companies. MCP is a standard for adding tools to an AI agent. Claude connects when you sign in, and other agents use an API key.`}
+    lead={`${N} is an MCP server for sales that finds, researches and monitors companies. MCP is a standard for adding tools to an AI agent. Claude and ChatGPT connect when you sign in, and other agents use an API key.`}
   >
     <SignInButton />
     <Button href="/tools/" variant="secondary">See all {TOOLS.length} tools</Button>
@@ -165,13 +186,12 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
       }
     </Grid>
     <div class="mt-8 grid max-w-prose gap-3">
-      <p>If you're not sure, start with the app you already use. Claude and Claude Code need no API key, because you sign in to {N}.</p>
-      <p>Other MCP clients work too if they can send an API key in a request header.</p>
+      <p>If you're not sure, start with the app you already use. Claude, Claude Code and ChatGPT need no API key, because you sign in to {N}.</p>
       {toolNote && <p class="fine-print">{toolNote}</p>}
     </div>
   </Section>
 
-  <Section tone="muted" title="Compare the four ways">
+  <Section tone="muted" title="Compare the five ways">
     <CompareTable
       caption={`How each client connects to ${N}`}
       columns={['Client', 'How it connects', 'Built-in prompts', 'Requests come from', 'Status']}
@@ -180,19 +200,64 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     />
   </Section>
 
+  <Section
+    id="chatgpt"
+    tone="light"
+    title="ChatGPT"
+    lead={`${N} is a custom MCP server in ChatGPT. You add it once on the web and sign in, so you need no API key.`}
+  >
+    <Guide>
+      <GuideStep n={1} title="Add the server">
+        <p>
+          On chatgpt.com, open <strong>Plugins</strong>, press the plus button and choose <strong>Add custom MCP server</strong>. Name it {N},
+          paste this address and choose OAuth as the sign-in.
+        </p>
+        <CodeBlock slot="aside" lang="text" label="MCP address" code={MCP_URL} wrap />
+        <p slot="result">
+          On a Business plan, an owner or an admin does this. On Enterprise and Edu, an admin can let other people do it too.
+        </p>
+      </GuideStep>
+      <GuideStep n={2} title={`Sign in to ${N}`}>
+        <p>
+          Install the new plugin. A page of {N} opens, where you enter your email address and the code we send you. Press
+          <strong>Allow</strong>, and you're back in ChatGPT.
+        </p>
+        <CodeBlock slot="aside" lang="text" label="Prompt" code={`Are there new signals in ${N}?`} wrap />
+        <p slot="result">ChatGPT should use <code>list_signals</code>. In a new workspace it finds no signals yet.</p>
+      </GuideStep>
+      <GuideStep n={3} id="chatgpt-events" title="Let it react to new signals">
+        <p>
+          ChatGPT can start a task each time {N} finds a signal. Describe the task in a chat. On Enterprise and Edu, an admin first allows
+          event-triggered scheduled tasks in the workspace settings.
+        </p>
+        <CodeBlock
+          slot="aside"
+          lang="text"
+          label="Prompt"
+          code={`Each time ${N} finds a funding signal, look the company up in our CRM and tell me who should call.`}
+          wrap
+        />
+        <p slot="result">
+          The task is listed under Scheduled, where you can stop it. It runs in the cloud, so your computer can be off. See
+          <a href="/features/signal-alerts/#agents">what ChatGPT gets with each signal</a>.
+        </p>
+      </GuideStep>
+    </Guide>
+  </Section>
+
   {/* Other pages link here for what a connected app can do and how to stop it. */}
   <Section
     id="connected-apps"
-    tone="light"
+    tone="muted"
     title="Connected apps"
-    lead={`Claude and Claude Code connect when you sign in to ${N} and press Allow. The app lists them under API keys.`}
+    lead={`Claude, Claude Code and ChatGPT connect when you sign in to ${N} and press Allow. The app lists them under API keys.`}
   >
     <FeatureList items={connected} cols={2} />
   </Section>
 
   <Section
     id="api-keys"
-    tone="muted"
+    tone="light"
     title="API keys"
     lead="Your own software uses an API key, and so does an agent that can't sign in. You make your keys in the app and switch them off there."
   >
@@ -221,7 +286,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
   </Section>
 
   <Section
-    tone="light"
+    tone="muted"
     title="Your CRM"
     lead="Connect your CRM to the same agent. It then leaves out the companies you already have and adds the new ones you pick."
   >
@@ -230,8 +295,8 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     </p>
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/get-started/', '/tools/', '/security/']} />
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/get-started/', '/tools/', '/blog/chatgpt-mcp-events/', '/security/']} />
   </Section>
 
   <CTABand />

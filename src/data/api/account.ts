@@ -247,7 +247,7 @@ export const account: GroupDoc = {
           text: [
             'This is the address MCP clients connect to. It speaks JSON-RPC 2.0, as the Model Context Protocol defines it, and takes at most 5 messages in one request.',
             'Use an MCP client for it and do not call it by hand. [The integration guides](/integrations/) show how to connect one.',
-            'Claude and Claude Code need no key here, because a person signs in when they connect them. The token they get works only at this address. The other calls of this API take an API key.',
+            'Claude, Claude Code and ChatGPT need no key here, because a person signs in when they connect them. The token they get works only at this address. The other calls of this API take an API key.',
           ],
         },
       ],

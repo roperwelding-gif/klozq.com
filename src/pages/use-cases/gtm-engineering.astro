@@ -1,7 +1,8 @@
 ---
 // GTM engineering. Primary keyword: "GTM engineering tools" (src/data/seo/use-cases.ts).
-// Requests use the product's own field names. The three scripts share one
+// Requests use the product's own field names. Two of the scripts share one
 // function, shown at the top. `crm` and `readSite` are the reader's own code.
+// signal-webhook.ts was run against a signed request with standardwebhooks 1.4.2.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -28,6 +29,7 @@ const toolNote = stillBeingFinished();
 
 const URL_VAR = `${ENV_PREFIX}_API_URL`;
 const KEY_VAR = `${ENV_PREFIX}_API_KEY`;
+const SECRET_VAR = `${ENV_PREFIX}_WEBHOOK_SECRET`;
 
 const helper = `export async function post(path: string, body: object): Promise<any> {
   const res = await fetch(process.env.${URL_VAR} + path, {
@@ -108,28 +110,38 @@ const crawlFacts = [
   { text: '`POST /v1/crawls/{id}/stop` ends a crawl early.' },
 ];
 
-const signals = `import { post } from './${SITE.slug}';
+const signals = `import { createServer } from 'node:http';
+import { Webhook } from 'standardwebhooks';
 import { crm } from './mine'; // your own code
 
-// New signals only, which is the default
-const { result } = await post('/v1/tools/list_signals', {
-  type: 'pricing_change',
-  limit: 50,
-});
+const webhook = new Webhook(process.env.${SECRET_VAR}!);
 
-for (const signal of result.items) {
-  await crm.addNote(signal);
-  await post('/v1/tools/update_signal', {
-    ids: [signal.id],
-    patch: { status: 'actioned' },
-  });
-}`;
+createServer(async (req, res) => {
+  req.setEncoding('utf8');
+  let body = '';
+  for await (const part of req) body += part;
+
+  let event: any;
+  try {
+    event = webhook.verify(body, req.headers as Record<string, string>);
+  } catch {
+    return res.writeHead(401).end(); // not signed by us
+  }
+
+  try {
+    // Match on the id, because a signal can arrive twice.
+    if (event.type === 'signal.detected') await crm.saveNote(event.data.id, event.data);
+    res.writeHead(204).end();
+  } catch {
+    res.writeHead(500).end(); // it's sent again later
+  }
+}).listen(3000);`;
 
 const signalFacts = [
-  // STATUS: rewrite this one once webhooks exist.
-  { text: `There are no webhooks yet, so run the job on your own schedule. Every 10 minutes, ${N} runs the monitors that are due.` },
-  { text: 'You can filter signals by company, monitor, status, type, strength and date.' },
-  { text: 'Signals are deleted after 90 days.' },
+  { text: 'Add the webhook in the app under Alerts, or with `POST /v1/webhooks`. You can pick the types of signals and a minimum strength.' },
+  { text: `\`${SECRET_VAR}\` is the signing secret you get when you add it.` },
+  { text: 'Answer within 10 seconds. If your CRM is slower than that, put the signal in a queue first.' },
+  { text: 'A job without a server can call `GET /v1/signals` on a schedule. Signals are deleted after 90 days.' },
 ];
 
 const monitors = `import { post } from './${SITE.slug}';
@@ -158,7 +170,7 @@ const testing: FeatureItem[] = [
   {
     icon: 'key',
     title: 'One key per script',
-    body: 'Give each script only the scopes it needs. `leads-to-crm.ts` needs `read` and `web`, `pricing-signals.ts` needs `read` and `write`, and `monitors.ts` needs `web` and `write`.',
+    body: 'Give each script only the scopes it needs. `leads-to-crm.ts` needs `read` and `web`, and `monitors.ts` needs `web` and `write`. `signal-webhook.ts` needs no key.',
   },
   {
     icon: 'clock',
@@ -192,7 +204,7 @@ const testing: FeatureItem[] = [
     <div slot="aside" class="grid gap-4">
       <CodeBlock code={helper} lang="ts" title={`${SITE.slug}.ts`} />
       <p class="code-note text-[0.875rem] leading-relaxed text-muted">
-        The scripts below use this function. <code>{URL_VAR}</code> is the address you get with your API key.
+        Two of the scripts below use this function. <code>{URL_VAR}</code> is the address you get with your API key.
       </p>
     </div>
   </PageHero>
@@ -238,16 +250,19 @@ const testing: FeatureItem[] = [
     </div>
   </Section>
 
-  <Section tone="muted" title="Pick up signals">
+  <Section id="signals" tone="muted" title="Get signals by webhook">
     <div class="split">
       <div class="grid content-start gap-6">
         <p>
-          Monitors save the changes they find as signals. This job adds new price changes to your CRM and marks each one as handled, so
-          the next run skips it.
+          Monitors save the changes they find as signals, and a webhook sends you each new one. This server checks the signature and adds the
+          signal to your CRM as a note.
         </p>
         <FactList items={signalFacts} />
+        <p>
+          <a href="/features/signal-alerts/#webhooks">See what a request looks like</a>.
+        </p>
       </div>
-      <CodeBlock code={signals} lang="ts" title="pricing-signals.ts" />
+      <CodeBlock code={signals} lang="ts" title="signal-webhook.ts" />
     </div>
   </Section>
 
@@ -277,7 +292,7 @@ const testing: FeatureItem[] = [
   </Section>
 
   <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/features/web-scraping/', '/tools/']} />
+    <RelatedLinks paths={['/use-cases/', '/integrations/rest-api/', '/features/signal-alerts/', '/tools/']} />
   </Section>
 
   <CTABand />

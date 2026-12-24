@@ -12,9 +12,11 @@
 //   opened by a scraping service. No company that works for klozq is named on
 //   the website: say what it does and gets, never who it is.
 // - The stored data and the companies are the same as on /privacy/.
-// - Only Claude and Claude Code can connect by signing in
+// - Only Claude, Claude Code and ChatGPT can connect by signing in
 //   (src/modules/connections/apps.ts in the product's code). How long their
 //   tokens work is in tokens.ts next to it.
+// - "webhooks" follows docs/DESIGN.md §8.7 of the product's code: the checks on
+//   an address, the signature, and the emails about a webhook.
 // - The demo on the home page needs no key, so it is named under "What is
 //   stored", "Companies that handle data" and "What we don't have". These
 //   lines are there only while the demo is switched on (src/lib/demo.ts).
@@ -65,6 +67,9 @@ const stored = [
   ['Ideal customer profiles (ICP)', 'Until you delete them.'],
   ['Monitors', 'Until you delete them. The last text of the watched page is kept with them.'],
   ['Signals', '90 days. What changed, when and where.'],
+  ['Webhooks', 'Until you delete them. The address, the filters and the signing secret, which is stored as it is because every request is signed with it.'],
+  ['Alert settings', 'Which signals you want by email and how often, until you delete the account.'],
+  ['Event subscriptions', 'Up to 7 days after the app last renewed one. They hold the address that ChatGPT gave for its events, and a secret to sign them.'],
   ['Page copies and crawls', '30 days, so your agent can read a long page in parts.'],
   ['API keys', 'The name, scopes, dates and a fingerprint of the key, also after you revoke it.'],
   ['Connected apps', 'Which app it is, its scopes, the dates and a fingerprint of your email address, also after you disconnect it.'],
@@ -113,12 +118,21 @@ const keys = [
 ];
 
 const connected = [
-  ['Which apps', 'Claude and Claude Code. They sign in with OAuth 2.1 and PKCE. Every other app needs an API key.'],
+  ['Which apps', 'Claude, Claude Code and ChatGPT. They sign in with OAuth 2.1 and PKCE. Every other app needs an API key.'],
   ['Allowing', `You sign in to ${N} and press Allow on a page that shows what the app can do. We email you each time an app is connected.`],
   ['Scopes', 'Always `read`, `write` and `web`. A connected app can never make API keys.'],
   ['Tokens', 'Only fingerprints of them are stored (SHA-256 hashes). An access token works for one hour, and only for MCP.'],
   ['Expiry', 'A connection ends after 90 days without use.'],
-  ['Disconnecting', 'You do it in the app, under API keys. The connection stops within about 30 seconds.'],
+  ['Disconnecting', 'You do it in the app, under API keys. The connection stops within about 30 seconds, and its event subscriptions are deleted.'],
+];
+
+const webhooks = [
+  { label: 'Addresses', text: `Only \`https\` on port 443, at a public host. ${N} checks the address again before every request and connects to the exact one it checked.` },
+  { label: 'Redirects', text: 'Never followed, so a signal goes only to the address you gave.' },
+  { label: 'Signature', text: 'Every request is signed with a secret that only you and we have. Your server can check that it came from us and that nobody changed it.' },
+  { label: 'Secret', text: 'Shown once. When you make a new one, the old one keeps working for 24 hours, so you can swap it without losing a signal.' },
+  { label: 'Who can make one', text: 'You in the app, or an API key with `write`. No MCP tool makes a webhook, so a web page can\'t talk your agent into sending signals to a stranger.' },
+  { label: 'Emails', text: 'You get one for every new webhook and every new address. It names only the host, because the rest of an address can be a secret.' },
 ];
 
 const checks = [
@@ -183,7 +197,7 @@ const people: FeatureItem[] = [
 
 const companies = [
   ['A cloud hosting company', `Everything ${N} stores or passes on, because ${N} is hosted there`, 'Always'],
-  ['An email service (United States)', 'Your email address and the text of our emails, with your sign-in codes. It keeps them for 30 days.', 'When we email you'],
+  ['An email service (United States)', 'Your email address and the text of our emails, with your sign-in codes and the signals in your alerts. It keeps them for 30 days.', 'When we email you'],
   ['A payment company', 'What you type on its checkout page, such as your card and address. From us it gets the amount, the number of credits and the id of your workspace.', 'When you buy credits'],
   ['A search engine', 'The search queries', `When ${N} searches the web`],
   [
@@ -211,7 +225,7 @@ const companies = [
 const operations: FeatureItem[] = [
   {
     title: 'Request logs',
-    body: 'Kept for 30 days. They show the route, tool, status, duration and ids. They never contain page text, email addresses, API keys, tokens or the content of a request.',
+    body: 'Kept for 30 days. They show the route, tool, status, duration and ids. They never contain page text, email addresses, webhook addresses, API keys, tokens or the content of a request.',
   },
   {
     title: 'Backups',
@@ -288,6 +302,11 @@ const missing = [
     <SpecTable caption="How connected apps work" columns={['Property', 'How it works']} rows={connected} widths={['22%', '78%']} />
     <h3 id="signing-in" class="h3 mb-4 mt-12">Signing in to the app</h3>
     <SpecTable caption="How signing in to the app works" columns={['Property', 'How it works']} rows={signIn} widths={['22%', '78%']} />
+    <h3 id="webhooks" class="h3 mb-4 mt-12">Webhooks</h3>
+    <p class="mb-6 max-w-prose">
+      A webhook sends your signals to an address of yours. What that server does with them is up to you, so use one you trust.
+    </p>
+    <FactList items={webhooks} class="max-w-prose" />
   </Section>
 
   <Section id="fetching" tone="muted" title="How web pages are opened">

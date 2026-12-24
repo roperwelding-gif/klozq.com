@@ -29,6 +29,9 @@
 //   page says what each one does and gets, and that we name them on request.
 // - The section "service": the same as /security/#data and
 //   /security/#companies.
+// - Signal alerts (docs/DESIGN.md §8.7 of the product's code). "account" says
+//   which emails we send and which settings we keep, "who" what the email service
+//   gets, and "service" what we keep of a webhook and where signals go.
 // The owner has published no data processing agreement and no other contract
 // about data in the service, so never point to one. Link them in "service" once
 // they exist.
@@ -102,7 +105,8 @@ const contents = [
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
             <li>what your workspace used each day, for 13 months</li>
-            <li>which apps you connected, such as Claude, and when you connected and last used each one, with a scrambled form of your email address</li>
+            <li>which apps you connected, such as Claude or ChatGPT, and when you connected and last used each one, with a scrambled form of your email address</li>
+            <li>your settings for signal alerts by email, and when we last sent you one</li>
             <li>how many credits you have, and for each purchase the date, the amount, the number of credits and the number of the payment</li>
           </ul>
           <p>
@@ -112,7 +116,10 @@ const contents = [
             The app counts sign-in attempts to keep strangers out. For that it keeps a scrambled form of your IP address and your email address, for a few days at most.
           </p>
           <p>
-            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made, when an app is connected and when the account is deleted.
+            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made, when an app is connected and when the account is deleted. The same goes for webhooks. You get an email when one is made, when its address changes and when we switch it off.
+          </p>
+          <p>
+            Signal alerts by email are off until you switch them on. They go only to the address you sign in with, and you can switch them off at any time.
           </p>
           <p>
             Somebody else can type your address by mistake. You then get a code that you didn't ask for, and you don't have to do anything. Nobody can sign in without the code, and we keep an address only after its code is entered.
@@ -152,7 +159,7 @@ const contents = [
 
           <h2 id="use">What we use your data for</h2>
           <p>
-            We use the address of your account to sign you in and to email you about the account. We use an address from the waitlist only to write to you about the beta. We don't add you to a newsletter, sell your address or use it for advertising.
+            We use the address of your account to sign you in, to email you about the account and to send the signal alerts you switched on. We use an address from the waitlist only to write to you about the beta. We don't add you to a newsletter, sell your address or use it for advertising.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
 
@@ -168,7 +175,7 @@ const contents = [
           <ul>
             <li><strong>A cloud hosting company</strong> hosts the app and stores your account.</li>
             <li>
-              <strong>An email service</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes, and keeps them for 30 days.
+              <strong>An email service</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes and the signals in your alerts. It keeps them for 30 days.
             </li>
             <li>
               <strong>A payment company</strong> sells the credits and takes the payment. You pay on a page of that company, so your card number goes there and never comes to us. From us it gets the amount, the number of credits and the id of your workspace. When you've paid, it sends us a message that can include your name, email address and billing address. We keep only what's listed under <a href="#account">What your account keeps</a>. The checkout page names the company and links to its privacy policy.
@@ -266,13 +273,16 @@ const contents = [
               <strong>Not kept.</strong> The companies, people, email addresses, phone numbers and scores it gives your agent, and the lists of who to leave out. {N} never connects to your CRM.
             </li>
             <li>
-              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors, signals for 90 days and page copies for 30 days. {N} also keeps a fingerprint of each API key, and of the codes and tokens of connected apps. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
+              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors, signals for 90 days and page copies for 30 days. {N} also keeps a fingerprint of each API key, and of the codes and tokens of connected apps. For a webhook it keeps the address, the filters and the signing secret until you delete it. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
+            </li>
+            <li>
+              <strong>Sent where you say.</strong> Your signals go to the address of each webhook you make. If you subscribe to events in ChatGPT, short notices of new signals go there. {N} has no say in what happens to them there, so send them only to services you trust.
             </li>
             <li>
               <strong>Who can reach it.</strong> {N} keeps the data in its own cloud account. You get a separate workspace, and an API key or a connected app reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
             </li>
             <li>
-              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key or connected app, the workspace and the account. They don't hold request or answer content, API keys, tokens, email addresses or page text.
+              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key or connected app, the workspace and the account. They don't hold request or answer content, API keys, tokens, webhook addresses, email addresses or page text.
             </li>
             <li>
               <strong>Your responsibility.</strong> You decide what your agents collect about people. You need a lawful reason and are responsible for following the law that applies to you.

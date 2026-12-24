@@ -136,6 +136,14 @@ export const NAV: readonly NavItem[] = [
     icon: 'radar',
   },
   {
+    path: '/features/signal-alerts/',
+    label: 'Signal alerts',
+    group: 'Features',
+    parent: '/features/',
+    blurb: 'New signals by email, by webhook or in your agent',
+    icon: 'bell',
+  },
+  {
     path: '/features/competitive-intelligence/',
     label: 'Competitive intelligence',
     group: 'Features',
@@ -199,7 +207,7 @@ export const NAV: readonly NavItem[] = [
     topLabel: 'Tools',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'All 30 tools and 17 prompts',
+    blurb: 'All 31 tools and 17 prompts',
     icon: 'wrench',
   },
 
@@ -264,7 +272,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Monitoring API',
     group: 'API reference',
     parent: '/api/',
-    blurb: 'Monitors, and the signals they write',
+    blurb: 'Monitors, signals, webhooks and email alerts',
     icon: 'radar',
   },
   {
@@ -644,6 +652,7 @@ export const MENUS: readonly Menu[] = [
           '/features/lead-enrichment/',
           '/features/icp-scoring/',
           '/features/signal-monitoring/',
+          '/features/signal-alerts/',
           '/features/competitive-intelligence/',
         ],
       },

@@ -122,6 +122,12 @@ const features: Array<{ href: string; title: string; icon: IconName; body: strin
     body: `${N} checks pricing pages, job boards and news on a schedule and saves what changed.`,
   },
   {
+    href: '/features/signal-alerts/',
+    title: 'Signal alerts',
+    icon: 'bell',
+    body: 'Get new signals by email, on your own server, or in Claude Code and ChatGPT.',
+  },
+  {
     href: '/features/competitive-intelligence/',
     title: 'Competitive intelligence',
     icon: 'compass',
@@ -146,7 +152,7 @@ const steps: Step[] = [
   },
   {
     title: 'Add them to your CRM',
-    body: `You pick the good ones and your agent adds them. ${N} can keep watching them for changes.`,
+    body: `You pick the good ones and your agent adds them. ${N} can keep watching them and alert you when something changes.`,
   },
 ];
 
@@ -198,7 +204,7 @@ const security: FeatureItem[] = [
 const faqs = [
   {
     q: 'What do I need to start?',
-    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. You connect Claude by signing in, and other agents with an API key from the app. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
+    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. You connect Claude or ChatGPT by signing in, and other agents with an API key from the app. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
   },
   {
     q: 'Do I have to use Claude?',
@@ -336,6 +342,7 @@ const faqs = [
       }
     </Grid>
     <div class="mt-8 grid gap-3">
+      <p>ChatGPT connects too, and you <a href="/integrations/#chatgpt">sign in from there</a>.</p>
       <p>
         <a href="/tools/" class="link-arrow">See all {TOOLS.length} tools&nbsp;<Icon name="arrow-right" size={16} /></a>
       </p>

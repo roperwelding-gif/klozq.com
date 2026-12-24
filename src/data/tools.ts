@@ -1,4 +1,4 @@
-// The MCP tool surface: the 30 tools and 17 prompts of the product, as planned
+// The MCP tool surface: the 31 tools and 17 prompts of the product, as planned
 // in its docs/BUILD-PLAN.md. There are no tools that store companies or people:
 // results go to the agent, and the agent puts them in its user's CRM. Names, scopes and hints are
 // exact; purposes are rewritten in plain language. ToolChip, ToolTable and
@@ -28,8 +28,8 @@ export interface Tool {
 }
 
 export const SCOPES: ReadonlyArray<{ id: Scope; grants: string }> = [
-  { id: 'read', grants: 'Read your ideal customer profiles (ICP), monitors, signals, crawls and page copies, and score companies' },
-  { id: 'write', grants: 'Change ICP profiles and monitors, and mark signals as handled' },
+  { id: 'read', grants: 'Read your ideal customer profiles (ICP), monitors, signals, alert settings, crawls and page copies, and score companies' },
+  { id: 'write', grants: 'Change ICP profiles, monitors and alert settings, mark signals as handled, and manage webhooks over REST' },
   {
     id: 'web',
     grants: 'Search, scrape and crawl the web, analyze websites, and look up companies, people, emails and phone numbers. Setting up or running a monitor needs web and write',
@@ -272,6 +272,14 @@ export const TOOLS: readonly Tool[] = [
     group: 'Monitoring and signals',
     purpose: 'Marks up to 50 signals as reviewed, actioned or dismissed, with an optional note, and returns a result for each one.',
   },
+  {
+    name: 'save_alerts',
+    scopes: ['write'],
+    hints: ['destructive', 'idempotent'],
+    group: 'Monitoring and signals',
+    purpose:
+      'Switches signal alerts by email on or off, sets which signals you get and how often, and returns the settings. They only go to the address you sign in with.',
+  },
 
   // Your account
   {
@@ -294,7 +302,7 @@ export const TOOL_GROUPS: ReadonlyArray<{ name: ToolGroup; id: string; blurb: st
   { name: 'Scraping and crawling', id: 'scraping-and-crawling', blurb: 'Read one page or a whole website.' },
   { name: 'Enrichment and scoring', id: 'enrichment-and-scoring', blurb: 'Get company profiles, size, revenue, funding, search traffic and fit scores.' },
   { name: 'People and contact details', id: 'people', blurb: 'Find the right people, and how to reach them.' },
-  { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch companies and read what changed.' },
+  { name: 'Monitoring and signals', id: 'monitoring-and-signals', blurb: 'Watch companies, read what changed, and get it by email.' },
   { name: 'Your account', id: 'account', blurb: 'Every API key can use this tool.' },
 ];
 
@@ -481,7 +489,7 @@ export const PROMPTS: readonly Prompt[] = [
     name: 'set_up_monitoring',
     title: 'Set up monitoring',
     group: 'Monitoring and signals',
-    description: 'Puts monitors on the companies that matter to you, such as open deals, customers and competitors, without doubling the ones you have, and reports what it could not watch.',
+    description: 'Puts monitors on the companies that matter to you, such as open deals, customers and competitors, without doubling the ones you have. It reports what it could not watch and offers to email you the signals.',
     arguments: [
       { name: 'domains', description: 'Up to 50 company domains, separated by commas. The default is companies from your CRM.' },
       { name: 'watch', description: 'What to watch: website, jobs, news, blog or pricing, separated by commas. The default is website, jobs and news.' },
@@ -527,7 +535,7 @@ export function toolsInGroup(group: ToolGroup): Tool[] {
 export const toolAnchor = (name: string) => name;
 
 // Self-check at module load: the catalog must match the product exactly.
-if (TOOLS.length !== 30) throw new Error(`[tools] expected 30 tools, found ${TOOLS.length}`);
+if (TOOLS.length !== 31) throw new Error(`[tools] expected 31 tools, found ${TOOLS.length}`);
 if (BY_NAME.size !== TOOLS.length) throw new Error('[tools] duplicate tool name');
 if (PROMPTS.length !== 17) throw new Error(`[tools] expected 17 prompts, found ${PROMPTS.length}`);
 if (new Set(PROMPTS.map((p) => p.name)).size !== PROMPTS.length) throw new Error('[tools] duplicate prompt name');
