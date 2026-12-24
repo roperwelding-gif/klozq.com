@@ -18,12 +18,18 @@
 // which the landing page for ads has too. It comes with its button "Pause
 // motion" and stands still for a visitor who asked for less motion. The band
 // names itself here, because the hero already gives the counts.
+// Above "Tested on 30 company websites" stands the demo, where a visitor enters
+// the website of a company and gets its score without an account
+// (src/components/CompanyDemo.astro). The owner chose that place and its short
+// layout, after a longer one further up distracted. PUBLIC_DEMO_URL switches it
+// on: README.md, "The demo on the home page".
 // The offer for new accounts stands above the header (OfferBar), comes up after
 // 3 seconds (OfferPopup), and closes the page (CTABand). OFFER in
 // src/data/site.ts takes all three away.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
+import CompanyDemo from '~/components/CompanyDemo.astro';
 import CTABand from '~/components/CTABand.astro';
 import FAQ from '~/components/FAQ.astro';
 import FeatureList from '~/components/FeatureList.astro';
@@ -43,6 +49,7 @@ import { FOUNDER, SITE, whoRuns } from '~/data/site';
 import { monitorStatus, toolCounts } from '~/data/status';
 import { WEBSITE_STUDY, foundOn } from '~/data/study';
 import { PROMPTS, TOOLS } from '~/data/tools';
+import { HAS_DEMO } from '~/lib/demo';
 import { softwareApplication } from '~/lib/schema';
 import { escapeHtml } from '~/lib/text';
 import type { IconName } from '~/lib/icons';
@@ -285,8 +292,16 @@ const faqs = [
     </p>
   </Section>
 
+  {
+    HAS_DEMO && (
+      <Section id="demo" tone="muted" spacing="tight">
+        <CompanyDemo />
+      </Section>
+    )
+  }
+
   {/* Counts from our own study, and the link to it. On phones the numbers come before the note about them. */}
-  <Section id="study" tone="muted" title={`Tested on ${study.websites} company websites`}>
+  <Section id="study" tone={HAS_DEMO ? 'light' : 'muted'} title={`Tested on ${study.websites} company websites`}>
     <div class="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr]">
       <p class="lead">On {studyDate} we had an AI agent read the websites of {study.websites} B2B software companies with {N}.</p>
       <div class="grid content-start gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">

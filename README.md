@@ -2,7 +2,7 @@
 
 The marketing site for **klozq**, GTM sales software for AI agents: an API and an MCP server that work next to any CRM. It has no CRM of its own and keeps no leads: the customer's agent puts them in theirs. Claude connects over MCP; any other agent connects over MCP or REST. klozq is a hosted service that runs on AWS: customers connect Claude by signing in, and other agents with an API key, and they install nothing. The site explains the product and sends people to the app, where anybody can make an account.
 
-The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the offer for new accounts, the button that pauses the band of tools, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
+The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the offer for new accounts, the button that pauses the band of tools, the demo on the home page, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
 **Status:** all 65 pages are written (61 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. Most kinds of monitor are still being finished, so the site says what works today: see [Keeping the status notes true](#keeping-the-status-notes-true).
 
@@ -17,7 +17,7 @@ The site is static (Astro): no server, and only small scripts of its own (menus,
 - **Fonts:** self-hosted with Fontsource, latin subset only: Space Grotesk 700 (headings) and JetBrains Mono 400 (code). Body text uses the system font stack. TTF copies in `src/fonts/` (OFL-1.1, licences alongside) are only for the share-card renderer.
 - **Share cards:** rendered at build time with `@resvg/resvg-wasm`
 - **Hosting:** Render static site (`render.yaml`), Node 22
-- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons), `src/scripts/offer.ts` (the offer for new accounts, on the home page), `src/scripts/motion.ts` (the button "Pause motion", on the two pages that show the band of tools) and, on the landing page for ads only, `src/scripts/landing.ts` (what moves there). The pages work without them.
+- **JavaScript on the page:** `src/scripts/nav.ts` (menus), `src/scripts/consent.ts` (the question about cookies), `src/scripts/copy-code.ts` (copy buttons), `src/scripts/offer.ts` (the offer for new accounts, on the home page), `src/scripts/motion.ts` (the button "Pause motion", on the two pages that show the band of tools), `src/scripts/demo.ts` (the demo on the home page) and, on the landing page for ads only, `src/scripts/landing.ts` (what moves there). The pages work without them, and only the demo needs its script.
 
 `npm audit` reports advisories for Astro 4 and its build tools (Vite, esbuild, sharp, zod). By their titles they concern server features, untrusted input in templates, image processing and the development server. This site is static files built from its own content, so visitors never reach that code. Still, plan the move to a current Astro version (a breaking upgrade), and keep the development server on your own machine, which is its default.
 
@@ -71,13 +71,14 @@ klozq-site/
     │   ├── site.ts         # SITE: name, tagline, trademark line. ACCESS: the words for making an account. LEGAL and FOUNDER: who runs the site
     │   ├── status.ts       # what the product cannot do yet
     │   ├── study.ts        # the counts of the study of 30 websites, for its post and the home page
+    │   ├── demo.ts         # the demo on the home page: its sample profiles, its example and the shape of an answer
     │   ├── nav.ts          # every route: label, group, parent hub, menus, footer
     │   ├── seo/            # per-route SEO entries, split by group, + KEYWORDS.md
     │   ├── tools.ts        # the 30 MCP tools, 17 prompts, scopes and hints
     │   ├── api/            # the API reference: the product's OpenAPI file, plus the texts and examples per endpoint
     │   ├── posts.ts        # blog post metadata
     │   └── llms.ts         # narrative blocks for /llms.txt
-    ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), founder-picture.ts, security-txt.ts, icons.ts, mark.mjs, text.ts, types.ts
+    ├── lib/                # schema.ts (JSON-LD), og.ts (share cards), app.ts and demo.ts (addresses of the product), demo-words.ts (what the card of the demo says), founder-picture.ts, security-txt.ts, icons.ts, mark.mjs, text.ts, types.ts
     ├── pages/              # one .astro per route, plus llms.txt, robots.txt, security.txt, site.webmanifest and og/ endpoints
     ├── scripts/            # the client scripts listed above
     ├── fonts/              # TTFs for the share-card renderer
@@ -92,6 +93,7 @@ Astro bakes `PUBLIC_*` values into the HTML at build time, so a change needs a r
 |---|---|---|
 | `SITE_URL` | Public origin for canonicals, the sitemap, share-card URLs, `robots.txt` and `llms.txt`. Read from the process environment by `site.config.mjs` (not from `.env`). `render.yaml` sets it to `https://klozq.com`. To build for another address: `SITE_URL=https://example.com npm run build`. | `https://klozq.com` (on Render without `SITE_URL`: the onrender.com address) |
 | `PUBLIC_APP_URL` | Address of the app, without a slash at the end. Every "Sign in" button and the links to the page for a new account use it (`src/lib/app.ts`). Set in `render.yaml`. | `https://app.klozq.com` |
+| `PUBLIC_DEMO_URL` | Address of the product's API, without a path. It answers the demo on the home page and switches it on (`src/lib/demo.ts`). Set in `render.yaml`. Read [The demo on the home page](#the-demo-on-the-home-page) before changing it. | Empty: no demo, and `/privacy/` and `/security/` don't mention one. Anything else than an address stops the build |
 | `PUBLIC_GOOGLE_SITE_VERIFICATION` | Google Search Console ownership meta tag | Empty: no tag |
 | `PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster Tools ownership meta tag | Empty: no tag |
 | `PUBLIC_GTM_ID` | Google Tag Manager container id (`GTM-XXXXXXX`), loaded only after a visitor accepts cookies. Set in `render.yaml`. Read "Analytics" before changing it. | Empty: no question about cookies and nothing from Google. Anything else than a container id stops the build |
@@ -182,7 +184,7 @@ Everything a crawler, an AI agent or a link-preview scraper reads is generated f
 | `/.well-known/security.txt` and `/security.txt` | `src/lib/security-txt.ts`, served by the two endpoints in `src/pages/` | Where to report a security issue (RFC 9116): `LEGAL.email`, and a link to "Report a security issue" on `/security/`. `Expires` is a year less a day after the build, so every deploy renews it. Deploy at least once a year. |
 | `/site.webmanifest` and icons | `src/pages/site.webmanifest.ts` (from `SITE`), `tools/make-icons.mjs` | `favicon.svg`, `favicon.ico`, `favicon-48.png`, `apple-touch-icon.png`, `logo.png` in `public/`. |
 | Verification tags | `PUBLIC_GOOGLE_SITE_VERIFICATION`, `PUBLIC_BING_SITE_VERIFICATION` | Rendered only when set. |
-| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse, claims ratings or reviews, or offers a price that the page does not state; an indexed page without the Organization, the WebSite or a JSON-LD node of its own; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; strings from the template this site was adapted from (an author's full name and profile address in `BYLINES` are allowed); `llms.txt`, `robots.txt` and `security.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and a privacy policy that names nobody while `LEGAL` is empty. |
+| Build guard | `scripts/check-seo.mjs` (postbuild), reading `.astro/seo-manifest.json` written by `astro.config.mjs` | Fails on: sitemap problems; a page without exactly one `<title>` and one `<h1>`, or whose title, description or keyword differ from the SEO map; canonical or `og:url` not equal to the sitemap URL; a missing or wrong-size share card; JSON-LD that does not parse, claims ratings or reviews, or offers a price that the page does not state; an indexed page without the Organization, the WebSite or a JSON-LD node of its own; missing breadcrumbs; heading levels that skip; any inline executable script or `on*=` handler; any script, stylesheet, font or image from another origin, also inside CSS; images without `alt`, `width` and `height`; internal links without a target or without the trailing slash; fragment links to missing ids; a demo that the Content-Security-Policy in `render.yaml` would block; strings from the template this site was adapted from (an author's full name and profile address in `BYLINES` are allowed); `llms.txt`, `robots.txt` and `security.txt` drift. Warns (fails when strict) on dashes. Advisory only: word counts, risky claims, and a privacy policy that names nobody while `LEGAL` is empty. |
 | IndexNow | `npm run indexnow` after a deploy (`scripts/indexnow.mjs`, key file in `public/`) | Tells Bing, Yandex, Naver, Seznam and Yep that the sitemap changed. Google reads the sitemap instead. |
 
 ## The app
@@ -198,6 +200,29 @@ People make an account, sign in, let Claude connect, make their API keys, buy cr
 **The product decides who can make an account, not this site**: its settings `signUpMailsPerDay` and `paymentProvider`, per stage. If accounts go back to invitations, change in one push: `ACCESS`, `SITE.status` and `SITE.stage` in `src/data/site.ts`, the label of `SignInButton` and of `landing/StartButton`, and every sentence that says that anybody can make an account. Search `src` for "Anybody", "anybody" and "invitation": the FAQ, `/get-started/`, the terms, the privacy policy, `/security/`, `src/data/llms.ts`, the landing page for ads and the SEO entries of `/sign-in/` and `/create-account/` say so. In that mode the app's sign-in page links to `/beta/` on this site ("Join the waitlist"), which `render.yaml` now sends to `/get-started/`, so that page has to say how people get in.
 
 **Payments are on.** Credits are sold in the app, with Stripe as the seller. These follow the product: `/privacy/` (what an account keeps, what Stripe gets, the cookies of its checkout), the terms (their part "Buying credits", which no lawyer has read yet), `/security/` (the rows "Credits" and "Stripe"), and the answers about price on the home page, `/faq/`, `/get-started/` and the landing page for ads. The website names the packs (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits), what a new account starts with (1,000 free credits: see [The offer for new accounts](#the-offer-for-new-accounts)) and what costs no credits. Those are fixed in the product's code (`src/core/prices.ts` and DESIGN §19). The home page's JSON-LD lists the same packs as offers in US dollars, from `CREDIT_PACKS` in `src/data/site.ts`: change it together with those answers. It gives no price of a call: those follow the owner's settings, and the app lists them. Stripe is named only on `/privacy/`, `/security/`, `/terms/` and in `llms.txt`.
+
+## The demo on the home page
+
+Above "Tested on 30 company websites", a visitor enters the website of a company. The product reads it, looks the company up at its data providers and scores it against three sample profiles, without an account. The card next to the field shows the answer, and an invented company until there is one.
+
+- **It is short on purpose.** On 24 December 2026 the owner took a longer version off the page, with two large cards below "What klozq does", because it distracted. This one is the design they chose after that: one heading, one field and one card. So don't add to it without asking.
+- **The product answers, not this site.** The browser sends the website to `POST /v1/demo/company` of the API at `PUBLIC_DEMO_URL`. That route needs no key and answers only klozq.com. It counts the runs per visitor and per day and keeps nothing about the company. `docs/DESIGN.md` §20 in the GTM-API repository describes it, and its README ("The demo on the website") has the limits and what a run costs the owner.
+- **There are two switches, and their order matters.** To switch the demo on, first deploy the product with `demoRunsPerDay` above 0, then set `PUBLIC_DEMO_URL` here. To switch it off, first set `PUBLIC_DEMO_URL` to `""` here, then switch it off in the product. The other way round, the page shows a form that answers "The demo isn't available right now."
+- **What else follows the switch.** The part "The demo on the home page" on `/privacy/` and the lines about the demo on `/security/` are there only while `PUBLIC_DEMO_URL` is set. Give those two pages a new `updated` date when you switch it.
+- **The browser has to be allowed to ask.** The address stands in `connect-src` of the Content-Security-Policy in `render.yaml`. `check-seo` stops the build when it is missing there. The second policy, in `src/scripts/consent.ts`, takes it from `PUBLIC_DEMO_URL`.
+- **The sample profiles are named in both repositories**, with the same ids and words: `DEMO_PROFILES` in `src/data/demo.ts` here, and `src/modules/demo/profiles.ts` there. The page needs a score for every profile it shows. So a new one goes into the product first, and one that goes leaves this site first.
+- **An answer is text from the web.** `src/scripts/demo.ts` writes it into the page as text and never as HTML, and only http and https addresses become links (`pagesOf()` in `src/lib/demo-words.ts`). Keep it that way.
+- **The sentence on the card comes from the reasons in the answer.** The product words them for agents, such as `3 open jobs (target 5)`, and `src/lib/demo-words.ts` reads the numbers out of them. When their wording changes in the product (`src/modules/icp/score.ts` there), change it here too.
+- **What is counted.** The product's logs say how many runs there were. Google Analytics gets the clicks on "Make an account" (`cta_click` with `demo`), and never what somebody enters.
+
+To try it on your own computer, run the product there and point a build of this site to it. That product reads real websites and has no data providers, so most companies get too little data for a score:
+
+```bash
+# in the GTM-API repository
+DEMO_RUNS_PER_DAY=100 DEMO_RUNS_PER_VISITOR=100 CORS_ALLOW_ORIGINS=http://localhost:4321 npm run dev
+# here, in a second terminal
+PUBLIC_DEMO_URL=http://localhost:3000 npm run build && npm run preview
+```
 
 ## The landing page for ads
 
@@ -220,7 +245,7 @@ A new account starts with 1,000 free credits during the open beta. The home page
 - **The app gives the credits, not this site.** The number has to be the one that the product gives: `WELCOME_CREDITS` in `src/core/prices.ts` of the GTM-API repository, live since 24 December 2026. Other pages say it in their own words, and `OFFER` does not change those: `ACCESS` in `src/data/site.ts`, `/terms/` ("Your account"), `/get-started/`, `/find-leads/`, the answers about price on the home page and `/faq/`, and `src/data/llms.ts`. When the number changes or the offer ends, search `src` for "free credits" and "free ones".
 - **It is the one thing the site calls free.** For anything else that word stays out.
 - **The pop-up opens 3 seconds after the home page, on every visit.** The owner chose that on 24 December 2026, so it waits for nothing: no scrolling, no answer about cookies, and it comes back for somebody who closed it before. The bar does stay closed, for a month. `src/scripts/offer.ts` has both. Google advises against large pop-ups ([its page about them](https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials)), so look here first when the home page drops in search.
-- **The pop-up has the only form of this site, and the form sends nothing.** It takes the address to the app behind a `#`, as the app's own invitations do, so no server and no log sees it.
+- **The form in the pop-up sends nothing.** It takes the address to the app behind a `#`, as the app's own invitations do, so no server and no log sees it.
 - `/privacy/#cookies` says what the browser remembers, so it changes in the same commit.
 
 ## The old waitlist
@@ -248,7 +273,7 @@ When one of these exists, change the places that say it does not: the section "W
 
 ## Security headers
 
-`render.yaml` sets a strict Content-Security-Policy (only this origin, plus Google's addresses for Tag Manager and Analytics), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
+`render.yaml` sets a strict Content-Security-Policy (only this origin, plus the product's API for the demo and Google's addresses for Tag Manager and Analytics), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
 
 Render reads `render.yaml` only for services created from it as a Blueprint. If the service is created by hand, copy the headers into the dashboard (Settings, Headers) as well.
 
@@ -261,10 +286,10 @@ How it works:
 - `src/components/CookieConsent.astro` asks. `src/scripts/consent.ts` acts on the answer. Until "Accept", the page requests nothing from Google and sets no cookies.
 - After a yes, the script sets Google's consent mode (statistics allowed; ad storage, ad user data and ad personalization denied), gives the start signal of Google's own install code (`gtag('js', new Date())`), and loads the container.
 - The answer is in `localStorage` (`klozq-analytics`), for six months. "Cookie settings" in the footer (`data-consent-open`) asks again.
-- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again. That second policy allows only the site's own address for scripts and connections: if the site ever uses another service in `render.yaml`, add it there as well.
+- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again. That second policy allows only the site's own address for scripts, and that and the product's API for connections (the demo): if the site ever uses another service in `render.yaml`, add it there as well.
 - A browser that blocks storage counts as a no. Without JavaScript nothing is asked and nothing loads.
 - The two buttons look the same on purpose: refusing has to be as easy as accepting.
-- The landing page for ads reports a click on one of its "Create your account" buttons: the event `cta_click`, with `cta_place` (`header`, `hero`, `steps`, `price`, `closing` or `dock`). `track()` in `consent.ts` does that, called from `src/scripts/landing.ts`, and only after a yes. The offer on the home page reports its clicks the same way, with `bar`, `popup` or `closing` (`src/scripts/offer.ts`). Google Analytics gets the event once a tag in the container sends it: DEPLOY.md, step 13.
+- The landing page for ads reports a click on one of its "Create your account" buttons: the event `cta_click`, with `cta_place` (`header`, `hero`, `steps`, `price`, `closing` or `dock`). `track()` in `consent.ts` does that, called from `src/scripts/landing.ts`, and only after a yes. The offer on the home page reports its clicks the same way, with `bar`, `popup` or `closing`, and so does the demo, with `demo` (`src/scripts/offer.ts`). Google Analytics gets the event once a tag in the container sends it: DEPLOY.md, step 13.
 
 `/privacy/#cookies` describes all of this and what Google gets, so it changes in the same commit. It is true as long as Tag Manager holds nothing but Google Analytics, and in Google Analytics:
 

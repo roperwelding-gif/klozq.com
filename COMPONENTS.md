@@ -469,6 +469,27 @@ The picture in the home page's hero: your agent on top, klozq in the middle and 
 
 The drawing is decorative, and the list says the same in words. From 640px the list stands beside the drawing, each entry at the height of its layer. On phones it sits under the drawing. It is drawn in the dark tone's colors, so place it on a dark section. Use it once per page, because the gradient in it has an id. Nothing in it moves.
 
+### CompanyDemo
+
+The demo on the home page: a heading and one field for the website of a company on the left, and one card on the right with the score, what cost the points, four facts and the pages that were read. It takes no props. README.md, "The demo on the home page", has the switch, the route behind it, what follows the switch, and why it has to stay short.
+
+```astro
+{
+  HAS_DEMO && (
+    <Section id="demo" tone="muted" spacing="tight">
+      <CompanyDemo />
+    </Section>
+  )
+}
+```
+
+- **Only with `HAS_DEMO`** from `src/lib/demo.ts`, and once per page. Without `PUBLIC_DEMO_URL` it has nobody to ask. The section after it changes its tone with `HAS_DEMO`, so that the tones alternate either way.
+- **It has its own `h2` and lead**, because they stand in the left column. So the `Section` around it takes no `title`.
+- **The card starts with an example**, `DEMO_EXAMPLE` in `src/data/demo.ts`, with the badge "Example". `src/scripts/demo.ts` writes an answer into the same markup, copies the rows of its lists and changes the badge to "Your result". So keep at least one row in every list of the example.
+- **The words of the card are in `src/lib/demo-words.ts`**, for the example and for an answer alike. Every other message a visitor can get is in `src/scripts/demo.ts`. The copy rules hold in both.
+- **Nothing moves when an answer comes.** One line at a time stands under the field, and all of them share one place. The card grows only for a long name or a long text.
+- **Below 1024px the example stays hidden** until there is an answer. On a phone the button shows an arrow, and the card leaves out the badge, the names under the bar and the pages that were read.
+
 ## Tools
 
 ### ToolChip
@@ -717,6 +738,7 @@ Keep these when you change the page:
 | `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `OFFER` (the credits that a new account starts with, or `null`) and `FREE_CREDITS` (the same in words), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `toolCounts()` (how many tools are ready, out of all of them), `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/study.ts` | `WEBSITE_STUDY` (the date, the 30 websites, the 28 that could be read, and the count per fact), `foundOn(fact)` | The table in the post about the study and the counts on the home page. Change them only for a new run |
+| `src/data/demo.ts` | `DEMO_PROFILES` (the sample profiles of the demo on the home page, named as in the product), `DEMO_EXAMPLE` (the invented company it starts with, in the shape of an answer), types `DemoAnswer`, `DemoScore`, `DemoCriterion` | `CompanyDemo`, its script and `src/lib/demo-words.ts` |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `api.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
 | `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (17, each with a group), `PROMPT_GROUPS`, `promptsInGroup`, `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
@@ -730,6 +752,8 @@ Keep these when you change the page:
 |---|---|
 | `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person(author?, image?)` (the founder, with the path of their picture when there is one) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
 | `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence, and for the button of the landing page for ads), `APP_HOST` (the address as a page prints it), `APP_URL`, and `MCP_URL` (what Claude and other MCP clients connect to) |
+| `src/lib/demo.ts` | The product's API behind the demo on the home page, from `PUBLIC_DEMO_URL`: `HAS_DEMO` (show the demo, and what `/privacy/` and `/security/` say about it), `DEMO_ENDPOINT` (where the form sends its question), `DEMO_ORIGIN` (for the second policy in `consent.ts`) |
+| `src/lib/demo-words.ts` | What the card of the demo says, from an answer: `factsOf()` (four facts), `hasScore()`, `partsOf()` (the bar), `whyOf()` (the text under it), `pagesOf()`, `pageCount()`, `dayOf()` |
 | `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads the stack of `OfferPopup` (both in `src/lib/layer-stack.ts`) |
@@ -792,7 +816,7 @@ Scoped `<style>` in a component reaches child components only if the child passe
 
 `src/styles/landing.css` holds the styles of the landing page for ads and loads on that page only. Its classes start with `lp-`. It is plain CSS: `@apply` and `@layer` do not work there. The band of tools keeps its `lp-` classes in its own component, `landing/ToolMarquee.astro`, because the home page shows it too.
 
-Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. Two pages differ. The landing page for ads moves as a whole: see [The landing page for ads](#the-landing-page-for-ads). The home page shows one part of it, the band of tools under its hero (`landing/ToolMarquee`), with the button "Pause motion". Nothing else on the home page moves. Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
+Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. Two pages differ. The landing page for ads moves as a whole: see [The landing page for ads](#the-landing-page-for-ads). The home page shows one part of it, the band of tools under its hero (`landing/ToolMarquee`), with the button "Pause motion". Nothing else on the home page moves by itself: the ring in the button of the demo turns only while the demo waits for an answer. Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
 
 ## Before you call a page done
 
