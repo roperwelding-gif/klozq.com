@@ -13,10 +13,13 @@
 //   and the mistakes
 // - the question "Who runs klozq?" names the founder, and the legal name once
 //   LEGAL in src/data/site.ts has it
-// One thing on this page moves: the band of tool names under the hero, which
-// the landing page for ads has too. It comes with its button "Pause motion"
-// and stands still for a visitor who asked for less motion. The band names
-// itself here, because the hero already gives the counts.
+// One thing on this page keeps moving: the band of tool names under the hero,
+// which the landing page for ads has too. It comes with its button "Pause
+// motion" and stands still for a visitor who asked for less motion. The band
+// names itself here, because the hero already gives the counts.
+// The offer for new accounts stands above the header (OfferBar), comes up for a
+// visitor who reads on (OfferPopup), and closes the page (CTABand). OFFER in
+// src/data/site.ts takes all three away.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -27,6 +30,8 @@ import Figures from '~/components/Figures.astro';
 import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import LayerStack from '~/components/LayerStack.astro';
+import OfferBar from '~/components/OfferBar.astro';
+import OfferPopup from '~/components/OfferPopup.astro';
 import PageHero from '~/components/PageHero.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
@@ -207,6 +212,8 @@ const faqs = [
 ---
 
 <BaseLayout jsonLd={softwareApplication()}>
+  <OfferBar slot="banner" />
+
   <PageHero
     size="lg"
     eyebrow={SITE.status}
@@ -339,5 +346,7 @@ const faqs = [
     </div>
   </Section>
 
-  <CTABand />
+  <CTABand offer />
+
+  <OfferPopup after="crm" />
 </BaseLayout>

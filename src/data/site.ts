@@ -72,6 +72,15 @@ export const ACCESS = {
 } as const;
 
 /**
+ * What a new account starts with during the open beta. The home page says it in
+ * the bar above the header (OfferBar.astro), in a pop-up (OfferPopup.astro) and
+ * in its closing band (CTABand.astro). Set this to null to take all three away.
+ * The app gives the credits, not this site: README.md, "The offer for new
+ * accounts", says what has to stay in step.
+ */
+export const OFFER = { credits: '1,000' } as { credits: string } | null;
+
+/**
  * The credit packs sold in the app, for the offers in the product's JSON-LD
  * (softwareApplication() in src/lib/schema.ts). The same numbers stand in the
  * answers about price on the home page, /faq/, /get-started/ and /terms/ and

@@ -38,7 +38,7 @@ export const companySEO: SEOMap = {
     linkText: 'Privacy policy',
     llms: `what this website and an account in the app keep, who handles it, how long it's kept and your rights. It covers the addresses from the beta waitlist, which is closed, and one section says what the ${N} service keeps`,
     og: `${N} privacy policy`,
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/terms/': {
     title: `${N} terms of use for the website, accounts and credits`,
