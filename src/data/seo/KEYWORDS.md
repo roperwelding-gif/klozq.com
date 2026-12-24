@@ -67,7 +67,7 @@ about 30 days before it shows in search results.
 | `/terms/` | klozq terms of use | Brand | (none) | Legal reference | |
 | `/bot/` | klozqBot | Brand | (none) | A website owner who found the crawler in their logs | |
 
-`/sign-in/`, `/create-account/` and `/404` are noindex and target nothing.
+`/sign-in/`, `/create-account/`, `/find-leads/` (the landing page for ads) and `/404` are noindex and target nothing.
 
 ## Features
 

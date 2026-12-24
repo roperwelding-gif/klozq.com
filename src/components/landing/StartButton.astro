@@ -1,0 +1,39 @@
+---
+// The call to action of the landing page for ads: a link to the app's page for
+// a new account. It looks like SignInButton and says what somebody who comes
+// from an ad wants to do. "Sign in" would read as a button for customers there.
+// Every other page keeps SignInButton, so use this one on the landing page only.
+//
+// `place` says where on the page the button stands. A click reports it to
+// Google Analytics as the event "cta_click", but only for a visitor who
+// accepted cookies (src/scripts/landing.ts).
+import Icon from '~/components/Icon.astro';
+import { CREATE_ACCOUNT } from '~/lib/app';
+
+interface Props {
+  /** Where it stands: 'header', 'hero', 'steps', 'price', 'closing' or 'dock'. */
+  place: string;
+  /** 'sm' is for the header, 'lg' for the hero and the closing band. */
+  size?: 'sm' | 'md' | 'lg';
+  /** As wide as the space it stands in, and a little higher. */
+  full?: boolean;
+  /** A band of light crosses the button now and then. For the main button of a group. */
+  shine?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { place, size = 'md', full = false, shine = false, class: className, ...rest } = Astro.props;
+---
+
+<a
+  href={CREATE_ACCOUNT}
+  class:list={['signin-btn lp-start', size === 'sm' && 'signin-btn-sm', size === 'lg' && 'lp-start-lg', full && 'signin-btn-full', shine && 'lp-start-shine', className]}
+  data-lp-cta={place}
+  {...rest}
+>
+  <span class="signin-btn-label">Create your account</span>
+  <span class="signin-btn-arrow">
+    <Icon name="arrow-right" strokeWidth={2} />
+  </span>
+</a>

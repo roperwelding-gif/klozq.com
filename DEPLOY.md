@@ -16,6 +16,7 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 10. [Email on klozq.com](#10-email-on-klozqcom)
 11. [What the Render plan allows](#11-what-the-render-plan-allows)
 12. [Count visitors](#12-count-visitors)
+13. [Send an ad to the landing page](#13-send-an-ad-to-the-landing-page)
 
 ## 1. Before you start
 
@@ -61,7 +62,7 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
-   check-seo: 61 indexed pages, 64 html files, 61 share cards. OK
+   check-seo: 61 indexed pages, 65 html files, 61 share cards. OK
    ```
 
 There is also a link that opens the same screen. Fill in your repository:
@@ -226,3 +227,24 @@ The numbers stop at the **Sign in** button: the app at `app.klozq.com` has no an
 - The site blocks other tags, such as those of Meta or LinkedIn. [README.md](README.md), "Analytics", says what has to change before you add one.
 
 **If a visitor asks you to delete their visits** and sends you the value of their `_ga` cookie: in Google Analytics, open **Explore**, then **User explorer**. Find the visitor by the last two numbers of that value, with the dot between them (`1234567890.1766400000`), open it and choose **Delete user**.
+
+## 13. Send an ad to the landing page
+
+The site has one page that is made for ads: https://klozq.com/find-leads/. Give an ad that address as its destination. The page has no menu, and every button on it opens the app's page for a new account.
+
+- Search engines do not list the page and no other page links to it. That is on purpose, so do not submit it anywhere.
+- You can add the usual tracking words to the address, such as `?utm_source=google&utm_medium=cpc&utm_campaign=leads`. Google Analytics reads them for the visitors who press **Accept**.
+- To change its text, edit `src/pages/find-leads.astro` and push, as in step 9.
+
+**Count the clicks on its buttons.** The page tells Tag Manager about every click on "Create your account", for visitors who pressed **Accept**. Tag Manager passes that on to Google Analytics after you add a tag for it, once. As in step 12, a name on Google's screens can differ a little:
+
+1. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-TX46QNJT`. Under **Variables**, add a user-defined variable of the type **Data Layer Variable**. Name it `cta_place`, and enter `cta_place` as the data layer variable name too.
+2. Under **Triggers**, add a trigger of the type **Custom Event** with the event name `cta_click`.
+3. Under **Tags**, add a tag of the type **Google Analytics: GA4 Event**. If the list has no such name, take the Google Analytics tag that sends an event. Enter the measurement ID of step 12 and the event name `cta_click`. Add an event parameter with the name `cta_place` and the value `{{cta_place}}`. Give the tag the trigger of step 2.
+4. Click **Submit**, then **Publish**.
+
+Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
+
+**What this cannot count.** The numbers cover the visitors who press **Accept**, and they stop at the button, as in step 12. Who finished an account is in the app, not in Google Analytics.
+
+**Before you add the tag of an ad platform**, such as Google Ads, Meta or LinkedIn: the site blocks those tags, and the privacy policy says that visits are not counted for ads. [README.md](README.md), "Analytics", lists what has to change first. Without such a tag, an ad platform still counts the clicks on your ad. It cannot count the accounts they led to.

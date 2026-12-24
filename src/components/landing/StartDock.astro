@@ -1,0 +1,13 @@
+---
+// The bar at the bottom of a phone's screen on the landing page for ads, with
+// the call to action. On a phone the header scrolls away, so this bar keeps the
+// button in reach. src/scripts/landing.ts shows it once the button in the hero
+// has left the screen, and takes it away again where the closing band shows its
+// own button. It stays away while the question about cookies is open, from
+// 640px, and without JavaScript.
+import StartButton from './StartButton.astro';
+---
+
+<div class="lp-dock tone-dark" data-lp-dock>
+  <StartButton place="dock" full />
+</div>
