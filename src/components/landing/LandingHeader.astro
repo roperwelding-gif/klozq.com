@@ -1,0 +1,34 @@
+---
+// The header of the landing page for ads: the logo, links to the parts of the
+// page and the call to action. It has no menu, because nothing on that page
+// leads to another one. From 640px it stays at the top of the window. On a
+// phone it scrolls away, and the bar at the bottom takes over (StartDock).
+// The links show from 1024px, where all of them fit on one line.
+import Logo from '~/components/Logo.astro';
+import StartButton from './StartButton.astro';
+
+interface Props {
+  /** Parts of the page: `href` is the id of a section, with the #. */
+  links: ReadonlyArray<{ href: `#${string}`; label: string }>;
+}
+
+const { links } = Astro.props;
+---
+
+<header class="lp-header tone-dark" data-lp-header>
+  <div class="wrap flex h-16 items-center justify-between gap-6">
+    <Logo size="md" href={null} />
+    <nav aria-label="On this page" class="hidden lg:block">
+      <ul class="lp-header-links" role="list">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <StartButton size="sm" place="header" class="lp-header-cta" />
+  </div>
+</header>

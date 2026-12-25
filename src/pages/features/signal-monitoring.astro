@@ -67,7 +67,6 @@ const types = [
 ];
 
 const limits = [
-  { term: 'Alerts', text: `${N} doesn't send alerts or webhooks yet. Your agent or your own code asks for new signals.` },
   { term: 'Monitors', text: 'A workspace can have 500, and 20 of them can be web searches.' },
   { term: 'Failed checks', text: "A page that can't be read doesn't count as a change. After five failed checks in a row the monitor stops, and you get a `monitor_error` signal." },
   { term: 'Storage', text: 'Signals are kept for 90 days.' },
@@ -77,7 +76,7 @@ const limits = [
 <BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title="Sales signal monitoring on a schedule"
-    lead={`With sales signal monitoring, ${N} keeps checking the companies you choose. When it finds something new, such as a price change or a funding round, it saves a signal that your agent can read.`}
+    lead={`With sales signal monitoring, ${N} keeps checking the companies you choose. When it finds something new, such as a price change or a funding round, it saves a signal. Your agent can read it, or you get it as an alert.`}
   >
     <SignInButton />
     <Button href="/blog/buying-signals-to-monitor/" variant="secondary">Which signals to watch</Button>
@@ -125,16 +124,28 @@ const limits = [
     </div>
   </Section>
 
-  <Section tone="light" title="Limits">
-    <SpecGrid items={limits} layout="cols-4" />
+  <Section tone="light" title="Alerts">
+    <div class="grid max-w-prose gap-5">
+      <p>
+        You don't have to ask what's new. {N} can email you the signals, send each one to your own server, or wake Claude Code or ChatGPT. You
+        choose the types and how strong a signal has to be.
+      </p>
+      <p>
+        <a href="/features/signal-alerts/" class="link-arrow">Read about signal alerts&nbsp;<Icon name="arrow-right" size={16} /></a>
+      </p>
+    </div>
+  </Section>
+
+  <Section tone="muted" title="Limits">
+    <SpecGrid items={limits} />
     <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
       <a href="/blog/signal-based-selling/" class="link-arrow">Six plays for acting on a signal&nbsp;<Icon name="arrow-right" size={16} /></a>
       <a href="/use-cases/gtm-engineering/" class="link-arrow">Read signals from your own code&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
 
-  <Section tone="muted" spacing="tight">
-    <RelatedLinks paths={['/features/', '/features/competitive-intelligence/', '/features/web-scraping/', '/integrations/crm/']} />
+  <Section tone="light" spacing="tight">
+    <RelatedLinks paths={['/features/', '/features/signal-alerts/', '/features/competitive-intelligence/', '/integrations/crm/']} />
   </Section>
 
   <CTABand />

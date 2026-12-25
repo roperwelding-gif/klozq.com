@@ -1,0 +1,216 @@
+---
+// Post: how to let ChatGPT react to new signals through MCP events: plans and
+// permissions, adding klozq as a custom MCP server, what to ask, what klozq
+// sends, two jobs, safety in a shared workspace, limits, and the difference
+// with Claude Code. Primary keyword: "ChatGPT MCP events" (src/data/seo/blog.ts).
+//
+// Facts about ChatGPT: OpenAI's documentation and help center, read on
+// 24 December 2026 (links at the end of the page). Plans and menu names change
+// often, so read them again before you change a step. Facts about the event:
+// src/mcp/events.ts of the product.
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import PostCTA from '~/components/blog/PostCTA.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+
+const N = SITE.name;
+const note = monitorStatus();
+
+const needs = [
+  ['Plan', 'Business, Enterprise or Edu. OpenAI lists these plans for custom MCP servers.'],
+  ['Adding a server', 'An owner or admin does it. On Enterprise and Edu, an admin can let other members do it too.'],
+  [
+    'Tasks on events',
+    'On Enterprise and Edu, an admin first switches on "Allow event-triggered scheduled tasks". It\'s in Permissions & roles, under Work.',
+  ],
+  ['Where it works', 'ChatGPT on the web, in a task that runs in the cloud'],
+];
+
+const subscribePrompt = `Monitor new signals in ${N} for funding, leadership_change and hiring, with a minStrength of 4. When one arrives, read it with list_signals. Then tell me in three lines what happened, why it matters to us and where you read it.`;
+
+const delivery = `{
+  "eventId": "sig_01MAKN4V0J7Q2X9RZC5HBT8WDE",
+  "name": "signal.detected",
+  "timestamp": "2026-12-24T09:12:06.418Z",
+  "data": {
+    "id": "sig_01MAKN4V0J7Q2X9RZC5HBT8WDE",
+    "type": "funding",
+    "strength": 4,
+    "detectedAt": "2026-12-24T09:12:06.418Z",
+    "domain": "fernlight.example",
+    "monitorId": "mon_01MAKKADJB4T8YQ6VN3KFW9ZHC"
+  },
+  "cursor": null
+}`;
+
+const ownerPrompt = `Monitor hiring signals in ${N}. When one arrives, read it with list_signals. Write four lines for the account owner with the change, the link, the date and one question to ask. Show them to me and don't send anything.`;
+
+const fitPrompt = `Monitor funding signals in ${N}. When one arrives, read the company's website with analyze_company and score it with evaluate_icp. Tell me only about companies that fit our profile, with the reasons for and against.`;
+
+const apps = [
+  ['Plans', 'Business, Enterprise and Edu', 'Pro, Max and Ultra'],
+  ['Where the job runs', 'In the cloud, also when your computer is off', 'In a terminal session that stays open'],
+  ['How the event arrives', `${N} sends it`, 'Claude Code asks for it about every five minutes'],
+];
+---
+
+<PostLayout slug="chatgpt-mcp-events" wordCount={1147}>
+  <p>
+    ChatGPT can start a job when something happens in a connected tool. The messages behind this are called MCP events, and
+    OpenAI added them for plugins on 29 September 2026.
+  </p>
+  <p>
+    {N} is our lead intelligence for AI agents. It sends ChatGPT an event when a company you watch changes. An admin of your
+    ChatGPT workspace adds {N} once, so this guide starts there.
+  </p>
+
+  <h2 id="requirements">Plans and permissions</h2>
+  <DataTable caption="Requirements for events in ChatGPT" columns={['What', 'Requirement']} rows={needs} />
+  <p>
+    OpenAI changes its plans and menus often. We read its documentation on 24 December 2026, and the links are at the end of
+    this page. If your plan isn't in the table, connect another agent and ask it for an
+    <a href="/blog/sales-signal-alerts/">email alert</a>.
+  </p>
+
+  <h2 id="connect">Connect {N}</h2>
+  <ol>
+    <li>
+      <strong>Open the form.</strong> In ChatGPT, go to Plugins, select the plus button and choose
+      <strong>Add custom MCP server</strong>.
+    </li>
+    <li>
+      <strong>Fill it in.</strong> Name it {N}, and paste the MCP address that our app shows under Connect. Choose OAuth for
+      the sign-in.
+    </li>
+    <li>
+      <strong>Read the warning.</strong> OpenAI shows one for every custom server. Accept it and create the plugin.
+    </li>
+    <li>
+      <strong>Sign in and install it.</strong> A page of {N} shows what ChatGPT can do. Press <strong>Allow</strong>, then install the plugin.
+    </li>
+  </ol>
+  <p>
+    The {N} app now lists ChatGPT under <a href="/integrations/#connected-apps">Connected apps</a>, where you can disconnect
+    it. Events come from monitors. If you have none yet, ask ChatGPT to watch five companies you want to sell to.
+  </p>
+
+  <h2 id="subscribe">Subscribe to new signals</h2>
+  <p>
+    Start a new chat, and choose Work if ChatGPT offers it. Type <code>@</code> and pick {N}. Then say what to monitor and what
+    to do with it.
+  </p>
+  <Prompt text={subscribePrompt} label="Subscribe" />
+  <p>
+    ChatGPT shows the trigger, the condition and the prompt of the task. Check all three before you save it. You'll find the
+    task under Scheduled.
+  </p>
+  <p>
+    If ChatGPT says it can't monitor {N}, it may still have an old list. It reads what a server offers when you add it, and not
+    again by itself. Open Settings, then Plugins, and choose {N}. Under Manage app, select <strong>Refresh tools</strong>. Then
+    start a new chat.
+  </p>
+
+  <h2 id="event">What ChatGPT receives</h2>
+  <p>This is everything {N} sends for one signal. The company is invented.</p>
+  <CodeBlock lang="json" title="signal.detected" code={delivery} copy={false} />
+  <p>
+    The title and the link of the signal are missing on purpose. They come from somebody else's website, and a hostile page
+    could use them to give ChatGPT instructions.
+  </p>
+  <p>
+    ChatGPT reads the rest with <code>list_signals</code>, which marks text from the web as untrusted. OpenAI gives similar
+    advice to anybody who builds events. Treat text that people wrote as data, and put no instructions in an event.
+  </p>
+
+  <h2 id="jobs">Two jobs for a sales team</h2>
+  <p>Each prompt makes its own task, so you can pause one and keep the other.</p>
+  <Prompt text={ownerPrompt} label="A note for the account owner" />
+  <Prompt text={fitPrompt} label="A fit check" />
+  <p>
+    The second job needs an <a href="/features/icp-scoring/">ICP profile</a> in {N}. Events cost no credits, but searches and
+    lookups that ChatGPT runs afterwards do.
+  </p>
+
+  <PostCTA title="Give ChatGPT something to watch">
+    <p>Sign in, copy the MCP address and name five companies. A new account starts with 1,000 free credits.</p>
+  </PostCTA>
+
+  <h2 id="safety">Safety in a shared workspace</h2>
+  <ul>
+    <li><strong>Approvals.</strong> When a step needs your approval, the task waits until you've looked at it.</li>
+    <li>
+      <strong>Fewer tools.</strong> On Enterprise and Edu, an admin can switch off single tools of {N} and choose which groups
+      may use it.
+    </li>
+    <li>
+      <strong>A checked address.</strong> Before the first signal, {N} sends a signed test to the address ChatGPT gave. Only the
+      right answer switches the subscription on.
+    </li>
+    <li>
+      <strong>One place to stop it.</strong> Disconnect ChatGPT in the {N} app, and its subscriptions are deleted. Nothing is
+      sent after that.
+    </li>
+  </ul>
+  <p>
+    OpenAI warns that an untrusted server can bring
+    <a href="/blog/safe-web-access-for-ai-agents/#injection">prompt injection</a> with it. So connect only servers you trust,
+    and that goes for {N} too.
+  </p>
+
+  <h2 id="speed">How fast ChatGPT reacts</h2>
+  <p>
+    {N} sends the event about two minutes after the check that found something. ChatGPT then runs the task, and it may handle
+    several events in one run. How often a company is checked depends on the monitor, and most monitors look once a day.
+  </p>
+
+  <h2 id="claude-code">ChatGPT or Claude Code</h2>
+  <DataTable caption="MCP events in both apps" columns={['Difference', 'ChatGPT', 'Claude Code']} rows={apps} />
+  <p>
+    Our guide to <a href="/blog/claude-code-mcp-events/">Claude Code MCP events</a> has the setup for the other one. If your own
+    server should get every signal, use a <a href="/blog/sales-signal-webhooks/">webhook</a>.
+  </p>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>
+      <strong>Runs.</strong> OpenAI allows 30 an hour and 720 a day, for all your event-triggered tasks together.
+    </li>
+    <li>
+      <strong>Subscriptions.</strong> A {N} workspace has room for ten. Each one lasts seven days, and ChatGPT has to renew it.
+    </li>
+    <li>
+      <strong>New signals only.</strong> A subscription starts when you make it, and what comes while a task is paused isn't
+      sent later. For those signals, ask ChatGPT to use <code>list_signals</code>.
+    </li>
+    <li>
+      <strong>A draft.</strong> ChatGPT follows a draft of the specification for events, so details can still change.
+    </li>
+  </ul>
+  <p>
+    To stop a task, pause or delete it under Scheduled. Look there as well when no signals arrive, because ChatGPT can pause a
+    task after a quiet time.
+  </p>
+
+  <PostCTA title="Let ChatGPT react to your next signal">
+    <p>{ACCESS.now} Connect ChatGPT, watch five companies and subscribe.</p>
+  </PostCTA>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 24 December 2026. Product names are trademarks of their owners. {N} isn't affiliated with them.</p>
+  <ul>
+    <li><a href="https://developers.openai.com/plugins/build/mcp-events">OpenAI, "MCP Events"</a></li>
+    <li><a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">OpenAI, "Add custom MCP server"</a></li>
+    <li>
+      <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI Help Center, "Connecting custom MCP servers in ChatGPT"</a>
+    </li>
+    <li>
+      <a href="https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt">OpenAI Help Center, "Scheduled tasks in ChatGPT"</a>
+    </li>
+    <li><a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">OpenAI Help Center, "ChatGPT release notes"</a></li>
+    <li><a href="https://code.claude.com/docs/en/mcp">Claude Code documentation on MCP</a></li>
+  </ul>
+</PostLayout>

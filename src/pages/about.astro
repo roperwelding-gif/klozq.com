@@ -25,7 +25,7 @@ import Portrait from '~/components/company/Portrait.astro';
 import { POSTS } from '~/data/posts';
 import { getSEO, orgRef } from '~/data/seo';
 import { FOUNDER, LEGAL, SITE, profileLabel } from '~/data/site';
-import { stillBeingFinished } from '~/data/status';
+import { PENDING_TOOLS, stillBeingFinished } from '~/data/status';
 import { FOUNDER_PICTURE, FOUNDER_PICTURE_KIND, pictureSize } from '~/lib/founder-picture';
 import { person, webPage } from '~/lib/schema';
 import type { FeatureItem } from '~/lib/types';
@@ -34,7 +34,8 @@ const N = SITE.name;
 const route = '/about/';
 const seo = getSEO(route);
 const h1 = `About ${N}`;
-const toolNote = stillBeingFinished();
+// What is still in development, for the sentence under "Where it stands": the tools while one is pending, then the monitors.
+const inDevelopment = PENDING_TOOLS.length > 0 ? 'a few tools' : stillBeingFinished() ? 'some kinds of monitor' : '';
 
 // The founder's picture for the search data: a JPEG, at most 1200 pixels wide.
 const pictureForSearch = FOUNDER_PICTURE
@@ -156,8 +157,8 @@ const principles: FeatureItem[] = [
     <div class="split">
       <h2 class="h2">Where it stands</h2>
       <div class="grid max-w-prose gap-5">
-        <p>{SITE.stage}. {toolNote}</p>
-        <p>It's a hosted service that we run. You connect your agent with an API key, and there's nothing to install.</p>
+        {/* STATUS: names the beta in its own words. Change it with SITE.stage when the beta ends. */}
+        <p>{N} is live in open beta{inDevelopment && `, with ${inDevelopment} still in development`}. It's fully hosted: connect your agent and you're up and running, with nothing to install.</p>
       </div>
     </div>
   </Section>

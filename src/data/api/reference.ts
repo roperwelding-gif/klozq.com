@@ -47,6 +47,7 @@ const ID_NOUNS: Record<string, string> = {
   snap: 'snapshot',
   crawl: 'crawl',
   key: 'API key',
+  wh: 'webhook',
 };
 
 /** Notes for the parameters that mean the same on every call. */
@@ -87,7 +88,7 @@ function tidy(text: string): string {
 /** Words that may not reach a page from the document or a note. */
 const BANNED: Array<[RegExp, string]> = [
   [/[\u2013\u2014]/, 'an en or em dash'],
-  [/\b(Brave|Firecrawl|Findymail|DataForSEO|Exa|Hog|Resend|Web3Forms|DynamoDB|Stripe|Lambda|AWS)\b/, 'the name of a provider'],
+  [/\b(Brave|Firecrawl|Findymail|DataForSEO|Exa|Resend|Web3Forms|DynamoDB|Stripe|Lambda|AWS)\b/, 'the name of a provider'],
   [/\btenants?\b/i, '"tenant" (say "workspace")'],
   [/\bfree\b/i, '"free"'],
   [/\u00b7/, 'a middle dot'],
@@ -350,6 +351,6 @@ export const ENDPOINT_COUNT = ENDPOINTS.length;
 
 // The SEO entry of /api/ (src/data/seo/api.ts) states this number in its title,
 // its description and its llms.txt line. Change it there and here together.
-if (ENDPOINT_COUNT !== 64) {
-  throw new Error(`[api] expected 64 endpoints, found ${ENDPOINT_COUNT}. Update the number in src/data/seo/api.ts and in src/data/api/reference.ts.`);
+if (ENDPOINT_COUNT !== 63) {
+  throw new Error(`[api] expected 63 endpoints, found ${ENDPOINT_COUNT}. Update the number in src/data/seo/api.ts and in src/data/api/reference.ts.`);
 }

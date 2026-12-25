@@ -1,0 +1,194 @@
+---
+// Post: how to get new signals by email: turning it on, instant or daily,
+// types and strength, what an alert holds, acting on one, why none arrives
+// and the limits. Primary keyword: "sales signal alerts"
+// (src/data/seo/blog.ts).
+//
+// Facts: src/modules/alerts of the product and DESIGN.md. The strengths are
+// the rules of src/modules/monitors (classify.ts, items.ts, jobs.ts, page.ts,
+// website.ts and run.ts). The companies are invented.
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import MessagePair from '~/components/blog/MessagePair.astro';
+import PostCTA from '~/components/blog/PostCTA.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+
+const N = SITE.name;
+const note = monitorStatus();
+
+const watchPrompt = `Use ${N} to watch these companies for me: [websites]. Check their website, their job board and their news.`;
+
+const alertPrompt = `Email me once a day about funding rounds, acquisitions, new leaders and new jobs at the companies we watch in ${N}. Then show me my alert settings.`;
+
+const settings = [
+  ['Instant', 'After a check finds something, at most once an hour and five times a day', 'Signals you want to act on the same day'],
+  ['Daily', 'Once a day at 12:00 UTC, which is 7 or 8 in the morning in New York', 'A long watch list, or one look each morning'],
+];
+
+const strengths = [
+  ['News about funding, an acquisition, a new leader or a launch', '4'],
+  ['Five or more new roles at once, or a senior one', '4'],
+  ['One to four other new roles', '3'],
+  ['A changed page, a new price or a new technology', '3'],
+  ['An ordinary blog post or news item', '2'],
+  ['A monitor that stopped after five failed checks', '2'],
+];
+
+const email = `Subject: 3 new signals: fernlight.example and 2 more
+
+fernlight.example, funding
+Fernlight Freight announces a Series A
+
+brindlecart.example, hiring
+Brindlecart: 6 new job postings
+
+quillroute.example, pricing change
+Pricing page changed: Quillroute pricing`;
+
+const actPrompt = `Show me the new signals in ${N}, strongest first. Open the source of each one. Check in my CRM who owns the company and whether there's an open deal. Then draft a message for the two best ones. Don't send anything.`;
+---
+
+<PostLayout slug="sales-signal-alerts" wordCount={1048}>
+  <p>
+    {N} emails you when something changes at a company you watch. That can be a funding round, a new job ad or a different
+    price.
+  </p>
+  <p>
+    {N} is our lead intelligence for AI agents. Until now, your agent had to ask it for news. Email alerts are off until you
+    turn them on.
+  </p>
+
+  <h2 id="turn-on">Turn on email alerts</h2>
+  <p>
+    Alerts report what your monitors find, so you need something to watch first. If you have no monitors yet, give your
+    agent this prompt:
+  </p>
+  <Prompt text={watchPrompt} label="1. Watch a few companies" />
+  <p>
+    Then say in your own words which emails you want. Your agent has a tool for it, <code>save_alerts</code>. Your own
+    software can change the same settings <a href="/api/monitoring/#alerts">over the API</a>.
+  </p>
+  <Prompt text={alertPrompt} label="2. Turn on the email" />
+  <p>
+    The email only goes to the address you sign in with. So a web page that misleads your agent can't send your signals to
+    somebody else.
+  </p>
+
+  <h2 id="instant-or-daily">Instant or daily email</h2>
+  <DataTable caption="The two settings" columns={['Setting', 'When it comes', 'Good for']} rows={settings} />
+  <p>
+    With instant, signals that come in between wait for the next email. On a quiet day nothing arrives, because {N} sends no empty
+    emails.
+  </p>
+  <p>
+    An alert can't be earlier than the check behind it. Most monitors look once a day. For the few pages where a day
+    matters, ask your agent to check every hour.
+  </p>
+
+  <h2 id="strength">Types and strength</h2>
+  <p>
+    Every signal has a type, such as <code>funding</code>, and a strength. You choose the types you want and a minimum
+    strength, which is 3 unless you change it. These are the rules our monitors follow:
+  </p>
+  <DataTable compact caption="The strength of a signal" columns={['Signal', 'Strength']} rows={strengths} />
+  <p>
+    If some changes matter more to you, add keywords to the monitor. A change that holds one of them gets a 4.
+  </p>
+  <p>
+    With a minimum of 3, the last two rows stay out of your inbox. That way it's easy to miss a monitor that stopped, so ask
+    your agent once a month whether all of them still run.
+  </p>
+
+  <PostCTA title="Turn on your first alert">
+    <p>
+      Sign in, connect your agent and ask it for the daily email. Alerts cost no credits, and a new account starts with
+      1,000 free credits for the rest.
+    </p>
+  </PostCTA>
+
+  <h2 id="email">What an alert looks like</h2>
+  <p>This is the text of one email about three invented companies.</p>
+  <CodeBlock lang="text" title="An alert" code={email} copy={false} />
+  <p>
+    The strongest signals come first. One email holds up to 20, and then it says how many more there are.
+  </p>
+  <p>
+    Every signal links to its source, and the link shows the name of the site it opens. Titles are plain text. They're
+    often headlines from other people's pages, and we don't want a stranger's link in an email from us.
+  </p>
+
+  <h2 id="act">Act on an alert</h2>
+  <ol>
+    <li>
+      <strong>Read the source.</strong> A headline can be old, or about another company with the same name.
+    </li>
+    <li>
+      <strong>Check your CRM.</strong> Look for an owner, an open deal and a do-not-contact mark.
+    </li>
+    <li>
+      <strong>Write about the change.</strong> Say what it may mean for them, and ask one question.
+    </li>
+    <li>
+      <strong>Mark the signal as handled.</strong> Then your agent leaves it out the next time you ask for news.
+    </li>
+  </ol>
+  <MessagePair
+    weak="Congratulations on your growth! I saw that you're hiring. Do you have 15 minutes this week?"
+    better="You're looking for six planners for the night shift in Ghent, where you had none. Does your planning software already cover nights, or is that still open? We set it up for a second shift without a new contract."
+    caption="Two example messages about the same alert"
+  />
+  <p>Your agent can prepare the first three steps:</p>
+  <Prompt text={actPrompt} />
+  <p>
+    With Claude Code or ChatGPT you can skip the email. Both can <a href="/features/signal-alerts/#agents">start on a new
+    signal</a> themselves.
+  </p>
+  <p>
+    A signal doesn't stay useful for long. Our guide to <a href="/blog/signal-based-selling/#plays">signal-based selling</a>
+    has six plays, each with the time you have.
+  </p>
+
+  <h2 id="no-email">When no email comes</h2>
+  <ul>
+    <li>
+      <strong>Nothing has changed.</strong> The first check of a monitor only saves what's there. Signals start with the
+      second.
+    </li>
+    <li><strong>The minimum is too high.</strong> Our monitors give at most 4, so a minimum of 5 never sends anything.</li>
+    <li>
+      <strong>The signal is older.</strong> Alerts start with what's found after you turn them on. Ask your agent for the
+      rest, because {N} keeps signals for 90 days.
+    </li>
+    <li>
+      <strong>It comes later.</strong> {N} has a limit of its own for emails in a day. When it's reached, the rest goes out
+      after midnight UTC.
+    </li>
+    <li><strong>It's in your spam folder.</strong> Mark it as safe there, so the next one reaches your inbox.</li>
+  </ul>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>
+      <strong>One address.</strong> Alerts go to the person who signs in. For a team, forward them with a rule in your email
+      program.
+    </li>
+    <li>
+      <strong>No Slack messages.</strong> For Slack, use <a href="/blog/sales-signal-webhooks/#zapier-make-n8n">a webhook with
+      Zapier, Make or n8n</a>.
+    </li>
+    <li>
+      <strong>One setting for all monitors.</strong> The types and the minimum count for every company you watch.
+    </li>
+  </ul>
+
+  <PostCTA title="Put five accounts on watch">
+    <p>
+      {ACCESS.now} Name five companies that matter this quarter, choose <a href="/blog/buying-signals-to-monitor/">the pages
+      to watch</a>, and start with the daily email.
+    </p>
+  </PostCTA>
+  {note && <p class="fine-print">{note}</p>}
+</PostLayout>

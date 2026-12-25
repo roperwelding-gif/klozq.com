@@ -10,6 +10,8 @@
 // - The host.
 // - Cookies and analytics: src/scripts/consent.ts, src/components/CookieConsent.astro,
 //   the tags and the settings of the analytics service (README, "Analytics").
+// - What the browser keeps about the offer on the home page, and what happens to
+//   an address that somebody types there: src/scripts/offer.ts.
 // - Who "we" are and the legal basis: LEGAL in src/data/site.ts. Only the owner
 //   can fill that in. Until then the page names nobody.
 // - The section "account": what the app stores, mails and sets as a cookie
@@ -20,10 +22,19 @@
 //   Credits are sold through the payment company, which is the seller
 //   (docs/DESIGN.md §19.3). "account", "who" and "cookies" say what it gets and
 //   what we keep.
+// - The section "demo": what the demo on the home page sends, asks and counts
+//   (docs/DESIGN.md §20 of the product's code). It is there only while the demo
+//   is switched on, and so are the lines about it on /security/.
 // - No company that works for us is named on the website, here included. The
 //   page says what each one does and gets, and that we name them on request.
 // - The section "service": the same as /security/#data and
 //   /security/#companies.
+// - Signal alerts (docs/DESIGN.md §8.7 of the product's code). "account" says
+//   which emails we send and which settings we keep, "who" what the email service
+//   gets, and "service" what we keep of a webhook and where signals go.
+// - The counts of tools and the last activity of an account (docs/DESIGN.md
+//   §19.6 and §4.3 of the product's code, and the admin panel in §18.10).
+//   "account" says what is kept, and "use" what for and who sees it.
 // The owner has published no data processing agreement and no other contract
 // about data in the service, so never point to one. Link them in "service" once
 // they exist.
@@ -37,6 +48,7 @@ import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
 import { APP_HOST, SIGN_IN } from '~/lib/app';
+import { HAS_DEMO } from '~/lib/demo';
 import { webPage } from '~/lib/schema';
 
 const N = SITE.name;
@@ -58,6 +70,7 @@ const toolNote = stillBeingFinished('The search for local businesses is', [
 
 const contents = [
   { id: 'account', label: 'Your account' },
+  ...(HAS_DEMO ? [{ id: 'demo', label: 'The demo' }] : []),
   { id: 'waitlist', label: 'The beta waitlist' },
   { id: 'use', label: 'How we use it' },
   { id: 'who', label: 'Who handles it' },
@@ -95,6 +108,10 @@ const contents = [
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
             <li>what your workspace used each day, for 13 months</li>
+            <li>how often your agents used each tool in a month and what those calls cost us, for 13 months, without what they asked</li>
+            <li>when an agent last made a call for you, to the hour</li>
+            <li>which apps you connected, such as Claude or ChatGPT, and when you connected and last used each one, with a scrambled form of your email address</li>
+            <li>your settings for signal alerts by email, and when we last sent you one</li>
             <li>how many credits you have, and for each purchase the date, the amount, the number of credits and the number of the payment</li>
           </ul>
           <p>
@@ -104,14 +121,35 @@ const contents = [
             The app counts sign-in attempts to keep strangers out. For that it keeps a scrambled form of your IP address and your email address, for a few days at most.
           </p>
           <p>
-            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made and when the account is deleted.
+            We email you your codes, and an invite if we send you one. We also email you when your account is made, when a key is made, when an app is connected and when the account is deleted. The same goes for webhooks. You get an email when one is made, when its address changes and when we switch it off.
+          </p>
+          <p>
+            Signal alerts by email are off until you switch them on. They go only to the address you sign in with, and you can switch them off at any time.
           </p>
           <p>
             Somebody else can type your address by mistake. You then get a code that you didn't ask for, and you don't have to do anything. Nobody can sign in without the code, and we keep an address only after its code is entered.
           </p>
           <p>
-            You can delete your account in the app, under Account. Your API keys stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
+            You can delete your account in the app, under Account. Your API keys and connected apps stop within about 30 seconds. We delete your workspace within 30 days, and backups keep it for 14 days more. The waitlist is separate, so write to us if you also want your address off that list.
           </p>
+
+          {
+            HAS_DEMO && (
+              <Fragment>
+                <h2 id="demo">The demo on the home page</h2>
+                <p>
+                  On the home page you can enter a company's website and see what {N} finds. You don't need an account for that, and we don't ask who you are.
+                </p>
+                <p>
+                  When you press the button, your browser sends us the website you entered. The demo runs at the cloud hosting company that also hosts the app. It reads that website and asks a contact data provider and a research provider about the company. They get the company's domain and nothing about you. The research provider can keep the domain and use it to improve its service.
+                </p>
+                <p>We don't store the website you entered, what we found or the score. The answer is only on your screen, and it's gone when you leave the page.</p>
+                <p>
+                  Each visitor gets a few runs a day. To count them, we keep a scrambled form of your IP address for a few days at most.
+                </p>
+              </Fragment>
+            )
+          }
 
           <h2 id="waitlist">The beta waitlist</h2>
           <p>
@@ -126,7 +164,10 @@ const contents = [
 
           <h2 id="use">What we use your data for</h2>
           <p>
-            We use the address of your account to sign you in and to email you about the account. We use an address from the waitlist only to write to you about the beta. We don't add you to a newsletter, sell your address or use it for advertising.
+            We use the address of your account to sign you in, to email you about the account and to send the signal alerts you switched on. We use an address from the waitlist only to write to you about the beta. We don't add you to a newsletter, sell your address or use it for advertising.
+          </p>
+          <p>
+            We use the counts of your workspace to apply its limits, to see which tools are used and to see what the service costs us. The people who run {N} see them with your email address and the name of your company. We also add them up over all accounts. Those totals name nobody, and we keep them for 13 months even if you delete your account.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
 
@@ -142,12 +183,13 @@ const contents = [
           <ul>
             <li><strong>A cloud hosting company</strong> hosts the app and stores your account.</li>
             <li>
-              <strong>An email service</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes, and keeps them for 30 days.
+              <strong>An email service</strong>, a company in the United States, sends our emails. It gets your email address and the text of each email, with your sign-in codes and the signals in your alerts. It keeps them for 30 days.
             </li>
             <li>
               <strong>A payment company</strong> sells the credits and takes the payment. You pay on a page of that company, so your card number goes there and never comes to us. From us it gets the amount, the number of credits and the id of your workspace. When you've paid, it sends us a message that can include your name, email address and billing address. We keep only what's listed under <a href="#account">What your account keeps</a>. The checkout page names the company and links to its privacy policy.
             </li>
           </ul>
+          {HAS_DEMO && <p>Two others work for the demo on the home page. <a href="#demo">The part about the demo</a> says what they get.</p>}
           <p>
             <strong>A form service</strong> received the waitlist form and emailed it to our inbox. It may have checked your IP and email address with spam filtering services.
           </p>
@@ -181,6 +223,9 @@ const contents = [
           </p>
           <p>
             Your answer stays in your browser and doesn't come to us. We ask again after six months. The website loads nothing else from other companies, such as fonts or images.
+          </p>
+          <p>
+            The home page has an offer for new accounts. When you close the bar above the menu, your browser remembers that for a month, and that doesn't come to us either. If you type your email address there, your browser takes it to the app, which fills it in for you. This website doesn't keep it, and we don't get it until you ask the app for a code.
           </p>
           <p>
             The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies. To buy credits you go to a page of the payment company, which sets its own cookies.
@@ -236,19 +281,22 @@ const contents = [
               <strong>Not kept.</strong> The companies, people, email addresses, phone numbers and scores it gives your agent, and the lists of who to leave out. {N} never connects to your CRM.
             </li>
             <li>
-              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors and a fingerprint of each API key, signals for 90 days and page copies for 30 days. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
+              <strong>Kept.</strong> Your ideal customer profiles (ICP), monitors, signals for 90 days and page copies for 30 days. {N} also keeps a fingerprint of each API key, and of the codes and tokens of connected apps. For a webhook it keeps the address, the filters and the signing secret until you delete it. For events in ChatGPT it keeps the same until ChatGPT ends the subscription, or up to 7 days after ChatGPT last renewed it. If we pause your account, that waits until the account is active again, and if you delete it, until we delete your workspace. Page copies, signals and the last version of a page you monitor can contain people's names. Backups go back 14 days. The <a href="/security/#data">security page</a> has the full table.
             </li>
             <li>
-              <strong>Who can reach it.</strong> {N} keeps the data in its own cloud account. You get a separate workspace, and an API key reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
+              <strong>Sent where you say.</strong> Your signals go to the address of each webhook you make. If you subscribe to events in ChatGPT, short notices of new signals go there. {N} has no say in what happens to them there, so send them only to services you trust.
             </li>
             <li>
-              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key, the workspace and the account. They don't hold request or answer content, API keys, email addresses or page text.
+              <strong>Who can reach it.</strong> {N} keeps the data in its own cloud account. You get a separate workspace, and an API key or a connected app reaches only its own. The people who run the service can technically reach what is kept, as with any hosted service.
+            </li>
+            <li>
+              <strong>Request logs.</strong> For 30 days they hold the method, route, status and the ids of the key or connected app, the workspace and the account. They don't hold request or answer content, API keys, tokens, webhook addresses, email addresses or page text.
             </li>
             <li>
               <strong>Your responsibility.</strong> You decide what your agents collect about people. You need a lawful reason and are responsible for following the law that applies to you.
             </li>
           </ul>
-          <p>Seven other companies do part of the work:</p>
+          <p>Six other companies do part of the work:</p>
           <ul>
             <li><strong>A cloud hosting company</strong> hosts the service.</li>
             <li><strong>A search engine</strong> gets the search queries when {N} searches the web.</li>
@@ -260,9 +308,6 @@ const contents = [
             </li>
             <li>
               <strong>A research provider</strong> gets a question, a description of people, a research task with the companies to leave out, or a company domain, when your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding. It can keep these and use them to improve its service.
-            </li>
-            <li>
-              <strong>A second data provider</strong> gets a person's LinkedIn link or email address, a company domain or the link to its LinkedIn page, a research task with its start pages, a description of companies, or the address of an image, when your agent looks up contact details by link, reads a LinkedIn page, profile or posts, asks for search keywords, finds companies by signal, starts research in a form of its own or checks an image. It reads public LinkedIn pages for those tools, which {N} itself never opens. It can keep what it gets.
             </li>
             <li>
               <strong>A scraping service</strong>, a company in the United States, scrapes, maps and crawls websites and opens pages in a browser. It gets the address and options, and keeps a record that can include the content.

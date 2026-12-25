@@ -38,17 +38,17 @@ const cases = spokes.map((item) => {
 
 // One row per use case, so a reader can stop at their own.
 const setups = [
-  ['Founder-led sales', 'One', 'One for your agent', 'You, in a chat with your agent'],
+  ['Founder-led sales', 'One', 'None if you use Claude or ChatGPT', 'You, in a chat with your agent'],
   ['GTM engineering', 'One, and a second for tests', 'One per script', 'Your code, on a schedule'],
   ['Agencies', 'One per client', 'One per agent and client', "You, in the client's project folder"],
 ];
 
 const notOffered = [
   { label: 'A CRM', text: `${N} works next to the CRM you have.` },
-  { label: 'Sending emails', text: `${N} looks up work emails, but it doesn't send any.` },
+  { label: 'Sending emails', text: `${N} looks up work emails, but it doesn't email your leads.` },
   { label: 'A dashboard for leads', text: 'You see leads in your agent, and you keep them in your CRM.' },
   { label: 'A contact database', text: `${N} searches the web when you ask.` },
-  { label: 'Signing in to LinkedIn', text: `${N} never signs in anywhere and does not open LinkedIn itself. A data provider reads public pages there for the tools that say so.` },
+  { label: 'LinkedIn scraping', text: `${N} never opens LinkedIn or anything behind a login.` },
   { label: 'Self-hosting', text: `${N} is a hosted service only.` },
 ];
 ---

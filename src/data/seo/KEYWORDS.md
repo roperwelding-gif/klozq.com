@@ -59,7 +59,7 @@ about 30 days before it shows in search results.
 |---|---|---|---|---|---|
 | `/` | lead intelligence for AI agents | B | GTM sales software, lead intelligence API, MCP server for sales, web scraping for AI agents | Understand what the product is and whether it fits | The head term "lead intelligence software" belongs to G2, ZoomInfo and Reply. The form with "for AI agents" is a niche |
 | `/how-it-works/` | how klozq works | Brand | agent tool loop, MCP architecture, data provenance, MCP server next to a CRM | Evaluate the mechanism before trying it | |
-| `/get-started/` | get started with klozq | Brand | MCP server setup, sales agent quickstart, first scored lead, API key scopes | Go from an API key to the first scored lead, or judge the effort | |
+| `/get-started/` | get started with klozq | Brand | MCP server setup, sales agent quickstart, first scored lead, connect Claude | Go from a new account to the first scored lead, or judge the effort | |
 | `/security/` | klozq security | Brand | tenant isolation, API key hashing, SSRF protection, robots.txt compliance, data minimization | Security review before adoption | |
 | `/about/` | about klozq | Brand | agent-first software, lead intelligence, open beta | Why it exists and where it stands now | |
 | `/faq/` | klozq FAQ | Brand | hosted service, MCP clients, data access, pricing, robots.txt | Quick answers before committing | |
@@ -67,7 +67,7 @@ about 30 days before it shows in search results.
 | `/terms/` | klozq terms of use | Brand | (none) | Legal reference | |
 | `/bot/` | klozqBot | Brand | (none) | A website owner who found the crawler in their logs | |
 
-`/sign-in/`, `/create-account/` and `/404` are noindex and target nothing.
+`/sign-in/`, `/create-account/`, `/find-leads/` (the landing page for ads) and `/404` are noindex and target nothing.
 
 ## Features
 
@@ -80,6 +80,7 @@ about 30 days before it shows in search results.
 | `/features/lead-enrichment/` | lead enrichment API | C | analyze_company, work email finder, find people by job title, company size data, technographics | Enrich companies and people from code | Hunter, Cognism, Apollo, Crustdata, Reply |
 | `/features/icp-scoring/` | ICP scoring | A | ICP fit score, account scoring, ICP scoring tool, score companies against an ICP, evaluate_icp | See how accounts are scored against an ideal customer profile | Guides from Tomba, CUFinder, Understory and Miniloop, and help pages from Keyplay, Snitcher, Reply and RollWorks. The same search returns medical pages, where ICP means intracranial pressure |
 | `/features/signal-monitoring/` | sales signal monitoring | A | sales signals, signal-based selling tools, website change monitoring, job board monitoring, watch_companies, signal triage | Watch companies for timing signals | Letterdrop with a page on the exact phrase, a ClickUp template, Salesmotion |
+| `/features/signal-alerts/` | buying signal alerts | C | signal alerts by email, signal webhook, signed webhooks, MCP events, website change alerts, save_alerts | Hear about a change at a company without asking for it | Checked on 2026-12-24. Zapier with several templates, one on the exact phrase, UnifyGTM with a guide, Similarweb, ZoomInfo, Salesloft, Apollo and Mixmax. Posts on signal webhooks and on alerts for sales belong to the blog |
 | `/features/competitive-intelligence/` | AI competitive intelligence | C | competitor battlecards, incumbent detection, competitor website monitoring, competitor pricing changes | Track competitors and incumbents | Semrush, Glean, Meltwater, Klue, AlphaSense |
 
 ## Integrations and reference
@@ -149,6 +150,10 @@ feature page of the same subject owns the term a buyer searches for.
 | `/blog/signal-based-selling/` | signal-based selling | C | signal based selling, sales triggers, trigger events in sales, signal-based selling playbook, signal-led outbound | Explainer with a method (informational) | Cognism, Apollo, Salesloft, ZoomInfo, G2, Salesgear, Salesmotion, Letterdrop |
 | `/blog/build-your-own-ai-sdr/` | build your own AI SDR | A | AI SDR, build an AI SDR, DIY AI SDR, AI sales development agent, AI SDR with Claude | How-to (informational) | A workshop recap from ElevenLabs, JustCall, a Replit guide, a post in the Make community, Medium, Fiverr listings |
 | `/blog/connect-claude-to-your-crm/` | connect Claude to your CRM | B | Claude CRM integration, Claude HubSpot connector, Claude Salesforce connector, Claude Pipedrive connector, CRM connector for Claude | How-to (informational) | ZoomInfo with a page on the exact phrase, HubSpot, listings in Claude's own directory, Capsule, a LeadSquared help page |
+| `/blog/sales-signal-webhooks/` | sales signal webhooks | A | signal webhook, webhook signature check, Standard Webhooks, buying signal API | How-to (informational) | On 2026-12-24: Similarweb's API guide, a Docker image from GetSales, Zoho's SalesSignals documentation, a Firmable help page, Autobound |
+| `/blog/sales-signal-alerts/` | sales signal alerts | B | sales alerts, buying signal alerts, sales trigger alerts, account alerts by email | How-to (informational) | On 2026-12-24: Similarweb, 6sense, Apollo, Salesmotion, Revenue Grid, Clearbit, a ClickUp template, Letterdrop, Autobound |
+| `/blog/claude-code-mcp-events/` | Claude Code MCP events | A | MCP events, Claude Code event subscription, MCP event subscriptions, Claude Code automation | How-to (informational) | On 2026-12-24: Anthropic's changelog and documentation, mcp.so, NextDev, wmedia, ToolNavs |
+| `/blog/chatgpt-mcp-events/` | ChatGPT MCP events | B | ChatGPT custom MCP server, ChatGPT event-triggered tasks, ChatGPT events, ChatGPT for sales | How-to (informational) | On 2026-12-24: OpenAI's documentation, WorkOS, Chatbase, mixed-news, SmartScope, explainx, Digital Applied |
 
 ## Changes on 2026-12-23
 
@@ -198,6 +203,22 @@ and `/features/lead-enrichment/` now has one paragraph and a link.
 The guide on connecting Claude to a CRM states facts about other products. Its
 sources are listed at its end, with the date they were read. Read them again
 before changing a step, and at the next check of this map.
+
+## Pages added on 2026-12-24
+
+Posts about the ways a new signal reaches people and other software. Their
+terms were searched on 2026-12-24.
+
+| Route | Primary keyword | Linked from |
+|---|---|---|
+| `/blog/sales-signal-webhooks/` | sales signal webhooks | `/blog/sales-signal-alerts/` |
+| `/blog/sales-signal-alerts/` | sales signal alerts | `/blog/hiring-signals-for-sales/` and `/blog/sales-signal-webhooks/` |
+| `/blog/claude-code-mcp-events/` | Claude Code MCP events | `/blog/sales-signal-webhooks/` and `/blog/sales-signal-alerts/` |
+| `/blog/chatgpt-mcp-events/` | ChatGPT MCP events | `/blog/claude-code-mcp-events/` |
+
+A post that states facts about other products lists its sources at the end,
+with the date they were read. Read them again before changing a step. The
+post on email alerts only covers klozq, so it lists none.
 
 ## Pages to add
 
@@ -347,3 +368,21 @@ None of these pages exists yet.
 - `/api/errors/` (API error codes) and `/api/requests/` (API requests and
   pagination): codes and limits live on the first. The second names a code
   only where one of its rules answers with it.
+- `/features/signal-monitoring/` (sales signal monitoring, product) and
+  `/blog/sales-signal-webhooks/` (sales signal webhooks, how-to): the page says
+  what can be watched; the post says how a signal reaches your own server. Keep
+  "monitoring" out of the post's title and h1.
+- `/features/signal-monitoring/` and `/blog/sales-signal-alerts/` (sales signal
+  alerts, how-to): the post is about the email and what to do with it. The two
+  posts on alerts and webhooks link to each other and don't repeat the other's
+  setup.
+- `/features/signal-alerts/` (buying signal alerts, product) and the four posts of
+  2026-12-24: the page says which ways there are, how they differ and what the
+  limits are. Each post is the how-to for one way. Keep "sales signal alerts" and
+  "sales signal webhooks" out of the page's title and h1.
+- `/integrations/claude-code/` and `/blog/claude-code-mcp-events/` (Claude Code
+  MCP events, how-to): the page connects Claude Code, the post starts from there
+  and only covers events.
+- `/blog/claude-code-mcp-events/` and `/blog/chatgpt-mcp-events/` (ChatGPT MCP
+  events, how-to): one post per app, because the plans, the setup and the limits
+  differ. Keep the name of the app in both titles.

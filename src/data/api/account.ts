@@ -112,6 +112,7 @@ export const account: GroupDoc = {
             name: 'A name to recognize the key by, such as the agent that uses it.',
             scopes: 'What the key may do.',
             expiresInDays: 'After how many days the key stops working. The default is 180, and `null` means no end date.',
+            'Idempotency-Key': 'A key of your own for this request. A retry with the same key makes no second API key. It answers `409`, because the token is not kept.',
           },
           request: {
             headers: { 'Idempotency-Key': IDEMPOTENCY_KEY },
@@ -187,7 +188,7 @@ export const account: GroupDoc = {
                     required: ['url'],
                     additionalProperties: false,
                   },
-                  annotations: { title: 'Fetch page', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+                  annotations: { title: 'Fetch page', readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
                   scopes: ['web'],
                 },
               ],
@@ -211,7 +212,10 @@ export const account: GroupDoc = {
             'What the tool returns is under `result`. When the answer also has `text`, give that to your model. It has the same content, with everything that comes from websites marked as untrusted.',
             'A tool answer is cut at 40,000 characters. A list that was cut has `truncated` set to `true`.',
           ],
-          notes: { name: 'The name of the tool, for example `find_companies`.' },
+          notes: {
+            name: 'The name of the tool, for example `find_companies`.',
+            'Idempotency-Key': 'A key of your own for this request. For most tools, such as `find_companies`, no answer is kept, so a retry runs again and can use credits again. For the others, a retry with the same key and the same body gets the first answer again, for 24 hours.',
+          },
           request: {
             path: { name: 'find_companies' },
             body: { describe: 'Freight software companies in the Netherlands', count: 20 },
@@ -245,8 +249,9 @@ export const account: GroupDoc = {
           anchor: 'mcp-endpoint',
           title: 'The MCP endpoint',
           text: [
-            'This is the address MCP clients connect to. It speaks JSON-RPC 2.0, as the Model Context Protocol defines it, and takes at most 5 messages in one request.',
+            'This is the address MCP clients connect to. It speaks JSON-RPC 2.0, as the Model Context Protocol defines it. In version 2026-07-28 of the protocol, a request holds one message. In the older versions it can hold up to 5.',
             'Use an MCP client for it and do not call it by hand. [The integration guides](/integrations/) show how to connect one.',
+            'Claude, Claude Code and ChatGPT need no key here, because a person signs in when they connect them. The token they get works only at this address. The other calls of this API take an API key.',
           ],
         },
       ],

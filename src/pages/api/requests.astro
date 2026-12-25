@@ -56,12 +56,14 @@ const prefixes = [
   ['`snap_`', 'A snapshot, which is a stored copy of a page'],
   ['`crawl_`', 'A crawl'],
   ['`key_`', 'An API key'],
+  ['`con_`', 'A connected app, such as Claude'],
+  ['`wh_`', 'A webhook'],
 ];
 
 const shared = [
   ['`id`', 'The prefix of the record and 26 characters. Ids made later sort later.'],
   ['`createdAt`', 'When the record was made. `updatedAt` is when it last changed.'],
-  ['`createdBy`', 'Who made it. That is `apiKey:` with the id of a key, or `system:` with the name of a job. `updatedBy` is who changed it last.'],
+  ['`createdBy`', 'Who made it. That is `apiKey:` with the id of a key, `connection:` with the id of a connected app, `user:` with the id of the person who did it in the app, or `system:` with the name of a job. `updatedBy` is who changed it last.'],
   ['`version`', 'A number that starts at 1 and goes up by one with every change.'],
 ];
 
@@ -237,13 +239,13 @@ const merges = [
           runs again on a retry.
         </p>
         <p>
-          Creating an API key keeps no token either. A retry answers <code>409</code> and names the first key in
-          <code>details.primaryRef</code>.
+          An answer with a new API key or a webhook secret is never kept either. A retry makes no second one. It answers
+          <code>409</code> and names the key or the webhook in <code>details.primaryRef</code>.
         </p>
       </Text>
       <div class="grid gap-4">
-        <h3 class="h3">Calls that keep their answer</h3>
-        <EndpointIndex endpoints={keepers} label="Calls that keep their answer" />
+        <h3 class="h3">Calls that use the header</h3>
+        <EndpointIndex endpoints={keepers} label="Calls that use the header" />
       </div>
     </div>
   </Section>
@@ -285,7 +287,7 @@ const merges = [
       <SpecTable caption="What PATCH does with a field" columns={['What you send', 'What happens']} rows={merges} widths={['36%', 'auto']} />
       <Text>
         <p>
-          <code>DELETE</code> is permanent and answers <code>204</code> without a body. It exists for ICP profiles, monitors and snapshots.
+          <code>DELETE</code> is permanent and answers <code>204</code> without a body. It exists for ICP profiles, monitors, webhooks and snapshots.
         </p>
         <p>An API key is revoked, not deleted. Signals, crawls and snapshots are removed by the service when they expire.</p>
       </Text>

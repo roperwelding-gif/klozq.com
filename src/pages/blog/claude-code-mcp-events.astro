@@ -1,0 +1,211 @@
+---
+// Post: how to let Claude Code react to new signals through MCP events: what
+// it needs, the setup, what an event holds, three jobs, safety, speed, and
+// when a webhook or an email fits better. Primary keyword: "Claude Code MCP
+// events" (src/data/seo/blog.ts).
+//
+// Facts about Claude Code: its documentation ("Subscribe to events from an MCP
+// server"), read on 24 December 2026. It's a beta, so read it again before you
+// change a step. Facts about the event: src/mcp/events.ts of the product. The
+// address of the MCP server is in the guide this post links to.
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import PostCTA from '~/components/blog/PostCTA.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+
+const N = SITE.name;
+const note = monitorStatus();
+
+const needs = [
+  ['Claude Code', 'The newest version, in a terminal on your own computer. The documentation asks for 2.1.345 or later.'],
+  ['Account', 'Signed in to claude.ai on a Pro, Max or Ultra plan'],
+  ['Model', 'One that supports auto mode'],
+  ['Connection', 'No LLM gateway, and feature-flag fetching left on'],
+  ['Code Mode', 'Off'],
+  ['Permission mode', 'Not <code>bypassPermissions</code> or <code>dontAsk</code>, because Claude can\'t subscribe there'],
+  [N, 'Added to Claude Code itself. A connector from claude.ai doesn\'t bring events yet.'],
+];
+
+const start = 'CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude';
+
+const startWindows = `$env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
+claude`;
+
+const startCommandPrompt = `set CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1
+claude`;
+
+const askPrompt = 'Which MCP events can you subscribe to?';
+
+const subscribePrompt = `Subscribe to signal.detected from ${N}, for funding, leadership_change and hiring with a minStrength of 4. When one arrives, read the signal with list_signals. Then tell me in three lines what happened, why it matters to us and where you read it.`;
+
+const event = `{
+  "id": "sig_01MAKN4V0J7Q2X9RZC5HBT8WDE",
+  "type": "funding",
+  "strength": 4,
+  "detectedAt": "2026-12-24T09:12:06.418Z",
+  "domain": "fernlight.example",
+  "monitorId": "mon_01MAKKADJB4T8YQ6VN3KFW9ZHC"
+}`;
+
+const briefPrompt =
+  'When a signal arrives, read it with list_signals and open its source. Write a brief of five lines to briefs/[domain].md with what changed, why it matters to us, who to contact and two questions to ask.';
+
+const crmPrompt =
+  "When a signal arrives, look the company up in my CRM. If it has an owner or an open deal, add a note with the link and the date. If it isn't in there, tell me and change nothing.";
+
+const draftPrompt =
+  "When a funding signal arrives, read the source and draft a message to the person who'd own this topic. Save it in the drafts folder. Don't send anything.";
+
+const routes = [
+  ['Event in Claude Code', 'Claude should do the first piece of work', 'A terminal session that stays open'],
+  ['<a href="/blog/sales-signal-webhooks/">Webhook</a>', 'Your own server or a workflow should get every signal', 'An address that starts with <code>https://</code>'],
+  ['<a href="/blog/sales-signal-alerts/">Email alert</a>', 'A person should read it', 'Any connected agent, or an API key'],
+];
+---
+
+<PostLayout slug="claude-code-mcp-events" wordCount={1156}>
+  <p>
+    An MCP event is a message that a server sends when something happens. Claude Code can subscribe to one and start working
+    when it arrives. Anthropic announced this on 15 December 2026.
+  </p>
+  <p>
+    {N}, our lead intelligence for AI agents, has one event. It's called <code>signal.detected</code>, and it says that a
+    company you watch has changed. MCP events are a public beta in Claude Code, so steps can change. We read the
+    documentation on 24 December 2026.
+  </p>
+
+  <h2 id="requirements">What you need</h2>
+  <DataTable caption="Requirements for MCP events" columns={['What', 'Requirement']} rows={needs} />
+
+  <h2 id="set-up">Set up the event</h2>
+  <ol>
+    <li>
+      <strong>Add {N}.</strong> Our <a href="/integrations/claude-code/#setup">Claude Code guide</a> has the command. You run
+      it once and sign in.
+    </li>
+    <li>
+      <strong>Watch a few companies.</strong> Events come from monitors. If you have none, ask Claude to watch five companies
+      you want to sell to.
+    </li>
+    <li><strong>Start with events on.</strong> Close Claude Code, and start it again with this setting.</li>
+  </ol>
+  <CodeBlock code={start} label="macOS, Linux and WSL" wrap />
+  <p>On Windows, run two commands: one for the setting, and one to start Claude Code. In PowerShell:</p>
+  <CodeBlock lang="powershell" label="PowerShell" code={startWindows} wrap />
+  <p>In the Command Prompt:</p>
+  <CodeBlock lang="bat" label="Command Prompt" code={startCommandPrompt} wrap />
+  <p>Now ask Claude what it can subscribe to. The answer should name <code>signal.detected</code>.</p>
+  <Prompt text={askPrompt} label="1. See the events" />
+  <p>Then subscribe, and say what Claude should do with each signal.</p>
+  <Prompt text={subscribePrompt} label="2. Subscribe" />
+  <p>
+    Claude Code asks for your permission first. After you approve, Claude reacts to new signals for as long as the session
+    stays open.
+  </p>
+  <p>
+    If Claude has no tool for events, go through the table above again. Then also set
+    <code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE</code> to <code>0</code>, which keeps Code Mode off, and start a new session.
+  </p>
+
+  <h2 id="event">What the event holds</h2>
+  <p>This is all that {N} sends. The company is invented.</p>
+  <CodeBlock lang="json" title="signal.detected" code={event} copy={false} />
+  <p>
+    There's no title and no link in it, and we left them out on purpose. An event can start Claude while nobody is watching,
+    and a title is text from somebody else's website. A hostile page could use it to give Claude instructions.
+  </p>
+  <p>
+    So Claude first gets a type, a company and a number. It asks for the rest with <code>list_signals</code>, which marks
+    every word from the web as untrusted. The MCP documentation recommends small events like this one, too.
+  </p>
+
+  <h2 id="jobs">Three jobs to start with</h2>
+  <p>
+    Send one of these after you've subscribed. Each has a clear end, such as a file or a note, so you can see what Claude did
+    while you were away.
+  </p>
+  <Prompt text={briefPrompt} label="A brief" />
+  <Prompt text={crmPrompt} label="A note in your CRM" />
+  <Prompt text={draftPrompt} label="A draft" />
+  <p>
+    The second one needs <a href="/integrations/claude-code/#setup">your CRM in Claude Code</a> as well. For what to say in a
+    message, see our six plays for <a href="/blog/signal-based-selling/#plays">signal-based selling</a>.
+  </p>
+
+  <PostCTA title="Give Claude five companies to watch">
+    <p>
+      Sign in, add {N} to Claude Code and name the companies. A new account starts with 1,000 free credits, and events cost
+      none.
+    </p>
+  </PostCTA>
+
+  <h2 id="safety">Safety while you're away</h2>
+  <p>
+    Claude acts on an event with the permissions your session has at that moment. Anthropic warns about this, because an
+    event can hold text that somebody wrote to steer Claude. These rules keep the risk small:
+  </p>
+  <ul>
+    <li><strong>Subscribe only to servers you trust.</strong> That's Anthropic's advice, and it goes for {N} too.</li>
+    <li>
+      <strong>Allow only what the job needs.</strong> For a brief, that's reading signals and web pages, and writing to one
+      folder. In the default mode, Claude asks before anything else and waits for you.
+    </li>
+    <li><strong>Send messages yourself.</strong> Let Claude draft, and read each draft before it goes out.</li>
+  </ul>
+  <p>
+    In the words of the MCP documentation, "receiving an event never authorizes the agent to act". Every step after it
+    needs its normal permission. Our guide to
+    <a href="/blog/safe-web-access-for-ai-agents/#injection">prompt injection</a> has more measures.
+  </p>
+
+  <h2 id="speed">How fast Claude reacts</h2>
+  <p>
+    Claude Code asks {N} for new events about every five minutes. Before that, {N} waits a minute and a half until a signal
+    is safely stored. So Claude starts within about seven minutes of the check that found something.
+  </p>
+  <p>
+    The check itself runs on the schedule of the monitor. A daily monitor looks once a day, and an event can't change that.
+  </p>
+
+  <h2 id="routes">Event, webhook or email</h2>
+  <DataTable caption="Three ways to hear about a signal" columns={['Way', 'Choose it when', 'It needs']} rows={routes} />
+  <p>
+    If your team works in ChatGPT, it has <a href="/blog/chatgpt-mcp-events/">MCP events</a> as well. Those jobs run in the
+    cloud, so no terminal has to stay open.
+  </p>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>
+      <strong>An open session.</strong> The subscription ends when you exit Claude Code or run <code>/clear</code>. Signals
+      from the time in between are still in {N}, so ask for them when you come back.
+    </li>
+    <li>
+      <strong>Twenty responses.</strong> After 20 responses without a message from you, Claude stops reacting. Send it any
+      message to go on.
+    </li>
+    <li><strong>New signals only.</strong> A subscription starts at the moment you make it.</li>
+  </ul>
+  <p>
+    To stop a subscription, tell Claude to end it. You can also run <code>/tasks</code>, select it and press <code>x</code>.
+  </p>
+
+  <PostCTA title="Let Claude react to your next signal">
+    <p>
+      {ACCESS.now} The <a href="/integrations/claude-code/">Claude Code guide</a> takes you from there to your first prompt.
+    </p>
+  </PostCTA>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 24 December 2026. Product names are trademarks of their owners. {N} isn't affiliated with them.</p>
+  <ul>
+    <li><a href="https://code.claude.com/docs/en/mcp">Claude Code documentation, "Subscribe to events from an MCP server"</a></li>
+    <li><a href="https://claude.com/changelog/mcp-event-subscriptions-in-claude-code">Anthropic's changelog on event subscriptions</a></li>
+    <li><a href="https://modelcontextprotocol.io/extensions/events/overview">The Model Context Protocol on events</a></li>
+    <li><a href="https://modelcontextprotocol.io/extensions/client-matrix">Which clients support which extension</a></li>
+  </ul>
+</PostLayout>

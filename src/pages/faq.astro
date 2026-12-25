@@ -51,11 +51,15 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'Does it find people, emails and phone numbers?',
-        a: `<p>Yes. Name a company and a job title, and ${N} finds the people who have that job. It looks up their work emails and says whether each one was verified. Phone numbers are only available for people in the United States. It never guesses an address, and it doesn't send emails.</p>`,
+        a: `<p>Yes. Name a company and a job title, and ${N} finds the people who have that job. It looks up their work emails and says whether each one was verified. Phone numbers are only available for people in the United States. It never guesses an address, and it doesn't email your leads.</p>`,
       },
       {
         q: 'How current is the information?',
         a: `<p>Web pages are read when your agent asks, and you see the date and time. Search results come from an index, so they can be older. Monitors check for changes every hour, day or week. <a href="/features/live-web-intelligence/#how-live">See how current each source is</a>.</p>`,
+      },
+      {
+        q: 'Can it tell me when something changes?',
+        a: `<p>Yes. ${N} can email you new signals once a day or up to once an hour. It can also send each one to your own server as a webhook, or to Claude Code and ChatGPT. Alerts are off until you switch them on, and they cost no credits. <a href="/features/signal-alerts/">See how signal alerts work</a>.</p>`,
       },
     ],
   },
@@ -77,7 +81,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'Where is my data, and who can see it?',
-        a: `<p>Your profiles, monitors, signals and page copies are in our cloud account. You get a separate workspace, and an API key only opens its own. The people who run ${N} can technically reach what's stored. If you need to know the region, ask us at <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
+        a: `<p>Your profiles, monitors, signals and page copies are in our cloud account. You get a separate workspace, and an API key or a connected app only opens its own. The people who run ${N} can technically reach what's stored. If you need to know the region, ask us at <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>.</p>`,
       },
       {
         q: `Who runs ${N}?`,
@@ -95,7 +99,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'What do I need to start?',
-        a: '<p>An account and an AI agent that can send an API key, such as Claude Code or claude.ai. In the app you make your key and find the two addresses. Searches and lookups cost credits, which you buy there too. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
+        a: '<p>An account and an AI agent, such as claude.ai or Claude Code. You connect Claude or ChatGPT by signing in, and other agents with an API key that you make in the app. Searches and lookups cost credits. A new account starts with 1,000 free ones, and you buy more in the app. The <a href="/get-started/">get-started guide</a> has the steps.</p>',
       },
       {
         q: "I can't sign in. What can I do?",
@@ -103,20 +107,20 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
       },
       {
         q: 'Do I have to use Claude?',
-        a: '<p>No. Any agent that can send an API key works, over MCP or over REST. Apps that only support signing in with OAuth can\'t connect yet. <a href="/integrations/">Compare the ways to connect</a>.</p>',
+        a: '<p>No. ChatGPT connects by signing in, as Claude does. Any other agent that can send an API key works too, over MCP or over REST. <a href="/integrations/">Compare the ways to connect</a>.</p>',
       },
       {
         q: 'Is there an app or a dashboard?',
-        a: `<p>There's an app for your account. You <a href="${SIGN_IN}">sign in</a> there to make your API keys, see your usage and buy credits. For everything else you ask your agent. ${N} is a hosted service, so there's nothing to install. We don't offer a version to run yourself.</p>`,
+        a: `<p>There's an app for your account. You <a href="${SIGN_IN}">sign in</a> there to see your usage, buy credits, and manage your connected apps and API keys. For everything else you use your agent or the API. ${N} is a hosted service, so there's nothing to install. We don't offer a version to run yourself.</p>`,
       },
       {
         q: 'What does it cost?',
-        a: "<p>You pay with credits that you buy in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. Credits don't expire. Sales tax may be added at checkout.</p> <p>Calls that use a paid data source cost credits, such as a web search or an email lookup. The app lists the price of each one. Reading simple pages, scoring and page monitors cost no credits. The AI model your agent uses is billed by its own provider.</p>",
+        a: "<p>A new account starts with 1,000 free credits. After that you buy credits in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. Credits don't expire. Sales tax may be added at checkout.</p> <p>Calls that use a paid data source cost credits, such as a web search or an email lookup. The app lists the price of each one. Reading simple pages, scoring and page monitors cost no credits. The AI model your agent uses is billed by its own provider.</p>",
       },
-      // STATUS: the one place on this page that names what is unfinished (src/data/status.ts).
+      // STATUS: the one place on this page that says how finished it all is (src/data/status.ts).
       {
         q: 'Is everything ready today?',
-        a: "<p>Not yet. A few tools are still being finished, such as the searches for local businesses, by technology and by open jobs, and so are most monitors. The <a href=\"/tools/\">tool reference</a> shows which ones. During the beta, tools and limits can change and the service can be down for a while. We don't guarantee uptime or support, so don't build anything critical on it yet.</p>",
+        a: "<p>Yes. All the tools in the <a href=\"/tools/\">tool reference</a> are ready, and so are the monitors and the alerts. It's still a beta. During the beta, tools and limits can change and the service can be down for a while. We don't guarantee uptime or support, so don't build anything critical on it yet.</p>",
       },
     ],
   },
@@ -124,7 +128,7 @@ const topics: Array<{ id: string; title: string; items: FAQItem[] }> = [
 
 const allQuestions = topics.flatMap((topic) => topic.items);
 // The /llms.txt line in src/data/seo/company.ts says how many there are.
-if (allQuestions.length !== 18) throw new Error(`[faq] expected 18 questions, found ${allQuestions.length}`);
+if (allQuestions.length !== 19) throw new Error(`[faq] expected 19 questions, found ${allQuestions.length}`);
 ---
 
 <BaseLayout jsonLd={faqPage(allQuestions, route)}>

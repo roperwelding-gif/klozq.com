@@ -1,0 +1,46 @@
+---
+// The footer of the landing page for ads: who runs the site, the two legal
+// pages, "Cookie settings" and the trademark line. Those are the only links to
+// other pages there, and an ad platform asks for them.
+//
+// It carries the class "site-footer" as the site's own footer does, so that it
+// gets room under it while the question about cookies is open
+// (CookieConsent.astro). "Cookie settings" is shown by src/scripts/consent.ts.
+//
+// The slot takes the phone's button bar (StartDock), so that the bar is inside
+// a landmark of the page. The bar is fixed to the screen, so where it stands
+// in the footer changes nothing for the eye.
+import Badge from '~/components/Badge.astro';
+import Mark from '~/components/Mark.astro';
+import { GTM_ID, LEGAL, SITE } from '~/data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer lp-footer tone-dark">
+  <div class="wrap">
+    <div class="lp-footer-row">
+      <p class="lp-footer-brand">
+        <Mark size={24} />
+        <span>&copy; {year} {LEGAL.name ?? SITE.name}</span>
+      </p>
+      <ul class="lp-footer-links" role="list">
+        <li><a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        {
+          GTM_ID && (
+            <li>
+              <button type="button" data-consent-open hidden>
+                Cookie settings
+              </button>
+            </li>
+          )
+        }
+      </ul>
+      <Badge tone="accent" dot>{SITE.status}</Badge>
+    </div>
+    <p class="lp-footer-note">{SITE.trademark}</p>
+  </div>
+  <slot />
+</footer>

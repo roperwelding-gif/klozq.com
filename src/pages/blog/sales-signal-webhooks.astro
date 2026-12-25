@@ -1,0 +1,325 @@
+---
+// Post: how to get new signals by webhook: what a request holds, setting one
+// up, filters, checking the signature in Node and Python, retries, Zapier,
+// Make and n8n, and the limits. Primary keyword: "sales signal webhooks"
+// (src/data/seo/blog.ts).
+//
+// Facts: src/modules/webhooks and src/modules/alerts of the product. The two
+// receivers were run on 24 December 2026 against requests signed the way the
+// product signs them, with Node 22.24.0, Python 3.13.18, Flask 3.1.3 and
+// standardwebhooks 1.4.2 (npm and PyPI). Run them again before you change them.
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import PostCTA from '~/components/blog/PostCTA.astro';
+import { ACCESS, ENV_PREFIX, SITE } from '~/data/site';
+import { monitorStatus } from '~/data/status';
+import { SIGN_IN } from '~/lib/app';
+
+const N = SITE.name;
+const URL_VAR = `${ENV_PREFIX}_API_URL`;
+const KEY_VAR = `${ENV_PREFIX}_API_KEY`;
+const SECRET_VAR = `${ENV_PREFIX}_WEBHOOK_SECRET`;
+const note = monitorStatus();
+
+const request = `POST /${SITE.slug} HTTP/1.1
+host: hooks.example.com
+content-type: application/json
+user-agent: ${SITE.slug}Webhook/1.0 (+${SITE.url}/bot/)
+webhook-id: sig_01MAKN4V0J7Q2X9RZC5HBT8WDE
+webhook-timestamp: 1798103632
+webhook-signature: v1,<signature>
+
+{
+  "type": "signal.detected",
+  "timestamp": "2026-12-24T09:12:06.418Z",
+  "data": {
+    "id": "sig_01MAKN4V0J7Q2X9RZC5HBT8WDE",
+    "type": "funding",
+    "title": "Fernlight Freight announces a Series A",
+    "strength": 4,
+    "domain": "fernlight.example",
+    "url": "https://fernlight.example/news/series-a",
+    "monitorId": "mon_01MAKKADJB4T8YQ6VN3KFW9ZHC",
+    "detectedAt": "2026-12-24T09:12:06.418Z",
+    "occurredAt": "2026-12-24T08:00:00.000Z"
+  }
+}`;
+
+const create = `curl -s "$${URL_VAR}/v1/webhooks" \\
+  -H "Authorization: Bearer $${KEY_VAR}" \\
+  -H "content-type: application/json" \\
+  -d '{
+    "url": "https://hooks.example.com/${SITE.slug}",
+    "name": "Account owners",
+    "types": ["funding", "acquisition", "leadership_change"],
+    "minStrength": 4
+  }'`;
+
+const test = `curl -s -X POST "$${URL_VAR}/v1/webhooks/<id>/test" \\
+  -H "Authorization: Bearer $${KEY_VAR}"
+# {"result":204,"ms":86}`;
+
+const filters = [
+  ['Tell the account owner', '<code>funding</code>, <code>acquisition</code>, <code>leadership_change</code>', '4'],
+  ['Collect companies that are hiring', '<code>hiring</code>', '3'],
+  ['Refresh your battlecards', '<code>pricing_change</code>, <code>product_launch</code>', '3'],
+  ['Hear about a monitor that stopped', '<code>monitor_error</code>', '1'],
+];
+
+const node = `import { createServer } from 'node:http';
+import { Webhook } from 'standardwebhooks';
+
+const webhook = new Webhook(process.env.${SECRET_VAR});
+
+createServer(async (req, res) => {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  let event;
+  try {
+    event = webhook.verify(Buffer.concat(chunks), req.headers);
+  } catch {
+    return res.writeHead(401).end();
+  }
+  try {
+    await save(req.headers['webhook-id'], event); // your code
+    res.writeHead(204).end();
+  } catch {
+    res.writeHead(500).end(); // ${N} tries again
+  }
+}).listen(3000);`;
+
+const python = `import os
+
+from flask import Flask, request
+from standardwebhooks import Webhook, WebhookVerificationError
+
+app = Flask(__name__)
+webhook = Webhook(os.environ["${SECRET_VAR}"])
+
+
+@app.post("/${SITE.slug}")
+def receive():
+    try:
+        event = webhook.verify(request.get_data(), dict(request.headers))
+    except WebhookVerificationError:
+        return "", 401
+    save(request.headers["webhook-id"], event)  # your code
+    return "", 204`;
+
+const results = [
+  ['Signed with the right secret', '204'],
+  ['The same signal a second time', '204, and still saved once'],
+  ['One character of the body changed', '401'],
+  ['Signed with another secret', '401'],
+  ['Ten minutes old', '401'],
+  ['No signature', '401'],
+  ['Signed with a new and an old secret', '204, whichever of the two the receiver had'],
+  ['Our own <code>save</code> failed', `500, so ${N} tries again`],
+];
+
+const missed = `curl -s "$${URL_VAR}/v1/signals?status=any&since=2026-12-22" \\
+  -H "Authorization: Bearer $${KEY_VAR}"`;
+
+const tools = [
+  ['Zapier', 'The Catch Hook trigger of Webhooks by Zapier', 'Catch Raw Hook, which keeps the body and the headers'],
+  ['Make', 'A custom webhook', 'The options "Get request headers" and "JSON pass-through"'],
+  ['n8n', 'The Webhook node, set to POST. Use its production URL.', 'The option "Raw Body"'],
+];
+---
+
+<PostLayout slug="sales-signal-webhooks" wordCount={1517}>
+  <p>
+    A webhook is an address on your side that {N} calls when it finds something. When a monitor saves a signal, such as a
+    funding round or a new price, {N} sends it there as JSON. Your code takes it from there, or a workflow in Zapier, Make
+    or n8n does.
+  </p>
+  <p>
+    {N} is our lead intelligence for AI agents. We built its webhooks, so this guide also covers what they can't do. If you
+    only want to read new signals yourself, <a href="/blog/sales-signal-alerts/">email alerts</a> take less work.
+  </p>
+
+  <h2 id="what-a-webhook-sends">What a webhook sends</h2>
+  <p>You get one request for each signal. The company in this one is invented.</p>
+  <CodeBlock lang="http" title="One signal" code={request} copy={false} />
+  <p>
+    The body tells you what happened, at which company and where {N} read it. The three headers that start with
+    <code>webhook-</code> prove who sent it. They follow <a href="https://www.standardwebhooks.com/">Standard Webhooks</a>,
+    an open specification, so you can use its libraries to check a request.
+  </p>
+
+  <h2 id="set-up">Set up a webhook</h2>
+  <p>You add a webhook over the API, in three steps:</p>
+  <ol>
+    <li>
+      <strong>Make a key.</strong> <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose
+      <strong>New key</strong>. Keep "Use every tool", because a webhook needs the <code>write</code> scope.
+    </li>
+    <li>
+      <strong>Copy your API address.</strong> The app shows it under Connect. The examples below read it from
+      <code>${URL_VAR}</code>.
+    </li>
+    <li>
+      <strong>Send the address of your server.</strong> It has to start with <code>https://</code> and be reachable from
+      the internet. {N} refuses private addresses and every port except 443.
+    </li>
+  </ol>
+  <CodeBlock title="Make a webhook" code={create} />
+  <p>
+    The answer holds an id and a secret that starts with <code>whsec_</code>. {N} shows the secret only once, so save it
+    next to your other secrets. Then use the id to send yourself a test:
+  </p>
+  <CodeBlock title="Send a test" code={test} />
+  <p>
+    You see the status your server answered with and how long it took. A test has the type <code>webhook.test</code>, so your
+    code can skip it.
+  </p>
+
+  <h2 id="filters">Filters for each job</h2>
+  <p>
+    Without a filter, a webhook gets every signal. With <code>types</code> and <code>minStrength</code> it gets only the
+    ones a job needs. A workspace can have ten webhooks, so give each job its own.
+  </p>
+  <DataTable caption="Four jobs and their filters" columns={['Job', 'Types', 'Minimum strength']} rows={filters} />
+  <p>
+    Our monitors give a signal a strength of 2, 3 or 4, so a minimum of 5 sends nothing. A funding round gets 4, a changed
+    page 3 and an ordinary blog post 2.
+  </p>
+  <p>
+    The last row is easy to miss. When a check fails five times in a row, the monitor stops and saves a
+    <code>monitor_error</code> with a strength of 2. A webhook with a minimum of 3 never sends it.
+  </p>
+
+  <h2 id="signature">Check the signature</h2>
+  <p>
+    Anybody who finds your address can send it a request. The signature shows that a request came from {N} and that nobody
+    changed it. It's an HMAC with SHA-256 over the id, the time and the body.
+  </p>
+  <p>
+    This receiver for Node checks it with <code>standardwebhooks</code>, the library that belongs to the specification:
+  </p>
+  <CodeBlock lang="js" title="receiver.mjs" code={node} />
+  <p>And the same in Python, with Flask:</p>
+  <CodeBlock lang="python" title="receiver.py" code={python} />
+  <p>
+    <code>save</code> is your own code. Let it skip a <code>webhook-id</code> that it has saved before. We ran both files on
+    24 December 2026, with Node 22, Python 3.13 and version 1.4.2 of the library. They gave the same answers:
+  </p>
+  <DataTable compact caption="What we sent and what came back" columns={['Request', 'Answer']} rows={results} />
+  <p>
+    Pass the library the raw body, before anything parses it. When we parsed the body in Python and wrote it again, the
+    check failed, because Python adds spaces to JSON.
+  </p>
+
+  <PostCTA title="Send yourself a test signal">
+    <p>
+      You need a key, an address and one of the receivers above. Webhooks cost no credits, and a new account starts with
+      1,000 free credits for the rest.
+    </p>
+  </PostCTA>
+
+  <h2 id="answers">Answers and duplicate signals</h2>
+  <p>
+    {N} waits 10 seconds for your answer. Every status from 200 to 299 counts as delivered, and a redirect counts as a
+    failure. So save the signal, answer, and do slow work such as a CRM update afterwards.
+  </p>
+  <ul>
+    <li>
+      <strong>A signal can arrive twice.</strong> If your answer gets lost on the way, {N} sends the signal again with the
+      same <code>webhook-id</code>.
+    </li>
+    <li>
+      <strong>The order can change.</strong> A signal from an earlier try can arrive after a newer one. Sort by
+      <code>detectedAt</code> when the order matters.
+    </li>
+  </ul>
+
+  <h2 id="retries">Retries when your server is down</h2>
+  <p>
+    {N} sends a signal up to eight times, spread over almost two days. The waits in between are 1, 5 and 30 minutes, and
+    then 2, 6, 12 and 24 hours.
+  </p>
+  <p>
+    After the eighth try, {N} gives up on that signal. If your server took nothing in all that time, the webhook is switched
+    off and you get an email. An answer of 410 switches it off at once.
+  </p>
+  <p>
+    To turn it on again, set its <code>status</code> to <code>active</code>. It goes on with new signals only. You can still
+    fetch the ones you missed, because {N} keeps signals for 90 days:
+  </p>
+  <CodeBlock title="Signals since a date" code={missed} />
+
+  <h2 id="zapier-make-n8n">Zapier, Make, n8n and Slack</h2>
+  <p>
+    The first three can give you an address for your webhook. Each one also has a setting that keeps what you need for the
+    signature.
+  </p>
+  <DataTable caption="Where to look in each tool" columns={['Tool', 'Address', 'For the signature']} rows={tools} />
+  <p>
+    Slack's own webhooks only accept messages in Slack's format. So send the signal to one of the three, and let it write
+    the message.
+  </p>
+  <p>
+    You need no webhook for Claude Code or ChatGPT. Both can <a href="/features/signal-alerts/#agents">subscribe to new
+    signals</a> themselves.
+  </p>
+
+  <h2 id="security">Keep the address private</h2>
+  <p>
+    An address from Zapier or Make works like a password, because anybody who has it can post to it. We treat every webhook
+    address that way.
+  </p>
+  <ul>
+    <li>
+      <strong>Reading takes the same rights as writing.</strong> A key that can only read never sees your webhooks.
+    </li>
+    <li><strong>You get an email</strong> when somebody makes a webhook or changes its address.</li>
+    <li>
+      <strong>Your agent can't make one.</strong> A hostile web page could talk an agent into sending your signals to a
+      stranger, so we left that tool out.
+    </li>
+  </ul>
+  <p>
+    If a secret leaks, ask for a new one with <code>POST /v1/webhooks/&#123;id&#125;/rotate-secret</code>, and put it on your
+    server right away. For 24 hours {N} signs with both, so no signal gets lost in between.
+  </p>
+  <p>
+    Titles and summaries are words from the web. Show them as plain text, and read about
+    <a href="/blog/safe-web-access-for-ai-agents/#injection">prompt injection</a> before you pass them to an agent.
+  </p>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>
+      <strong>Speed.</strong> A signal goes out about two minutes after the check that found it. A daily monitor still
+      looks once a day.
+    </li>
+    <li><strong>History.</strong> A new webhook sends what's found from then on, and nothing older.</li>
+    <li>
+      <strong>Volume.</strong> A workspace can send 2,000 requests a day, and tests count too. The rest goes out after
+      midnight UTC.
+    </li>
+    <li>
+      <strong>One monitor only.</strong> You can't tie a webhook to a single monitor yet. Every signal has its
+      <code>monitorId</code>, so your code can sort them.
+    </li>
+  </ul>
+
+  <PostCTA title="Watch the first companies">
+    <p>
+      {ACCESS.now} Pick three companies and <a href="/blog/buying-signals-to-monitor/">the pages worth watching</a>, and your
+      webhook sends what changes.
+    </p>
+  </PostCTA>
+  {note && <p class="fine-print">{note}</p>}
+
+  <h2 id="sources">Sources</h2>
+  <p>Checked on 24 December 2026. Product names are trademarks of their owners. {N} isn't affiliated with them.</p>
+  <ul>
+    <li><a href="https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md">The Standard Webhooks specification</a></li>
+    <li><a href="https://help.zapier.com/hc/en-us/articles/8496288690317-Trigger-Zaps-from-webhooks">Zapier on triggering Zaps from webhooks</a></li>
+    <li><a href="https://apps.make.com/gateway">Make on custom webhooks</a></li>
+    <li><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/">n8n on the Webhook node</a></li>
+    <li><a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/">Slack on incoming webhooks</a></li>
+  </ul>
+</PostLayout>

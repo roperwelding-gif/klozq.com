@@ -16,6 +16,8 @@ What this guide says about Render, Namecheap, their buttons and their prices was
 10. [Email on klozq.com](#10-email-on-klozqcom)
 11. [What the Render plan allows](#11-what-the-render-plan-allows)
 12. [Count visitors](#12-count-visitors)
+13. [Send an ad to the landing page](#13-send-an-ad-to-the-landing-page)
+14. [The demo on the home page](#14-the-demo-on-the-home-page)
 
 ## 1. Before you start
 
@@ -32,7 +34,7 @@ Then know where these three things stand:
 
 1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you wherever you collect personal data. Anybody can make an account in the app now, and they accept the terms when they do. When you have the name and the address, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set, and the name and address also appear on `/about/`, in the footer and in the answer to "Who runs klozq?". Have a lawyer read both pages. Next to `LEGAL` is `FOUNDER`: its `bio` is on `/about/` and under your posts, so change it there, and add your public profiles when you want them on `/about/`. Your picture on `/about/` is `src/assets/founder.jpg`, so replace that file to change it (README.md, "The founder's picture").
 2. **Anybody can make an account.** Every "Sign in" button leads to the app at `app.klozq.com`, where people make an account and buy credits. The app decides who gets in, not this site. If accounts ever go back to invitations, change the site in the same push: [README.md](README.md), "The app", lists the places.
-3. **The dates.** The privacy policy and the terms show the day their text last changed, now 23 December 2026. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. A blog post has its dates in `src/data/posts.ts`, and its `updated` date a second time in `src/data/seo/blog.ts`, which the sitemap reads. Change both together: the build fails when they differ.
+3. **The dates.** The privacy policy and the terms show the day their text last changed. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. A blog post has its dates in `src/data/posts.ts`, and its `updated` date a second time in `src/data/seo/blog.ts`, which the sitemap reads. Change both together: the build fails when they differ.
 
 ## 2. Put the site on GitHub
 
@@ -57,11 +59,11 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 2. Choose **New > Blueprint**.
 3. Connect your repository. The first time, Render asks you to install its GitHub App. Give the app access to this repository.
 4. Leave the Blueprint path at `render.yaml`. If Render asks for a name, any name will do.
-5. Look over the plan: one static site named `klozq`, 4 environment variables, 8 header rules and 12 redirects. There is nothing to fill in here.
+5. Look over the plan: one static site named `klozq`, 5 environment variables, 8 header rules and 12 redirects. There is nothing to fill in here.
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
-   check-seo: 61 indexed pages, 64 html files, 61 share cards. OK
+   check-seo: 66 indexed pages, 70 html files, 66 share cards. OK
    ```
 
 There is also a link that opens the same screen. Fill in your repository:
@@ -129,7 +131,7 @@ curl -s $SITE/robots.txt | grep -ci '^disallow'
 | 1 and 2 | `HTTP/2 200` | The deploy has not finished, or the domain is not verified yet (step 5). To test before the DNS works, put your onrender.com address in the first line |
 | 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the redirects from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
 | 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies until a visitor accepts them, so correct that page |
-| 5 | `61`, the number of indexed pages in the build log of step 3 | The build is old or incomplete |
+| 5 | `66`, the number of indexed pages in the build log of step 3 | The build is old or incomplete |
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |
 | 8 | `HTTP/2 200` | As for 1 and 2 |
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
@@ -230,3 +232,35 @@ The numbers stop at the **Sign in** button: the app at `app.klozq.com` has no an
 - The site blocks other tags, such as those of Meta or LinkedIn. [README.md](README.md), "Analytics", says what has to change before you add one.
 
 **If a visitor asks you to delete their visits** and sends you the value of their `_ga` cookie: in Google Analytics, open **Explore**, then **User explorer**. Find the visitor by the last two numbers of that value, with the dot between them (`1234567890.1766400000`), open it and choose **Delete user**.
+
+## 13. Send an ad to the landing page
+
+The site has one page that is made for ads: https://klozq.com/find-leads/. Give an ad that address as its destination. The page has no menu, and every button on it opens the app's page for a new account.
+
+- Search engines do not list the page and no other page links to it. That is on purpose, so do not submit it anywhere.
+- You can add the usual tracking words to the address, such as `?utm_source=google&utm_medium=cpc&utm_campaign=leads`. Google Analytics reads them for the visitors who press **Accept**.
+- To change its text, edit `src/pages/find-leads.astro` and push, as in step 9.
+
+**Count the clicks on its buttons.** The page tells Tag Manager about every click on "Create your account", for visitors who pressed **Accept**. Tag Manager passes that on to Google Analytics after you add a tag for it, once. As in step 12, a name on Google's screens can differ a little:
+
+1. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-TX46QNJT`. Under **Variables**, add a user-defined variable of the type **Data Layer Variable**. Name it `cta_place`, and enter `cta_place` as the data layer variable name too.
+2. Under **Triggers**, add a trigger of the type **Custom Event** with the event name `cta_click`.
+3. Under **Tags**, add a tag of the type **Google Analytics: GA4 Event**. If the list has no such name, take the Google Analytics tag that sends an event. Enter the measurement ID of step 12 and the event name `cta_click`. Add an event parameter with the name `cta_place` and the value `{{cta_place}}`. Give the tag the trigger of step 2.
+4. Click **Submit**, then **Publish**.
+
+Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. The home page counts clicks on the offer for new accounts in the same event, as `bar`, `popup` or `closing`, and those on "Make an account" in the demo as `demo`. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
+
+**What this cannot count.** The numbers cover the visitors who press **Accept**, and they stop at the button, as in step 12. Who finished an account is in the app, not in Google Analytics.
+
+**Before you add the tag of an ad platform**, such as Google Ads, Meta or LinkedIn: the site blocks those tags, and the privacy policy says that visits are not counted for ads. [README.md](README.md), "Analytics", lists what has to change first. Without such a tag, an ad platform still counts the clicks on your ad. It cannot count the accounts they led to.
+
+## 14. The demo on the home page
+
+Above "Tested on 30 company websites", visitors can try klozq on one company without an account. The website only shows the form and the answer. The work is done by klozq itself, in your AWS account.
+
+- **To switch it on**, deploy klozq first: part 16 of `docs/LAUNCH-WINDOWS.md` in the GTM-API repository. After that, `PUBLIC_DEMO_URL` in `render.yaml` has to be `"https://api.klozq.com"`. Push, and Render puts the demo online.
+- **To switch it off**, go the other way. Set `PUBLIC_DEMO_URL` to `""` and push. When the demo is gone from the home page, switch it off in klozq too.
+- **What it costs you.** Every run looks one company up at your data providers, for about 2.7 cents at most. klozq stops at a number of runs a day, 100 at the start. The same part 16 says how to change that.
+- **Check it** after every deploy of klozq: type the website of a company you know. "The demo isn't available right now" or "The demo didn't answer" means that klozq did not answer the website.
+
+The privacy policy says what happens with what a visitor types, and it does so only while the demo is on. No lawyer has read that part yet.

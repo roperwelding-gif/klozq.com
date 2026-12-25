@@ -1,0 +1,38 @@
+---
+// The layout of the landing page for ads (/find-leads/). It is BaseLayout with
+// another header and footer: the page has no menu and no links to other pages,
+// so that a visitor who came from an ad either reads on or makes an account.
+// The footer keeps the links an ad platform asks for (privacy, terms) and
+// "Cookie settings".
+//
+// The styles of the page are in src/styles/landing.css and what moves is
+// driven by src/scripts/landing.ts. Both load on this page only.
+//
+// Use it for a page that people reach from an ad and nowhere else. Such a page
+// is noindex (src/data/seo/company.ts) and stands in the "Utility" group of
+// src/data/nav.ts. COMPONENTS.md, "The landing page for ads", has the rules.
+import BaseLayout from './BaseLayout.astro';
+import LandingFooter from '~/components/landing/LandingFooter.astro';
+import LandingHeader from '~/components/landing/LandingHeader.astro';
+import StartDock from '~/components/landing/StartDock.astro';
+import '~/styles/landing.css';
+
+interface Props {
+  /** The links in the header, to parts of the page: `href` is the id of a section, with the #. */
+  links: ReadonlyArray<{ href: `#${string}`; label: string }>;
+}
+
+const { links } = Astro.props;
+---
+
+<BaseLayout breadcrumbs={false}>
+  <LandingHeader slot="header" links={links} />
+  <slot />
+  <LandingFooter slot="footer">
+    <StartDock />
+  </LandingFooter>
+</BaseLayout>
+
+<script>
+  import '~/scripts/landing';
+</script>

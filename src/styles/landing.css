@@ -1,0 +1,1168 @@
+/* The landing page for ads (/find-leads/). LandingLayout imports this file, so
+   no other page loads it. Colors, type and radii come from global.css.
+
+   What moves is driven by src/scripts/landing.ts. Three rules hold for all of it:
+   - The page is complete without it. Every part is in the HTML in its finished
+     state. A part is hidden to bring it in only where a script can run and the
+     visitor did not ask for less motion, and if the script then never starts,
+     everything shows after four seconds ("lp-failsafe").
+   - Less motion asked for (prefers-reduced-motion) means nothing moves.
+   - What keeps moving by itself stops with "Pause motion" (ToolMarquee.astro).
+
+   Classes start with "lp-". The script sets "lp-ready" on <html> when it has
+   started. While motion is paused, <html> has "lp-paused", which the button's
+   own script sets (src/scripts/motion.ts).
+
+   The band of tools is not in this file. The home page shows it too, so its
+   styles stand in its component (landing/ToolMarquee.astro). */
+
+/* ---------------------------------------------------------------- header */
+/* The header lies over the top of the hero and is see-through there, so the
+   light behind the hero runs on behind it. Once the page has scrolled, it gets
+   a ground of its own. */
+.lp-header.tone-dark {
+  position: relative;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  background-color: transparent;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+/* On a phone the header scrolls away and the bar at the bottom takes over. */
+@media (min-width: 40rem) {
+  .lp-header.tone-dark {
+    position: sticky;
+    top: 0;
+  }
+  .lp-header.tone-dark.is-stuck {
+    border-bottom-color: var(--border);
+    background-color: rgb(11 16 32 / 0.92);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+.lp-header-links {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-header-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  color: var(--text-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+.lp-header-links a:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+}
+/* The part of the page that is on screen (set by the script). */
+.lp-header-links a[aria-current] {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.lp-header-cta {
+  flex: none;
+}
+@media (max-width: 22.5rem) {
+  .lp-header-cta .signin-btn-arrow {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------- the call to action */
+.signin-btn.lp-start {
+  box-shadow: 0 10px 26px -12px rgb(91 74 232 / 0.95);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.signin-btn.lp-start-lg {
+  --size: 3.25rem;
+  font-size: 1.0625rem;
+}
+.lp-start-lg .signin-btn-label {
+  padding-inline: 1.375rem;
+}
+.btn.lp-btn-lg {
+  min-height: 3.25rem;
+  padding-inline: 1.375rem;
+  font-size: 1rem;
+}
+@media (hover: hover) {
+  .signin-btn.lp-start:hover {
+    box-shadow: 0 14px 34px -10px rgb(124 108 255 / 0.9);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .signin-btn.lp-start:hover {
+    transform: translateY(-1px);
+  }
+}
+/* A band of light that crosses the main button now and then. It stands still,
+   out of sight, unless the loops below start it. */
+.lp-start-shine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 36%, rgb(255 255 255 / 0.3) 50%, transparent 64%);
+  transform: translateX(-130%);
+}
+
+/* ------------------------------------------------------------------ hero */
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Up under the header, which is 4rem and its line. */
+  margin-top: calc(-1 * (var(--header-h) + 1px));
+  padding-top: calc(var(--header-h) + 1px);
+}
+.lp-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Faint lines that fade out towards the edges. The lines are one cell higher
+   than their frame, so they can move up by a cell without a jump. */
+.lp-hero-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(62rem 36rem at 72% 18%, #000 20%, transparent 72%);
+  mask-image: radial-gradient(62rem 36rem at 72% 18%, #000 20%, transparent 72%);
+}
+.lp-hero-grid {
+  position: absolute;
+  inset: 0 0 -3.5rem;
+  background-image: linear-gradient(to right, rgb(154 162 190 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(154 162 190 / 0.08) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+}
+.lp-aurora {
+  position: absolute;
+  border-radius: 50%;
+}
+.lp-aurora-a {
+  top: -16rem;
+  right: -14rem;
+  width: 58rem;
+  height: 36rem;
+  background: radial-gradient(
+    closest-side,
+    rgb(124 108 255 / 0.36),
+    rgb(124 108 255 / 0.2) 38%,
+    rgb(124 108 255 / 0.07) 70%,
+    transparent
+  );
+}
+.lp-aurora-b {
+  bottom: -16rem;
+  left: -18rem;
+  width: 44rem;
+  height: 30rem;
+  background: radial-gradient(closest-side, rgb(91 74 232 / 0.26), rgb(91 74 232 / 0.13) 40%, rgb(91 74 232 / 0.04) 72%, transparent);
+}
+.lp-hero-inner {
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+  padding-block: 2.5rem 4rem;
+}
+@media (min-width: 64rem) {
+  .lp-hero-inner {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 3.5rem;
+    padding-block: 4rem 5rem;
+  }
+}
+.lp-hero-copy {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.lp-hero-demo {
+  min-width: 0;
+}
+/* The second half of the headline, in a soft run of the brand's violets. */
+.lp-accent {
+  color: var(--violet-300);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lp-accent {
+    background: linear-gradient(100deg, var(--violet-300) 10%, var(--violet-200) 55%, var(--violet-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .lp-accent {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+.lp-live-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.lp-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+}
+.lp-hero-actions {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding-top: 0.25rem;
+}
+@media (min-width: 40rem) {
+  .lp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+.lp-hero-note {
+  margin-top: -0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.lp-checks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+@media (min-width: 40rem) {
+  .lp-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+}
+.lp-checks li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lp-checks svg {
+  flex: none;
+  color: var(--violet-300);
+}
+
+/* ------------------------------------------------ the example in the hero */
+.lp-demo {
+  position: relative;
+  display: grid;
+  /* Never wider than the column, however little room the card has. */
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.lp-demo .terminal-head {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+.lp-demo-title {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On a phone the title gets a line of its own, under the badge and the button. */
+@media (max-width: 29.999rem) {
+  .lp-demo .terminal-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+  .lp-demo-title {
+    order: 1;
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+}
+.lp-demo-control {
+  flex: none;
+  min-width: 5.75rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid #36406a;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ink-300);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.lp-demo-control:hover {
+  border-color: var(--violet-400);
+  color: var(--white);
+}
+/* Room for the card, which lies over the lower edge. */
+.lp-demo .terminal-body {
+  padding-bottom: 2.75rem;
+}
+@media (min-width: 30rem) {
+  .lp-demo .t-call {
+    grid-template-columns: 11.75rem minmax(0, 1fr);
+  }
+}
+.lp-demo [data-lp-step],
+.lp-demo .t-detail {
+  transition: opacity 0.25s ease;
+}
+.lp-demo [data-lp-step][data-state='wait'],
+.lp-demo [data-lp-step='call'][data-state='wait'] .t-detail,
+.lp-demo [data-lp-step='call'][data-state='run'] .t-detail,
+.lp-rest {
+  opacity: 0;
+}
+/* A finished call has a check mark, and a running one a spinner. */
+.lp-call-mark {
+  position: relative;
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  vertical-align: -0.05em;
+}
+.lp-call-mark::before {
+  content: '';
+  position: absolute;
+  top: -0.04em;
+  left: 0.2em;
+  width: 0.34em;
+  height: 0.64em;
+  border: solid #7dd3a8;
+  border-width: 0 0.14em 0.14em 0;
+  transform: rotate(45deg);
+}
+[data-lp-step='call'][data-state='run'] .lp-call-mark::before {
+  top: 0;
+  left: 0;
+  width: 0.75em;
+  height: 0.75em;
+  border: 0.14em solid rgb(173 163 255 / 0.25);
+  border-top-color: var(--violet-300);
+  border-radius: 50%;
+  transform: none;
+  animation: lp-spin 0.7s linear infinite;
+}
+[data-lp-demo][data-state='paused'] .lp-call-mark::before {
+  animation-play-state: paused;
+}
+[data-lp-step='call'][data-state='done'] .lp-call-mark {
+  animation: lp-pop 0.3s ease-out;
+}
+/* The cursor behind the words being typed. It takes no room, so the words
+   never move to make place for it. */
+.lp-typed {
+  position: relative;
+}
+[data-lp-demo][data-state='playing'] [data-lp-step='type'][data-state='run'] .lp-typed::after,
+[data-lp-demo][data-state='paused'] [data-lp-step='type'][data-state='run'] .lp-typed::after {
+  content: '';
+  position: absolute;
+  width: 0.5em;
+  height: 1.15em;
+  margin: 0.2em 0 0 1px;
+  background: var(--violet-300);
+}
+[data-lp-demo][data-state='playing'] [data-lp-step='type'][data-state='run'] .lp-typed::after {
+  animation: lp-blink 1s steps(2, start) infinite;
+}
+
+.lp-lead {
+  position: relative;
+  z-index: 1;
+  margin: -1.5rem 0.75rem 0;
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.lp-lead[data-state='wait'] {
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0) scale(0.94);
+}
+@media (min-width: 40rem) {
+  .lp-lead {
+    justify-self: end;
+    width: min(20rem, 100%);
+    margin: -2.5rem -1rem 0 0;
+  }
+}
+.lp-lead-card.tone-light {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgb(124 108 255 / 0.28),
+    0 26px 60px -14px rgb(5 8 18 / 0.75);
+}
+.lp-lead-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.lp-lead-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1rem;
+  padding: 0.875rem 0.875rem 0.75rem;
+}
+.lp-lead-name {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+.lp-lead-domain {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.lp-lead-score {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+}
+.lp-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.lp-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.lp-ring-track,
+.lp-ring-value {
+  fill: none;
+  stroke-width: 5;
+}
+.lp-ring-track {
+  stroke: var(--border);
+}
+/* pathLength is 100, so the dash offset is what is missing from 100. */
+.lp-ring-value {
+  stroke: var(--violet-600);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--lp-score, 100));
+  transition: stroke-dashoffset 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+}
+.lp-lead[data-state='wait'] .lp-ring-value {
+  stroke-dashoffset: 100;
+  transition: none;
+}
+.lp-ring-num {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--text);
+}
+.lp-lead-facts {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.lp-lead-facts > div {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.4375rem 0.875rem;
+}
+.lp-lead-facts > div + div {
+  border-top: 1px solid var(--border);
+}
+.lp-lead-facts dt {
+  color: var(--text-muted);
+}
+.lp-lead-facts dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* -------------------------------------------------------------- sections */
+.lp-cards {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .lp-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .lp-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.lp-cards > li,
+.lp-packs > li {
+  display: grid;
+}
+/* A card lifts under the pointer, and a soft light follows the pointer across
+   it. The script sets --lp-x and --lp-y. */
+.card.lp-card {
+  overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.card.lp-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(16rem circle at var(--lp-x, 50%) var(--lp-y, 0%), rgb(124 108 255 / 0.14), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.card.lp-card > * {
+  position: relative;
+}
+/* On a phone the icon stands beside the text, which keeps the page shorter. */
+@media (max-width: 47.999rem) {
+  .lp-cards .card.lp-card {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 1.25rem;
+  }
+  .lp-cards .lp-card .h3 {
+    align-self: center;
+  }
+  .lp-cards .lp-card p {
+    grid-column: 2;
+  }
+}
+.lp-card .icon-tile {
+  transition: transform 0.25s ease;
+}
+@media (hover: hover) {
+  .card.lp-card:hover {
+    border-color: var(--violet-300);
+    box-shadow: 0 16px 36px -16px rgb(79 63 214 / 0.4);
+  }
+  .card.lp-card:hover::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card.lp-card:hover {
+    transform: translateY(-3px);
+  }
+  .lp-card:hover .icon-tile {
+    transform: scale(1.08) rotate(-4deg);
+  }
+}
+.lp-crm {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+@media (min-width: 64rem) {
+  .lp-crm {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 2.5rem;
+    padding: 1.75rem 2rem;
+  }
+}
+.lp-crm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-crm-list li {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.lp-points {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-points li {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  color: var(--text-body);
+}
+.lp-points svg {
+  margin-top: 0.25rem;
+  color: var(--accent-text);
+}
+
+/* Scores */
+.lp-scores-inner {
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+}
+@media (min-width: 64rem) {
+  .lp-scores-inner {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 4.5rem;
+  }
+}
+/* The card is light on the dark band, like the card in the hero. */
+.lp-score.tone-light {
+  min-width: 0;
+  border-radius: 0.875rem;
+  background: none;
+  box-shadow:
+    0 0 0 1px rgb(124 108 255 / 0.28),
+    0 30px 70px -20px rgb(5 8 18 / 0.8);
+}
+.lp-score .example {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+/* Steps */
+.lp-steps {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem 1rem;
+}
+.lp-step-num {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  grid-row: span 2;
+  place-items: center;
+  align-self: start;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--accent-text);
+  transition:
+    border-color 0.4s ease 0.3s,
+    box-shadow 0.4s ease 0.3s;
+}
+.lp-step > .h3 {
+  align-self: end;
+  padding-top: 0.375rem;
+}
+/* The line from one step to the next: down the side on a phone. */
+.lp-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 3.5rem;
+  bottom: -1.5rem;
+  left: calc(1.5rem - 0.5px);
+  width: 1px;
+  background: linear-gradient(to bottom, var(--violet-500), var(--border-strong));
+  transform-origin: top left;
+}
+@media (min-width: 64rem) {
+  .lp-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+  .lp-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .lp-step-num {
+    grid-row: auto;
+  }
+  .lp-step > .h3 {
+    padding-top: 0.5rem;
+  }
+  /* And across, from circle to circle, on a wide screen. */
+  .lp-step:not(:last-child)::after {
+    top: calc(1.5rem - 0.5px);
+    right: -2rem;
+    bottom: auto;
+    left: 3.5rem;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(to right, var(--violet-500), var(--border-strong));
+  }
+}
+.lp-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2.75rem;
+}
+
+/* Credit packs */
+.lp-packs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 64rem) {
+  .lp-packs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+.card.lp-pack {
+  gap: 0.375rem;
+  padding: 1.25rem 1.25rem 1.375rem;
+}
+.lp-pack-price {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.lp-pack-credits {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.lp-cost {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 64rem) {
+  .lp-cost {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: start;
+    gap: 3.5rem;
+  }
+}
+.card.lp-cost-start {
+  gap: 1rem;
+}
+
+/* The closing band */
+.lp-close-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 1.125rem;
+  overflow: hidden;
+  padding: clamp(2.75rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--ink-900);
+  text-align: center;
+}
+.lp-close-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(42rem 20rem at 50% -25%, rgb(124 108 255 / 0.38), transparent 70%),
+    radial-gradient(30rem 16rem at 50% 125%, rgb(91 74 232 / 0.24), transparent 70%);
+}
+
+/* ---------------------------------------------------------------- footer */
+.lp-footer.tone-dark {
+  padding-block: 2rem 2.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.lp-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+}
+.lp-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--text-body);
+}
+.lp-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0 auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-footer-links a,
+.lp-footer-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-body);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lp-footer-links a:hover,
+.lp-footer-links button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.lp-footer-note {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* --------------------------------- the bar at the bottom of a phone's screen */
+.lp-dock.tone-dark {
+  position: fixed;
+  inset: auto 0 0;
+  /* Under the question about cookies (40) and the header (50). */
+  z-index: 30;
+  padding: 0.75rem clamp(1.25rem, 4vw, 2rem) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background-color: rgb(11 16 32 / 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform: translate3d(0, 110%, 0);
+  visibility: hidden;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s linear 0.35s;
+}
+.lp-dock.tone-dark.is-on {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s;
+}
+@media (min-width: 40rem) {
+  .lp-dock.tone-dark {
+    display: none;
+  }
+}
+html:has(.consent:not([hidden])) .lp-dock {
+  display: none;
+}
+
+/* ------------------------------------------------- motion: coming into view */
+@keyframes lp-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+}
+@keyframes lp-rise-demo {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2rem, 0) scale(0.97);
+  }
+}
+@keyframes lp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lp-pop {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}
+@keyframes lp-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Before the script has started: hide what it will bring in, and show it
+   anyway after four seconds, in case the script never comes. Where a browser
+   does not know "scripting", nothing is hidden. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not(.lp-ready) [data-lp-reveal],
+  html:not(.lp-ready) .lp-sec .section-head,
+  html:not(.lp-ready) [data-lp-demo] [data-lp-step],
+  html:not(.lp-ready) [data-lp-card] {
+    opacity: 0;
+    animation: lp-failsafe 1ms linear 4s forwards;
+  }
+  /* Already where the script will pick them up, so that they do not move twice. */
+  html:not(.lp-ready) [data-lp-reveal],
+  html:not(.lp-ready) .lp-sec .section-head {
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* The hero comes in by itself, one part after the other. No script needed. */
+  .lp-hero [data-lp-in] {
+    animation: lp-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--lp-i, 0) * 80ms + 60ms);
+  }
+  .lp-hero [data-lp-in='demo'] {
+    animation-name: lp-rise-demo;
+    animation-duration: 1s;
+  }
+
+  /* Further down, a part comes in when it scrolls into view: the script adds
+     "is-in". --lp-i is its place in a row, so that a row comes in left to right. */
+  .lp-ready [data-lp-reveal],
+  .lp-ready .lp-sec .section-head {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--lp-i, 0) * 90ms);
+  }
+  .lp-ready [data-lp-reveal='zoom'] {
+    transform: translate3d(0, 1.5rem, 0) scale(0.96);
+  }
+  .lp-ready [data-lp-reveal].is-in,
+  .lp-ready .lp-sec .section-head.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The bars of the score card fill, one row after the other. */
+  .lp-ready [data-lp-score] .c-bar > span {
+    transform-origin: left center;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s;
+  }
+  .lp-ready [data-lp-score]:not(.is-in) .c-bar > span {
+    transform: scaleX(0);
+  }
+  .lp-ready [data-lp-score] .criteria > li:nth-child(2) .c-bar > span {
+    transition-delay: 0.43s;
+  }
+  .lp-ready [data-lp-score] .criteria > li:nth-child(3) .c-bar > span {
+    transition-delay: 0.51s;
+  }
+  .lp-ready [data-lp-score] .criteria > li:nth-child(5) .c-bar > span {
+    transition-delay: 0.67s;
+  }
+  .lp-ready [data-lp-score] .criteria > li:nth-child(6) .c-bar > span {
+    transition-delay: 0.75s;
+  }
+  .lp-ready [data-lp-score] .criteria > li:nth-child(7) .c-bar > span {
+    transition-delay: 0.83s;
+  }
+
+  /* The line between two steps is drawn, and the circle lights up. */
+  .lp-ready .lp-step::after {
+    transform: scaleY(0);
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--lp-i, 0) * 90ms + 0.45s);
+  }
+  .lp-ready .lp-step.is-in::after {
+    transform: none;
+  }
+  .lp-ready .lp-step.is-in .lp-step-num {
+    border-color: var(--violet-500);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  .lp-ready .lp-step::after {
+    transform: scaleX(0);
+  }
+}
+
+/* -------------------------------------- motion: what keeps moving by itself */
+@keyframes lp-drift-a {
+  to {
+    transform: translate3d(-5rem, 3rem, 0) scale(1.12);
+  }
+}
+@keyframes lp-drift-b {
+  to {
+    transform: translate3d(6rem, -2.5rem, 0) scale(1.08);
+  }
+}
+@keyframes lp-pan {
+  to {
+    transform: translate3d(0, -3.5rem, 0);
+  }
+}
+@keyframes lp-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+@keyframes lp-shine {
+  0%,
+  72% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+@keyframes lp-float {
+  to {
+    transform: translate3d(0, -0.4rem, 0);
+  }
+}
+/* Only where the script can show "Pause motion", and never for a visitor who
+   asked for less motion. The rows of tools move by the same rule, in the styles
+   of landing/ToolMarquee.astro. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lp-aurora-a {
+    animation: lp-drift-a 16s ease-in-out infinite alternate;
+  }
+  .lp-aurora-b {
+    animation: lp-drift-b 21s ease-in-out infinite alternate;
+  }
+  .lp-hero-grid {
+    animation: lp-pan 26s linear infinite;
+  }
+  .lp-live-dot::after {
+    animation: lp-ping 2.6s ease-out infinite;
+  }
+  .lp-start-shine::before {
+    animation: lp-shine 6s ease-in-out 2s infinite;
+  }
+  .lp-lead-card {
+    animation: lp-float 5s ease-in-out infinite alternate;
+  }
+
+  /* "Pause motion" */
+  .lp-paused .lp-aurora,
+  .lp-paused .lp-hero-grid,
+  .lp-paused .lp-lead-card {
+    animation-play-state: paused;
+  }
+  .lp-paused .lp-live-dot::after,
+  .lp-paused .lp-start-shine::before {
+    animation: none;
+  }
+}
+
+/* ----------------------------------------------------------------- paper */
+@media print {
+  .lp-header.tone-dark,
+  .lp-dock.tone-dark,
+  .lp-hero-bg,
+  .lp-demo-control {
+    display: none;
+  }
+  [data-lp-reveal],
+  .lp-sec .section-head,
+  [data-lp-step],
+  [data-lp-card],
+  [data-lp-in] {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

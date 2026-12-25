@@ -1,0 +1,202 @@
+---
+// The band of tool names: two rows that move sideways in opposite directions.
+// It stands under the hero of the landing page for ads, and the home page
+// shows it under its hero too. The names come from src/data/tools.ts and the
+// count from src/data/status.ts, so the band follows the product by itself.
+//
+// Each row holds its names twice. The second copy only fills the row while it
+// moves, so screen readers skip it. Where nothing moves (less motion asked for,
+// or no JavaScript), every name stands in the band once, on as many lines as
+// it takes.
+//
+// "Pause motion" stops everything on the page that keeps moving by itself. On
+// the home page that is this band. On the landing page it is also the light
+// behind the hero, the band of light on the buttons and the example. A page
+// needs such a button for motion that lasts longer than five seconds (WCAG 2.2.2).
+// src/scripts/motion.ts shows the button, and without it nothing loops.
+//
+// The band brings its styles and its script along, so a page needs nothing
+// else for it. Use it once per page: the script looks for one button. The
+// class names keep the "lp-" of the landing page. While motion is paused,
+// <html> has the class "lp-paused", which the loops of src/styles/landing.css
+// follow as well.
+import Icon from '~/components/Icon.astro';
+import { toolCounts } from '~/data/status';
+import { PROMPTS, TOOLS } from '~/data/tools';
+
+interface Props {
+  /**
+   * The line above the rows. Without one it gives the counts, as on the landing
+   * page. Pass one where the page already gives the counts close by, as the
+   * home page does in its hero.
+   */
+  label?: string;
+}
+
+const { label } = Astro.props;
+
+// STATUS: the same line as in the hero of the home page. It gives the tools
+// that are ready next to all of them while one is still pending.
+const { ready, total } = toolCounts();
+const counts = ready < total ? `${ready} of ${total} tools ready, and ${PROMPTS.length} prompts` : `${total} tools and ${PROMPTS.length} prompts`;
+
+// A label of the page's own names the band. Without one, the band has a name
+// that only screen readers get, because the counts say too little alone.
+const labelId = label ? 'tool-band-label' : undefined;
+
+const names = TOOLS.map((t) => t.name);
+const half = Math.ceil(names.length / 2);
+const rows = [names.slice(0, half), names.slice(half)];
+---
+
+<section class="lp-marquee tone-dark" aria-label={label ? undefined : 'The tools your agent gets'} aria-labelledby={labelId}>
+  <div class="wrap lp-marquee-head">
+    <p class="eyebrow" id={labelId}>{label ?? counts}</p>
+    <button type="button" class="lp-motion" data-lp-motion hidden>
+      <Icon name="pause" size={14} strokeWidth={2} class="lp-motion-pause" />
+      <Icon name="play" size={14} strokeWidth={2} class="lp-motion-play" />
+      <span data-lp-motion-label>Pause motion</span>
+    </button>
+  </div>
+  <div class="lp-marquee-rows">
+    {
+      rows.map((row, i) => (
+        <div class:list={['lp-marquee-row', i % 2 === 1 && 'is-reverse']}>
+          <ul class="lp-marquee-track" role="list">
+            {row.map((name) => (
+              <li>
+                <code class="chip">{name}</code>
+              </li>
+            ))}
+          </ul>
+          <ul class="lp-marquee-track is-copy" role="list" aria-hidden="true">
+            {row.map((name) => (
+              <li>
+                <code class="chip">{name}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import '~/scripts/motion';
+</script>
+
+<style>
+  .lp-marquee.tone-dark {
+    padding-block: 1.5rem 1.75rem;
+    overflow: hidden;
+    border-block: 1px solid var(--border);
+    background-color: #0d1326;
+  }
+  .lp-marquee-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .lp-motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .lp-motion:hover {
+    border-color: var(--accent-text);
+    color: var(--text);
+  }
+  .lp-motion .lp-motion-play,
+  .lp-motion[data-state='paused'] .lp-motion-pause {
+    display: none;
+  }
+  .lp-motion[data-state='paused'] .lp-motion-play {
+    display: inline;
+  }
+  /* Standing still: every name once, on as many lines as it takes. */
+  .lp-marquee-rows {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 110rem;
+    margin-inline: auto;
+  }
+  .lp-marquee-row {
+    padding-inline: clamp(1.25rem, 4vw, 2rem);
+  }
+  .lp-marquee-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lp-marquee-track.is-copy {
+    display: none;
+  }
+  .lp-marquee-track li {
+    display: flex;
+  }
+
+  @keyframes lp-marquee {
+    to {
+      transform: translate3d(-100%, 0, 0);
+    }
+  }
+  /* Moving: one line per row, the names twice, sideways. Only where the script
+     can show "Pause motion", and never for a visitor who asked for less motion. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .lp-marquee-row {
+      display: flex;
+      padding-inline: 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    }
+    .lp-marquee-track,
+    .lp-marquee-track.is-copy {
+      display: flex;
+      flex: none;
+      flex-wrap: nowrap;
+      padding-right: 0.625rem;
+      animation: lp-marquee 80s linear infinite;
+    }
+    .lp-marquee-row.is-reverse .lp-marquee-track {
+      animation-direction: reverse;
+    }
+    /* "Pause motion" */
+    :global(.lp-paused) .lp-marquee-track {
+      animation-play-state: paused;
+    }
+  }
+  /* A row also waits while the pointer is on it. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .lp-marquee-row:hover .lp-marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media print {
+    .lp-motion {
+      display: none;
+    }
+  }
+</style>

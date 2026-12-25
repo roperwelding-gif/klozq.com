@@ -43,7 +43,7 @@ const writePrompt = `Add a note to the company [name of a test record] that says
 const leadsPrompt = `Find 10 companies in ${N} that fit our ICP profile and aren't in our CRM yet. Show me the score and the reasons, and wait for my answer.`;
 ---
 
-<PostLayout slug="connect-claude-to-your-crm" wordCount={995}>
+<PostLayout slug="connect-claude-to-your-crm" wordCount={992}>
   <p>
     Claude reaches your CRM through a connector. Once it's on, Claude can look up a company, list the deals without a
     next step and add a note.
@@ -161,12 +161,12 @@ const leadsPrompt = `Find 10 companies in ${N} that fit our ICP profile and aren
   </p>
   <p>
     {N} is that kind of tool. It finds, reads and scores companies on the web, and it never connects to your CRM itself.
-    You add it to Claude <a href="/integrations/claude-desktop/">as a custom connector</a>, with an API key.
+    You add it to Claude <a href="/integrations/claude-desktop/">as a custom connector</a> and sign in.
   </p>
   <Prompt text={leadsPrompt} />
   <p>
     <strong><a href="/integrations/crm/">See what your agent can add to your CRM</a></strong>,
-    or <strong><a href={SIGN_IN}>sign in to make an API key</a></strong>. {ACCESS.now}
+    or <strong><a href={SIGN_IN}>sign in to the app</a></strong>. {ACCESS.now}
   </p>
   {note && <p class="fine-print">{note}</p>}
 

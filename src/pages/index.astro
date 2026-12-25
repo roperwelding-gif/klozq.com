@@ -1,8 +1,9 @@
 ---
 // Home. Primary keyword: "lead intelligence for AI agents" (src/data/seo/core.ts).
 // Every claim here is backed by the product docs and code; keep it that way.
-// The product is a hosted service: its makers run it on AWS, and readers
-// connect with an API key. Nothing here may ask them to install or host it.
+// The product is a hosted service: its makers run it on AWS. Readers connect
+// Claude by signing in, and other agents with an API key. Nothing here may ask
+// them to install or host it.
 // Short on purpose: each section says one thing and links to the page that
 // says the rest. How the site is written: COMPONENTS.md, "Copy rules".
 // Three things here are about trust, and each follows its data by itself:
@@ -13,9 +14,22 @@
 //   and the mistakes
 // - the question "Who runs klozq?" names the founder, and the legal name once
 //   LEGAL in src/data/site.ts has it
+// One thing on this page keeps moving: the band of tool names under the hero,
+// which the landing page for ads has too. It comes with its button "Pause
+// motion" and stands still for a visitor who asked for less motion. The band
+// names itself here, because the hero already gives the counts.
+// Above "Tested on 30 company websites" stands the demo, where a visitor enters
+// the website of a company and gets its score without an account
+// (src/components/CompanyDemo.astro). The owner chose that place and its short
+// layout, after a longer one further up distracted. PUBLIC_DEMO_URL switches it
+// on: README.md, "The demo on the home page".
+// The offer for new accounts stands above the header (OfferBar), comes up after
+// 3 seconds (OfferPopup), and closes the page (CTABand). OFFER in
+// src/data/site.ts takes all three away.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
+import CompanyDemo from '~/components/CompanyDemo.astro';
 import CTABand from '~/components/CTABand.astro';
 import FAQ from '~/components/FAQ.astro';
 import FeatureList from '~/components/FeatureList.astro';
@@ -23,15 +37,19 @@ import Figures from '~/components/Figures.astro';
 import Grid from '~/components/Grid.astro';
 import Icon from '~/components/Icon.astro';
 import LayerStack from '~/components/LayerStack.astro';
+import OfferBar from '~/components/OfferBar.astro';
+import OfferPopup from '~/components/OfferPopup.astro';
 import PageHero from '~/components/PageHero.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import Steps from '~/components/Steps.astro';
+import ToolMarquee from '~/components/landing/ToolMarquee.astro';
 import { postPath } from '~/data/posts';
 import { FOUNDER, SITE, whoRuns } from '~/data/site';
 import { monitorStatus, toolCounts } from '~/data/status';
 import { WEBSITE_STUDY, foundOn } from '~/data/study';
 import { PROMPTS, TOOLS } from '~/data/tools';
+import { HAS_DEMO } from '~/lib/demo';
 import { softwareApplication } from '~/lib/schema';
 import { escapeHtml } from '~/lib/text';
 import type { IconName } from '~/lib/icons';
@@ -104,6 +122,12 @@ const features: Array<{ href: string; title: string; icon: IconName; body: strin
     body: `${N} checks pricing pages, job boards and news on a schedule and saves what changed.`,
   },
   {
+    href: '/features/signal-alerts/',
+    title: 'Signal alerts',
+    icon: 'bell',
+    body: 'Get new signals by email, on your own server, or in Claude Code and ChatGPT.',
+  },
+  {
     href: '/features/competitive-intelligence/',
     title: 'Competitive intelligence',
     icon: 'compass',
@@ -128,7 +152,7 @@ const steps: Step[] = [
   },
   {
     title: 'Add them to your CRM',
-    body: `You pick the good ones and your agent adds them. ${N} can keep watching them for changes.`,
+    body: `You pick the good ones and your agent adds them. ${N} can keep watching them and alert you when something changes.`,
   },
 ];
 
@@ -143,7 +167,7 @@ const integrations: Array<{ href: string; title: string; icon: IconName; body: s
     href: '/integrations/claude-desktop/',
     title: 'claude.ai and Claude Desktop',
     icon: 'window',
-    body: `Add ${N} as a custom connector with your API key.`,
+    body: `Add ${N} as a custom connector and sign in.`,
   },
   {
     href: '/integrations/claude-api/',
@@ -180,11 +204,11 @@ const security: FeatureItem[] = [
 const faqs = [
   {
     q: 'What do I need to start?',
-    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. In the app you make your API key and find the addresses to connect to. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
+    a: '<p>An account and an AI agent such as Claude. Anybody can make an account. You connect Claude or ChatGPT by signing in, and other agents with an API key from the app. The <a href="/get-started/">get-started guide</a> covers the rest.</p>',
   },
   {
     q: 'Do I have to use Claude?',
-    a: '<p>No. Any agent that can send an API key works, over REST or over MCP, a standard for adding tools to an AI agent.</p>',
+    a: '<p>No. ChatGPT connects by signing in, as Claude does. Any other agent that can send an API key works too, over REST or over MCP, a standard for adding tools to an AI agent.</p>',
   },
   {
     q: `Does ${N} keep my leads?`,
@@ -192,7 +216,7 @@ const faqs = [
   },
   {
     q: 'What does it cost?',
-    a: '<p>You pay with credits that you buy in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs. The AI model your agent uses is billed by its own provider.</p>',
+    a: '<p>A new account starts with 1,000 free credits. After that you buy credits in the app. A pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs. The AI model your agent uses is billed by its own provider.</p>',
   },
   {
     q: `Who runs ${N}?`,
@@ -202,6 +226,8 @@ const faqs = [
 ---
 
 <BaseLayout jsonLd={softwareApplication()}>
+  <OfferBar slot="banner" />
+
   <PageHero
     size="lg"
     eyebrow={SITE.status}
@@ -217,6 +243,8 @@ const faqs = [
     </ul>
     <LayerStack slot="aside" />
   </PageHero>
+
+  <ToolMarquee label="Tools your agent gets" />
 
   <Section
     id="features"
@@ -270,8 +298,16 @@ const faqs = [
     </p>
   </Section>
 
+  {
+    HAS_DEMO && (
+      <Section id="demo" tone="muted" spacing="tight">
+        <CompanyDemo />
+      </Section>
+    )
+  }
+
   {/* Counts from our own study, and the link to it. On phones the numbers come before the note about them. */}
-  <Section id="study" tone="muted" title={`Tested on ${study.websites} company websites`}>
+  <Section id="study" tone={HAS_DEMO ? 'light' : 'muted'} title={`Tested on ${study.websites} company websites`}>
     <div class="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr]">
       <p class="lead">On {studyDate} we had an AI agent read the websites of {study.websites} B2B software companies with {N}.</p>
       <div class="grid content-start gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -306,6 +342,7 @@ const faqs = [
       }
     </Grid>
     <div class="mt-8 grid gap-3">
+      <p>ChatGPT connects too, and you <a href="/integrations/#chatgpt">sign in from there</a>.</p>
       <p>
         <a href="/tools/" class="link-arrow">See all {TOOLS.length} tools&nbsp;<Icon name="arrow-right" size={16} /></a>
       </p>
@@ -332,5 +369,7 @@ const faqs = [
     </div>
   </Section>
 
-  <CTABand />
+  <CTABand offer />
+
+  <OfferPopup />
 </BaseLayout>

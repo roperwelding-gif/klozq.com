@@ -12,6 +12,14 @@
 //   opened by a scraping service. No company that works for klozq is named on
 //   the website: say what it does and gets, never who it is.
 // - The stored data and the companies are the same as on /privacy/.
+// - Only Claude, Claude Code and ChatGPT can connect by signing in
+//   (src/modules/connections/apps.ts in the product's code). How long their
+//   tokens work is in tokens.ts next to it.
+// - "webhooks" follows docs/DESIGN.md §8.7 of the product's code: the checks on
+//   an address, the signature, and the emails about a webhook.
+// - The demo on the home page needs no key, so it is named under "What is
+//   stored", "Companies that handle data" and "What we don't have". These
+//   lines are there only while the demo is switched on (src/lib/demo.ts).
 // - "Report a security issue" keeps the id "report" and the address in
 //   LEGAL.email: security.txt points at both (src/lib/security-txt.ts).
 // Never add a certification, an access policy, a data location or an uptime
@@ -29,6 +37,7 @@ import SpecTable from '~/components/usecases/SpecTable.astro';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
 import { stillBeingFinished } from '~/data/status';
+import { HAS_DEMO } from '~/lib/demo';
 import { techArticle } from '~/lib/schema';
 import { SECURITY_TXT_PATH } from '~/lib/security-txt';
 import type { FeatureItem } from '~/lib/types';
@@ -58,32 +67,37 @@ const stored = [
   ['Ideal customer profiles (ICP)', 'Until you delete them.'],
   ['Monitors', 'Until you delete them. The last text of the watched page is kept with them.'],
   ['Signals', '90 days. What changed, when and where.'],
+  ['Webhooks', 'Until you delete them. The address, the filters and the signing secret, which is stored as it is because every request is signed with it.'],
+  ['Alert settings', 'Which signals you want by email and how often, until you delete the account.'],
+  ['Event subscriptions', 'Up to 7 days after ChatGPT last renewed one. If an account is paused, they stay until it is active again, and if you delete it, until we delete the workspace. They hold the address that ChatGPT gave for its events, and a secret to sign them.'],
   ['Page copies and crawls', '30 days, so your agent can read a long page in parts.'],
   ['API keys', 'The name, scopes, dates and a fingerprint of the key, also after you revoke it.'],
+  ['Connected apps', 'Which app it is, its scopes, the dates and a fingerprint of your email address, also after you disconnect it.'],
   ['Research jobs', '7 days. Only the id, so nobody else can collect the result.'],
   ['Retry records', '24 hours. They keep a repeated request from creating the same thing twice.'],
-  ['Your workspace', 'Its name and limits, and daily usage counts for 13 months.'],
+  ['Your workspace', 'Its name and limits, and when an agent last made a call for it. Daily usage counts, and how often each tool was used in a month, for 13 months.'],
   ['Your account', 'Your email address, the name of your company and when you accepted the terms, until you delete the account.'],
   ['Credits', 'How many you have, and the date, amount and number of credits of each purchase, until you delete the account. We never get your card number.'],
   ['Sign-ins', '14 days each. A record stays for 180 days, so the app recognizes your browser. It gives no access.'],
   ['Sign-in codes and invites', 'A code is stored in scrambled form and works for 30 minutes. An invite, if we send you one, waits for 30 days.'],
   ['An account you started', "Your email address, from the moment you enter your first code. If you don't finish the account within 24 hours, we delete the address."],
+  ...(HAS_DEMO ? [['Runs of the demo', 'A count per visitor, with a scrambled form of the IP address, for a few days at most. We store no company and no score.']] : []),
 ];
 
 const signIn = [
   ['Codes', 'We email you a code with 8 digits. It works once, for 30 minutes, and you get 5 tries.'],
   ['No password', 'Anyone who can read your email can sign in, so keep your mailbox safe.'],
-  ['Sessions', 'You stay signed in for 14 days. Under Account you can sign out on all devices at once.'],
+  ['Sessions', 'You stay signed in for 14 days. Under Account you can sign out on all devices at once. Connected apps and API keys keep working after that.'],
   ['Cookie', "One cookie keeps you signed in. Scripts can't read it, and other websites can't send it."],
   ['New accounts', 'Anybody can make one. We keep your address only after you enter the code we sent to it.'],
   ['Attempts', 'The app limits how many codes and tries one visitor and one email address get. It also limits how many codes go to new addresses in a day.'],
-  ['Deleting', 'You delete your account under Account. Your keys stop within about 30 seconds, and we delete the workspace within 30 days.'],
+  ['Deleting', 'You delete your account under Account. Your keys and connected apps stop within about 30 seconds, and we delete the workspace within 30 days.'],
 ];
 
 const access: FeatureItem[] = [
   {
     title: 'Your workspace',
-    body: "You get a workspace (a tenant) of your own. Each API key belongs to one workspace and can't reach another.",
+    body: "You get a workspace (a tenant) of your own. Each API key and each connected app belongs to one workspace and can't reach another.",
   },
   {
     title: 'One shared database',
@@ -91,7 +105,7 @@ const access: FeatureItem[] = [
   },
   {
     title: `The people who run ${N}`,
-    body: `${N} is hosted in its own cloud account. The people who run it can technically reach what's stored.`,
+    body: `${N} is hosted in its own cloud account. The people who run it can technically reach what's stored. They have a page that shows how much each workspace uses and which tools.`,
   },
 ];
 
@@ -101,6 +115,24 @@ const keys = [
   ['Scopes', "You choose them for each key, and a key can't grant scopes it doesn't have."],
   ['Expiry', 'After 180 days, unless you choose another time or no end date.'],
   ['Switching off', 'A key you switch off (revoke) stops working within about 30 seconds.'],
+];
+
+const connected = [
+  ['Which apps', 'Claude, Claude Code and ChatGPT. They sign in with OAuth 2.1 and PKCE. Every other app needs an API key.'],
+  ['Allowing', `You sign in to ${N} and press Allow on a page that shows what the app can do. We email you each time an app is connected.`],
+  ['Scopes', 'Always `read`, `write` and `web`. A connected app can never make API keys.'],
+  ['Tokens', 'Only fingerprints of them are stored (SHA-256 hashes). An access token works for one hour, and only for MCP.'],
+  ['Expiry', 'A connection ends after 90 days without use.'],
+  ['Disconnecting', 'You do it in the app, under API keys. The connection stops within about 30 seconds, and its event subscriptions are deleted.'],
+];
+
+const webhooks = [
+  { label: 'Addresses', text: `Only \`https\` on port 443, at a public host. ${N} checks the address again before every request and connects to the exact one it checked.` },
+  { label: 'Redirects', text: 'Never followed, so a signal goes only to the address you gave.' },
+  { label: 'Signature', text: 'Every request is signed with a secret that only you and we have. Your server can check that it came from us and that nobody changed it.' },
+  { label: 'Secret', text: 'Shown once. When you make a new one, the old one keeps working for 24 hours, so you can swap it without losing a signal.' },
+  { label: 'Who can make one', text: 'Only somebody with an API key that has the `write` scope. No MCP tool makes a webhook, so a web page can\'t talk your agent into sending signals to a stranger.' },
+  { label: 'Emails', text: 'You get one for every new webhook and every new address. It names only the host, because the rest of an address can be a secret.' },
 ];
 
 const checks = [
@@ -151,7 +183,7 @@ const people: FeatureItem[] = [
   },
   {
     title: 'Where people data comes from',
-    body: `People, emails and phone numbers come from data providers. A result can include a link to a LinkedIn profile, which ${N} itself doesn't open. Contact details by LinkedIn link, and the text of public LinkedIn pages, profiles and posts, come from a data provider that reads them. People who asked not to be returned are left out of all of it.`,
+    body: `People, emails and phone numbers come from data providers. A result can include a link to a LinkedIn profile, which ${N} doesn't open.`,
   },
   {
     title: 'Phone numbers',
@@ -165,13 +197,13 @@ const people: FeatureItem[] = [
 
 const companies = [
   ['A cloud hosting company', `Everything ${N} stores or passes on, because ${N} is hosted there`, 'Always'],
-  ['An email service (United States)', 'Your email address and the text of our emails, with your sign-in codes. It keeps them for 30 days.', 'When we email you'],
+  ['An email service (United States)', 'Your email address and the text of our emails, with your sign-in codes and the signals in your alerts. It keeps them for 30 days.', 'When we email you'],
   ['A payment company', 'What you type on its checkout page, such as your card and address. From us it gets the amount, the number of credits and the id of your workspace.', 'When you buy credits'],
   ['A search engine', 'The search queries', `When ${N} searches the web`],
   [
     'A contact data provider',
     "Company domains, job titles, a person's name or LinkedIn link, or an email address to check",
-    'When your agent looks up people, emails, phone numbers, company size or similar companies',
+    `When your agent looks up people, emails, phone numbers, company size or similar companies${HAS_DEMO ? ', and when somebody runs the demo on our home page' : ''}`,
   ],
   [
     'A business data provider',
@@ -181,12 +213,7 @@ const companies = [
   [
     'A research provider',
     'A question, a description of people, a research task with the companies to leave out, or a company domain. It can keep these and use them to improve its service.',
-    'When your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding',
-  ],
-  [
-    'A second data provider',
-    "A person's LinkedIn link or email address, a company domain or the link to its LinkedIn page, a research task with its start pages, a description of companies, or the address of an image. It can keep these.",
-    'When your agent looks up contact details by link, reads a LinkedIn page, profile or posts, asks for search keywords, finds companies by signal, starts research in a form of its own or checks an image',
+    `When your agent asks a question, starts a research job, finds people by a description or looks up revenue and funding${HAS_DEMO ? ', and when somebody runs the demo' : ''}`,
   ],
   [
     'A scraping service (United States)',
@@ -198,7 +225,7 @@ const companies = [
 const operations: FeatureItem[] = [
   {
     title: 'Request logs',
-    body: 'Kept for 30 days. They show the route, tool, status, duration and ids. They never contain page text, email addresses, API keys or the content of a request.',
+    body: 'Kept for 30 days. They show the route, tool, status, duration and ids. They never contain page text, email addresses, webhook addresses, API keys, tokens or the content of a request.',
   },
   {
     title: 'Backups',
@@ -218,10 +245,9 @@ const missing = [
   { label: 'Certificate or audit report', text: 'There is none.' },
   {
     label: 'IP allow list',
-    text: 'There is none, and a key works from any IP address. You need a key for everything except the health check and the API descriptions, and `/mcp` refuses calls from web pages.',
+    text: `There is none, and a key or a connected app works from any IP address. Without one of them, only the health check${HAS_DEMO ? ', the public descriptions of the API and the demo on our home page' : ' and the public descriptions of the API'} answer. \`/mcp\` refuses calls from web pages.`,
   },
   { label: 'User roles', text: 'Whoever holds a key can use all its scopes. Give each person and agent their own key.' },
-  { label: 'OAuth', text: 'MCP clients send the key in a header. OAuth is planned.' },
   { label: 'Several people in one account', text: 'One email address signs in to each workspace.' },
 ];
 ---
@@ -267,13 +293,20 @@ const missing = [
     <FeatureList items={access} cols={3} />
   </Section>
 
-  <Section id="keys" tone="light" title="API keys">
+  <Section id="keys" tone="light" title="API keys and connected apps">
     <SpecTable caption="How API keys work" columns={['Property', 'How it works']} rows={keys} widths={['22%', '78%']} />
     <p class="mt-6">
       See how to <a href="/integrations/#api-keys">make keys and switch them off</a> and <a href="/tools/#scopes">what each scope allows</a>.
     </p>
+    <h3 id="connected-apps" class="h3 mb-4 mt-12">Connected apps</h3>
+    <SpecTable caption="How connected apps work" columns={['Property', 'How it works']} rows={connected} widths={['22%', '78%']} />
     <h3 id="signing-in" class="h3 mb-4 mt-12">Signing in to the app</h3>
     <SpecTable caption="How signing in to the app works" columns={['Property', 'How it works']} rows={signIn} widths={['22%', '78%']} />
+    <h3 id="webhooks" class="h3 mb-4 mt-12">Webhooks</h3>
+    <p class="mb-6 max-w-prose">
+      A webhook sends your signals to an address of yours. What that server does with them is up to you, so use one you trust.
+    </p>
+    <FactList items={webhooks} class="max-w-prose" />
   </Section>
 
   <Section id="fetching" tone="muted" title="How web pages are opened">
@@ -325,7 +358,7 @@ const missing = [
     />
     <div class="mt-6 grid max-w-prose gap-4">
       <p>
-        Answers and research jobs are written by an AI model at the research provider, and research in a form of your own and the check of an image by one at the second data provider. {N} uses no other AI model. Your agent has its own, on the terms you have with
+        Answers and research jobs are written by an AI model at the research provider. {N} uses no other AI model. Your agent has its own, on the terms you have with
         its provider.
       </p>
       <p>

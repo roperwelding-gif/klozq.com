@@ -1,6 +1,6 @@
 # Components and conventions
 
-Everything a page needs is in `src/components/`, `src/layouts/`, `src/data/` and `src/lib/`. The shared pieces sit directly in `src/components/` and are documented one by one below. Each group of pages also has a folder of its own there (`core/`, `features/`, `integrations/`, `api/`, `usecases/`, `blog/`, `company/`): see [Page-group components](#page-group-components). Build pages from these pieces; if something is missing, add a component (and a line in this file) rather than one-off markup in a page.
+Everything a page needs is in `src/components/`, `src/layouts/`, `src/data/` and `src/lib/`. The shared pieces sit directly in `src/components/` and are documented one by one below. Each group of pages also has a folder of its own there (`core/`, `features/`, `integrations/`, `api/`, `usecases/`, `blog/`, `company/`, `landing/`): see [Page-group components](#page-group-components). Build pages from these pieces; if something is missing, add a component (and a line in this file) rather than one-off markup in a page.
 
 Imports use the `~/` alias for `src/`:
 
@@ -14,16 +14,16 @@ import { SITE } from '~/data/site';
 
 ## Ground rules
 
-- **One layout.** Every page renders inside `BaseLayout` (posts inside `PostLayout`, which wraps it). Never add `<main>`, `<header>`, `<footer>`, `<html>` or `<head>` content in a page.
+- **One layout.** Every page renders inside `BaseLayout` (posts inside `PostLayout` and the landing page for ads inside `LandingLayout`, which both wrap it). Never add `<main>`, `<header>`, `<footer>`, `<html>` or `<head>` content in a page.
 - **One `<h1>`**, from `PageHero` (or `PostLayout`). It must contain the page's primary keyword from its SEO entry. Then `h2` per section (`Section title`), `h3` inside. Never skip a level.
 - **Links** are root-relative and end with `/`: `/features/lead-sourcing/`, `/tools/#scrape_page`. Link text says where it goes ("Read the get-started guide", not "click here"). Every page links to its hub and 2 to 4 related pages; hubs link every spoke.
 - **The name** is `SITE.name` (in copy: `` `${SITE.name} finds...` ``), never the literal. Machine identifiers use `SITE.slug`; env var examples use `ENV_PREFIX` (`KLOZQ_API_KEY`).
 - **Next to any CRM, never one itself.** klozq has no CRM and keeps no leads. The reader connects klozq and their own CRM to the same agent; the agent checks who is already in the CRM, klozq finds the ones who are not, and the agent writes the good ones into the CRM. klozq never connects to the CRM. Say "companies" and "people". CRM names are plain text, never logos, and never "partner" or "official". Example sessions show the CRM's side as calls named `your CRM: search`, `your CRM: create` and `your CRM: note`.
 - **Scraping and crawling are klozq features.** Name Firecrawl, which loads the pages that need a browser, only on `/privacy/`, `/security/`, `/bot/` and in `/llms.txt`. Elsewhere, do not claim that klozq built or runs the browsers either.
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
-- **A hosted service.** Its makers build it and run it on AWS. Readers get an API key and two addresses, and connect over MCP or REST. Never write an install, deploy or AWS step for them, never say that data stays in their own account or that nobody else can reach it, and never print the service's hostname (examples use `$API_URL` and `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
-- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
-- **Claims:** nothing is "free". No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
+- **A hosted service.** Its makers build it and run it on AWS. Readers connect Claude, Claude Code and ChatGPT by signing in, and every other agent with an API key and the addresses from the app. Only those three can sign in, so never write that nobody needs a key. Never write an install, deploy or AWS step for them, and never say that data stays in their own account or that nobody else can reach it. Print the service's address only as `MCP_URL` (`src/lib/app.ts`), in `/get-started/`, the two Claude guides and the steps for ChatGPT on `/integrations/`. Other examples read it from a variable (`$API_URL`, `$MCP_URL`). Say "runs on AWS", never "powered by AWS" or "AWS partner", and give no region, uptime figure or SLA.
+- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). So has the offer for new accounts on the home page (`OfferBar`). In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
+- **Claims:** nothing is "free", except the credits that a new account starts with (README.md, "The offer for new accounts"). No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
 - **No inline scripts.** Behavior goes in `src/scripts/*.ts`, imported from a component's `<script>` tag (Astro bundles it into an external file). Pass configuration through `data-` attributes. JSON-LD goes through the schema helpers.
@@ -33,9 +33,9 @@ import { SITE } from '~/data/site';
 
 The owner wants short, plain text that does not read as if a machine wrote it.
 
-- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Keys and scopes: `/integrations/` and `/tools/`. Making an account and what credits cost: `/faq/`, step 1 of `/get-started/` and the closing band.
+- **Say it once.** Every fact has one page. Other pages give one short sentence and a link, or leave it out. How agent, klozq and CRM work together: `/how-it-works/`. The CRM: `/integrations/crm/`. What is stored: `/security/` and `/privacy/`. robots.txt, LinkedIn and logins: `/features/web-scraping/`. Connected apps, keys and scopes: `/integrations/` and `/tools/`. Email alerts, webhooks and MCP events: `/features/signal-alerts/`, with every field on `/api/monitoring/`. Making an account and what credits cost: `/faq/`, step 1 of `/get-started/` and the closing band.
 - **Normal sentences,** mostly 8 to 18 words and never above 25. No fragments for effect. Contractions are fine.
-- **Headings name the subject** in one to seven words that a customer would search for. No slogans, no wordplay. Questions only in the FAQ. No small label above a heading, except "Open beta" on the home page.
+- **Headings name the subject** in one to seven words that a customer would search for. No slogans, no wordplay. Questions only in the FAQ. No small label above a heading, except "Open beta" on the home page and on the landing page for ads.
 - **No em dash or en dash, and nothing that stands in for one.** No colon, semicolon or middle dot in the middle of a sentence. A colon goes before a list, code or an example.
 - **Say what it does.** No "not X but Y", "instead of guessing" or "No X. No Y." Say what it does not do only where people would expect that it does.
 - **No sentence that only sums up, announces or jokes.** Cut "That is why", "Here is what" and "In short". Software does not know, decide or have manners.
@@ -71,13 +71,13 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
    const route = '/get-started/';
    const seo = getSEO(route);
-   const h1 = `Get started with ${SITE.name}: from an API key to your first scored lead`;
+   const h1 = `Get started with ${SITE.name}`;
    ---
 
    <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
      <PageHero
        title={h1}
-       lead="There is nothing to install. You make an API key in the app, which also shows your two addresses."
+       lead="There is nothing to install. You connect Claude by signing in."
      >
        <SignInButton />
      </PageHero>
@@ -111,7 +111,7 @@ To change a page, edit `src/pages/<route>.astro` and do steps 2 and 4. To add on
 
 ### BaseLayout (`src/layouts/BaseLayout.astro`)
 
-The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. With `PUBLIC_GTM_ID` set it also asks about cookies (`CookieConsent.astro`), and `Footer` shows "Cookie settings".
+The page shell: `<head>` (via `SEO`), font preloads, icons, manifest, theme color, skip link, `Nav`, `<main id="main">` with the breadcrumb strip, `Footer`. With `PUBLIC_GTM_ID` set it also asks about cookies (`CookieConsent.astro`), and `Footer` shows "Cookie settings". The slots `header` and `footer` take the place of `Nav` and `Footer`. Only `LandingLayout` fills them. The slot `banner` is the place above the header, for `OfferBar`.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -161,6 +161,21 @@ A page of endpoints in the API reference. The page passes its route and the layo
 
 To change what such a page says, edit `src/data/api/<page>.ts`, not the page. To add an endpoint, a section or a whole page, read README.md, "The API reference". `/api/`, `/api/requests/` and `/api/errors/` are ordinary pages on `BaseLayout`.
 
+### LandingLayout (`src/layouts/LandingLayout.astro`)
+
+The landing page for ads. It is `BaseLayout` without the breadcrumb strip, with `landing/LandingHeader` and `landing/LandingFooter` where `Nav` and `Footer` stand, and with the phone's button bar (`landing/StartDock`). It loads `src/styles/landing.css` and `src/scripts/landing.ts`, which no other page gets. Read [The landing page for ads](#the-landing-page-for-ads) before you use it.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `links` | `{ href: '#id'; label: string }[]` | required | The links in the header. Each one names the id of a section of the page. The build fails for an id that is not there |
+
+```astro
+<LandingLayout links={[{ href: '#what', label: 'What it does' }]}>
+  <section class="lp-hero tone-dark" aria-labelledby="page-title">...</section>
+  <Section id="what" tone="light" class="lp-sec" title="What your agent can do">...</Section>
+</LandingLayout>
+```
+
 ## Page structure
 
 ### PageHero
@@ -184,7 +199,7 @@ Slots: default = actions (Buttons), `aside` = right column (Terminal, CodeBlock,
 <PageHero title={`Claude Code lead generation with ${SITE.name}`} lead="One command adds the MCP server.">
   <SignInButton />
   <Button href="/tools/" variant="secondary">Browse the tool reference</Button>
-  <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} "$MCP_URL" --header "Authorization: Bearer $${ENV_PREFIX}_API_KEY"`} />
+  <CodeBlock slot="aside" code={`claude mcp add --transport http ${SITE.slug} ${MCP_URL}`} />
 </PageHero>
 ```
 
@@ -251,10 +266,30 @@ Slot: default = body.
 
 ### CTABand
 
-The closing dark band with the "Sign in" button, so that people can make an account from any page. It takes no props and is the same everywhere: the words are `ACCESS` in `src/data/site.ts`. Use it once, as the last section. Not on the legal pages, `/bot/` and the 404 page, where the footer has the button.
+The closing dark band with the "Sign in" button, so that people can make an account from any page. It is the same everywhere: the words are `ACCESS` in `src/data/site.ts`. Use it once, as the last section. Not on the legal pages, `/bot/` and the 404 page, where the footer has the button.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `offer` | `boolean` | `false` | Home only: the offer for new accounts and a button to it, while `OFFER` is set |
 
 ```astro
 <CTABand />
+```
+
+### OfferBar and OfferPopup
+
+The offer for new accounts, on the home page only (README.md, "The offer for new accounts"). The number is `OFFER` in `src/data/site.ts`. Both load `src/scripts/offer.ts`, which opens the pop-up and keeps a closed bar closed.
+
+- `OfferBar` takes no props. It goes in the slot `banner` of `BaseLayout`, above the header, and scrolls away with the page. Its light stays inside the bar. The thin edge under it ends above the menu, because the owner found more light too strong there.
+- `OfferPopup` is a `<dialog>` with a field for an email address. It takes no props, and opens 3 seconds after the page. Put it last on the page.
+
+```astro
+<BaseLayout>
+  <OfferBar slot="banner" />
+  ...sections...
+  <CTABand offer />
+  <OfferPopup />
+</BaseLayout>
 ```
 
 ### RelatedLinks
@@ -422,7 +457,7 @@ Sessions must be believable and match the real tools and limits in `src/data/too
 
 ### LayerStack
 
-The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there.
+The picture in the home page's hero: your agent on top, klozq in the middle and the web below, with a list that names each layer. It takes its numbers from `src/data/tools.ts` and draws one dot per tool, so it follows the tool list by itself. It holds no invented data and carries no "Example" badge. The drawing itself is in `src/lib/layer-stack.ts`, and the home page's share card draws it from there too, so change it there. That file also has the violet stack of `OfferPopup`, which the share card of the landing page for ads shows too.
 
 | Prop | Type | Default |
 |---|---|---|
@@ -433,6 +468,27 @@ The picture in the home page's hero: your agent on top, klozq in the middle and 
 ```
 
 The drawing is decorative, and the list says the same in words. From 640px the list stands beside the drawing, each entry at the height of its layer. On phones it sits under the drawing. It is drawn in the dark tone's colors, so place it on a dark section. Use it once per page, because the gradient in it has an id. Nothing in it moves.
+
+### CompanyDemo
+
+The demo on the home page: a heading and one field for the website of a company on the left, and one card on the right with the score, what cost the points, four facts and the pages that were read. It takes no props. README.md, "The demo on the home page", has the switch, the route behind it, what follows the switch, and why it has to stay short.
+
+```astro
+{
+  HAS_DEMO && (
+    <Section id="demo" tone="muted" spacing="tight">
+      <CompanyDemo />
+    </Section>
+  )
+}
+```
+
+- **Only with `HAS_DEMO`** from `src/lib/demo.ts`, and once per page. Without `PUBLIC_DEMO_URL` it has nobody to ask. The section after it changes its tone with `HAS_DEMO`, so that the tones alternate either way.
+- **It has its own `h2` and lead**, because they stand in the left column. So the `Section` around it takes no `title`.
+- **The card starts with an example**, `DEMO_EXAMPLE` in `src/data/demo.ts`, with the badge "Example". `src/scripts/demo.ts` writes an answer into the same markup, copies the rows of its lists and changes the badge to "Your result". So keep at least one row in every list of the example.
+- **The words of the card are in `src/lib/demo-words.ts`**, for the example and for an answer alike. Every other message a visitor can get is in `src/scripts/demo.ts`. The copy rules hold in both.
+- **Nothing moves when an answer comes.** One line at a time stands under the field, and all of them share one place. The card grows only for a long name or a long text.
+- **Below 1024px the example stays hidden** until there is an answer. On a phone the button shows an arrow, and the card leaves out the badge, the names under the bar and the pages that were read.
 
 ## Tools
 
@@ -533,7 +589,7 @@ A 24x24 line icon (1.5px stroke, `currentColor`) from `src/lib/icons.ts`. Decora
 | `strokeWidth` | `number` | `1.5` |
 | `class`, `data-*` | | |
 
-Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, menu, copy, external, link, search, info, help, alert, check-circle, ban, home, grid, loop, cloud, shield, pulse, target, layers, radar, compass, database, plug, terminal, window, code, braces, wrench, users, user, workflow, briefcase, book, file, key, lock, globe, eye-off, bell, clock, history, list, mail, trash, calendar, fingerprint, gateway, bolt, bucket, queue, events, agent. Add new ones to `ICONS` in the same style (24 grid, round caps and joins, no fills).
+Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, menu, pause, play, copy, external, link, search, info, help, alert, check-circle, ban, home, grid, loop, cloud, shield, pulse, target, layers, radar, compass, database, plug, terminal, window, code, braces, wrench, users, user, workflow, briefcase, book, file, key, lock, globe, eye-off, bell, clock, history, list, mail, trash, calendar, fingerprint, gateway, bolt, bucket, queue, events, agent. Add new ones to `ICONS` in the same style (24 grid, round caps and joins, no fills).
 
 ```astro
 <Icon name="shield" size={22} />
@@ -548,6 +604,7 @@ Names: arrow-right, arrow-up-right, chevron-down, chevron-right, check, close, m
 - **Nav** (`route`): sticky dark header. Dropdowns from `MENUS` in `nav.ts` (Product, Integrations, Use cases), plain links from `TOP_LINKS` (Tools, Blog, FAQ), the "Sign in" button, active states. Without JavaScript, dropdowns open on hover and focus and "Menu" on phones links to the footer navigation; with `src/scripts/nav.ts` they become disclosure buttons and a full-screen mobile panel (aria-expanded, aria-controls, focus kept inside, Escape closes and returns focus). On phones the bar keeps the "Sign in" button next to "Menu", without its arrow, and the panel lists the menus as collapsed groups, one open at a time. Keep it that way: a new page goes into a menu in `nav.ts`, not into the top list.
 - **Footer** (`route`): one white card on the light background: brand and one-liner, the "Sign in" button with two lines from `ACCESS` under them (only on pages without a closing band: `/privacy/`, `/terms/`, `/bot/` and the 404 page), the columns Product, Developers, Company and Legal, and a base bar with the year, the name (`LEGAL.name` once it is set, the product until then), `LEGAL.email`, the trademark line and the status badge. Links come from `FOOTER_COLUMNS` in `nav.ts` (four columns, six links at most each; the header lists the main pages). Developers holds the references: the API reference, the tool reference and the REST guide. Below 768px the columns fold into `<details>` rows. `#footer-nav` is the no-JS menu target.
 - **Breadcrumbs** (`trail: Crumb[]`, `class`): the visible trail. BaseLayout renders it; pages do not.
+- **`landing/LandingHeader`** and **`landing/LandingFooter`** stand in for Nav and Footer on the landing page for ads, which has no menu. See `landing/` under [Page-group components](#page-group-components).
 - **SEO** (`route`, `seo`, `jsonLd`, `article`): everything in `<head>` that crawlers read. BaseLayout renders it; pass `seo`/`jsonLd` to BaseLayout instead.
 
 ## Page-group components
@@ -590,7 +647,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `CodeTabs` | One example in several languages: tabs with JavaScript, headings without |
 | `CompareTable` | Comparison and reference tables |
 | `Fixes` | Troubleshooting: what you see, and what to do |
-| `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector |
+| `ClickPath`, `ConnectorFields` | A path through settings; the fields of a custom connector that sends an API key |
 
 **`api/`: the API reference**
 
@@ -616,6 +673,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 |---|---|
 | `Prompt`, `DataTable` | A prompt to copy; a table that may be wider than the text |
 | `MessagePair` | A message before and after, side by side |
+| `PostCTA` | The call to action inside a post: a box with a title, one or two sentences in the slot and the "Sign in" button. Prop: `title`, which is no heading. Use one about half way and one at the end, each in its own words |
 | `PostCard` | A post on `/blog/` |
 
 **`company/`: FAQ, about, legal**
@@ -627,13 +685,61 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | `ContentsNav` | "On this page" on `/privacy/` |
 | `Portrait` | A person's picture in a round frame: the picture when there is one, the initials without one. The frame crops the picture to a circle around its middle. Props: `name`, `role` and `kind` (the alt text, such as `Illustrated portrait of <name>, <role>`), `picture`, `class`. The page sets the width of the frame. `/about/` shows the founder this way, with `FOUNDER_PICTURE` and `FOUNDER_PICTURE_KIND` from `src/lib/founder-picture.ts` |
 
+**`landing/`: the landing page for ads**
+
+| Component | What it is for |
+|---|---|
+| `StartButton` | The call to action: "Create your account", a link to `CREATE_ACCOUNT`. Props: `place` (where it stands, which a click reports), `size` (`'sm' \| 'md' \| 'lg'`), `full`, `shine` (a band of light crosses it now and then), `class` |
+| `LandingHeader` | The header: the logo without a link, the links to parts of the page (`links`, shown from 1024px) and the button. It sticks from 640px and marks the part of the page that is on screen |
+| `LandingFooter` | The footer: the year and the name, the contact address, `/privacy/`, `/terms/`, "Cookie settings", the status badge and the trademark line. Its slot takes `StartDock` |
+| `AgentDemo` | The example session in the hero, with the best company on a card over its corner. The session is the one of `/integrations/crm/` and the company the one of `/features/lead-sourcing/`: keep them alike. The build checks its tool names against `tools.ts` |
+| `ToolMarquee` | The names of the tools in two rows that move, with the button "Pause motion". Where nothing moves it is a list on as many lines as it takes. The home page shows it under its hero too, so it brings its styles and its script (`src/scripts/motion.ts`) along. Prop: `label`, the line above the rows. Without one it is the counts from `toolCounts()`. The home page passes one, because its hero already gives the counts. Use it once per page |
+| `StartDock` | The bar with the button at the bottom of a phone's screen. It shows after the hero's button has left the screen, until the closing band comes |
+
+## The landing page for ads
+
+`/find-leads/` is the page an ad sends people to (README.md, "The landing page for ads"). It follows the rules of this file, with the differences below. Each one is there to get a visitor from an ad to an account.
+
+- **One page.** It has no menu and no link to another page, so a visitor reads on or makes an account. The header links jump to sections of the page. Cards and answers carry no links. The footer has the contact address, `/privacy/`, `/terms/` and "Cookie settings", and nothing else.
+- **A button of its own.** `landing/StartButton` says "Create your account" and opens `CREATE_ACCOUNT`. Somebody who comes from an ad has no account yet, and "Sign in" would read as a button for customers. Use it on this page only, and give each one its `place`.
+- **It moves.** What moves is in the table below, with the rules that keep it safe.
+- **No hub and no related links.** The page checklist asks for them, and this page leaves them out.
+- **Not for search.** It is `noindex`, stands in the group `Utility` of `nav.ts` and has its SEO entry in `src/data/seo/company.ts`. It has no `primaryKeyword`, no line in `/llms.txt` and no JSON-LD of its own.
+- **Its link preview names the offer for new accounts.** The title, the description and the share card say that new users get 1,000 free credits, and the card shows the violet stack of `OfferPopup`. The number comes from `OFFER` in `src/data/site.ts`. With `null` there, the title and the texts without the offer come back (`src/data/seo/company.ts`).
+
+**The copy is borrowed.** Every claim on the page already stands on another one, mostly in the same words: the home page, `/faq/`, `/get-started/`, `/features/icp-scoring/`, `/integrations/crm/` and `/terms/`. Write nothing there that those pages do not say, and change both together. The copy rules hold in full: nothing is "free" but the credits of a new account, there are no customers or numbers to show, and an invented session or company carries the "Example" badge.
+
+**What moves.** `src/styles/landing.css` has the styles and `src/scripts/landing.ts` drives them.
+
+| What | How |
+|---|---|
+| The hero comes in | CSS alone: `data-lp-in` on each part, with `--lp-i` for the order |
+| Sections and cards come in as they scroll into view | `data-lp-reveal` on a part (`"zoom"` for the score card), and the heading of every `Section` with the class `lp-sec` |
+| The example session plays | `landing/AgentDemo`, once, when it is on screen. Its own button pauses it and plays it again |
+| A score counts up and its bars fill | The ring of the example, and `data-lp-score` around a `features/ScoreCard` |
+| A light follows the pointer across a card | `data-lp-spot` on a `.card.lp-card` |
+| The light behind the hero, the dot of the status, the shine of a button, the rows of tools | They loop. "Pause motion" (`data-lp-motion`, in `landing/ToolMarquee`) stops them, and the example with them. `src/scripts/motion.ts` has the button: it sets `lp-paused` on `<html>` for the styles and sends `MOTION_EVENT` for `landing.ts` |
+
+Keep these when you change the page:
+
+- **The page is finished in the HTML.** Every part stands there in its end state, so the page is whole without the script. The styles hide a part only in a browser that runs scripts and wants motion. If the script then never starts, everything shows after four seconds.
+- **Less motion means none.** All of it sits inside `@media (prefers-reduced-motion: no-preference)`, and the script leaves its motion out for those visitors. The global rule in `global.css` shortens durations but not delays, so it is not enough here.
+- **What loops can be stopped.** Motion that starts by itself and lasts longer than five seconds needs a way to stop it (WCAG 2.2.2). A new loop goes into the part "what keeps moving by itself" of `landing.css`, with its rule under `.lp-paused`. The rows of tools have theirs in `landing/ToolMarquee.astro`.
+- **Nothing shifts.** A part that comes in has its room from the start, so animate `opacity` and `transform` and no sizes. The example keeps the height of its last line while it plays.
+- **Colors, type and radii** come from `global.css` and the tones. `landing.css` adds what this page alone needs.
+
+**Clicks on the button are counted.** A click on a `StartButton` reports the event `cta_click`, with its `place` as `cta_place`, for visitors who accepted cookies (README.md, "Analytics"). A new `place` needs no code. Tell the owner about it, who reads these in Google Analytics.
+
+**A second landing page**, for another ad or another audience: copy `src/pages/find-leads.astro` to the new route. Give it an entry in the group `Utility` of `nav.ts` and a `noindex` entry in `src/data/seo/company.ts`. Add it to the noindex lists of README.md ("URL policy") and `src/data/seo/KEYWORDS.md`, and raise the count of html files in DEPLOY.md, step 3. Keep `LandingLayout`, one `<h1>`, and an id for every link in the header.
+
 ## Data modules
 
 | Module | What it holds | Use it for |
 |---|---|---|
-| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
+| `src/data/site.ts` | `SITE` (name, slug, url, host, tagline, description, logo, `sameAs: []`, `twitter: null`, status, stage, lang, locale, themeColor, trademark), `ACCESS` (what the site says about making an account), `OFFER` (the credits that a new account starts with, or `null`) and `FREE_CREDITS` (the same in words), `LEGAL` (who runs the site; the owner fills it in), `FOUNDER` (name, role, `path`, `bio`, and `sameAs` for the owner to fill in), `whoRuns()` (who is behind the product, in a sentence or two), `profileLabel(url)`, `VERIFICATION`, `ENV_PREFIX` | Any mention of the product, its status, its URL or who runs it |
 | `src/data/status.ts` | `PENDING_TOOLS`, `PENDING_MONITORS`, `isPending(name)`, `toolCounts()` (how many tools are ready, out of all of them), `stillBeingFinished(subject, tools)`, `monitorStatus()` | Saying what is not finished. See README.md, "Keeping the status notes true" |
 | `src/data/study.ts` | `WEBSITE_STUDY` (the date, the 30 websites, the 28 that could be read, and the count per fact), `foundOn(fact)` | The table in the post about the study and the counts on the home page. Change them only for a new run |
+| `src/data/demo.ts` | `DEMO_PROFILES` (the sample profiles of the demo on the home page, named as in the product), `DEMO_EXAMPLE` (the invented company it starts with, in the shape of an answer), types `DemoAnswer`, `DemoScore`, `DemoCriterion` | `CompanyDemo`, its script and `src/lib/demo-words.ts` |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `api.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
 | `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (17, each with a group), `PROMPT_GROUPS`, `promptsInGroup`, `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
@@ -647,10 +753,12 @@ Each folder belongs to one group of pages. Use a component from another folder w
 | Module | Exports |
 |---|---|
 | `src/lib/schema.ts` | `organization()`, `website()` (both added by SEO), `breadcrumbList(trail)` (added by BaseLayout), `softwareApplication({ route?, description? })`, `faqPage(items, route?)` (or `<FAQ schema>`), `blogPosting(...)` (PostLayout), `collectionPage({ route, name, description, items? })` for hubs, `itemList(items)` for lists of routes, `techArticle({ route, headline, description, datePublished?, dateModified, image?, proficiencyLevel? })` for guides and reference pages, `webPage({ route, name, description, dateModified?, type?, mainEntity? })` for every other page, `person(author?, image?)` (the founder, with the path of their picture when there is one) next to the AboutPage on `/about/`, `absoluteUrl`, `ldJson`, type `JsonLd` |
-| `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence), `APP_HOST` (the address as a page prints it), `APP_URL` |
+| `src/lib/app.ts` | The app's address: `SIGN_IN` (what `SignInButton` opens), `CREATE_ACCOUNT` (for a link in a sentence, and for the button of the landing page for ads), `APP_HOST` (the address as a page prints it), `APP_URL`, and `MCP_URL` (what Claude and other MCP clients connect to) |
+| `src/lib/demo.ts` | The product's API behind the demo on the home page, from `PUBLIC_DEMO_URL`: `HAS_DEMO` (show the demo, and what `/privacy/` and `/security/` say about it), `DEMO_ENDPOINT` (where the form sends its question), `DEMO_ORIGIN` (for the second policy in `consent.ts`) |
+| `src/lib/demo-words.ts` | What the card of the demo says, from an answer: `factsOf()` (four facts), `hasScore()`, `partsOf()` (the bar), `whyOf()` (the text under it), `pagesOf()`, `pageCount()`, `dayOf()` |
 | `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
-| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing (`src/lib/layer-stack.ts`) |
+| `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads the stack of `OfferPopup` (both in `src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |
 | `src/lib/icons.ts` | `ICONS`, `IconName`, `hasIcon` |
@@ -682,7 +790,7 @@ Design tokens live as CSS custom properties in `src/styles/global.css` and as Ta
 | `.wrap` / `.wrap-narrow` | Page container, 75rem / 46rem, with side padding |
 | `.section` / `.section-tight` | Vertical band padding (Section sets it) |
 | `.section-head` (`.is-center`) | Heading + lead block |
-| `.eyebrow` | Small monospace upper-case label in the accent color (home and contents lists) |
+| `.eyebrow` | Small monospace upper-case label in the accent color (home, the landing page for ads and contents lists) |
 | `.display`, `.h1`, `.h2`, `.h3` | Type scale: home h1, page h1, section h2, card/item h3 |
 | `.lead` | Larger intro paragraph |
 | `.muted`, `.mono` | Muted text color, monospace |
@@ -708,7 +816,9 @@ Tailwind keeps only class names it can find literally in `src/`. Never build a c
 
 Scoped `<style>` in a component reaches child components only if the child passes its attributes through (`Icon`, `Badge` and `Logo` do). Otherwise use `:global()` inside a scoped selector, as `FeatureList` does for `code`.
 
-Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
+`src/styles/landing.css` holds the styles of the landing page for ads and loads on that page only. Its classes start with `lp-`. It is plain CSS: `@apply` and `@layer` do not work there. The band of tools keeps its `lp-` classes in its own component, `landing/ToolMarquee.astro`, because the home page shows it too.
+
+Motion: hover transitions only, no scroll animations; everything respects `prefers-reduced-motion`. Two pages differ. The landing page for ads moves as a whole: see [The landing page for ads](#the-landing-page-for-ads). The home page shows one part of it, the band of tools under its hero (`landing/ToolMarquee`), with the button "Pause motion". Nothing else on the home page moves by itself: the ring in the button of the demo turns only while the demo waits for an answer. Focus: the global `:focus-visible` ring (violet, 2px); never remove it.
 
 ## Before you call a page done
 

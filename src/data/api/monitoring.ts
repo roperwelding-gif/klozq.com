@@ -1,9 +1,11 @@
-// API reference, page 5 of 6: monitors and the signals they write. Facts: the
-// product's docs/openapi.json, DESIGN.md section 8 and src/modules/monitors.
+// API reference, page 5 of 6: monitors, the signals they write, and the ways a
+// signal gets out: webhooks and email alerts. Facts: the product's
+// docs/openapi.json, DESIGN.md section 8 (webhooks: §8.7), src/modules/monitors
+// and src/modules/alerts. How to check a signature is on /features/signal-alerts/.
 // The shapes of the answers are those of the product's integration tests.
 // Names and values in the examples are invented.
 import { monitorStatus } from '../status';
-import { ID, MONITOR, SIGNAL } from './samples';
+import { ALERTS, ID, IDEMPOTENCY_KEY, MONITOR, N, SIGNAL, WEBHOOK, WEBHOOK_SECRET } from './samples';
 import { record } from './tables';
 import type { GroupDoc } from './types';
 
@@ -31,14 +33,25 @@ const signalNotes = (prefix = ''): Record<string, string> => ({
   [`${prefix}tags`]: 'Your own labels. They replace the ones the signal had.',
 });
 
+/** Notes on the settings of a webhook. Creating and updating one take the same ones. */
+const webhookNotes: Record<string, string> = {
+  url: 'Where the signals go. It starts with `https`, uses port 443 and points to a public host. A user name or password in it is refused.',
+  name: 'A name for the webhook.',
+  types: 'Only signals of these types. The default, and an empty list, is all of them.',
+  minStrength: 'Only signals at least this strong, from 1 to 5. The default is 1, which is all of them.',
+};
+
+/** The webhook as it is right after it was made: nothing was sent yet. */
+const { lastDeliveryAt: _lastDeliveryAt, lastResult: _lastResult, ...NEW_WEBHOOK } = WEBHOOK;
+
 const status = monitorStatus();
 
 export const monitoring: GroupDoc = {
   route: '/api/monitoring/',
   h1: 'Website change monitoring API',
-  lead: 'The website change monitoring API watches companies for you. A monitor reads a page, a feed, a job board, a search or a website on a schedule. Every change that matters becomes a signal you can list and mark as handled.',
-  covers: 'Save, run, pause and delete monitors, watch a company with a set of monitors, and list and triage signals.',
-  related: ['/api/', '/api/scraping/', '/api/requests/', '/features/signal-monitoring/'],
+  lead: 'The website change monitoring API watches companies for you. A monitor reads a page, a feed, a job board, a search or a website on a schedule. Every change that matters becomes a signal. You can list the signals, or get each one by webhook or email.',
+  covers: 'Save, run, pause and delete monitors, watch a company with a set of monitors, list and triage signals, and get them by webhook or email.',
+  related: ['/api/', '/api/requests/', '/features/signal-monitoring/', '/features/signal-alerts/'],
   sections: [
     {
       id: 'monitors',
@@ -378,6 +391,203 @@ export const monitoring: GroupDoc = {
             ['record', 'The signal record after the change.'],
             ['error', 'For a failed one, the `code` and the `message`.'],
           ],
+        },
+      ],
+    },
+    {
+      id: 'webhooks',
+      title: 'Webhooks',
+      lead: 'A webhook sends each new signal to your own server, about two minutes after the monitor found it.',
+      text: [
+        'All of these calls need the `write` scope, reading included, because the address of a webhook can be a secret. A workspace can have 10 webhooks.',
+        'A webhook starts with the signals that are new after you make it. For older ones, list the signals with `status=any` and `since`.',
+        'You get an email for each new webhook, for each new address, and when a webhook is switched off.',
+      ],
+      tables: [
+        {
+          anchor: 'webhook-request',
+          title: 'What your server gets',
+          text: [
+            'One `POST` per signal, in the Standard Webhooks format. [The page about signal alerts](/features/signal-alerts/#webhooks) shows a whole request and how to check its signature.',
+          ],
+          columns: ['Part', 'What it holds'],
+          rows: [
+            ['`webhook-id`', 'The id of the signal. It is the same on every try, so use it to skip a signal you have already.'],
+            ['`webhook-timestamp`', 'When this try was sent, in seconds since 1970.'],
+            ['`webhook-signature`', '`v1,` and an HMAC-SHA256 of the id, the timestamp and the body. For 24 hours after a new secret there are two, with a space between them.'],
+            ['`user-agent`', `It starts with \`${N}Webhook/1.0\`.`],
+            ['`type`', 'In the body. `signal.detected`, or `webhook.test` for a test.'],
+            ['`timestamp`', 'In the body. When the monitor saw the change.'],
+            ['`data`', 'In the body. The `id`, `type`, `title`, `strength` and `detectedAt` of the signal. `summary`, `domain`, `url`, `monitorId` and `occurredAt` are there when they are known.'],
+          ],
+        },
+        {
+          anchor: 'webhook-retries',
+          title: 'Answers and retries',
+          text: ['Signals can arrive twice and in any order.'],
+          columns: ['Your server', 'What happens'],
+          rows: [
+            ['Answers `2xx` within 10 seconds', 'The signal is delivered.'],
+            ['Answers anything else, or takes longer', 'It is sent again after 1, 5 and 30 minutes, and after 2, 6, 12 and 24 hours. A redirect counts as a failure and is not followed.'],
+            ['Takes nothing for almost two days', 'The webhook is switched off, with `failing` as the reason. Set its status to `active` when your server works again.'],
+            ['Answers `410`', 'The webhook is switched off right away, with `gone` as the reason.'],
+          ],
+        },
+        record('webhook-record', 'The webhook record', [
+          ['id', 'string', 'Starts with `wh_`.'],
+          ['url', 'string', 'The address the signals go to.'],
+          ['name', 'string', 'The name you gave it.'],
+          ['types', 'array', 'The types of signals it gets. An empty list means all of them.'],
+          ['minStrength', 'integer', 'It gets signals at least this strong, from 1 to 5.'],
+          ['status', 'string', '`active`, `paused` or `disabled`. Only the service sets `disabled`.'],
+          ['lastDeliveryAt', 'string', 'When your server last took a signal.'],
+          ['lastResult', 'integer or string', 'How the last try went. It is the HTTP status, or `timeout`, `connection`, `tls` or `blocked_address`.'],
+          ['disabledReason', 'string', 'Why it was switched off, as `failing` or `gone`.'],
+        ]),
+      ],
+      endpoints: [
+        {
+          op: 'webhooks_list',
+          anchor: 'list-webhooks',
+          title: 'List webhooks',
+          text: ['Lists your webhooks, the newest first. A secret is never in the list.'],
+          request: {},
+          answer: { body: { items: [WEBHOOK], nextCursor: null, scanned: 1 } },
+          returnsNote: 'Each item is a [webhook record](#webhook-record).',
+        },
+        {
+          op: 'webhooks_create',
+          anchor: 'create-a-webhook',
+          title: 'Create a webhook',
+          text: [
+            'Makes a webhook and returns its signing secret once. Store the secret right away, because nothing can show it again.',
+            'A retry with the same `Idempotency-Key` makes no second webhook. It answers `409 IDEMPOTENCY_IN_PROGRESS`, with the id of the first one in `details.primaryRef`. If you lost that secret, give the webhook a new one.',
+          ],
+          notes: {
+            ...webhookNotes,
+            'Idempotency-Key': 'A key of your own for this request. A retry with the same key makes no second webhook. It answers `409`, because the secret is shown only once.',
+          },
+          request: {
+            headers: { 'Idempotency-Key': IDEMPOTENCY_KEY },
+            body: { url: WEBHOOK.url, name: WEBHOOK.name, types: WEBHOOK.types, minStrength: WEBHOOK.minStrength },
+          },
+          answer: { status: 201, headers: { ETag: '"1"' }, body: { webhook: NEW_WEBHOOK, secret: WEBHOOK_SECRET } },
+          returns: [
+            ['webhook', 'The webhook record.'],
+            ['secret', 'The signing secret. It starts with `whsec_`.'],
+          ],
+          errors: [
+            ['422 `QUOTA_EXCEEDED`', 'The workspace has 10 webhooks already.'],
+            ['429 `RATE_LIMITED`', 'You gave 20 new addresses today, which is the limit for one day.'],
+          ],
+        },
+        {
+          op: 'webhooks_get',
+          anchor: 'get-a-webhook',
+          title: 'Get a webhook',
+          text: ['Returns one webhook, without its secret.'],
+          request: { path: { id: ID.webhook } },
+          answer: { headers: { ETag: '"1"' }, body: WEBHOOK },
+          returnsNote: 'The answer is the [webhook record](#webhook-record).',
+        },
+        {
+          op: 'webhooks_update',
+          anchor: 'update-a-webhook',
+          title: 'Update a webhook',
+          text: ['Changes the settings you send. A webhook that was paused or switched off starts with what is new from the moment you set it to `active`.'],
+          notes: {
+            ...webhookNotes,
+            name: 'A name for the webhook. `null` clears it.',
+            status: '`paused` stops the webhook, and `active` starts it again.',
+          },
+          request: { path: { id: ID.webhook }, headers: { 'If-Match': '"1"' }, body: { status: 'paused' } },
+          answer: {
+            headers: { ETag: '"2"' },
+            body: { ...WEBHOOK, status: 'paused', updatedAt: '2026-12-22T09:30:00.412Z', version: 2 },
+          },
+          returnsNote: 'The answer is the [webhook record](#webhook-record) after the change.',
+        },
+        {
+          op: 'webhooks_delete',
+          anchor: 'delete-a-webhook',
+          title: 'Delete a webhook',
+          text: ['Removes a webhook with its address and its secret. Deleting is permanent.'],
+          request: { path: { id: ID.webhook } },
+          answer: { status: 204 },
+        },
+        {
+          op: 'webhooks_rotate_secret',
+          anchor: 'rotate-a-webhook-secret',
+          title: 'Make a new secret',
+          text: ['Gives a webhook a new signing secret and returns it once. For 24 hours each request is signed with the old one as well, so you can swap it without losing a signal.'],
+          notes: { 'Idempotency-Key': 'A key of your own for this request. A retry with the same key makes no second secret. It answers `409`, because the secret is shown only once.' },
+          request: { path: { id: ID.webhook } },
+          answer: {
+            headers: { ETag: '"2"' },
+            body: { webhook: { ...WEBHOOK, updatedAt: '2026-12-22T09:30:00.412Z', version: 2 }, secret: WEBHOOK_SECRET },
+          },
+          returns: [
+            ['webhook', 'The webhook record.'],
+            ['secret', 'The new signing secret.'],
+          ],
+        },
+        {
+          op: 'webhooks_test',
+          anchor: 'test-a-webhook',
+          title: 'Test a webhook',
+          text: ['Sends a signed `webhook.test` request right away and says how your server answered. It works for a paused webhook too, and you can send 10 a minute.'],
+          request: { path: { id: ID.webhook } },
+          answer: { body: { result: 200, ms: 184 } },
+          returns: [
+            ['result', 'The HTTP status, or `timeout`, `connection`, `tls` or `blocked_address`.'],
+            ['ms', 'How long your server took, in milliseconds.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'alerts',
+      title: 'Email alerts',
+      lead: 'Signal alerts by email are off until you switch them on. They go only to the address that signs in to the workspace, and they start with the signals that are new from then on.',
+      text: ['Your agent can change the same settings with the [`save_alerts`](/tools/#save_alerts) tool.'],
+      tables: [
+        {
+          anchor: 'alert-settings',
+          title: 'The alert settings',
+          columns: ['Field', 'Type', 'What it holds'],
+          rows: [
+            ['`email`', 'string', '`off`, `instant` or `daily`. With `instant` you get at most one email an hour and 5 a day. `daily` sends one at 12:00 UTC.'],
+            ['`types`', 'array', 'The types of signals you get. An empty list means all of them.'],
+            ['`minStrength`', 'integer', 'You get signals at least this strong, from 1 to 5.'],
+            ['`lastMailAt`', 'string', 'When the last alert was sent.'],
+          ],
+        },
+      ],
+      endpoints: [
+        {
+          op: 'alerts_get',
+          anchor: 'get-alert-settings',
+          title: 'Get the alert settings',
+          text: ['Returns when you get signals by email, and which ones.'],
+          request: {},
+          answer: { body: ALERTS },
+          returnsNote: 'The answer is [the alert settings](#alert-settings).',
+        },
+        {
+          op: 'alerts_save',
+          anchor: 'change-alert-settings',
+          title: 'Change the alert settings',
+          tools: ['save_alerts'],
+          text: ['Changes the settings you send and leaves the others as they are.'],
+          notes: {
+            email: 'When to email you. `instant` sends an alert soon after a signal is found, and `daily` once a day. `off` stops the alerts.',
+            types: 'Only signals of these types. The default, and an empty list, is all of them.',
+            minStrength: 'Only signals at least this strong, from 1 to 5. The default is 3.',
+          },
+          request: { body: { email: 'daily', minStrength: 3 } },
+          answer: { body: ALERTS },
+          returnsNote: 'The answer is [the alert settings](#alert-settings) after the change.',
+          errors: [['422 `INVALID_STATE`', 'Nobody signs in to this workspace, so there is no address to write to.']],
         },
       ],
     },

@@ -1,12 +1,13 @@
 ---
 // Get started. Primary keyword: "get started with klozq" (src/data/seo/core.ts).
-// The setup in nine steps: from a new account, which anybody can make, to the
+// The setup in eight steps: from a new account, which anybody can make, to the
 // first leads in a CRM, then a monitor. Steps 1 and 2 use the words of the app's own
-// screens (screens/src in the product's code). Step 6 is the first that costs
+// screens (screens/src in the product's code). Step 5 is the first that costs
 // credits, and says so. The hero and the search texts name the number
 // of steps. The commands and the JSON follow the product's code, and so does
-// Harbor Cargo's tier. The companies and the counts are invented. Never print a
-// concrete address for the API or MCP: readers find theirs in the app.
+// Harbor Cargo's tier. The companies and the counts are invented. Claude,
+// Claude Code and ChatGPT can sign in. The address for MCP is the same for everybody
+// (src/lib/app.ts). Never print the one of the API: readers find it in the app.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -19,30 +20,29 @@ import SignInButton from '~/components/SignInButton.astro';
 import Terminal from '~/components/Terminal.astro';
 import GuideStep from '~/components/core/GuideStep.astro';
 import Prompt from '~/components/usecases/Prompt.astro';
-import { ENV_PREFIX, SITE } from '~/data/site';
+import { SITE } from '~/data/site';
 import { getSEO } from '~/data/seo';
 import { stillBeingFinished } from '~/data/status';
-import { CREATE_ACCOUNT } from '~/lib/app';
+import { CREATE_ACCOUNT, MCP_URL } from '~/lib/app';
 import { techArticle } from '~/lib/schema';
 import type { FeatureItem, TerminalLine } from '~/lib/types';
 
 const N = SITE.name;
-const KEY = `$${ENV_PREFIX}_API_KEY`;
 const route = '/get-started/';
 const seo = getSEO(route);
 const h1 = `Get started with ${N}`;
-const toolNote = stillBeingFinished('Finding companies (step 6) and finding people and emails (step 7) are', ['find_companies', 'find_people', 'find_emails']);
+const toolNote = stillBeingFinished('Finding companies (step 5) and finding people and emails (step 6) are', ['find_companies', 'find_people', 'find_emails']);
 
 const needs: FeatureItem[] = [
   {
-    icon: 'key',
+    icon: 'user',
     title: 'An account',
-    body: 'Anybody can make one. In the app you make your API keys, buy credits and find two addresses, one for the API and one for MCP.',
+    body: 'Anybody can make one. You sign in with it when you connect your agent, and you buy credits and see your usage in the app.',
   },
   {
     icon: 'agent',
     title: 'An AI agent',
-    body: 'Claude Code, claude.ai, Claude Desktop or your own agent. The AI model it uses is billed by its own provider.',
+    body: 'Claude Code, claude.ai, Claude Desktop, ChatGPT or your own agent. The AI model it uses is billed by its own provider.',
   },
   {
     icon: 'database',
@@ -56,23 +56,8 @@ const needs: FeatureItem[] = [
   },
 ];
 
-const check = `API_URL='<the API address>'
-API_KEY='<your new key>'
-
-curl -s "$API_URL/v1/me" \\
-  -H "Authorization: Bearer $API_KEY"`;
-
-const checkResponse = `{
-  "tenantId": "acme",
-  "apiKeyId": "key_01MADMYC1GV52N5M5C7PQ9KS71",
-  "scopes": ["read", "write", "web"]
-}`;
-
-const connect = `MCP_URL='<the MCP address>'
-export ${ENV_PREFIX}_API_KEY='<the key from step 2>'
-
-claude mcp add --transport http ${SITE.slug} "$MCP_URL" \\
-  --header "Authorization: Bearer ${KEY}"`;
+const connect = `claude mcp add --transport http ${SITE.slug} ${MCP_URL}
+claude mcp login ${SITE.slug}`;
 
 const hello = `Which ${N} tools do you have? And can you look up a company in my CRM?`;
 
@@ -116,14 +101,16 @@ const crmPrompt =
 
 const monitorPrompt = "Check Acme Freight's pricing page every day.";
 
+const alertPrompt = 'Email me new signals once a day.';
+
 const beta: FeatureItem[] = [
   {
     title: 'The app',
-    body: `You make your API keys, see your usage and buy credits in the app. For everything else you use your agent or the API.`,
+    body: 'In the app you see your usage, buy credits, and manage your connected apps and API keys. For everything else you use your agent or the API.',
   },
   {
-    title: 'No alerts',
-    body: `${N} doesn't send alerts or webhooks yet. Your agent asks for new signals.`,
+    title: 'Changes',
+    body: "Tools and limits can change, and the service can be down for a while. We don't guarantee uptime or support during the beta.",
   },
   {
     title: 'Limits',
@@ -131,7 +118,7 @@ const beta: FeatureItem[] = [
   },
   {
     title: 'Prices',
-    body: 'A pack of credits costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs.',
+    body: 'A new account starts with 1,000 free credits. After that a pack costs 20, 50, 100 or 150 dollars, and one dollar buys 1,000 credits. The app lists what each call costs.',
   },
 ];
 ---
@@ -139,7 +126,7 @@ const beta: FeatureItem[] = [
 <BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
   <PageHero
     title={h1}
-    lead="Follow these nine steps to connect your agent, add the first scored leads to your CRM and watch a page for changes. There's nothing to install."
+    lead="Follow these eight steps to connect your agent, add the first scored leads to your CRM and watch a page for changes. There's nothing to install."
   >
     <SignInButton />
     <Button href="#setup" variant="secondary">Go to the steps</Button>
@@ -161,35 +148,26 @@ const beta: FeatureItem[] = [
           <p>The code works for 30 minutes. If it doesn't arrive, look in your spam folder.</p>
         </GuideStep>
 
-        <GuideStep id="step-agent-key" n="2" title="Make a key for your agent">
+        <GuideStep id="step-connect" n="2" title="Connect your agent">
+          <p>Claude and Claude Code need no API key, because you sign in to {N} when you connect them.</p>
           <p>
-            In the app, open <strong>API keys</strong> and choose <strong>New key</strong>. Name it after your agent and keep "Use every
-            tool". Copy the key now, because it's shown only once. It works for 180 days unless you choose another time.
+            In claude.ai or Claude Desktop, add {N} as a custom connector. The
+            <a href="/integrations/claude-desktop/">guide for claude.ai and Claude Desktop</a> has the address and shows where it goes.
           </p>
-          <p>Your two addresses are under <strong>Connect</strong>. To test the key, fill in the API address and run this in a terminal.</p>
-          <CodeBlock code={check} />
-          <p>The answer shows your workspace (<code>tenantId</code>) and what the key may do (<code>scopes</code>).</p>
-          <CodeBlock lang="json" label="Example answer" code={checkResponse} copy={false} />
           <p>
-            A <code>401</code> means that the key is mistyped, expired or switched off. Read
-            <a href="/tools/#scopes">what each scope allows</a> and <a href="/integrations/#api-keys">how to manage your keys</a>.
+            For Claude Code, run these two commands. The second one opens a page of {N} in your browser, where you sign in and press
+            <strong>Allow</strong>. The <a href="/integrations/claude-code/">Claude Code guide</a> has more.
           </p>
-        </GuideStep>
-
-        <GuideStep id="step-connect" n="3" title="Connect your agent">
-          <p>For Claude Code, fill in the MCP address and the key, then run this. The app shows the same command with your address filled in.</p>
           <CodeBlock code={connect} />
           <p>
-            Start Claude Code in the same folder and type <code>/mcp</code>. You should see {N} and its tools.
+            Another agent sends an API key. In the app, open <strong>API keys</strong> and choose <strong>New key</strong>. Copy the key right
+            away, because it's shown only once. Your addresses are under <strong>Connect</strong>. Then follow the guide for the
+            <a href="/integrations/claude-api/">Claude API</a> or for <a href="/integrations/rest-api/">REST</a>.
           </p>
-          <p>
-            There are guides for <a href="/integrations/claude-code/">Claude Code</a>,
-            <a href="/integrations/claude-desktop/">claude.ai and Claude Desktop</a>, the <a href="/integrations/claude-api/">Claude API</a> and
-            <a href="/integrations/rest-api/">REST</a>.
-          </p>
+          <p>In ChatGPT you sign in too. The <a href="/integrations/#chatgpt">steps for ChatGPT</a> are on the integrations page.</p>
         </GuideStep>
 
-        <GuideStep id="step-crm-connect" n="4" title="Connect your CRM">
+        <GuideStep id="step-crm-connect" n="3" title="Connect your CRM">
           <p>
             Connect your CRM to the same agent, through the CRM's own connector. The <a href="/integrations/crm/">CRM guide</a> shows how, and
             what to do if there isn't one. Then ask your agent whether it can reach both.
@@ -198,7 +176,7 @@ const beta: FeatureItem[] = [
           <p>It should list the {N} tools and show you a company from your CRM.</p>
         </GuideStep>
 
-        <GuideStep id="step-icp" n="5" title="Describe your ideal customer">
+        <GuideStep id="step-icp" n="4" title="Describe your ideal customer">
           <p>Tell your agent about your best customers in your own words. It saves them as your ideal customer profile (ICP).</p>
           <Prompt text={icpPrompt} />
           <p>The saved profile looks like this.</p>
@@ -209,10 +187,10 @@ const beta: FeatureItem[] = [
           </p>
         </GuideStep>
 
-        <GuideStep id="step-companies" n="6" title="Find and score companies">
+        <GuideStep id="step-companies" n="5" title="Find and score companies">
           <p>
-            Searching for companies costs credits, and so do the lookups in step 7. A new account has none, so buy a pack in the app under
-            <strong>Credits</strong> first.
+            Searching for companies costs credits, and so do the lookups in step 6. A new account starts with 1,000 free credits. When they
+            run out, buy a pack in the app under <strong>Credits</strong>.
           </p>
           <p>Ask for new companies. Your agent looks in your CRM first.</p>
           <Prompt text={companiesPrompt} />
@@ -227,7 +205,7 @@ const beta: FeatureItem[] = [
           </p>
         </GuideStep>
 
-        <GuideStep id="step-people" n="7" title="Find the right people">
+        <GuideStep id="step-people" n="6" title="Find the right people">
           <p>Pick the companies you like and ask who to contact there.</p>
           <Prompt text={peoplePrompt} />
           <p>
@@ -236,7 +214,7 @@ const beta: FeatureItem[] = [
           </p>
         </GuideStep>
 
-        <GuideStep id="step-crm" n="8" title="Add them to your CRM">
+        <GuideStep id="step-crm" n="7" title="Add them to your CRM">
           <p>Tell your agent what to add and how.</p>
           <Prompt text={crmPrompt} />
           <p>
@@ -249,13 +227,18 @@ const beta: FeatureItem[] = [
           </p>
         </GuideStep>
 
-        <GuideStep id="step-watch" n="9" title="Watch a page for changes">
+        <GuideStep id="step-watch" n="8" title="Watch a page for changes">
           <p>Choose a page to watch, such as pricing or careers.</p>
           <Prompt text={monitorPrompt} />
           <p>
             The first check saves how the page looks now. After that, {N} checks it every day, even when your agent isn't running. When the
             page changes, {N} records a signal. Ask your agent what's new to see it.
           </p>
+          <p>
+            You can also get new signals by email. Your agent switches that on when you ask. The page about
+            <a href="/features/signal-alerts/">signal alerts</a> shows the other ways to get them.
+          </p>
+          <Prompt text={alertPrompt} />
         </GuideStep>
       </ol>
     </div>

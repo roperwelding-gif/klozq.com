@@ -50,12 +50,13 @@ export const SITE = {
   locale: 'en_US',
   /** Navy ink: theme-color and manifest background. */
   themeColor: '#0B1020',
-  trademark: `Claude is a trademark of Anthropic, PBC. ${NAME} is not affiliated with Anthropic.`,
+  trademark: `Claude is a trademark of Anthropic, PBC, and ChatGPT of OpenAI. ${NAME} is not affiliated with either.`,
 } as const;
 
 /**
  * How people get in: anybody can make an account in the app, without an
- * invitation, and buys credits there. The app decides this, not the website:
+ * invitation, starts with free credits and buys more there. The app decides
+ * this, not the website:
  * it is so while the app's sign-up is open (docs/DESIGN.md §18.3 of the
  * product's code). README.md, "The app", lists what else says it, and what to
  * change if accounts ever go back to invitations.
@@ -64,12 +65,26 @@ export const ACCESS = {
   /** Heading of the closing band and of the footer block. No full stop. */
   headline: 'Anybody can make an account',
   /** What to do, and what it costs: the lines under the heading of the closing band. */
-  how: "You don't need an invitation. We email you a code to sign in, and you buy credits in the app when you need them.",
+  how: "You don't need an invitation. We email you a code to sign in. You start with 1,000 free credits, and you buy more in the app when you need them.",
   /** The footer block. No full stop. */
   short: 'Sign in with a code we email you',
   /** Where things stand, as a sentence, for longer texts. */
-  now: 'Anybody can make an account, and you buy credits in the app.',
+  now: 'Anybody can make an account, and it starts with 1,000 free credits.',
 } as const;
+
+/**
+ * What a new account starts with during the open beta. The home page says it in
+ * the bar above the header (OfferBar.astro), in a pop-up (OfferPopup.astro) and
+ * in its closing band (CTABand.astro), and the link preview of the landing page
+ * for ads says it too (seo/company.ts). Set this to null to take all four away.
+ * ACCESS above and a few pages name the number in their own words.
+ * The app gives the credits, not this site: README.md, "The offer for new
+ * accounts", says what has to stay in step.
+ */
+export const OFFER = { credits: '1,000' } as { credits: string } | null;
+
+/** The offer in words. The SEO rules let nothing else be called free (seo/index.ts). */
+export const FREE_CREDITS = OFFER && `${OFFER.credits} free credits`;
 
 /**
  * The credit packs sold in the app, for the offers in the product's JSON-LD

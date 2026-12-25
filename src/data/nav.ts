@@ -136,6 +136,14 @@ export const NAV: readonly NavItem[] = [
     icon: 'radar',
   },
   {
+    path: '/features/signal-alerts/',
+    label: 'Signal alerts',
+    group: 'Features',
+    parent: '/features/',
+    blurb: 'New signals by email, by webhook or in your agent',
+    icon: 'bell',
+  },
+  {
     path: '/features/competitive-intelligence/',
     label: 'Competitive intelligence',
     group: 'Features',
@@ -199,7 +207,7 @@ export const NAV: readonly NavItem[] = [
     topLabel: 'Tools',
     group: 'Integrations',
     parent: '/integrations/',
-    blurb: 'All 40 tools and 17 prompts',
+    blurb: 'All 31 tools and 17 prompts',
     icon: 'wrench',
   },
 
@@ -264,7 +272,7 @@ export const NAV: readonly NavItem[] = [
     label: 'Monitoring API',
     group: 'API reference',
     parent: '/api/',
-    blurb: 'Monitors, and the signals they write',
+    blurb: 'Monitors, signals, webhooks and email alerts',
     icon: 'radar',
   },
   {
@@ -503,6 +511,38 @@ export const NAV: readonly NavItem[] = [
     icon: 'file',
   },
   {
+    path: '/blog/sales-signal-webhooks/',
+    label: 'Sales signal webhooks',
+    group: 'Resources',
+    parent: '/blog/',
+    blurb: 'New signals at your own server, with the signature check',
+    icon: 'file',
+  },
+  {
+    path: '/blog/sales-signal-alerts/',
+    label: 'Sales signal alerts',
+    group: 'Resources',
+    parent: '/blog/',
+    blurb: 'An email when a company you watch changes',
+    icon: 'file',
+  },
+  {
+    path: '/blog/claude-code-mcp-events/',
+    label: 'Claude Code MCP events',
+    group: 'Resources',
+    parent: '/blog/',
+    blurb: 'Claude starts working when a company changes',
+    icon: 'file',
+  },
+  {
+    path: '/blog/chatgpt-mcp-events/',
+    label: 'ChatGPT MCP events',
+    group: 'Resources',
+    parent: '/blog/',
+    blurb: 'A change at a company starts a job in ChatGPT',
+    icon: 'file',
+  },
+  {
     path: '/faq/',
     label: 'FAQ',
     group: 'Resources',
@@ -527,6 +567,8 @@ export const NAV: readonly NavItem[] = [
   // Utility (noindex). The first two only send people on to the app. The header links to the app itself (Nav.astro).
   { path: '/sign-in/', label: 'Sign in', group: 'Utility' },
   { path: '/create-account/', label: 'Create an account', group: 'Utility' },
+  // The landing page for ads (noindex). No menu and no page links to it: an ad does.
+  { path: '/find-leads/', label: 'Find leads with your AI agent', group: 'Utility' },
   { path: '/404', label: 'Page not found', group: 'Utility' },
 ];
 
@@ -610,6 +652,7 @@ export const MENUS: readonly Menu[] = [
           '/features/lead-enrichment/',
           '/features/icp-scoring/',
           '/features/signal-monitoring/',
+          '/features/signal-alerts/',
           '/features/competitive-intelligence/',
         ],
       },
