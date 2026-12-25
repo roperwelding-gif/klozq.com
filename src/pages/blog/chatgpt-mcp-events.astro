@@ -5,7 +5,7 @@
 // with Claude Code. Primary keyword: "ChatGPT MCP events" (src/data/seo/blog.ts).
 //
 // Facts about ChatGPT: OpenAI's documentation and help center, read on
-// 24 December 2026 (links at the end of the page). Plans and menu names change
+// 25 December 2026 (links at the end of the page). Plans and menu names change
 // often, so read them again before you change a step. Facts about the event:
 // src/mcp/events.ts of the product.
 import PostLayout from '~/layouts/PostLayout.astro';
@@ -57,7 +57,7 @@ const apps = [
 ];
 ---
 
-<PostLayout slug="chatgpt-mcp-events" wordCount={1147}>
+<PostLayout slug="chatgpt-mcp-events" wordCount={1161}>
   <p>
     ChatGPT can start a job when something happens in a connected tool. The messages behind this are called MCP events, and
     OpenAI added them for plugins on 29 September 2026.
@@ -70,7 +70,7 @@ const apps = [
   <h2 id="requirements">Plans and permissions</h2>
   <DataTable caption="Requirements for events in ChatGPT" columns={['What', 'Requirement']} rows={needs} />
   <p>
-    OpenAI changes its plans and menus often. We read its documentation on 24 December 2026, and the links are at the end of
+    OpenAI changes its plans and menus often. We read its documentation on 25 December 2026, and the links are at the end of
     this page. If your plan isn't in the table, connect another agent and ask it for an
     <a href="/blog/sales-signal-alerts/">email alert</a>.
   </p>
@@ -78,15 +78,15 @@ const apps = [
   <h2 id="connect">Connect {N}</h2>
   <ol>
     <li>
-      <strong>Open the form.</strong> In ChatGPT, go to Plugins, select the plus button and choose
+      <strong>Open the form.</strong> In ChatGPT, go to Plugins, select Add or the plus button, and choose
       <strong>Add custom MCP server</strong>.
     </li>
     <li>
-      <strong>Fill it in.</strong> Name it {N}, and paste the MCP address that our app shows under Connect. Choose OAuth for
-      the sign-in.
+      <strong>Fill it in.</strong> Name it {N}, and paste the address from our
+      <a href="/integrations/chatgpt/">ChatGPT guide</a>. Choose OAuth for the sign-in.
     </li>
     <li>
-      <strong>Read the warning.</strong> OpenAI shows one for every custom server. Accept it and create the plugin.
+      <strong>Read the warning.</strong> OpenAI shows one for every custom server. Tick the box and create the plugin.
     </li>
     <li>
       <strong>Sign in and install it.</strong> A page of {N} shows what ChatGPT can do. Press <strong>Allow</strong>, then install the plugin.
@@ -99,13 +99,12 @@ const apps = [
 
   <h2 id="subscribe">Subscribe to new signals</h2>
   <p>
-    Start a new chat, and choose Work if ChatGPT offers it. Type <code>@</code> and pick {N}. Then say what to monitor and what
-    to do with it.
+    Start a new chat outside a project. If you see the tabs Chat and Work, choose Work. If you don't, select the model name in the
+    message box and choose Medium or higher. Type <code>@</code> and pick {N}. Then say what to monitor and what to do with it.
   </p>
   <Prompt text={subscribePrompt} label="Subscribe" />
   <p>
-    ChatGPT shows the trigger, the condition and the prompt of the task. Check all three before you save it. You'll find the
-    task under Scheduled.
+    Check the event, the conditions and the instructions of the new task. You'll find it under Scheduled.
   </p>
   <p>
     If ChatGPT says it can't monitor {N}, it may still have an old list. It reads what a server offers when you add it, and not
@@ -200,7 +199,7 @@ const apps = [
   {note && <p class="fine-print">{note}</p>}
 
   <h2 id="sources">Sources</h2>
-  <p>Checked on 24 December 2026. Product names are trademarks of their owners. {N} isn't affiliated with them.</p>
+  <p>Checked on 25 December 2026. Product names are trademarks of their owners. {N} isn't affiliated with them.</p>
   <ul>
     <li><a href="https://developers.openai.com/plugins/build/mcp-events">OpenAI, "MCP Events"</a></li>
     <li><a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">OpenAI, "Add custom MCP server"</a></li>

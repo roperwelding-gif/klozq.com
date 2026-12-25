@@ -6,8 +6,8 @@
 // src/mcp/prompts.ts. People sign in when they connect. An API key is the
 // second way. What a connected app can do is on /integrations/#connected-apps.
 // The section "events" follows Anthropic's document (code.claude.com/docs/en/mcp,
-// "Subscribe to events from an MCP server") and the product's plan for its
-// events. It was not run like the rest.
+// "Subscribe to events from an MCP server"). It was run on 2026-12-25 with the
+// product's test version.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import CodeBlock from '~/components/CodeBlock.astro';
@@ -306,7 +306,11 @@ const fixes = [
         <CodeBlock code={eventsPowerShell} label="Windows PowerShell" lang="powershell" />
         <CodeBlock code={eventsCommandPrompt} label="Windows Command Prompt" lang="bat" />
         <h3 class="h3 mt-4">Subscribe</h3>
-        <p>Ask for it in your own words, and approve the subscription when Claude asks.</p>
+        <p>
+          Signals come from your monitors. If you have none yet, first ask Claude to
+          <a href="/features/signal-monitoring/">watch a few companies</a> with {N}.
+        </p>
+        <p>Then ask for the subscription in your own words, and approve it when Claude asks.</p>
         <CodeBlock lang="text" label="Claude Code" code={eventsPrompt} wrap />
         <p>
           The event holds no text from the web. See <a href="/features/signal-alerts/#agents">what Claude gets with each signal</a>.

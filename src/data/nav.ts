@@ -186,6 +186,14 @@ export const NAV: readonly NavItem[] = [
     icon: 'window',
   },
   {
+    path: '/integrations/chatgpt/',
+    label: 'ChatGPT',
+    group: 'Integrations',
+    parent: '/integrations/',
+    blurb: `Add ${SITE.name} as a custom MCP server`,
+    icon: 'agent',
+  },
+  {
     path: '/integrations/claude-api/',
     label: 'Claude API',
     group: 'Integrations',
@@ -669,6 +677,7 @@ export const MENUS: readonly Menu[] = [
         paths: [
           '/integrations/claude-code/',
           '/integrations/claude-desktop/',
+          '/integrations/chatgpt/',
           '/integrations/claude-api/',
           '/integrations/rest-api/',
         ],

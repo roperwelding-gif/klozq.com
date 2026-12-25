@@ -88,9 +88,10 @@ about 30 days before it shows in search results.
 | Route | Primary keyword | Tier | Supporting terms | Intent | Seen in the results |
 |---|---|---|---|---|---|
 | `/integrations/` | MCP server for sales | B | MCP servers for sales, sales MCP server, MCP integrations, remote MCP server, agent framework integration | Check that their agent can connect | Microsoft Dynamics documentation, Glean, Mixmax, and lists from Salesforge, Saleshandy, Crustdata, FullEnrich and Amplemarket |
-| `/integrations/crm/` | push leads to any CRM | A | connect Claude to your CRM, CRM integration, HubSpot and Claude, Salesforce and Claude, exclude CRM contacts from search, MCP and CRM | Check that their CRM works with it | Help pages of single tools. "Connect Claude to your CRM" is tier B: ZoomInfo has a page on it, and HubSpot ranks |
+| `/integrations/crm/` | push leads to any CRM | A | connect Claude to your CRM, CRM integration, HubSpot and Claude, HubSpot and ChatGPT, Salesforce and Claude, exclude CRM contacts from search, MCP and CRM | Check that their CRM works with it | Help pages of single tools. "Connect Claude to your CRM" is tier B: ZoomInfo has a page on it, and HubSpot ranks |
 | `/integrations/claude-code/` | Claude Code lead generation | B | claude mcp add, .mcp.json, Claude Code MCP server, slash command prompts | Set up Claude Code | Salesforge with a page on the exact phrase, MindStudio, SourceForge |
 | `/integrations/claude-desktop/` | Claude custom connector | Reference | claude.ai connector, Claude Desktop MCP, remote MCP connector | Set up claude.ai or Claude Desktop | Anthropic's own help pages |
+| `/integrations/chatgpt/` | ChatGPT MCP server | B | ChatGPT custom MCP server, MCP server for ChatGPT, ChatGPT plugin for sales, ChatGPT lead generation | Set up ChatGPT | On 2026-12-25: OpenAI's documentation, setup pages of Zapier, Composio, Auth0 and Vercel, and for sales Mixmax, Highspot, Nutshell and Amplemarket |
 | `/integrations/claude-api/` | Claude API MCP connector | Reference | Messages API mcp_servers, mcp_toolset, Anthropic SDK MCP | Call it from their own code | Anthropic's own documentation |
 | `/integrations/rest-api/` | OpenAPI tools for AI agents | Reference | REST tools, function calling, openapi-tools.json, agent framework | Use it without MCP | Platform documentation from Microsoft, Google, Cloudflare, Oracle and Docker |
 | `/tools/` | lead generation MCP server | A | MCP tools reference, MCP tool list, API key scopes, MCP prompts | See what the server can do, or look up a tool | Listings on Apify, Glama, Smithery and mcpservers.org, and posts on dev.to. No vendor page led |
@@ -153,7 +154,7 @@ feature page of the same subject owns the term a buyer searches for.
 | `/blog/sales-signal-webhooks/` | sales signal webhooks | A | signal webhook, webhook signature check, Standard Webhooks, buying signal API | How-to (informational) | On 2026-12-24: Similarweb's API guide, a Docker image from GetSales, Zoho's SalesSignals documentation, a Firmable help page, Autobound |
 | `/blog/sales-signal-alerts/` | sales signal alerts | B | sales alerts, buying signal alerts, sales trigger alerts, account alerts by email | How-to (informational) | On 2026-12-24: Similarweb, 6sense, Apollo, Salesmotion, Revenue Grid, Clearbit, a ClickUp template, Letterdrop, Autobound |
 | `/blog/claude-code-mcp-events/` | Claude Code MCP events | A | MCP events, Claude Code event subscription, MCP event subscriptions, Claude Code automation | How-to (informational) | On 2026-12-24: Anthropic's changelog and documentation, mcp.so, NextDev, wmedia, ToolNavs |
-| `/blog/chatgpt-mcp-events/` | ChatGPT MCP events | B | ChatGPT custom MCP server, ChatGPT event-triggered tasks, ChatGPT events, ChatGPT for sales | How-to (informational) | On 2026-12-24: OpenAI's documentation, WorkOS, Chatbase, mixed-news, SmartScope, explainx, Digital Applied |
+| `/blog/chatgpt-mcp-events/` | ChatGPT MCP events | B | ChatGPT event-triggered tasks, ChatGPT events, ChatGPT for sales | How-to (informational) | On 2026-12-24: OpenAI's documentation, WorkOS, Chatbase, mixed-news, SmartScope, explainx, Digital Applied |
 
 ## Changes on 2026-12-23
 
@@ -220,6 +221,14 @@ A post that states facts about other products lists its sources at the end,
 with the date they were read. Read them again before changing a step. The
 post on email alerts only covers klozq, so it lists none.
 
+## Page added on 2026-12-25
+
+`/integrations/chatgpt/` (ChatGPT MCP server) is the guide for ChatGPT, next to
+the ones for Claude. The header menu, `/integrations/`, `/integrations/crm/`,
+`/get-started/`, `/features/signal-alerts/`, the home page and the post on
+ChatGPT link to it. It prints the names of OpenAI's menus and plans, so read
+their help pages again before changing a step, and at the next check of this map.
+
 ## Pages to add
 
 Terms that other companies publish pages for, and that no page here answers.
@@ -252,7 +261,7 @@ None of these pages exists yet.
 - `/security/` (klozq security) and `/blog/safe-web-access-for-ai-agents/`
   (SSRF protection for AI agents): the post covers the problem in general;
   the security page documents what this product does.
-- `/integrations/` (MCP server for sales) versus the four guides: the hub
+- `/integrations/` (MCP server for sales) versus the five guides: the hub
   compares the options; each guide owns its client name.
 - `/integrations/` (MCP server for sales) and `/tools/` (lead generation MCP
   server): two ways to ask for nearly the same thing. The hub answers how to
@@ -383,6 +392,10 @@ None of these pages exists yet.
 - `/integrations/claude-code/` and `/blog/claude-code-mcp-events/` (Claude Code
   MCP events, how-to): the page connects Claude Code, the post starts from there
   and only covers events.
+- `/integrations/chatgpt/` (ChatGPT MCP server) and `/blog/chatgpt-mcp-events/`
+  (ChatGPT MCP events, how-to): the page connects ChatGPT, the post is about
+  events. Keep "for sales" out of the page's title and h1, because the hub has
+  "MCP server for sales".
 - `/blog/claude-code-mcp-events/` and `/blog/chatgpt-mcp-events/` (ChatGPT MCP
   events, how-to): one post per app, because the plans, the setup and the limits
   differ. Keep the name of the app in both titles.

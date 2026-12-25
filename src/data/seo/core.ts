@@ -42,6 +42,6 @@ export const coreSEO: SEOMap = {
     llms: 'the setup in eight steps with the commands and prompts to use, from making an account and connecting Claude or another agent to adding the first leads to your CRM and watching a page, and what is missing or limited during the beta',
     og: `Get started with ${N}`,
     published: '2026-12-21',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
 };

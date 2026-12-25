@@ -1,0 +1,226 @@
+---
+// ChatGPT guide. Primary keyword: "ChatGPT MCP server"
+// (src/data/seo/integrations.ts). The steps were run on 2026-12-25 on
+// chatgpt.com with the product's test version: the sign-in, a question, and a
+// task that a new signal started. Plans, limits and names of menus: OpenAI's
+// help center and documentation, read on the same day ("Connecting custom MCP
+// servers in ChatGPT", "Scheduled tasks in ChatGPT", "MCP Events"). OpenAI
+// changes them often, so read them again before you change a step. What a
+// connected app can do is on /integrations/#connected-apps, and what an event
+// holds is on /features/signal-alerts/. The post /blog/chatgpt-mcp-events/ has
+// the jobs, the safety and the limits.
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import CTABand from '~/components/CTABand.astro';
+import FAQ from '~/components/FAQ.astro';
+import Icon from '~/components/Icon.astro';
+import PageHero from '~/components/PageHero.astro';
+import RelatedLinks from '~/components/RelatedLinks.astro';
+import Section from '~/components/Section.astro';
+import SignInButton from '~/components/SignInButton.astro';
+import Terminal from '~/components/Terminal.astro';
+import FactList from '~/components/usecases/FactList.astro';
+import ClickPath from '~/components/integrations/ClickPath.astro';
+import Guide from '~/components/integrations/Guide.astro';
+import GuideStep from '~/components/integrations/GuideStep.astro';
+import { getSEO } from '~/data/seo';
+import { SITE } from '~/data/site';
+import { stillBeingFinished } from '~/data/status';
+import { MCP_URL } from '~/lib/app';
+import { techArticle } from '~/lib/schema';
+import type { TerminalLine } from '~/lib/types';
+
+const N = SITE.name;
+const route = '/integrations/chatgpt/';
+const seo = getSEO(route);
+const h1 = `Add ${N} as a ChatGPT MCP server`;
+const toolNote = stillBeingFinished();
+
+const chat: TerminalLine[] = [
+  { kind: 'prompt', text: `@${N} Fernlight Freight (fernlight.example) just signed. Find five companies like it.` },
+  { kind: 'call', tool: 'find_lookalikes', detail: '5 companies found' },
+  { kind: 'call', tool: 'enrich_company', detail: 'size, revenue and funding of 5' },
+  { kind: 'call', tool: 'evaluate_icp', detail: '5 scored, 2 in tier A' },
+  {
+    kind: 'reply',
+    who: 'ChatGPT',
+    text: 'Harbor Cargo and Brindlecart fit best. Shall I find out who runs operations there?',
+  },
+  { kind: 'prompt', text: `@${N} Yes, with their work emails.` },
+  { kind: 'call', tool: 'find_people', detail: '3 people' },
+  { kind: 'call', tool: 'find_emails', detail: '2 verified, 1 not found' },
+];
+
+const eventsPrompt = `Each time ${N} finds a funding signal, read it with list_signals. Then look the company up in our CRM and tell me who should call.`;
+
+const eventsFacts = [
+  { label: 'How soon', text: `${N} sends a signal about two minutes after the check that found it. ChatGPT then starts the task.` },
+  {
+    label: 'How long',
+    text: 'Until you pause or delete the task. It runs in the cloud, so your computer can be off. ChatGPT can also pause it after a quiet time, or when you archive or delete its chat. So look under Scheduled when no signals arrive.',
+  },
+  {
+    label: 'How often',
+    text: 'OpenAI allows 30 runs an hour and 720 a day, for all your event-triggered tasks together. One run can cover several signals. Each run counts toward the usage of your ChatGPT plan.',
+  },
+  { label: 'Changes in your CRM', text: "ChatGPT may ask you first. The task then waits under Scheduled until you've looked at it." },
+];
+
+const faqs = [
+  {
+    q: 'Does it work on ChatGPT Plus or Pro?',
+    a: `<p>OpenAI offers full support for custom MCP servers only on Business, Enterprise and Edu. On Pro, ChatGPT can only read through them. If you have another plan, connect <a href="/integrations/">a different agent</a> to ${N}.</p>`,
+  },
+  {
+    q: 'Can my colleagues use it too?',
+    a: `<p>Yes. Under Plugins, an admin opens the menu of ${N} and selects <strong>Publish</strong> or <strong>Share plugin</strong>. Each person then installs the plugin and signs in to ${N}. Everyone has their own profiles, monitors and credits.</p>`,
+  },
+  {
+    q: 'Does ChatGPT ask before it changes something?',
+    a: `<p>Not always. By default, it makes changes that it sees as low-risk without asking. An admin of your workspace decides when it has to ask first. You can also tell ChatGPT in your prompt to wait for your answer.</p>`,
+  },
+  {
+    q: `ChatGPT says it can't monitor ${N}. What can I do?`,
+    a: `<p>It may still have an old list of what ${N} offers. Open Settings, then Plugins, and choose ${N}. Under Manage app, select <strong>Refresh tools</strong>. Then start a new chat. In a company workspace, an admin may have to do this.</p>`,
+  },
+  {
+    q: 'Why does ChatGPT ask me to connect again?',
+    a: `<p>A connection ends after 90 days without use, or when you <a href="/integrations/#connected-apps">disconnect it in the app</a>. Sign in again. Your profiles and monitors are still there.</p>`,
+  },
+];
+---
+
+<BaseLayout jsonLd={techArticle({ route, headline: h1, description: seo.description, datePublished: seo.published, dateModified: seo.updated! })}>
+  <PageHero
+    title={h1.replace('MCP server', 'MCP\u00a0server')}
+    lead={`${N} finds, researches and watches companies for AI agents. Add it once as a ChatGPT MCP server, and sign in. Then ask for new leads in any chat.`}
+  >
+    <SignInButton />
+    <Button href="#steps" variant="secondary">See the steps</Button>
+    <Terminal slot="aside" lines={chat} title={`ChatGPT, with ${N}`} />
+  </PageHero>
+
+  <Section tone="light" id="steps">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
+      <div class="section-head mb-0 content-start self-start lg:sticky lg:top-28">
+        <h2 class="h2">Add the server</h2>
+        <p class="lead">
+          You sign in to {N} when you connect ChatGPT, so you need no API key. If you don't have an account yet, you make one on the way.
+        </p>
+      </div>
+      <div class="grid gap-10">
+        <Guide>
+          <GuideStep n={1} title="Open the form">
+            <p>
+              You need a Business, Enterprise or Edu plan. On Business, an owner or an admin adds the server. On Enterprise and Edu, an admin can
+              let other people do it too.
+            </p>
+            <p>
+              In your browser, open <a href="https://chatgpt.com/plugins">Plugins in ChatGPT</a>. Then choose:
+            </p>
+            <ClickPath steps={['Add', 'Add custom MCP server']} />
+            <p>On some screens, Add is a plus button.</p>
+          </GuideStep>
+          <GuideStep n={2} title="Enter the address">
+            <p>Name the server {N}, and paste this address as the server URL. It's the same for everyone.</p>
+            <CodeBlock lang="text" label="MCP address" code={MCP_URL} wrap />
+            <p>
+              Choose OAuth as the sign-in. OpenAI shows a warning, as for every custom server. Tick the box below it and select
+              <strong>Create as a plugin</strong>.
+            </p>
+          </GuideStep>
+          <GuideStep n={3} title={`Sign in to ${N}`}>
+            <p>
+              When ChatGPT asks you to connect {N}, confirm it. A page of {N} opens. Enter your email address, and then the code we send you.
+              If you're new, you also name your company and accept the terms.
+            </p>
+            <p>
+              The page then shows what ChatGPT can do. Press <strong>Allow</strong>, and you're back in ChatGPT. The app lists ChatGPT under
+              <a href="/integrations/#connected-apps">Connected apps</a>, where you can disconnect it.
+            </p>
+          </GuideStep>
+          <GuideStep n={4} title="Install the plugin">
+            <p>
+              Open {N} in <a href="https://chatgpt.com/plugins?view=personal">your personal plugins</a>. Select the plus button to install it, if
+              ChatGPT hasn't done that yet. If you didn't sign in to {N} before, you do it now.
+            </p>
+          </GuideStep>
+          <GuideStep n={5} title="Test it">
+            <p>
+              Start a new chat, type <code>@</code> and choose {N}. Then ask:
+            </p>
+            <CodeBlock lang="text" label="Prompt" code={`Are there new signals in ${N}?`} wrap />
+            <p>
+              ChatGPT should use <code>list_signals</code>. In a new {N} workspace it finds no signals yet. Type <code>@</code> again when a later
+              message needs {N}.
+            </p>
+          </GuideStep>
+          <GuideStep n={6} title="Connect your CRM">
+            <p>
+              Install <a href="/integrations/crm/#crms">your CRM's plugin</a> too. You can use both in one message. Type <code>@</code> twice, and choose
+              {N} once and your CRM once. Then try one of these <a href="/integrations/crm/#prompts">prompts for finding leads</a>.
+            </p>
+          </GuideStep>
+        </Guide>
+        {toolNote && <p class="fine-print">{toolNote}</p>}
+      </div>
+    </div>
+  </Section>
+
+  {/* Other pages link here for how to subscribe to signals. */}
+  <Section
+    id="events"
+    tone="muted"
+    title="React to new signals"
+    lead={`ChatGPT can start a task when ${N} finds a new signal. This uses MCP events.`}
+  >
+    <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="grid min-w-0 gap-4">
+        <h3 class="h3">Make the task</h3>
+        <p>
+          Signals come from your monitors. If you have none yet, first ask ChatGPT to
+          <a href="/features/signal-monitoring/">watch a few companies</a> with {N}.
+        </p>
+        <p>
+          On Enterprise and Edu, an admin first switches on "Allow event-triggered scheduled tasks". It's in the workspace settings, in
+          Permissions & roles.
+        </p>
+        <p>
+          Start a new chat in your browser, outside a project. If you see the tabs Chat and Work, choose <strong>Work</strong>. If you don't,
+          select the model name in the message box and choose <strong>Medium</strong> or higher.
+        </p>
+        <p>
+          Then type <code>@</code> and choose {N}. If the task needs your CRM, choose it the same way. Say what to watch for, and what to do
+          each time.
+        </p>
+        <CodeBlock lang="text" label="Prompt" code={eventsPrompt} wrap />
+        <p>
+          Check the task that ChatGPT makes. You find it under <strong>Scheduled</strong>, where you can edit, pause or delete it.
+        </p>
+        <p>
+          The event holds no text from the web. See <a href="/features/signal-alerts/#agents">what ChatGPT gets with each signal</a>.
+        </p>
+        <p>
+          <a href="/blog/chatgpt-mcp-events/#jobs" class="link-arrow">Two jobs for a sales team&nbsp;<Icon name="arrow-right" size={16} /></a>
+        </p>
+      </div>
+      <FactList items={eventsFacts} />
+    </div>
+  </Section>
+
+  <Section tone="light">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-16">
+      <div class="section-head mb-0 content-start">
+        <h2 class="h2">Questions</h2>
+      </div>
+      <FAQ items={faqs} open={0} />
+    </div>
+  </Section>
+
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/integrations/crm/', '/blog/chatgpt-mcp-events/', '/integrations/', '/security/']} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

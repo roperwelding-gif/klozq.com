@@ -1,15 +1,12 @@
 ---
-// Integrations hub: the five ways to connect an agent, ChatGPT, connected apps
-// and API keys. Primary keyword: "MCP server for sales" (src/data/seo/integrations.ts).
+// Integrations hub: the five ways to connect an agent, connected apps and API
+// keys. Primary keyword: "MCP server for sales" (src/data/seo/integrations.ts).
 // Facts: product README, "Connect Claude and other agents", and
 // src/modules/connections and src/modules/apikeys. Only Claude, Claude Code
 // and ChatGPT can sign in. Anything else sends a key. This is the page for what a
-// connected app can do and how to stop it. The section "chatgpt" gives the address
-// for MCP, as the two guides for Claude do, and the app shows both addresses
-// under Connect. The app makes the keys. The calls are for a key with `admin`.
-// The steps for ChatGPT follow OpenAI's documents: "Connecting custom MCP servers
-// in ChatGPT" and "Scheduled tasks in ChatGPT" (help.openai.com) and "MCP Events"
-// (developers.openai.com). Nobody has run them against the service yet.
+// connected app can do and how to stop it. The guides give the address for MCP,
+// and the app shows both addresses under Connect. The app makes the keys. The
+// calls are for a key with `admin`.
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Button from '~/components/Button.astro';
 import Card from '~/components/Card.astro';
@@ -23,12 +20,10 @@ import RelatedLinks from '~/components/RelatedLinks.astro';
 import Section from '~/components/Section.astro';
 import SignInButton from '~/components/SignInButton.astro';
 import CompareTable from '~/components/integrations/CompareTable.astro';
-import Guide from '~/components/integrations/Guide.astro';
-import GuideStep from '~/components/integrations/GuideStep.astro';
 import { spokesOf } from '~/data/nav';
 import { getSEO } from '~/data/seo';
 import { LEGAL, SITE } from '~/data/site';
-import { MCP_URL, SIGN_IN } from '~/lib/app';
+import { SIGN_IN } from '~/lib/app';
 import { stillBeingFinished } from '~/data/status';
 import { TOOLS } from '~/data/tools';
 import { collectionPage, itemList } from '~/lib/schema';
@@ -40,7 +35,7 @@ const route = '/integrations/';
 const seo = getSEO(route);
 const toolNote = stillBeingFinished();
 
-const clients: Array<{ href: string; icon: IconName; title: string; body: string }> = [
+const clients: Array<{ href: string; icon: IconName; title: string; body: string; id?: string }> = [
   {
     href: '/integrations/claude-code/',
     icon: 'terminal',
@@ -54,7 +49,9 @@ const clients: Array<{ href: string; icon: IconName; title: string; body: string
     body: `Add ${N} once as a custom connector, for both the browser and the desktop app.`,
   },
   {
-    href: '#chatgpt',
+    // The app's page "Connect" links to /integrations/#chatgpt.
+    id: 'chatgpt',
+    href: '/integrations/chatgpt/',
     icon: 'agent',
     title: 'ChatGPT',
     body: `Add ${N} as a custom MCP server on a Business, Enterprise or Edu plan.`,
@@ -90,7 +87,7 @@ const compare = [
   },
   {
     head: 'ChatGPT',
-    cells: ['You sign in', 'Depends on the app', "OpenAI's servers", 'Works on Business, Enterprise and Edu plans'],
+    cells: ['You sign in', 'Not available', "OpenAI's servers", 'Works on Business, Enterprise and Edu plans'],
   },
   {
     head: 'Claude API',
@@ -179,7 +176,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     <Grid cols={2} as="ul">
       {
         clients.map((c) => (
-          <Card as="li" href={c.href} icon={c.icon} title={c.title}>
+          <Card as="li" id={c.id} href={c.href} icon={c.icon} title={c.title}>
             <p>{c.body}</p>
           </Card>
         ))
@@ -200,56 +197,10 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     />
   </Section>
 
-  <Section
-    id="chatgpt"
-    tone="light"
-    title="ChatGPT"
-    lead={`${N} is a custom MCP server in ChatGPT. You add it once on the web and sign in, so you need no API key.`}
-  >
-    <Guide>
-      <GuideStep n={1} title="Add the server">
-        <p>
-          On chatgpt.com, open <strong>Plugins</strong>, press the plus button and choose <strong>Add custom MCP server</strong>. Name it {N},
-          paste this address and choose OAuth as the sign-in.
-        </p>
-        <CodeBlock slot="aside" lang="text" label="MCP address" code={MCP_URL} wrap />
-        <p slot="result">
-          On a Business plan, an owner or an admin does this. On Enterprise and Edu, an admin can let other people do it too.
-        </p>
-      </GuideStep>
-      <GuideStep n={2} title={`Sign in to ${N}`}>
-        <p>
-          Create the plugin. A page of {N} opens, where you enter your email address and the code we send you. Press
-          <strong>Allow</strong>, and you're back in ChatGPT. Install the plugin there. Then start a new chat, type <code>@</code>, choose {N}
-          and ask it something.
-        </p>
-        <CodeBlock slot="aside" lang="text" label="Prompt" code={`Are there new signals in ${N}?`} wrap />
-        <p slot="result">ChatGPT should use <code>list_signals</code>. In a new workspace it finds no signals yet.</p>
-      </GuideStep>
-      <GuideStep n={3} id="chatgpt-events" title="Let it react to new signals">
-        <p>
-          ChatGPT can start a task each time {N} finds a signal. Start a new chat, switch it to Work, type <code>@</code>, choose {N}
-          and describe the task. On Enterprise and Edu, an admin first allows event-triggered scheduled tasks in the workspace settings.
-        </p>
-        <CodeBlock
-          slot="aside"
-          lang="text"
-          label="Prompt"
-          code={`Each time ${N} finds a funding signal, look the company up in our CRM and tell me who should call.`}
-          wrap
-        />
-        <p slot="result">
-          The task is listed under Scheduled, where you can stop it. It runs in the cloud, so your computer can be off. See
-          <a href="/features/signal-alerts/#agents">what ChatGPT gets with each signal</a>.
-        </p>
-      </GuideStep>
-    </Guide>
-  </Section>
-
   {/* Other pages link here for what a connected app can do and how to stop it. */}
   <Section
     id="connected-apps"
-    tone="muted"
+    tone="light"
     title="Connected apps"
     lead={`Claude, Claude Code and ChatGPT connect when you sign in to ${N} and press Allow. The app lists them under API keys.`}
   >
@@ -258,7 +209,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
 
   <Section
     id="api-keys"
-    tone="light"
+    tone="muted"
     title="API keys"
     lead="Your own software uses an API key, and so does an agent that can't sign in. You make your keys in the app and switch them off there."
   >
@@ -287,7 +238,7 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
   </Section>
 
   <Section
-    tone="muted"
+    tone="light"
     title="Your CRM"
     lead="Connect your CRM to the same agent. It then leaves out the companies you already have and adds the new ones you pick."
   >
@@ -296,8 +247,8 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
     </p>
   </Section>
 
-  <Section tone="light" spacing="tight">
-    <RelatedLinks paths={['/get-started/', '/tools/', '/blog/chatgpt-mcp-events/', '/security/']} />
+  <Section tone="muted" spacing="tight">
+    <RelatedLinks paths={['/get-started/', '/tools/', '/features/signal-alerts/', '/security/']} />
   </Section>
 
   <CTABand />

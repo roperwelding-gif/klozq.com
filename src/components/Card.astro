@@ -15,15 +15,17 @@ interface Props {
   /** Visual call to action at the bottom of a linked card, e.g. "Read the guide". */
   cta?: string;
   as?: 'div' | 'li' | 'article';
+  /** Anchor id, for links to this card. */
+  id?: string;
   class?: string;
 }
 
-const { title, href, icon, eyebrow, headingLevel = 3, cta, as = 'div', class: className } = Astro.props;
+const { title, href, icon, eyebrow, headingLevel = 3, cta, as = 'div', id, class: className } = Astro.props;
 const Tag = as;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 
-<Tag class:list={['card', href && 'is-link', className]}>
+<Tag id={id} class:list={['card', href && 'is-link', className]}>
   {
     icon && (
       <span class="icon-tile">
