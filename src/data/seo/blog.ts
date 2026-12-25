@@ -196,7 +196,7 @@ export const blogSEO: SEOMap = {
     linkText: 'MCP for sales teams, explained without jargon',
     llms: 'a plain explanation of the Model Context Protocol for sales teams: what changes in a normal week, what it does not do, risks and permissions, and ten questions to ask a vendor',
     og: 'MCP for sales teams, explained without jargon',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/blog/test-ai-sales-agent/': {
     title: 'How to test an AI sales agent with 15 test cases',
@@ -287,7 +287,7 @@ export const blogSEO: SEOMap = {
     linkText: 'Signal-based selling, with six plays to copy',
     llms: 'what signal-based selling is, why fit comes before signals, three kinds of signals, six plays with who to contact and how long each one stays valid, ranking signals by strength, a weekly routine and how to measure a play',
     og: 'Signal-based selling, with six plays to copy',
-    updated: '2026-12-23',
+    updated: '2026-12-25',
   },
   '/blog/build-your-own-ai-sdr/': {
     title: 'Build your own AI SDR, one sales job at a time',
@@ -326,7 +326,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to set up sales signal webhooks',
     llms: 'what a webhook about a new signal holds, how to make and test one, filters by type and strength, a signature check in Node and Python with the test results, the wait between retries, Zapier, Make, n8n and Slack, and the limits',
     og: 'Sales signal webhooks, with code to check each one',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/blog/sales-signal-alerts/': {
     title: 'How to get sales signal alerts in your inbox',
@@ -339,7 +339,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to get sales signal alerts by email',
     llms: 'how to turn on email alerts through an agent or the API, the instant and the daily email, which signals reach the inbox by default, how to act on one, four reasons why none arrives, and the limits',
     og: 'Sales signal alerts by email, instant or daily',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/blog/claude-code-mcp-events/': {
     title: 'How to use Claude Code MCP events for sales signals',
@@ -363,7 +363,7 @@ export const blogSEO: SEOMap = {
     ogType: 'article',
     section: 'Blog',
     linkText: 'How to use ChatGPT MCP events for sales signals',
-    llms: 'which ChatGPT plans can use MCP events from a custom server, how an admin adds {N}, how to subscribe to new signals, what {N} sends and why it leaves out titles, two jobs for a sales team, safety in a shared workspace, limits, and how ChatGPT differs from Claude Code',
+    llms: 'which ChatGPT plans can use MCP events from a custom server, how an admin adds the server, how to subscribe to new signals, what the event about a new signal holds and why it leaves out titles, two jobs for a sales team, safety in a shared workspace, limits, and how ChatGPT differs from Claude Code',
     og: 'ChatGPT MCP events for sales signals',
     updated: '2026-12-25',
   },

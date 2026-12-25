@@ -51,7 +51,7 @@ Pricing page changed: Quillroute pricing`;
 const actPrompt = `Show me the new signals in ${N}, strongest first. Open the source of each one. Check in my CRM who owns the company and whether there's an open deal. Then draft a message for the two best ones. Don't send anything.`;
 ---
 
-<PostLayout slug="sales-signal-alerts" wordCount={1046}>
+<PostLayout slug="sales-signal-alerts" wordCount={1048}>
   <p>
     {N} emails you when something changes at a company you watch. That can be a funding round, a new job ad or a different
     price.
@@ -143,8 +143,8 @@ const actPrompt = `Show me the new signals in ${N}, strongest first. Open the so
   <p>Your agent can prepare the first three steps:</p>
   <Prompt text={actPrompt} />
   <p>
-    In Claude Code you can skip the email. Claude can <a href="/blog/claude-code-mcp-events/">start on a new signal</a>
-    itself.
+    With Claude Code or ChatGPT you can skip the email. Both can <a href="/features/signal-alerts/#agents">start on a new
+    signal</a> themselves.
   </p>
   <p>
     A signal doesn't stay useful for long. Our guide to <a href="/blog/signal-based-selling/#plays">signal-based selling</a>

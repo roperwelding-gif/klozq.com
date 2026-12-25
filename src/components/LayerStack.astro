@@ -27,7 +27,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 // The list. `at` is the layer's height as a share of the drawing's height.
 const share = (y: number) => round(((y - VIEW.y) / VIEW.h) * 100);
 const layers = [
-  { name: 'Your agent', text: 'Claude Code, claude.ai, Claude Desktop or the API', at: share(Y.agent) },
+  { name: 'Your agent', text: 'Claude, Claude Code, ChatGPT or the API', at: share(Y.agent) },
   {
     name: SITE.name,
     // The prompts come over MCP only (src/pages/integrations/rest-api.astro).

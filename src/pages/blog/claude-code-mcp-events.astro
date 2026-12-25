@@ -29,8 +29,7 @@ const needs = [
   [N, 'Added to Claude Code itself. A connector from claude.ai doesn\'t bring events yet.'],
 ];
 
-const start = `# macOS, Linux and WSL
-CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`;
+const start = 'CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude';
 
 const startWindows = `$env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
 claude`;
@@ -67,7 +66,7 @@ const routes = [
 ];
 ---
 
-<PostLayout slug="claude-code-mcp-events" wordCount={1145}>
+<PostLayout slug="claude-code-mcp-events" wordCount={1156}>
   <p>
     An MCP event is a message that a server sends when something happens. Claude Code can subscribe to one and start working
     when it arrives. Anthropic announced this on 15 December 2026.
@@ -93,8 +92,8 @@ const routes = [
     </li>
     <li><strong>Start with events on.</strong> Close Claude Code, and start it again with this setting.</li>
   </ol>
-  <CodeBlock code={start} wrap />
-  <p>On Windows, it takes two lines. In PowerShell:</p>
+  <CodeBlock code={start} label="macOS, Linux and WSL" wrap />
+  <p>On Windows, run two commands: one for the setting, and one to start Claude Code. In PowerShell:</p>
   <CodeBlock lang="powershell" label="PowerShell" code={startWindows} wrap />
   <p>In the Command Prompt:</p>
   <CodeBlock lang="bat" label="Command Prompt" code={startCommandPrompt} wrap />
@@ -164,8 +163,8 @@ const routes = [
 
   <h2 id="speed">How fast Claude reacts</h2>
   <p>
-    Claude Code asks {N} for new events about every five minutes. Before that, {N} waits about two minutes until a signal is
-    safely stored. So Claude starts within about seven minutes of the check that found something.
+    Claude Code asks {N} for new events about every five minutes. Before that, {N} waits a minute and a half until a signal
+    is safely stored. So Claude starts within about seven minutes of the check that found something.
   </p>
   <p>
     The check itself runs on the schedule of the monitor. A daily monitor looks once a day, and an event can't change that.

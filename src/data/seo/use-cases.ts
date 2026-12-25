@@ -15,7 +15,7 @@ export const useCasesSEO: SEOMap = {
     linkText: 'Use cases',
     llms: `an overview of the pages on founder-led sales, GTM engineering and agencies. It shows how the three differ in workspaces, API keys and what starts the work, and lists what ${N} doesn't offer`,
     og: 'AI prospecting use cases',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/use-cases/founder-led-sales/': {
     title: 'Founder-led sales with an AI agent and your own CRM',

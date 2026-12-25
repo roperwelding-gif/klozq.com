@@ -28,7 +28,7 @@ export interface Tool {
 }
 
 export const SCOPES: ReadonlyArray<{ id: Scope; grants: string }> = [
-  { id: 'read', grants: 'Read your ideal customer profiles (ICP), monitors, signals, alert settings, crawls and page copies, and score companies' },
+  { id: 'read', grants: 'Read your ideal customer profiles (ICP), monitors, signals, alert settings, crawls and page copies, listen for new signals, and score companies' },
   { id: 'write', grants: 'Change ICP profiles, monitors and alert settings, mark signals as handled, and manage webhooks over REST' },
   {
     id: 'web',

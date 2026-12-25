@@ -87,6 +87,6 @@ export const integrationsSEO: SEOMap = {
     llms: `all 31 MCP tools with what each one does and returns, its scopes and its hints, the suggested scopes for an API key, and the 17 prompts with their arguments. A tool is listed only while the data source behind it is switched on`,
     og: 'Lead generation MCP server tools',
     published: '2026-12-21',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
 };

@@ -30,7 +30,7 @@ export const apiSEO: SEOMap = {
     llms: 'the rules all REST calls share: the Authorization header, JSON bodies, ids and times, the fields every record has, lists with cursors, Idempotency-Key, versions with ETag and If-Match, PATCH and DELETE',
     og: 'API requests and pagination',
     published: '2026-12-23',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/api/errors/': {
     title: 'API error codes and rate limits for every endpoint',
@@ -102,7 +102,7 @@ export const apiSEO: SEOMap = {
     llms: 'the REST endpoints that save, list, change, run and delete monitors, set up monitors for a company, list and triage signals, manage webhooks that send each new signal, and change the settings of the email alerts, with the kinds of monitor, the records, the webhook headers and retries, every field and an example each',
     og: 'Website change monitoring API',
     published: '2026-12-23',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/api/account/': {
     title: 'API keys and usage endpoints, plus the tool calls',
@@ -114,6 +114,6 @@ export const apiSEO: SEOMap = {
     llms: 'the REST endpoints for usage and credits, testing a key, managing API keys, listing and calling the tools over REST, the MCP endpoint, the health check and the two OpenAPI files',
     og: 'API keys and usage endpoints',
     published: '2026-12-23',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
 };

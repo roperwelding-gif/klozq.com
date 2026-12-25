@@ -56,8 +56,7 @@ const signInCommand = `claude mcp login ${S}`;
 
 const crmCommand = `claude mcp add --transport http crm "<your CRM's MCP address>"`;
 
-const projectCommand = `claude mcp add --transport http ${S} --scope project \\
-  ${MCP_URL}`;
+const projectCommand = `claude mcp add --transport http ${S} --scope project ${MCP_URL}`;
 
 const mcpJson = `{
   "mcpServers": {
@@ -72,6 +71,10 @@ const keyCommand = `export ${KEY}="<your key>"
 
 claude mcp add --transport http ${S} ${MCP_URL} \\
   --header "Authorization: Bearer $${KEY}"`;
+
+const keyPowerShell = `$env:${KEY} = "<your key>"
+
+claude mcp add --transport http ${S} ${MCP_URL} --header "Authorization: Bearer $env:${KEY}"`;
 
 const keyJson = `{
   "mcpServers": {
@@ -237,7 +240,7 @@ const fixes = [
           </p>
         </div>
         <div class="grid min-w-0 gap-4">
-          <CodeBlock code={projectCommand} />
+          <CodeBlock code={projectCommand} wrap />
           <CodeBlock lang="json" label=".mcp.json" code={mcpJson} />
         </div>
       </div>
@@ -268,7 +271,8 @@ const fixes = [
         </p>
       </div>
       <div class="grid min-w-0 gap-4">
-        <CodeBlock code={keyCommand} />
+        <CodeBlock code={keyCommand} label="macOS, Linux and WSL" />
+        <CodeBlock code={keyPowerShell} label="Windows PowerShell" lang="powershell" wrap />
         <CodeBlock lang="json" label=".mcp.json with a key" code={keyJson} />
       </div>
     </div>
