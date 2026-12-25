@@ -63,7 +63,7 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
-   check-seo: 66 indexed pages, 70 html files, 66 share cards. OK
+   check-seo: 67 indexed pages, 71 html files, 67 share cards. OK
    ```
 
 There is also a link that opens the same screen. Fill in your repository:
@@ -131,7 +131,7 @@ curl -s $SITE/robots.txt | grep -ci '^disallow'
 | 1 and 2 | `HTTP/2 200` | The deploy has not finished, or the domain is not verified yet (step 5). To test before the DNS works, put your onrender.com address in the first line |
 | 3 | `HTTP/2 404` | Look under **Redirects/Rewrites** in Render: there should be only the redirects from `render.yaml`. A missing page has to answer 404, or search engines list pages that do not exist |
 | 4 | Six lines, and no `set-cookie` | No lines: the site was not created from the Blueprint (step 3). A `set-cookie` line: the privacy policy says that there are no cookies until a visitor accepts them, so correct that page |
-| 5 | `66`, the number of indexed pages in the build log of step 3 | The build is old or incomplete |
+| 5 | `67`, the number of indexed pages in the build log of step 3 | The build is old or incomplete |
 | 6 and 7 | `https://klozq.com` | `SITE_URL` in `render.yaml` holds another address |
 | 8 | `HTTP/2 200` | As for 1 and 2 |
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |

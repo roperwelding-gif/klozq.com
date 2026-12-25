@@ -1,4 +1,4 @@
-// SEO entries for the Integrations hub, the four agent guides, the CRM page and the tool reference.
+// SEO entries for the Integrations hub, the five agent guides, the CRM page and the tool reference.
 // Titles are WITHOUT the " · {SITE.name}" suffix; see types.ts.
 import { SITE } from '../site';
 import type { SEOMap } from './types';
@@ -13,7 +13,7 @@ export const integrationsSEO: SEOMap = {
     keywords: ['MCP servers for sales', 'sales MCP server', 'MCP integrations', 'remote MCP server', 'agent framework integration'],
     section: 'Integrations',
     linkText: 'Integrations',
-    llms: 'the five ways to connect an agent (Claude Code, claude.ai and Claude Desktop, ChatGPT, the Claude API, and REST with OpenAPI), how they differ, how to add the MCP server to ChatGPT and let it react to new signals, what a connected app can do after you sign in, how to disconnect it, and how to make, limit and revoke API keys',
+    llms: 'the five ways to connect an agent (Claude Code, claude.ai and Claude Desktop, ChatGPT, the Claude API, and REST with OpenAPI), how they differ, what a connected app can do after you sign in, how to disconnect it, and how to make, limit and revoke API keys',
     og: `${N}, an MCP server for sales`,
     updated: '2026-12-25',
   },
@@ -21,13 +21,13 @@ export const integrationsSEO: SEOMap = {
     title: 'Push leads to any CRM, such as HubSpot or Salesforce',
     description: `Push leads to any CRM with your AI agent. It leaves out companies you already have, asks ${N} for new ones, and adds the ones you pick with a source link.`,
     primaryKeyword: 'push leads to any CRM',
-    keywords: ['connect Claude to your CRM', 'CRM integration', 'HubSpot and Claude', 'Salesforce and Claude', 'exclude CRM contacts from search', 'MCP and CRM'],
+    keywords: ['connect Claude to your CRM', 'CRM integration', 'HubSpot and Claude', 'HubSpot and ChatGPT', 'Salesforce and Claude', 'exclude CRM contacts from search', 'MCP and CRM'],
     section: 'Your CRM',
     linkText: 'Connect your CRM',
-    llms: `how an agent that is connected to ${N} and to a CRM leaves out the companies you already have and adds new ones, which CRMs work, what goes into the CRM, three prompts to copy, and what ${N} can see`,
+    llms: `how an agent that is connected to ${N} and to a CRM leaves out the companies you already have and adds new ones, which CRMs work with Claude and with ChatGPT, what goes into the CRM, three prompts to copy, and what ${N} can see`,
     og: 'Push leads to any CRM with your AI agent',
     published: '2026-12-21',
-    updated: '2026-12-23',
+    updated: '2026-12-25',
   },
   '/integrations/claude-code/': {
     title: 'Claude Code lead generation with an MCP server',
@@ -52,6 +52,18 @@ export const integrationsSEO: SEOMap = {
     og: `Add ${N} as a Claude custom connector`,
     published: '2026-12-21',
     updated: '2026-12-24',
+  },
+  '/integrations/chatgpt/': {
+    title: 'ChatGPT MCP server setup for finding sales leads',
+    description: `Add ${N} as a ChatGPT MCP server in six steps. See the address to paste, how to sign in, and how ChatGPT starts a task when a company you watch changes.`,
+    primaryKeyword: 'ChatGPT MCP server',
+    keywords: ['ChatGPT custom MCP server', 'MCP server for ChatGPT', 'ChatGPT plugin for sales', 'ChatGPT lead generation'],
+    section: 'ChatGPT',
+    linkText: 'ChatGPT guide',
+    llms: `how to add ${N} to ChatGPT as a custom MCP server on a Business, Enterprise or Edu plan, with the address to paste, how to sign in and how to install the plugin. It also covers tasks that start when ${N} finds a new signal, and what to check when something doesn't work`,
+    og: `Add ${N} as a ChatGPT MCP server`,
+    published: '2026-12-25',
+    updated: '2026-12-25',
   },
   '/integrations/claude-api/': {
     title: 'Claude API MCP connector guide with code examples',

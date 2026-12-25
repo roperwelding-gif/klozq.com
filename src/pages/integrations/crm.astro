@@ -3,7 +3,9 @@
 // (src/data/seo/integrations.ts). klozq has no CRM connection of its own: the
 // customer's agent holds both connectors and carries the data across. The
 // connector names were read in Claude's connector directory on 22 December
-// 2026: check them again when this page changes. Names are plain text, never
+// 2026. What each CRM's plugin can do in ChatGPT was read on 25 December 2026,
+// in what a search engine shows of the listings and of the CRMs' own help
+// pages. Check both again when this page changes. Names are plain text, never
 // logos. The rules for the agent are in the product, src/mcp/instructions.ts
 // and src/mcp/prompts.ts.
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -51,7 +53,7 @@ const session: TerminalLine[] = [
 const steps: Step[] = [
   {
     title: `Connect ${N} and your CRM`,
-    body: 'Add both to Claude or another agent.',
+    body: 'Add both to Claude, ChatGPT or another agent.',
   },
   {
     title: "Say who you're looking for",
@@ -63,26 +65,34 @@ const steps: Step[] = [
   },
 ];
 
+// Seven CRMs have a plugin in ChatGPT. HubSpot, Attio and Close say that theirs adds companies. The pages on the
+// plugins of Pipedrive, Zoho CRM and monday.com don't say it clearly, so their row sends people to the listing. One
+// agency wrote in 2026 that Zoho's plugin takes only accounts in the United States. Zoho hasn't said so in public.
 const crms = [
   {
-    head: 'HubSpot, Pipedrive, Zoho CRM, Attio, Close, monday.com',
-    cells: ["Add your CRM's connector from Claude's directory and sign in."],
+    head: 'HubSpot, Attio, Close',
+    cells: ["Add its connector from Claude's directory and sign in.", "Install its plugin from ChatGPT's directory and sign in."],
+  },
+  {
+    head: 'Pipedrive, Zoho CRM, monday.com',
+    cells: [
+      "Add its connector from Claude's directory and sign in.",
+      "Install its plugin from ChatGPT's directory and sign in. The listing says what it can add and change.",
+    ],
   },
   {
     head: 'Salesforce',
-    cells: ['An admin sets it up first, on a Team or Enterprise plan of Claude. Then you sign in.'],
+    cells: [
+      'An admin sets it up first, on a Team or Enterprise plan. Then you sign in.',
+      'An admin sets it up first, on a Business or Enterprise plan, and switches on adding and changing records. Then you sign in.',
+    ],
   },
   {
     head: 'Most other CRMs',
-    cells: ['Connect your CRM to Zapier or Make, and add their connector to Claude.'],
-  },
-  {
-    head: 'CRMs with an API',
-    cells: [`Use your own code. It calls ${N} <a href="/integrations/rest-api/">over REST</a> and writes to your CRM.`],
-  },
-  {
-    head: 'CRMs that import files',
-    cells: ['Ask your agent for a CSV file and import it.'],
+    cells: [
+      'Connect your CRM to Zapier or Make, and add their connector.',
+      `Connect your CRM to Zapier, and add Zapier's MCP server the way you <a href="/integrations/chatgpt/#steps">added ${N}</a>.`,
+    ],
   },
 ];
 
@@ -155,19 +165,28 @@ Mark the signals you've handled in ${N}.`,
     <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
       <a href="/integrations/claude-desktop/" class="link-arrow">Set up claude.ai&nbsp;<Icon name="arrow-right" size={16} /></a>
       <a href="/integrations/claude-code/" class="link-arrow">Set up Claude Code&nbsp;<Icon name="arrow-right" size={16} /></a>
+      <a href="/integrations/chatgpt/" class="link-arrow">Set up ChatGPT&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
     {toolNote && <p class="fine-print mt-6">{toolNote}</p>}
   </Section>
 
-  <Section tone="muted" title="Which CRMs work" lead="Every CRM works if your agent can reach it.">
+  <Section id="crms" tone="muted" title="Which CRMs work" lead="Every CRM works if your agent can reach it.">
     <CompareTable
       caption="How to connect your CRM"
-      columns={['Your CRM', 'How to connect it']}
+      columns={['Your CRM', 'In Claude', 'In ChatGPT']}
       rows={crms}
-      headWidth="42%"
-      note={`We checked Claude's directory on 23 December 2026. Product names are trademarks of their owners. ${N} isn't affiliated with them.`}
+      headWidth="28%"
+      note={`This is how it stood in December 2026. Product names are trademarks of their owners. ${N} isn't affiliated with them.`}
     />
-    <p class="mt-8">
+    <p class="mt-8 max-w-prose">
+      In a company workspace, an admin may have to allow the connector or the plugin first. Some CRMs need the approval of their own admin
+      too.
+    </p>
+    <p class="mt-4 max-w-prose">
+      If your CRM has an API, your own code can call {N} <a href="/integrations/rest-api/">over REST</a> and write to your CRM. If it imports
+      files, ask your agent for a CSV file.
+    </p>
+    <p class="mt-4">
       <a href="/blog/connect-claude-to-your-crm/" class="link-arrow">How to connect Claude to your CRM, step by step&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
@@ -204,7 +223,7 @@ Mark the signals you've handled in ${N}.`,
     id="prompts"
     tone="light"
     title="Prompts to copy"
-    lead={`Paste one into Claude when ${N} and your CRM are connected.`}
+    lead={`Paste one into your agent when ${N} and your CRM are connected. In ChatGPT, type @ to choose them first.`}
   >
     <ul class="m-0 grid list-none gap-8 p-0 lg:grid-cols-3 lg:gap-6" role="list">
       {
@@ -224,7 +243,7 @@ Mark the signals you've handled in ${N}.`,
         {N} sees only what your agent sends, such as the domains to leave out. It doesn't keep those or your leads, and it never gets your CRM
         login.
       </p>
-      <p>You decide in your CRM and in Claude what your agent may change.</p>
+      <p>You decide in your CRM and in your agent's settings what it may change.</p>
       <p>
         <a href="/security/#data" class="link-arrow">See what {N} stores&nbsp;<Icon name="arrow-right" size={16} /></a>
       </p>

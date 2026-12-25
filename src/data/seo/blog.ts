@@ -359,7 +359,7 @@ export const blogSEO: SEOMap = {
     description:
       'How to set up ChatGPT MCP events so that a change at a company you watch starts a job, with plans, admin settings, prompts to copy, safety and limits.',
     primaryKeyword: 'ChatGPT MCP events',
-    keywords: ['ChatGPT custom MCP server', 'ChatGPT event-triggered tasks', 'ChatGPT events', 'MCP events ChatGPT plugin', 'ChatGPT for sales'],
+    keywords: ['ChatGPT event-triggered tasks', 'ChatGPT events', 'MCP events ChatGPT plugin', 'ChatGPT for sales'],
     ogType: 'article',
     section: 'Blog',
     linkText: 'How to use ChatGPT MCP events for sales signals',
