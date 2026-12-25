@@ -513,7 +513,7 @@ export const monitoring: GroupDoc = {
           answer: { status: 204 },
         },
         {
-          op: 'webhooks_rotateSecret',
+          op: 'webhooks_rotate_secret',
           anchor: 'rotate-a-webhook-secret',
           title: 'Make a new secret',
           text: ['Gives a webhook a new signing secret and returns it once. For 24 hours each request is signed with the old one as well, so you can swap it without losing a signal.'],

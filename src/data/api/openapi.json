@@ -695,7 +695,7 @@
                 "type": "object",
                 "properties": {
                   "domain": {
-                    "description": "The company to find others like, such as the best customer",
+                    "description": "Of the company to find others like",
                     "type": "string",
                     "maxLength": 2048
                   },
@@ -1329,7 +1329,7 @@
                     ]
                   },
                   "actions": {
-                    "description": "Run in order before reading. click with all goes on until no match is left, for \"load more\"; times sets how often, times 1 for buttons that stay. type writes into the field clicked before it",
+                    "description": "Run in order before reading. click with all goes on until no match is left, for \"load more\"; times sets how often: 1 for buttons that stay. type writes into the field clicked before it",
                     "minItems": 1,
                     "maxItems": 50,
                     "type": "array",
@@ -1469,7 +1469,7 @@
                     ]
                   },
                   "maxPdfPages": {
-                    "description": "Each counts as a page. Default 20 for an address that ends in .pdf, else 1",
+                    "description": "Each counts as a page. Default 1, or 20 for an address that ends in .pdf",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100
@@ -1705,7 +1705,7 @@
                     "maximum": 100
                   },
                   "includePaths": {
-                    "description": "Regular expressions on the path, on the whole address with followExternalLinks",
+                    "description": "Regular expressions on the path, on the whole address with followExternalLinks. The start address is always read",
                     "minItems": 1,
                     "maxItems": 100,
                     "type": "array",
@@ -1726,7 +1726,7 @@
                     }
                   },
                   "wholeDomain": {
-                    "description": "Also pages above and beside the start address",
+                    "description": "Also pages above and beside the start address, not only below it",
                     "type": "boolean"
                   },
                   "includeSubdomains": {
@@ -1755,13 +1755,13 @@
                     "maximum": 60
                   },
                   "concurrency": {
-                    "description": "Pages at the same time. Default, and at most, what this service allows",
+                    "description": "Pages at the same time; default: as many as are allowed",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100
                   },
                   "page": {
-                    "description": "How to read every page: the options of scrape_page. A PDF is read as far as maxPdfPages, default 1, or up to 5 in a list with .pdf addresses",
+                    "description": "The options of scrape_page, for every page. maxPdfPages is 1 by default here, or up to 5 in a list with .pdf addresses",
                     "type": "object",
                     "properties": {
                       "formats": {
@@ -1834,7 +1834,7 @@
                         ]
                       },
                       "actions": {
-                        "description": "Run in order before reading. click with all goes on until no match is left, for \"load more\"; times sets how often, times 1 for buttons that stay. type writes into the field clicked before it",
+                        "description": "Run in order before reading. click with all goes on until no match is left, for \"load more\"; times sets how often: 1 for buttons that stay. type writes into the field clicked before it",
                         "minItems": 1,
                         "maxItems": 50,
                         "type": "array",
@@ -1974,7 +1974,7 @@
                         ]
                       },
                       "maxPdfPages": {
-                        "description": "Each counts as a page. Default 20 for an address that ends in .pdf, else 1",
+                        "description": "Each counts as a page. Default 1, or 20 for an address that ends in .pdf",
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 100
@@ -5447,10 +5447,155 @@
         }
       }
     },
+    "/v1/alerts": {
+      "get": {
+        "operationId": "alerts_get",
+        "summary": "Get the settings of the email alerts",
+        "description": "Returns {email, types, minStrength, lastMailAt?}: when klozq mails new signals to the address that signs in, and which ones. lastMailAt is when the last mail went out.",
+        "tags": [
+          "Alerts"
+        ],
+        "x-scopes": [
+          "read"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "alerts_save",
+        "summary": "Change the settings of the email alerts",
+        "description": "Changes the settings that are sent and returns all of them, as GET does. Mails start with the signals that are new from the moment they are switched on, and nothing new means no mail. What does not fit in the mails of a day goes into the next one. 422 INVALID_STATE: nobody signs in to the workspace, so there is no address to write to.",
+        "tags": [
+          "Alerts"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "description": "When to mail new signals: off, instant (at most one mail an hour and 5 a day) or daily (12:00 UTC). Default: off",
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "instant",
+                      "daily"
+                    ]
+                  },
+                  "types": {
+                    "description": "Only signals of these types. Default, and with []: all",
+                    "maxItems": 13,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "page_changed",
+                        "pricing_change",
+                        "product_launch",
+                        "leadership_change",
+                        "hiring",
+                        "funding",
+                        "acquisition",
+                        "expansion",
+                        "tech_change",
+                        "news",
+                        "feed_item",
+                        "search_result",
+                        "monitor_error"
+                      ]
+                    }
+                  },
+                  "minStrength": {
+                    "description": "Only signals at least this strong. Default: 3",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
     "/v1/webhooks": {
       "get": {
         "operationId": "webhooks_list",
         "summary": "List webhooks (newest first)",
+        "description": "Needs the write scope, because an address can be a secret itself. Never shows the signing secret.",
         "tags": [
           "Webhooks"
         ],
@@ -5513,7 +5658,7 @@
       "post": {
         "operationId": "webhooks_create",
         "summary": "Create a webhook, which gets each new signal (the secret is returned once)",
-        "description": "Returns {webhook, secret}. A retry with the same Idempotency-Key creates no second webhook: it gets 409 IDEMPOTENCY_IN_PROGRESS with the id of the first one in details.primaryRef.",
+        "description": "Returns {webhook, secret}. From now on klozq posts each new signal to the address, about two minutes after a monitor found it, signed with the secret in the format of Standard Webhooks. A signal can come twice and in any order: webhook-id is its id. What is not answered with a 2xx within 10 seconds is tried again for almost two days. Signals from before are not sent: read them with GET /v1/signals?status=any&since=. At most 10 webhooks, and the account gets an email about each new one. A retry with the same Idempotency-Key makes no second webhook: it gets 409 IDEMPOTENCY_IN_PROGRESS with the id of the first one in details.primaryRef. If its secret was lost, rotate it.",
         "tags": [
           "Webhooks"
         ],
@@ -5541,10 +5686,10 @@
                 "type": "object",
                 "properties": {
                   "url": {
-                    "description": "Where signals go: https on port 443, at a public host. Kept as it is",
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2048
+                    "maxLength": 2048,
+                    "description": "Where signals go: https on port 443, at a public host. Kept as it is"
                   },
                   "name": {
                     "type": "string",
@@ -5553,7 +5698,7 @@
                   },
                   "types": {
                     "description": "Only signals of these types. Default, and with []: all",
-                    "maxItems": 16,
+                    "maxItems": 13,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -5569,11 +5714,8 @@
                         "tech_change",
                         "news",
                         "feed_item",
-                        "job_posting",
                         "search_result",
-                        "keyword_match",
-                        "monitor_error",
-                        "other"
+                        "monitor_error"
                       ]
                     }
                   },
@@ -5594,15 +5736,7 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
-            "headers": {
-              "ETag": {
-                "description": "The record version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -5645,6 +5779,7 @@
       "get": {
         "operationId": "webhooks_get",
         "summary": "Get a webhook",
+        "description": "lastDeliveryAt is when it last took a signal, and lastResult what came of the last one that was sent: an HTTP status, or timeout, connection, tls or blocked_address. When klozq switched the webhook off, status is disabled and disabledReason says why: failing (it took nothing for almost two days) or gone (it answered 410).",
         "tags": [
           "Webhooks"
         ],
@@ -5707,6 +5842,7 @@
       "patch": {
         "operationId": "webhooks_update",
         "summary": "Change, pause or resume a webhook",
+        "description": "With status active, a webhook that was paused or disabled goes on with what is new from now on. The account gets an email when the address changes. A new address gets nothing in its first minute, and after that also what still waited for the old one.",
         "tags": [
           "Webhooks"
         ],
@@ -5741,10 +5877,10 @@
                 "type": "object",
                 "properties": {
                   "url": {
-                    "description": "Where signals go: https on port 443, at a public host. Kept as it is",
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2048
+                    "maxLength": 2048,
+                    "description": "Where signals go: https on port 443, at a public host. Kept as it is"
                   },
                   "name": {
                     "anyOf": [
@@ -5759,8 +5895,7 @@
                     ]
                   },
                   "types": {
-                    "description": "Only signals of these types. Default, and with []: all",
-                    "maxItems": 16,
+                    "maxItems": 13,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -5776,27 +5911,23 @@
                         "tech_change",
                         "news",
                         "feed_item",
-                        "job_posting",
                         "search_result",
-                        "keyword_match",
-                        "monitor_error",
-                        "other"
+                        "monitor_error"
                       ]
                     }
                   },
                   "minStrength": {
-                    "description": "Only signals at least this strong. Default: 1, all",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 5
                   },
                   "status": {
-                    "description": "Active again after a pause, or after klozq disabled it: only what is new from then on is sent",
                     "type": "string",
                     "enum": [
                       "active",
                       "paused"
-                    ]
+                    ],
+                    "description": "Active again after a pause, or after klozq disabled it: only what is new from then on is sent"
                   }
                 },
                 "additionalProperties": false
@@ -5889,7 +6020,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Deleted"
+            "description": "Done (no content)"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -5923,9 +6054,92 @@
     },
     "/v1/webhooks/{id}/rotate-secret": {
       "post": {
-        "operationId": "webhooks_rotateSecret",
+        "operationId": "webhooks_rotate_secret",
         "summary": "Give a webhook a new secret (returned once)",
-        "description": "Returns {webhook, secret}. The old secret signs along for 24 hours.",
+        "description": "Returns {webhook, secret}. For 24 hours klozq signs with the old secret as well: webhook-signature then has two signatures with a space between, and one that fits is enough. Another new secret within that time ends the older one at once. A retry with the same Idempotency-Key makes no second secret: it gets 409 IDEMPOTENCY_IN_PROGRESS.",
+        "tags": [
+          "Webhooks"
+        ],
+        "x-scopes": [
+          "write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "The record version you read (its ETag); the write fails with 412 when it moved on",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Replays the stored response of an earlier request with the same key for 24 hours",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "operationId": "webhooks_test",
+        "summary": "Send a test to a webhook now",
+        "description": "Sends a signed webhook.test, also to a webhook that is paused or disabled. Returns {result, ms}: the HTTP status that came back, or timeout, connection, tls or blocked_address. At most 10 a minute.",
         "tags": [
           "Webhooks"
         ],
@@ -5956,73 +6170,6 @@
         ],
         "responses": {
           "200": {
-            "description": "The record",
-            "headers": {
-              "ETag": {
-                "description": "The record version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/Internal"
-          }
-        }
-      }
-    },
-    "/v1/webhooks/{id}/test": {
-      "post": {
-        "operationId": "webhooks_test",
-        "summary": "Send a test to a webhook now",
-        "tags": [
-          "Webhooks"
-        ],
-        "x-scopes": [
-          "write"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^wh_[0-9A-HJKMNP-TV-Z]{26}$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
             "description": "Success",
             "content": {
               "application/json": {
@@ -6046,151 +6193,6 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/Internal"
-          }
-        }
-      }
-    },
-    "/v1/alerts": {
-      "get": {
-        "operationId": "alerts_get",
-        "summary": "Get the settings of the email alerts",
-        "tags": [
-          "Alerts"
-        ],
-        "x-scopes": [
-          "read"
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "422": {
-            "$ref": "#/components/responses/Unprocessable"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/Internal"
-          }
-        }
-      },
-      "patch": {
-        "operationId": "alerts_save",
-        "summary": "Change the settings of the email alerts",
-        "tags": [
-          "Alerts"
-        ],
-        "x-scopes": [
-          "write"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "description": "When to mail new signals: off, instant (at most one mail an hour and 5 a day) or daily (12:00 UTC). Default: off",
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "instant",
-                      "daily"
-                    ]
-                  },
-                  "types": {
-                    "description": "Only signals of these types. Default, and with []: all",
-                    "maxItems": 16,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "page_changed",
-                        "pricing_change",
-                        "product_launch",
-                        "leadership_change",
-                        "hiring",
-                        "funding",
-                        "acquisition",
-                        "expansion",
-                        "tech_change",
-                        "news",
-                        "feed_item",
-                        "job_posting",
-                        "search_result",
-                        "keyword_match",
-                        "monitor_error",
-                        "other"
-                      ]
-                    }
-                  },
-                  "minStrength": {
-                    "description": "Only signals at least this strong. Default: 3",
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "413": {
-            "$ref": "#/components/responses/PayloadTooLarge"
-          },
-          "415": {
-            "$ref": "#/components/responses/UnsupportedMediaType"
           },
           "422": {
             "$ref": "#/components/responses/Unprocessable"
