@@ -15,7 +15,7 @@ export const integrationsSEO: SEOMap = {
     linkText: 'Integrations',
     llms: 'the five ways to connect an agent (Claude Code, claude.ai and Claude Desktop, ChatGPT, the Claude API, and REST with OpenAPI), how they differ, how to add the MCP server to ChatGPT and let it react to new signals, what a connected app can do after you sign in, how to disconnect it, and how to make, limit and revoke API keys',
     og: `${N}, an MCP server for sales`,
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/integrations/crm/': {
     title: 'Push leads to any CRM, such as HubSpot or Salesforce',
@@ -39,7 +39,7 @@ export const integrationsSEO: SEOMap = {
     llms: `how to add ${N} to Claude Code and sign in, connect a CRM and run the 17 prompts as slash commands. It also covers sharing the setup with a team through .mcp.json, using an API key, letting Claude react to new signals with MCP events, and fixes for common errors`,
     og: `Claude Code lead generation with ${N}`,
     published: '2026-12-21',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/integrations/claude-desktop/': {
     title: 'Claude custom connector for claude.ai and Desktop',

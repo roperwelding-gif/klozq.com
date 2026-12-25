@@ -94,7 +94,7 @@ export const featuresSEO: SEOMap = {
     llms: 'the three ways to get a new signal without asking for it: by email, by webhook, and as an MCP event in Claude Code or ChatGPT. It compares them, shows what a webhook sends and how to check its signature in Node, and gives the retries, the setup for both agents and the limits',
     og: 'Buying signal alerts by email, webhook or agent',
     published: '2026-12-24',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/features/competitive-intelligence/': {
     title: 'AI competitive intelligence and sales battlecards',

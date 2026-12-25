@@ -219,16 +219,17 @@ const revokeKey = `curl -s -X POST "<your API address>/v1/api-keys/<key id>/revo
       </GuideStep>
       <GuideStep n={2} title={`Sign in to ${N}`}>
         <p>
-          Install the new plugin. A page of {N} opens, where you enter your email address and the code we send you. Press
-          <strong>Allow</strong>, and you're back in ChatGPT.
+          Create the plugin. A page of {N} opens, where you enter your email address and the code we send you. Press
+          <strong>Allow</strong>, and you're back in ChatGPT. Install the plugin there. Then start a new chat, type <code>@</code>, choose {N}
+          and ask it something.
         </p>
         <CodeBlock slot="aside" lang="text" label="Prompt" code={`Are there new signals in ${N}?`} wrap />
         <p slot="result">ChatGPT should use <code>list_signals</code>. In a new workspace it finds no signals yet.</p>
       </GuideStep>
       <GuideStep n={3} id="chatgpt-events" title="Let it react to new signals">
         <p>
-          ChatGPT can start a task each time {N} finds a signal. Describe the task in a chat. On Enterprise and Edu, an admin first allows
-          event-triggered scheduled tasks in the workspace settings.
+          ChatGPT can start a task each time {N} finds a signal. Start a new chat, switch it to Work, type <code>@</code>, choose {N}
+          and describe the task. On Enterprise and Edu, an admin first allows event-triggered scheduled tasks in the workspace settings.
         </p>
         <CodeBlock
           slot="aside"

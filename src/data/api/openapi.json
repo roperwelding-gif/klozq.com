@@ -6849,7 +6849,7 @@
       "post": {
         "operationId": "mcp",
         "summary": "MCP Streamable HTTP endpoint (stateless JSON mode)",
-        "description": "JSON-RPC 2.0 messages of the Model Context Protocol (initialize, tools/list, tools/call, prompts/list, prompts/get). Batches hold at most 5 messages; a notification-only request returns 202. Use an MCP client rather than calling this directly.",
+        "description": "JSON-RPC 2.0 messages of the Model Context Protocol, in its version 2026-07-28 (server/discover, tools/list, tools/call, prompts/list, prompts/get, events/list, events/poll) and in the older ones (initialize instead of server/discover, and no events). ChatGPT, once it is connected, has events/subscribe and events/unsubscribe in place of events/poll, in both. Only the older ones have batches, of at most 5 messages; a notification-only request returns 202. Use an MCP client rather than calling this directly.",
         "tags": [
           "MCP"
         ],
@@ -6896,6 +6896,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "klozq does not have this method (a JSON-RPC error, in version 2026-07-28 only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
                 }
               }
             }

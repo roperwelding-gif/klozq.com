@@ -103,12 +103,15 @@ const eventsCommand = `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`;
 const eventsPowerShell = `$env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
 claude`;
 
+const eventsCommandPrompt = `set CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1
+claude`;
+
 const eventsPrompt = `Subscribe to signal.detected from ${N}, for funding and hiring signals.
 When one arrives, read it, look the company up in my CRM and tell me who should call.`;
 
 const eventsFacts = [
   { label: 'What you need', text: 'Claude Code 2.1.345 or later, in a terminal on your own computer. You also need a Claude account on a Pro, Max or Ultra plan.' },
-  { label: 'How soon', text: `Claude Code asks ${N} for new signals about every five minutes. It reacts about seven minutes after the check that found one.` },
+  { label: 'How soon', text: `Claude Code asks ${N} for new signals about every five minutes. It reacts within about seven minutes of the check that found one.` },
   { label: 'How long', text: 'Until you leave Claude Code or run `/clear`. To stop it earlier, run `/tasks`, select the subscription and press `x`.' },
   { label: 'While you are away', text: 'Claude stops after 20 answers without a message from you. Send a message, and it goes on.' },
   { label: 'Permissions', text: 'Claude acts with the permissions of the session, so allow only what it may do on its own.' },
@@ -297,6 +300,7 @@ const fixes = [
         <h3 class="h3">Start Claude Code with events</h3>
         <CodeBlock code={eventsCommand} label="macOS, Linux and WSL" />
         <CodeBlock code={eventsPowerShell} label="Windows PowerShell" lang="powershell" />
+        <CodeBlock code={eventsCommandPrompt} label="Windows Command Prompt" lang="bat" />
         <h3 class="h3 mt-4">Subscribe</h3>
         <p>Ask for it in your own words, and approve the subscription when Claude asks.</p>
         <CodeBlock lang="text" label="Claude Code" code={eventsPrompt} wrap />

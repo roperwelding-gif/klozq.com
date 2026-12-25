@@ -352,7 +352,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to use Claude Code MCP events for sales signals',
     llms: 'what MCP events in Claude Code need, how to turn them on and subscribe, what the event about a new signal holds and why it leaves out titles, three jobs to copy, safety rules, how fast Claude reacts, and when a webhook or an email fits better',
     og: 'Claude Code MCP events for sales signals',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/blog/chatgpt-mcp-events/': {
     title: 'How to use ChatGPT MCP events for sales signals',
@@ -365,6 +365,6 @@ export const blogSEO: SEOMap = {
     linkText: 'How to use ChatGPT MCP events for sales signals',
     llms: 'which ChatGPT plans can use MCP events from a custom server, how an admin adds {N}, how to subscribe to new signals, what {N} sends and why it leaves out titles, two jobs for a sales team, safety in a shared workspace, limits, and how ChatGPT differs from Claude Code',
     og: 'ChatGPT MCP events for sales signals',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
 };

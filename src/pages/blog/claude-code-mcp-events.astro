@@ -35,6 +35,9 @@ CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude`;
 const startWindows = `$env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
 claude`;
 
+const startCommandPrompt = `set CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1
+claude`;
+
 const askPrompt = 'Which MCP events can you subscribe to?';
 
 const subscribePrompt = `Subscribe to signal.detected from ${N}, for funding, leadership_change and hiring with a minStrength of 4. When one arrives, read the signal with list_signals. Then tell me in three lines what happened, why it matters to us and where you read it.`;
@@ -64,7 +67,7 @@ const routes = [
 ];
 ---
 
-<PostLayout slug="claude-code-mcp-events" wordCount={1141}>
+<PostLayout slug="claude-code-mcp-events" wordCount={1145}>
   <p>
     An MCP event is a message that a server sends when something happens. Claude Code can subscribe to one and start working
     when it arrives. Anthropic announced this on 15 December 2026.
@@ -91,8 +94,10 @@ const routes = [
     <li><strong>Start with events on.</strong> Close Claude Code, and start it again with this setting.</li>
   </ol>
   <CodeBlock code={start} wrap />
-  <p>In PowerShell on Windows, it takes two lines:</p>
+  <p>On Windows, it takes two lines. In PowerShell:</p>
   <CodeBlock lang="powershell" label="PowerShell" code={startWindows} wrap />
+  <p>In the Command Prompt:</p>
+  <CodeBlock lang="bat" label="Command Prompt" code={startCommandPrompt} wrap />
   <p>Now ask Claude what it can subscribe to. The answer should name <code>signal.detected</code>.</p>
   <Prompt text={askPrompt} label="1. See the events" />
   <p>Then subscribe, and say what Claude should do with each signal.</p>
