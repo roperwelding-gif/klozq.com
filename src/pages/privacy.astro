@@ -32,6 +32,9 @@
 // - Signal alerts (docs/DESIGN.md §8.7 of the product's code). "account" says
 //   which emails we send and which settings we keep, "who" what the email service
 //   gets, and "service" what we keep of a webhook and where signals go.
+// - The counts of tools and the last activity of an account (docs/DESIGN.md
+//   §19.6 and §4.3 of the product's code, and the admin panel in §18.10).
+//   "account" says what is kept, and "use" what for and who sees it.
 // The owner has published no data processing agreement and no other contract
 // about data in the service, so never point to one. Link them in "service" once
 // they exist.
@@ -105,6 +108,8 @@ const contents = [
             <li>your email address and the name of your company</li>
             <li>when you accepted the terms</li>
             <li>what your workspace used each day, for 13 months</li>
+            <li>how often your agents used each tool in a month and what those calls cost us, for 13 months, without what they asked</li>
+            <li>when an agent last made a call for you, to the hour</li>
             <li>which apps you connected, such as Claude or ChatGPT, and when you connected and last used each one, with a scrambled form of your email address</li>
             <li>your settings for signal alerts by email, and when we last sent you one</li>
             <li>how many credits you have, and for each purchase the date, the amount, the number of credits and the number of the payment</li>
@@ -160,6 +165,9 @@ const contents = [
           <h2 id="use">What we use your data for</h2>
           <p>
             We use the address of your account to sign you in, to email you about the account and to send the signal alerts you switched on. We use an address from the waitlist only to write to you about the beta. We don't add you to a newsletter, sell your address or use it for advertising.
+          </p>
+          <p>
+            We use the counts of your workspace to apply its limits, to see which tools are used and to see what the service costs us. The people who run {N} see them with your email address and the name of your company. We also add them up over all accounts. Those totals name nobody, and we keep them for 13 months even if you delete your account.
           </p>
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
 
