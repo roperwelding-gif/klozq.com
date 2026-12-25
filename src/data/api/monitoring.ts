@@ -397,7 +397,7 @@ export const monitoring: GroupDoc = {
     {
       id: 'webhooks',
       title: 'Webhooks',
-      lead: 'A webhook sends each new signal to your own server, about two minutes after the monitor found it. You can also make and manage webhooks in the app, under Alerts.',
+      lead: 'A webhook sends each new signal to your own server, about two minutes after the monitor found it.',
       text: [
         'All of these calls need the `write` scope, reading included, because the address of a webhook can be a secret. A workspace can have 10 webhooks.',
         'A webhook starts with the signals that are new after you make it. For older ones, list the signals with `status=any` and `since`.',
@@ -513,7 +513,7 @@ export const monitoring: GroupDoc = {
           answer: { status: 204 },
         },
         {
-          op: 'webhooks_rotateSecret',
+          op: 'webhooks_rotate_secret',
           anchor: 'rotate-a-webhook-secret',
           title: 'Make a new secret',
           text: ['Gives a webhook a new signing secret and returns it once. For 24 hours each request is signed with the old one as well, so you can swap it without losing a signal.'],
@@ -545,7 +545,7 @@ export const monitoring: GroupDoc = {
       id: 'alerts',
       title: 'Email alerts',
       lead: 'Signal alerts by email are off until you switch them on. They go only to the address that signs in to the workspace, and they start with the signals that are new from then on.',
-      text: ['The same settings are in the app, under Alerts.'],
+      text: ['Your agent can change the same settings with the [`save_alerts`](/tools/#save_alerts) tool.'],
       tables: [
         {
           anchor: 'alert-settings',

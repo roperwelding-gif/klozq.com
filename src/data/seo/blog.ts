@@ -337,7 +337,7 @@ export const blogSEO: SEOMap = {
     ogType: 'article',
     section: 'Blog',
     linkText: 'How to get sales signal alerts by email',
-    llms: 'how to turn on email alerts in the app or through an agent, the instant and the daily email, which signals reach the inbox by default, how to act on one, four reasons why none arrives, and the limits',
+    llms: 'how to turn on email alerts through an agent or the API, the instant and the daily email, which signals reach the inbox by default, how to act on one, four reasons why none arrives, and the limits',
     og: 'Sales signal alerts by email, instant or daily',
     updated: '2026-12-24',
   },

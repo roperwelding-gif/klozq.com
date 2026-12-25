@@ -131,7 +131,7 @@ const webhooks = [
   { label: 'Redirects', text: 'Never followed, so a signal goes only to the address you gave.' },
   { label: 'Signature', text: 'Every request is signed with a secret that only you and we have. Your server can check that it came from us and that nobody changed it.' },
   { label: 'Secret', text: 'Shown once. When you make a new one, the old one keeps working for 24 hours, so you can swap it without losing a signal.' },
-  { label: 'Who can make one', text: 'You in the app, or an API key with `write`. No MCP tool makes a webhook, so a web page can\'t talk your agent into sending signals to a stranger.' },
+  { label: 'Who can make one', text: 'Only somebody with an API key that has the `write` scope. No MCP tool makes a webhook, so a web page can\'t talk your agent into sending signals to a stranger.' },
   { label: 'Emails', text: 'You get one for every new webhook and every new address. It names only the host, because the rest of an address can be a secret.' },
 ];
 

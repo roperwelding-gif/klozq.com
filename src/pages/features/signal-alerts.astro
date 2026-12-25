@@ -25,7 +25,6 @@ import { pretty } from '~/data/api/reference';
 import { DELIVERY, WEBHOOK } from '~/data/api/samples';
 import { getSEO } from '~/data/seo';
 import { ENV_PREFIX, SITE } from '~/data/site';
-import { SIGN_IN } from '~/lib/app';
 import { webPage } from '~/lib/schema';
 import type { TerminalLine } from '~/lib/types';
 
@@ -42,8 +41,8 @@ const session: TerminalLine[] = [
 ];
 
 const ways = [
-  ['Email', 'You read the signals yourself', 'At most once an hour, or once a day', 'In the app, or ask your agent'],
-  ['Webhook', 'Your own server, Zapier, Make or n8n does something with them', 'About two minutes after the check', 'In the app, or over the API'],
+  ['Email', 'You read the signals yourself', 'At most once an hour, or once a day', 'Ask your agent, or use the API'],
+  ['Webhook', 'Your own server, Zapier, Make or n8n does something with them', 'About two minutes after the check', 'Over the API'],
   ['Claude Code', 'Claude acts on them while your terminal is open', 'About seven minutes after the check', 'Ask Claude in your terminal'],
   ['ChatGPT', 'ChatGPT acts on them, even when your computer is off', 'A few minutes after the check', 'Ask ChatGPT'],
 ];
@@ -127,11 +126,13 @@ const limits = [
     <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div class="grid content-start gap-5">
         <p>
-          Email alerts are off until you switch them on. <a href={SIGN_IN}>Sign in to the app</a> and open <strong>Alerts</strong>, or ask your
-          agent.
+          Email alerts are off until you switch them on. Ask your agent in your own words.
         </p>
         <Prompt text="Email me new signals once a day, but only funding and hiring." />
-        <p>Your agent uses <code>save_alerts</code> for this. To stop the emails, tell it so or switch them off in the app.</p>
+        <p>
+          Your agent uses <code>save_alerts</code> for this, and it can stop the emails too. Your own software changes the same settings
+          <a href="/api/monitoring/#alerts">over the API</a>.
+        </p>
       </div>
       <FactList items={email} />
     </div>
@@ -141,7 +142,7 @@ const limits = [
     id="webhooks"
     tone="light"
     title="Webhooks"
-    lead={`${N} sends one signed request per signal, in the Standard Webhooks format. Add the address of your server in the app under Alerts, and send a test from there.`}
+    lead={`${N} sends one signed request per signal, in the Standard Webhooks format. You add the address of your server over the API, and the API can send it a test.`}
   >
     <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
       <div class="grid min-w-0 content-start gap-4">
@@ -165,7 +166,8 @@ const limits = [
     <div class="mt-12">
       <SpecGrid items={webhookFacts} />
     </div>
-    <p class="mt-8">
+    <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      <a href="/blog/sales-signal-webhooks/#set-up" class="link-arrow">Set up a webhook in three steps&nbsp;<Icon name="arrow-right" size={16} /></a>
       <a href="/api/monitoring/#webhooks" class="link-arrow">Every field and call in the API reference&nbsp;<Icon name="arrow-right" size={16} /></a>
     </p>
   </Section>
