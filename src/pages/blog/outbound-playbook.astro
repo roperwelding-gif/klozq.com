@@ -1,0 +1,199 @@
+---
+// Post: the founder's weekly outbound routine, to copy, told as a joke between
+// San Francisco and Baltimore: seven steps, the email, what one send costs,
+// the rules, what to monitor, what to publish and the prompt that builds the
+// gift. Primary keyword: "outbound playbook" (src/data/seo/blog.ts).
+//
+// Facts: the prices are the ones of the product on 25 December 2026
+// (src/core/prices.ts there, and the list in the app): 58 credits for a person,
+// for an email address and for ten lookalikes, and 11 for a homepage that needs
+// the browser. The week of 25 sends is added up from those and was not measured.
+// "About five sends" follows the 1,000 free credits in ACCESS.now: change it
+// when that number changes. Search monitors do cost credits, so the text names
+// only the kinds that don't.
+import PostLayout from '~/layouts/PostLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import DataTable from '~/components/blog/DataTable.astro';
+import PostCTA from '~/components/blog/PostCTA.astro';
+import Prompt from '~/components/blog/Prompt.astro';
+import { ACCESS, FOUNDER, LEGAL, SITE } from '~/data/site';
+
+const N = SITE.name;
+
+const dictionary = [
+  ['ICP', "Who's buying"],
+  ['Go-to-market motion', 'Getting off the couch'],
+  ['Dogfooding', 'Eating your own crab cakes'],
+  ['Buying signal', 'I heard something'],
+  ['Warm intro', 'My cousin knows a guy'],
+  ['Content flywheel', 'Leftovers'],
+  ['Building in public', 'Sitting on the stoop'],
+  ['Stealth mode', 'Mind your business'],
+  ['Cold plunge', 'Fell in the harbor'],
+  ['Pre-revenue', 'Broke'],
+];
+
+const email = `Subject: 10 accounts that look like [their customer]
+
+[First name], I pointed an AI agent at [Company] and asked for companies that look like [their customer].
+
+It found 10, scored and sourced. List is below. One prompt. [cost] in credits.
+
+The agent ran on ${N}, which I built. Open beta at ${SITE.host}. Reply and I will load your account so you can run it on your whole ICP.
+
+${FOUNDER.name}
+
+[Business name and mailing address]
+Not interested? Reply "no" and I won't write again.`;
+
+const giftPrompt = `Check get_usage and note how many credits are left.
+
+Read [prospect's domain] with analyze_company, and its customer page with fetch_page. List the customers it names and pick the one that looks most like a typical buyer. If it names none, stop and tell me.
+
+Run find_lookalikes on that customer's domain and ask for 10.
+
+Describe that customer in an ICP profile called "Gift": industry, size, country and a few keywords. If "Gift" exists, overwrite it. Leave my primary profile alone.
+
+Read each of the 10 with analyze_company, then score them against "Gift" with evaluate_icp. Flag any that the prospect already names as a customer.
+
+Give me a table: company, domain, score, one reason it fits and the page that shows it. Check get_usage again and tell me how many credits this took. Don't send anything.`;
+---
+
+<PostLayout slug="outbound-playbook" wordCount={1200}>
+  <p>We run an agentic, signal-led, value-first outbound motion.</p>
+  <p>I'm from Baltimore, so let me say that again in English: don't show up at somebody's house empty-handed.</p>
+  <p>
+    Every cold email I send has a gift in it, and I build the gift with the product I'm selling. {N} goes out and finds its
+    own users. The whole thing is on this page. Take it.
+  </p>
+  <p>I'm going to go back and forth between the two languages, so here's a dictionary.</p>
+  <DataTable
+    compact
+    caption="San Francisco to Baltimore, a short dictionary"
+    columns={['San Francisco', 'Baltimore']}
+    rows={dictionary}
+  />
+
+  <h2 id="the-motion">The motion</h2>
+  <p>We ship this loop on a weekly cadence. Meaning once a week I sit down and do it.</p>
+  <ol>
+    <li>
+      <strong>Save three ICP profiles in {N}.</strong> Mine are GTM engineers at B2B software companies, lead gen and GTM
+      agencies, and founders with a fresh job ad for an SDR or a GTM engineer. If yours is "anybody with a budget," go sit
+      on the stoop and think about it.
+    </li>
+    <li>
+      <strong>Pull 25 accounts.</strong> <code>find_companies</code> for net new. <code>find_lookalikes</code>, seeded with
+      your five most active users, for more of what already works.
+    </li>
+    <li>
+      <strong>Score them.</strong> We hold an extremely high bar, so run <code>evaluate_icp</code> and keep the A tier only.
+      Baltimore sells a fish called lake trout. It's whiting, and it has never seen a lake. Always check what's under the
+      label.
+    </li>
+    <li>
+      <strong>Find one person per account.</strong> <code>find_people</code>, then <code>find_emails</code>. Ask for one
+      person, because it brings three if you let it. Pick the builder, not the VP. The VP will forward it to the builder
+      anyway, nine days later, with "thoughts?" on top.
+    </li>
+    <li>
+      <strong>Build the gift.</strong> This is the part we're obsessed with. Read their site with
+      <code>analyze_company</code> and take a customer they name. Run <code>find_lookalikes</code> on that customer, ask for
+      ten and score what comes back. Now you're holding ten accounts that look like the customer they brag about, scored and
+      sourced. That's your dozen crabs. I know it's ten. Have you seen what crabs cost?
+    </li>
+    <li><strong>Send it.</strong> Four lines, plain text, your name.</li>
+    <li>
+      <strong>Log it.</strong> Your agent writes each touch to your CRM. Match on domain so nobody gets two. People call my
+      city Smalltimore because everybody knows everybody, and B2B software is worse.
+    </li>
+  </ol>
+
+  <h2 id="the-email">The email</h2>
+  <CodeBlock lang="text" title="Four lines, plain text" code={email} wrap />
+  <p>
+    You judge a crab cake by how little filler is in it. Same with a cold email. This one doesn't say "hope this finds you
+    well." It found you. I paid 58 credits for that.
+  </p>
+
+  <h2 id="unit-economics">Unit economics</h2>
+  <p>Vest off. Let's talk money. A dollar buys 1,000 credits.</p>
+  <p>
+    Finding the person is 58 credits. Their email address is 58. The list of ten is 58. Reading websites and scoring them is
+    zero, except for a homepage that only loads in a browser, which is 11. So one send, gift included, runs about 17 cents.
+  </p>
+  <p>
+    Twenty-five sends is $4.35. Add finding the accounts and a few of those fussy homepages, and by my math the whole week
+    lands between five and eleven dollars. In San Francisco that's a matcha. In Baltimore that's a six-pack of Natty Boh, and
+    now you have friends.
+  </p>
+  <p class="fine-print">Prices on 25 December 2026. The app has the current list.</p>
+
+  <h2 id="guardrails">Guardrails</h2>
+  <ul>
+    <li>
+      <strong>Send 25 to 50 a week, and read each one before it goes.</strong> Every AI company wants a human in the loop.
+      Hi. I'm the human.
+    </li>
+    <li>
+      <strong>Send from your real inbox.</strong> At this volume a real person beats a sending tool. You don't need nine
+      backup domains to email 25 people.
+    </li>
+    <li>
+      <strong>Put an opt-out line and your business address in every email.</strong> Honor opt-outs the same day. The law
+      gives you ten business days, and nobody needs ten business days to leave somebody alone.
+    </li>
+    <li>
+      <strong>US recipients only, until you've checked the consent rules elsewhere.</strong> We wrote up
+      <a href="/blog/b2b-cold-email-rules/">the rules for four countries</a>.
+    </li>
+    <li>
+      <strong>Follow up once, after four days. Then nevermore.</strong> Poe is buried in Baltimore. We take it seriously.
+    </li>
+  </ul>
+
+  <h2 id="signals">Signals</h2>
+  <p>
+    Every post from Baltimore is allowed one joke about <em>The Wire</em>. This section is about monitors. That was the joke.
+  </p>
+  <p>
+    Put a {N} monitor on a page, a feed or a job board and it tells you when something changes. Those cost zero credits, so
+    point them at these:
+  </p>
+  <ul>
+    <li>A company posts its first GTM engineer or SDR role.</li>
+    <li>An agency changes its services or pricing page.</li>
+    <li>
+      A founder announces a raise. The San Francisco kind. Where I'm from, a raise is a dollar an hour and you don't tell your
+      coworkers.
+    </li>
+  </ul>
+
+  <h2 id="distribution">Distribution</h2>
+  <p>
+    Every podcast says distribution is the last moat. Baltimore has a harbor, so I came in ahead, but I'll take another one.
+  </p>
+  <p>
+    On Fridays, put the receipt out on the stoop: accounts found, cost, replies and the exact prompt. A week of work turns
+    into a week of marketing. Leftovers.
+  </p>
+  <p>
+    Then publish something people would open anyway. For my crowd that's a job radar: a weekly list of companies hiring GTM
+    engineers, built by an agent on {N}, with the prompt shown. GTM engineers open it for jobs. Agencies open it for leads. I
+    want to meet both. Collect emails for it and you own the list.
+    <a href="https://gtmengineerschool.substack.com/p/the-gtm-engineer-pulse-9">GTM Engineer School's Pulse</a> already runs
+    job roundups, so people do read these.
+  </p>
+
+  <h2 id="the-prompt">The prompt</h2>
+  <p>This is the one that builds the gift. Season to taste.</p>
+  <Prompt text={giftPrompt} label="Build the gift" />
+
+  <PostCTA title="Your turn">
+    <p>{N} is so early, which is San Francisco for open beta. {ACCESS.now} That's about five sends, gifts included.</p>
+  </PostCTA>
+  <p>
+    If you steal this and it breaks, write to me at <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. San Francisco says
+    feedback is a gift, and you already know how I feel about showing up empty-handed.
+  </p>
+</PostLayout>

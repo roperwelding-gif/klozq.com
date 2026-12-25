@@ -14,7 +14,7 @@ export const blogSEO: SEOMap = {
     linkText: 'Blog',
     llms: 'the list of all the guides to AI agents for B2B sales, each with a short summary, its date and its reading time. They show how to find leads, add them to a CRM, spot buying signals and give agents safe web access',
     og: 'Guides to AI agents for B2B sales',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/blog/ideal-customer-profile-template/': {
     title: 'Ideal customer profile template for AI agents',
@@ -314,6 +314,19 @@ export const blogSEO: SEOMap = {
     llms: 'six steps to connect a CRM to Claude through its connector, what the listings of seven CRMs say, the separate route for Salesforce, tool permissions for a safe start, three test prompts and the routes for a CRM without a connector',
     og: 'How to connect Claude to your CRM, with notes on seven CRMs',
     updated: '2026-12-24',
+  },
+  '/blog/outbound-playbook/': {
+    title: 'Steal my outbound playbook: steps, email and cost',
+    description:
+      'A weekly outbound playbook to copy: seven steps, the cold email, the prompt and what one send costs. In fluent San Francisco, by a guy from Baltimore.',
+    primaryKeyword: 'outbound playbook',
+    keywords: ['outbound sales playbook', 'cold email playbook', 'founder-led outbound', 'AI outbound'],
+    ogType: 'article',
+    section: 'Blog',
+    linkText: "Our founder's outbound playbook, to steal",
+    llms: "our founder's weekly outbound routine, told with jokes about San Francisco and Baltimore: seven steps from three customer profiles to a logged email, a gift of ten lookalike companies in every email, the email itself, what one send costs, rules for sending, what to monitor and the prompt that builds the gift",
+    og: 'Steal my outbound playbook, hon',
+    updated: '2026-12-25',
   },
   '/blog/sales-signal-webhooks/': {
     title: 'How to set up sales signal webhooks, step by step',

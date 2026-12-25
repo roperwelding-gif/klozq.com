@@ -151,6 +151,7 @@ feature page of the same subject owns the term a buyer searches for.
 | `/blog/signal-based-selling/` | signal-based selling | C | signal based selling, sales triggers, trigger events in sales, signal-based selling playbook, signal-led outbound | Explainer with a method (informational) | Cognism, Apollo, Salesloft, ZoomInfo, G2, Salesgear, Salesmotion, Letterdrop |
 | `/blog/build-your-own-ai-sdr/` | build your own AI SDR | A | AI SDR, build an AI SDR, DIY AI SDR, AI sales development agent, AI SDR with Claude | How-to (informational) | A workshop recap from ElevenLabs, JustCall, a Replit guide, a post in the Make community, Medium, Fiverr listings |
 | `/blog/connect-claude-to-your-crm/` | connect Claude to your CRM | B | Claude CRM integration, Claude HubSpot connector, Claude Salesforce connector, Claude Pipedrive connector, CRM connector for Claude | How-to (informational) | ZoomInfo with a page on the exact phrase, HubSpot, listings in Claude's own directory, Capsule, a LeadSquared help page |
+| `/blog/outbound-playbook/` | outbound playbook | C | outbound sales playbook, cold email playbook, founder-led outbound, AI outbound | How-to (informational), told as a joke | On 2026-12-25: Cognism, Surfe, ClickUp, Apollo, Mailshake, Insightly, HockeyStack, Highspot, Zeliq, Prospeo |
 | `/blog/sales-signal-webhooks/` | sales signal webhooks | A | signal webhook, webhook signature check, Standard Webhooks, buying signal API | How-to (informational) | On 2026-12-24: Similarweb's API guide, a Docker image from GetSales, Zoho's SalesSignals documentation, a Firmable help page, Autobound |
 | `/blog/sales-signal-alerts/` | sales signal alerts | B | sales alerts, buying signal alerts, sales trigger alerts, account alerts by email | How-to (informational) | On 2026-12-24: Similarweb, 6sense, Apollo, Salesmotion, Revenue Grid, Clearbit, a ClickUp template, Letterdrop, Autobound |
 | `/blog/claude-code-mcp-events/` | Claude Code MCP events | A | MCP events, Claude Code event subscription, MCP event subscriptions, Claude Code automation | How-to (informational) | On 2026-12-24: Anthropic's changelog and documentation, mcp.so, NextDev, wmedia, ToolNavs |
@@ -221,13 +222,18 @@ A post that states facts about other products lists its sources at the end,
 with the date they were read. Read them again before changing a step. The
 post on email alerts only covers klozq, so it lists none.
 
-## Page added on 2026-12-25
+## Pages added on 2026-12-25
 
 `/integrations/chatgpt/` (ChatGPT MCP server) is the guide for ChatGPT, next to
 the ones for Claude. The header menu, `/integrations/`, `/integrations/crm/`,
 `/get-started/`, `/features/signal-alerts/`, the home page and the post on
 ChatGPT link to it. It prints the names of OpenAI's menus and plans, so read
 their help pages again before changing a step, and at the next check of this map.
+
+`/blog/outbound-playbook/` (outbound playbook) is the founder's own weekly
+routine, in the founder's own voice and told as a joke. The blog index links to it. It is
+the one page that prints what single calls cost, with the date, so read it again
+when the prices of the product change.
 
 ## Pages to add
 
@@ -241,6 +247,11 @@ None of these pages exists yet.
 
 ## Overlaps to keep apart
 
+- `/blog/outbound-playbook/` (outbound playbook) and
+  `/blog/signal-based-selling/` (signal-based selling, which also supports
+  "signal-based selling playbook"): the first is one founder's routine with a
+  gift in every email; the second is the method, with six plays. Keep "signal"
+  out of the first one's title and h1.
 - `/features/live-web-intelligence/` (live web data for AI agents) and
   `/features/web-scraping/` (web scraping API for AI agents): the first says
   what an agent can look up and how current it is; the second says how a page

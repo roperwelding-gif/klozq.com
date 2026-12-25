@@ -2,7 +2,7 @@
 // The SEO entry for each post lives in src/data/seo/blog.ts (keep the title
 // and the h1 in step), and the route in src/data/nav.ts.
 
-import { FOUNDER } from './site';
+import { FOUNDER, SITE } from './site';
 
 /** A person who writes posts, for the byline and the BlogPosting author. Real people only. */
 export interface Author {
@@ -58,6 +58,19 @@ export interface Post {
 }
 
 export const POSTS: readonly Post[] = [
+  {
+    slug: 'outbound-playbook',
+    title: 'Steal my outbound playbook, hon',
+    excerpt: 'The weekly loop that finds our own users: seven steps, the email, the prompt and what one send costs.',
+    standfirst:
+      `How I use ${SITE.name} to find ${SITE.name}'s own users, once a week. You get the steps, the email, the prompt and what one send costs. Written in fluent San Francisco by a guy from Baltimore.`,
+    category: 'Guides',
+    author: TYLER_ROPER,
+    date: '2026-12-25',
+    updated: '2026-12-25',
+    readMinutes: 5,
+    related: ['find-lookalike-companies', 'signal-based-selling', 'b2b-cold-email-rules'],
+  },
   {
     slug: 'sales-signal-alerts',
     title: 'How to get sales signal alerts in your inbox',
