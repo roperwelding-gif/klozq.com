@@ -29,6 +29,8 @@ const nodes: JsonLd[] = [organization(), website(), ...jsonLd];
 <title>{seo.title}</title>
 <meta name="description" content={seo.description} />
 {canonical && <link rel="canonical" href={canonical} />}
+{/* llmstxt.org, v2: where an agent that lands on this page finds the summary of the website. */}
+<link rel="describedby" href="/llms.txt" />
 <meta name="robots" content={seo.noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 <meta property="og:type" content={seo.ogType ?? 'website'} />
 <meta property="og:site_name" content={SITE.name} />

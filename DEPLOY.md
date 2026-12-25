@@ -34,7 +34,7 @@ Then know where these three things stand:
 
 1. **Who runs the site.** The privacy policy and the terms say "the people who run klozq", without a name. Some privacy laws, such as the GDPR, expect a legal name and a way to reach you wherever you collect personal data. Anybody can make an account in the app now, and they accept the terms when they do. When you have the name and the address, fill in `LEGAL` in `src/data/site.ts`: each field shows up on both pages once it is set, and the name and address also appear on `/about/`, in the footer and in the answer to "Who runs klozq?". Have a lawyer read both pages. Next to `LEGAL` is `FOUNDER`: its `bio` is on `/about/` and under your posts, so change it there, and add your public profiles when you want them on `/about/`. Your picture on `/about/` is `src/assets/founder.jpg`, so replace that file to change it (README.md, "The founder's picture").
 2. **Anybody can make an account.** Every "Sign in" button leads to the app at `app.klozq.com`, where people make an account and buy credits. The app decides who gets in, not this site. If accounts ever go back to invitations, change the site in the same push: [README.md](README.md), "The app", lists the places.
-3. **The dates.** The privacy policy and the terms show the day their text last changed, now 24 December 2026. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. Blog posts have their dates in `src/data/posts.ts`.
+3. **The dates.** The privacy policy and the terms show the day their text last changed. It is `updated` in `src/data/seo/company.ts`. Give a legal page a new date whenever you change what it says. A blog post has its dates in `src/data/posts.ts`, and its `updated` date a second time in `src/data/seo/blog.ts`, which the sitemap reads. Change both together: the build fails when they differ.
 
 ## 2. Put the site on GitHub
 
@@ -123,6 +123,7 @@ curl -sI https://www.klozq.com/ | grep -i '^location'
 curl -sI $SITE/self-hosting/ | grep -i '^location'
 curl -sI $SITE/beta/ | grep -i '^location'
 curl -sI $SITE/.well-known/security.txt | head -1
+curl -s $SITE/robots.txt | grep -ci '^disallow'
 ```
 
 | Command | What you want to see | If not |
@@ -136,6 +137,7 @@ curl -sI $SITE/.well-known/security.txt | head -1
 | 9 | `https://klozq.com/` | `www.klozq.com` is not verified in Render yet |
 | 10 and 11 | An address that ends in `/get-started/` | The redirects in `render.yaml` did not reach Render: look under **Redirects/Rewrites** |
 | 12 | `HTTP/2 200` | The host does not serve the folder `.well-known`. Scanners still find the same text at `/security.txt`. Link to that address in `src/pages/security.astro` and `src/pages/llms.txt.ts`, where they now use `SECURITY_TXT_PATH` |
+| 13 | `0` | A `robots.txt` that keeps crawlers out is online. If it is the old one, the change is not on `main` yet or its build failed. A failed build leaves the last good version online, so look at the deploy log in Render. If something added lines to the new one, see step 8 |
 
 ## 7. The old waitlist
 
@@ -156,6 +158,8 @@ The site had a waitlist form until anybody could make an account in the app. The
 4. Under **Sitemaps**, submit `https://klozq.com/sitemap.xml`.
 
 **Bing:** open [Bing Webmaster Tools](https://www.bing.com/webmasters) and import the site from Google Search Console.
+
+**robots.txt** lets every crawler read every page, and it names the sitemap. Crawlers keep their copy of the file for about a day, so a change shows after that. In Search Console, **Settings > robots.txt** shows the copy that Google has, and there you can ask Google to read the file again. Command 13 of step 6 shows whether the file online keeps anybody out. If you ever put a CDN or a firewall in front of the site, look at its bot settings first: some block AI crawlers or add lines of their own to `robots.txt` unless you switch that off.
 
 **IndexNow** tells Bing, Yandex, Naver, Seznam and Yep right away when pages change. Google does not use it. After a deploy, on your computer:
 

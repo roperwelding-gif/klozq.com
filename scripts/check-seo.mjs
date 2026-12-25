@@ -3,8 +3,9 @@
 // shipping quietly.
 //
 // Failures always fail the build. Warnings print, and fail only strict builds
-// (RENDER=true, CI=true or STRICT=1): en and em dashes in copy. Claims, word
-// counts and missing legal details are advisory and never fail.
+// (RENDER=true, CI=true or STRICT=1): en and em dashes in copy, and a sitemap
+// URL without a lastmod. Claims, word counts and missing legal details are
+// advisory and never fail.
 //
 // The expected <title>, description and primary keyword of every route come
 // from .astro/seo-manifest.json, which astro.config.mjs writes from the SEO
@@ -117,8 +118,17 @@ for (const loc of locs) {
   if (!loc.endsWith('/')) fail(`sitemap loc must end with "/": ${loc}`);
   if (/\.html$/.test(loc)) fail(`sitemap loc has an .html suffix: ${loc}`);
 }
+// The SEO map only knows the day a page last changed, so the sitemap gives
+// the day (scripts/normalize-sitemap.mjs cuts off the time the package adds).
 for (const m of sitemap?.matchAll(/<lastmod>([^<]+)<\/lastmod>/g) ?? []) {
-  if (!/^\d{4}-\d{2}-\d{2}/.test(m[1])) fail(`sitemap lastmod is not a date: ${m[1]}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) fail(`sitemap lastmod is not a plain date (YYYY-MM-DD): ${m[1]}`);
+}
+// The date each URL carries in the sitemap, to compare with the date the page itself prints.
+const lastmodOf = Object.fromEntries(
+  [...(sitemap ?? '').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})/g)].map((m) => [m[1], m[2]]),
+);
+for (const loc of locs) {
+  if (!lastmodOf[loc]) warn(`sitemap: ${loc} has no lastmod (give its SEO entry an \`updated\` date)`);
 }
 const indexable = Object.entries(routes).filter(([, r]) => !r.noindex).map(([route]) => route);
 for (const route of indexable) {
@@ -181,7 +191,9 @@ for (const loc of locs) {
   if (w !== String(OG.width) || h !== String(OG.height)) fail(`${route}: og:image:width/height declare ${w}x${h}`);
   if (!attr(html, /<meta property="og:image:alt" content="([^"]+)"/)) fail(`${route}: no og:image:alt`);
   if (!/<meta name="twitter:card" content="summary_large_image"/.test(html)) fail(`${route}: no twitter:card`);
+  if (!/<link rel="describedby" href="\/llms\.txt"/.test(html)) fail(`${route}: no <link rel="describedby"> to /llms.txt`);
   const types = [];
+  let datesCompared = 0;
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
       const ld = JSON.parse(m[1]);
@@ -192,10 +204,22 @@ for (const loc of locs) {
       for (const offer of offersIn(ld)) {
         if (!statesPrice(html, offer.price)) fail(`${route}: JSON-LD offers a price (${offer.price}) that the page does not state`);
       }
+      // A post has its date twice: `updated` in src/data/posts.ts (the page) and in src/data/seo/blog.ts (the sitemap).
+      if (ld.dateModified) datesCompared += 1;
+      if (ld.dateModified && lastmodOf[loc] && ld.dateModified !== lastmodOf[loc]) {
+        fail(
+          `${route}: the page says it last changed on ${ld.dateModified} (JSON-LD dateModified), the sitemap says ${lastmodOf[loc]}. ` +
+            (expected?.kind === 'post'
+              ? 'Give `updated` the same day in src/data/posts.ts and in the entry of the post in src/data/seo/blog.ts'
+              : 'The sitemap reads `updated` of the entry of the page in src/data/seo/'),
+        );
+      }
     } catch (e) {
       fail(`${route}: JSON-LD does not parse (${e.message})`);
     }
   }
+  // A post is the one kind of page with two sources for its date, so its date has to be there to compare.
+  if (expected?.kind === 'post' && datesCompared === 0) fail(`${route}: a post without dateModified in its JSON-LD, so its date cannot be compared with the sitemap`);
   if (!types.includes('Organization')) fail(`${route}: no Organization JSON-LD`);
   if (!types.includes('WebSite')) fail(`${route}: no WebSite JSON-LD`);
   if (route !== '/' && !types.includes('BreadcrumbList')) fail(`${route}: no BreadcrumbList JSON-LD`);
@@ -413,7 +437,8 @@ else {
       if (!/^- \[[^\]]+\]\([^)]+\)/.test(line)) fail(`llms.txt: non-link line under an H2: "${line.slice(0, 60)}"`);
     }
     const h2s = lines.filter((l) => /^## /.test(l));
-    if (h2s[h2s.length - 1] !== '## Optional') fail('llms.txt: "## Optional" must be the last section');
+    if (h2s[h2s.length - 1] !== '## Files for crawlers and scanners') fail('llms.txt: "## Files for crawlers and scanners" must be the last section');
+    if (h2s.includes('## Optional')) fail('llms.txt: a section named "Optional". llmstxt.org dropped that name in v2.1: say what the section holds');
   }
   for (const m of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
     const url = m[1];
@@ -425,14 +450,78 @@ else {
 }
 
 // --- robots.txt --------------------------------------------------------------------
+// Nobody is kept out: every group holds "Allow: /" and nothing else. The file also
+// keeps the shape that src/pages/robots.txt.ts describes, because that is the shape
+// that old parsers read the same way as new ones.
 const robots = await readFile(path.join(dist, 'robots.txt'), 'utf8').catch(() => null);
 if (robots === null) fail('dist/robots.txt is missing');
 else {
-  if (!robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) fail('robots.txt: missing the Sitemap line');
-  const star = robots.split(/User-agent:\s*\*\s*/i)[1] ?? '';
-  if (/Disallow:\s*\/\s*$/m.test(star)) fail('robots.txt: the "*" group disallows /');
+  const sitemapLine = `Sitemap: ${SITE_URL}/sitemap.xml`;
+  const failuresBefore = failures.length;
+  // A group in a message: its first names, not all 25.
+  const namesOf = (g) => (g.agents.length > 3 ? `${g.agents.slice(0, 3).join(', ')} and ${g.agents.length - 3} more` : g.agents.join(', '));
+  if (/[^\n\x20-\x7e]/.test(robots)) fail('robots.txt: holds a character that is not plain ASCII (or a tab or a carriage return)');
+  if (!robots.startsWith('#')) fail('robots.txt: the first line has to be a comment');
+  // Groups as RFC 9309 reads them: the User-agent lines, then the rules of that group.
+  const groups = [];
+  let group = null;
+  let namesOpen = false; // inside a list of User-agent lines, before its first rule
+  let sitemaps = 0;
+  for (const raw of robots.split('\n')) {
+    const line = raw.trim();
+    if (!line) {
+      if (namesOpen) fail(`robots.txt: a blank line stands inside the group of ${namesOf(group)}. Some parsers drop the names above it`);
+      continue;
+    }
+    if (line.startsWith('#')) {
+      if (line.includes(':')) fail(`robots.txt: the comment "${line}" holds a colon, and some parsers read a rule into that`);
+      if (namesOpen) fail(`robots.txt: a comment stands inside the group of ${namesOf(group)}`);
+      continue;
+    }
+    const [, key, value] = line.match(/^([A-Za-z-]+):\s*(.*)$/) ?? [];
+    const k = key?.toLowerCase();
+    if (value?.includes('#')) fail(`robots.txt: "${line}" has a comment behind it. Comments get a line of their own`);
+    if (k === 'user-agent') {
+      if (!value) fail('robots.txt: a User-agent line without a name. Some parsers read that as every crawler');
+      if (!namesOpen) groups.push((group = { agents: [], rules: [] }));
+      group.agents.push(value);
+      namesOpen = true;
+    } else if (k === 'allow' || k === 'disallow') {
+      if (group) group.rules.push(`${k}: ${value}`);
+      else fail(`robots.txt: "${line}" stands before any User-agent line`);
+      namesOpen = false;
+    } else if (k === 'sitemap') {
+      sitemaps += 1;
+      if (line !== sitemapLine) fail(`robots.txt: the Sitemap line is "${line}", expected "${sitemapLine}"`);
+      if (namesOpen) fail(`robots.txt: the Sitemap line stands inside the group of ${namesOf(group)}`);
+    } else {
+      fail(`robots.txt: "${line}" is not a line this file may hold (User-agent, Allow, Sitemap and comments only)`);
+      namesOpen = false; // the list of names ends here, so the lines after it are not reported as standing inside it
+    }
+  }
+  if (sitemaps !== 1) fail(`robots.txt: ${sitemaps} Sitemap lines, expected one`);
+  if (robots.trimEnd().split('\n').pop() !== sitemapLine) fail(`robots.txt: the last line has to be "${sitemapLine}" (DEPLOY.md, step 6, reads it)`);
+  for (const g of groups) {
+    if (g.rules.join('; ') !== 'allow: /') {
+      fail(`robots.txt: the group of ${namesOf(g)} has to hold "Allow: /" and nothing else, not "${g.rules.join('; ') || 'no rule'}". Nobody is kept out, and a group with a name replaces the "*" group for that crawler`);
+    }
+  }
+  // Crawlers compare names without regard to case, and follow the first group that names them.
+  const named = new Set();
+  for (const agent of groups.flatMap((g) => g.agents)) {
+    if (named.has(agent.toLowerCase())) fail(`robots.txt: ${agent} is named twice`);
+    named.add(agent.toLowerCase());
+  }
+  if (groups[0]?.agents.join() !== '*') fail('robots.txt: the first group has to be "User-agent: *" alone');
   for (const bot of ['Googlebot', 'Bingbot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'facebookexternalhit', 'LinkedInBot']) {
-    if (!robots.includes(`User-agent: ${bot}`)) fail(`robots.txt: ${bot} is not named`);
+    if (!named.has(bot.toLowerCase())) fail(`robots.txt: ${bot} is not named`);
+  }
+  // Whatever the checks above let through: without its comments, the file is exactly its groups,
+  // each with its names, the rule and one blank line, and then the Sitemap line.
+  const skeleton = robots.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n').replace(/^\n+/, '');
+  const shape = [...groups.flatMap((g) => [...g.agents.map((a) => `User-agent: ${a}`), 'Allow: /', '']), sitemapLine, ''].join('\n');
+  if (failures.length === failuresBefore && skeleton !== shape) {
+    fail(`robots.txt: the lines are not in the shape that src/pages/robots.txt.ts describes: per group its User-agent lines, "Allow: /" and one blank line, and "${sitemapLine}" as the last line`);
   }
 }
 if (await exists(path.join(root, 'public', 'robots.txt'))) fail('public/robots.txt exists; robots.txt is generated by src/pages/robots.txt.ts');

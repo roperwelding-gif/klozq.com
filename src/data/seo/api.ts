@@ -39,7 +39,7 @@ export const apiSEO: SEOMap = {
     keywords: ['API rate limits', 'HTTP status codes', 'retry-after', 'error handling'],
     section: 'API reference',
     linkText: 'API error codes and limits',
-    llms: 'the error answer of the REST API, every error code with its HTTP status and what to do about it, the limits per minute and per day, and which calls are safe to retry',
+    llms: 'the error answer of the REST API, every error code with its HTTP status and what to do about it, the reasons a page is refused, the limits per minute and per day, and when to retry',
     og: 'API error codes and rate limits',
     published: '2026-12-23',
     updated: '2026-12-24',

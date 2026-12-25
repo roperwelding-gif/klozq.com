@@ -145,7 +145,7 @@ Blog posts: dark hero with category badge, date, reading time, `<h1>` (the post 
 </PostLayout>
 ```
 
-Inside a post, headings start at `h2`. Plain HTML gets the `prose` styles; components such as `CodeBlock`, `Callout` and the ones in `blog/` work too. A post shows an update date only when `updated` differs from `date`, so change `updated` only when the content really changed.
+Inside a post, headings start at `h2`. Plain HTML gets the `prose` styles; components such as `CodeBlock`, `Callout` and the ones in `blog/` work too. A post shows an update date only when `updated` differs from `date`, so change `updated` only when the content really changed. When you do, give `updated` in the post's entry in `src/data/seo/blog.ts` the same day, because the sitemap reads that one and the build fails when the two differ.
 
 ### ApiLayout (`src/layouts/ApiLayout.astro`)
 
@@ -742,10 +742,11 @@ Keep these when you change the page:
 | `src/data/demo.ts` | `DEMO_PROFILES` (the sample profiles of the demo on the home page, named as in the product), `DEMO_EXAMPLE` (the invented company it starts with, in the shape of an answer), types `DemoAnswer`, `DemoScore`, `DemoCriterion` | `CompanyDemo`, its script and `src/lib/demo-words.ts` |
 | `src/data/nav.ts` | `NAV` (every route: label, group, blurb, icon, parent), `MENUS`, `TOP_LINKS`, `FOOTER_COLUMNS`; helpers `navItem`, `hasNavItem`, `groupItems`, `spokesOf`, `crumbsFor`, `isCurrent`, `menuLabel` | Hub pages (`spokesOf('/features/')`), link labels, related links |
 | `src/data/seo/` | `types.ts` (`PageSEO`), `core.ts`, `security.ts`, `features.ts`, `integrations.ts`, `api.ts`, `use-cases.ts`, `blog.ts`, `company.ts`, merged by `index.ts`, which exports `seo`, `getSEO`, `canonicalFor`, `indexableRoutes`, `updatedFor`, `isNoindex`, `routeFromPath`, `fullTitle`, `ORG_ID`, `orgRef`, `breadcrumb`, `validateSEO`, the length limits; `KEYWORDS.md` | Titles, descriptions, keywords; `getSEO(route).description` for structured data |
-| `src/data/tools.ts` | `TOOLS` (19, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (17, each with a group), `PROMPT_GROUPS`, `promptsInGroup`, `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
+| `src/data/tools.ts` | `TOOLS` (31, with scopes, hints, group, purpose), `TOOL_GROUPS`, `PROMPTS` (17, each with a group), `PROMPT_GROUPS`, `promptsInGroup`, `SCOPES`, `SCOPE_PRESETS`, `HINTS`; helpers `tool`, `toolsInGroup`, `toolAnchor` | Anything that names a tool, scope or prompt. Never type tool facts by hand |
 | `src/data/api/` | The API reference. `openapi.json` (a copy of the product's document, refreshed with `npm run api:sync`), `spec.ts` (reads it: `OPERATIONS`, `operation(id)`, `fieldsOf`, `problems`), one file per page of endpoints with the texts and examples (`companies.ts`, `scraping.ts`, `enrichment.ts`, `people.ts`, `monitoring.ts`, `account.ts`), `samples.ts` (the invented ids and records of the examples), `tables.ts` (`record()`), `types.ts`, and `reference.ts`, which joins and checks all of it: `REFERENCE`, `ENDPOINTS`, `groupAt(route)`, `endpoint(id)`, `ENDPOINT_COUNT`, `URL_VAR`, `KEY_VAR`, `EXAMPLES_NOTE`, `pretty` | The pages under `/api/`. Link to a call with `endpoint('emails_find').href`. Never type a path, a field or a limit by hand |
 | `src/data/posts.ts` | `POSTS` (slug, title, excerpt, standfirst, category, author, date, updated, `readMinutes`, related), `post`, `postPath`, `postsByDate`, type `Author` (`name`, `role`, and optionally `path`, `url`, `bio`, `sameAs`). The founder's record is `FOUNDER` from `site.ts` | Blog index and post pages |
-| `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes |
+| `src/data/llms.ts` | Narrative blocks for `/llms.txt` | Keep in step when the offering changes, and its `crawlers` block when `/robots.txt` changes |
+| `src/data/crawlers.ts` | `CRAWLER_GROUPS` (the crawlers that `/robots.txt` welcomes by name, in groups), `crawlerProblems`, `isRobotsComment` | Adding or removing the name of a crawler. The header says which names belong on the list |
 
 ## Helpers
 
