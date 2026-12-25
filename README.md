@@ -204,6 +204,8 @@ People make an account, sign in, let Claude connect, make their API keys, buy cr
 
 ## The demo on the home page
 
+**The demo is off.** On 25 December 2026 the owner took it off the home page, so `PUBLIC_DEMO_URL` in `render.yaml` is `""`. Don't switch it on again without asking. The rest of this part describes the demo as it is when it is on.
+
 Above "Tested on 30 company websites", a visitor enters the website of a company. The product reads it, looks the company up at its data providers and scores it against three sample profiles, without an account. The card next to the field shows the answer, and an invented company until there is one.
 
 - **It is short on purpose.** On 24 December 2026 the owner took a longer version off the page, with two large cards below "What klozq does", because it distracted. This one is the design they chose after that: one heading, one field and one card. So don't add to it without asking.

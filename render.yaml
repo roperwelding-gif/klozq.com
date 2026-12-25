@@ -59,12 +59,13 @@ services:
 
       # The product's API, which answers the demo on the home page. This is the
       # switch of the demo: with "" the home page has none, and the privacy
-      # policy and the security page don't mention one. Switch it on after the
+      # policy and the security page don't mention one. It is off since 25
+      # December 2026: the owner took the demo off. Switch it on after the
       # product has its own switch on (demoRunsPerDay), and off before. The same
       # address stands in connect-src below, and the build checks that.
       # README.md, "The demo on the home page".
       - key: PUBLIC_DEMO_URL
-        value: "https://api.klozq.com"
+        value: ""
 
       # Optional, empty by default.
       # - key: PUBLIC_GOOGLE_SITE_VERIFICATION

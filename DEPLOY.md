@@ -256,6 +256,8 @@ Google Analytics then has the event `cta_click`. Its `cta_place` says which butt
 
 ## 14. The demo on the home page
 
+The demo is off since 25 December 2026. This is what it does when it is on.
+
 Above "Tested on 30 company websites", visitors can try klozq on one company without an account. The website only shows the form and the answer. The work is done by klozq itself, in your AWS account.
 
 - **To switch it on**, deploy klozq first: part 16 of `docs/LAUNCH-WINDOWS.md` in the GTM-API repository. After that, `PUBLIC_DEMO_URL` in `render.yaml` has to be `"https://api.klozq.com"`. Push, and Render puts the demo online.
