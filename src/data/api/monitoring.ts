@@ -463,7 +463,10 @@ export const monitoring: GroupDoc = {
             'Makes a webhook and returns its signing secret once. Store the secret right away, because nothing can show it again.',
             'A retry with the same `Idempotency-Key` makes no second webhook. It answers `409 IDEMPOTENCY_IN_PROGRESS`, with the id of the first one in `details.primaryRef`. If you lost that secret, give the webhook a new one.',
           ],
-          notes: webhookNotes,
+          notes: {
+            ...webhookNotes,
+            'Idempotency-Key': 'A key of your own for this request. A retry with the same key makes no second webhook. It answers `409`, because the secret is shown only once.',
+          },
           request: {
             headers: { 'Idempotency-Key': IDEMPOTENCY_KEY },
             body: { url: WEBHOOK.url, name: WEBHOOK.name, types: WEBHOOK.types, minStrength: WEBHOOK.minStrength },
@@ -517,6 +520,7 @@ export const monitoring: GroupDoc = {
           anchor: 'rotate-a-webhook-secret',
           title: 'Make a new secret',
           text: ['Gives a webhook a new signing secret and returns it once. For 24 hours each request is signed with the old one as well, so you can swap it without losing a signal.'],
+          notes: { 'Idempotency-Key': 'A key of your own for this request. A retry with the same key makes no second secret. It answers `409`, because the secret is shown only once.' },
           request: { path: { id: ID.webhook } },
           answer: {
             headers: { ETag: '"2"' },

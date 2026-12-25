@@ -69,7 +69,7 @@ const abilities: Array<{ title: string; icon: IconName; body: string }> = [
   {
     title: 'Use the agent you have',
     icon: 'agent',
-    body: 'Claude Code, claude.ai and Claude Desktop connect when you sign in. Other agents call the same tools over REST, with an API key.',
+    body: 'Claude Code, claude.ai, Claude Desktop and ChatGPT connect when you sign in. Other agents call the same tools over MCP or REST, with an API key.',
   },
 ];
 
@@ -100,7 +100,7 @@ const steps = [
   },
   {
     title: 'Connect your agent',
-    body: `Add ${N} as a connector in claude.ai or Claude Desktop, or to Claude Code with one command. Then sign in and press Allow.`,
+    body: `Add ${N} as a connector in claude.ai or Claude Desktop, or to Claude Code with one command. In ChatGPT, add it as a custom MCP server on a Business, Enterprise or Edu plan. Then sign in and press Allow.`,
   },
   {
     title: 'Ask for leads',
@@ -158,7 +158,7 @@ const faqs: FAQItem[] = [
   },
   {
     q: 'Do I have to use Claude?',
-    a: '<p>No. Any agent that can send an API key works, over REST or over MCP, a standard for adding tools to an AI agent.</p>',
+    a: '<p>No. ChatGPT connects by signing in, as Claude does. Any other agent that can send an API key works too, over REST or over MCP, a standard for adding tools to an AI agent.</p>',
   },
   {
     q: 'Do I need a list of companies to start?',

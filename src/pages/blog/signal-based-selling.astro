@@ -58,7 +58,7 @@ const strengths = [
 const prompt = `Read the new signals in ${N}, strongest first. For each company, check our CRM for an open deal and a do-not-contact mark. Tell me which signals fit one of our plays, and draft a first message for those. Don't send anything.`;
 ---
 
-<PostLayout slug="signal-based-selling" wordCount={1019}>
+<PostLayout slug="signal-based-selling" wordCount={1020}>
   <p>
     Signal-based selling means that you contact a company because something changed there. The change is the signal. It
     can be a new head of sales, a funding round or a different pricing page.
@@ -159,7 +159,7 @@ const prompt = `Read the new signals in ${N}, strongest first. For each company,
   <Prompt text={prompt} />
   <p>
     The <code>triage_signals</code> prompt goes through the new signals with you and marks each one as handled. {N}
-    doesn't see visits to your website or replies to your emails, and it sends no messages.
+    doesn't see visits to your website or replies to your emails, and it doesn't email your leads.
   </p>
   <p>
     <strong><a href="/features/signal-monitoring/">See what {N} can watch</a></strong>,

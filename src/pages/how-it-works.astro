@@ -64,7 +64,7 @@ const steps: Step[] = [
   },
   {
     title: 'Watch them for changes',
-    body: `${N} can keep checking their websites, job boards and news. It emails you what changed, or your agent asks and adds it to your CRM as a note.`,
+    body: `${N} can keep checking their websites, job boards and news. It can email you what changed, or your agent asks and adds it to your CRM as a note.`,
     tools: ['watch_companies', 'list_signals', 'save_alerts'],
   },
 ];
@@ -134,7 +134,7 @@ const reading: FeatureItem[] = [
         <p class="lead">
           Your agent can ask {N} to watch a page, a feed, a job board, a web search or a company's website. {N} checks it on a schedule, even when
           your agent isn't running. The first check saves what's there, and later changes become signals that your agent can list. You can
-          also get each new signal by email or as a webhook.
+          also get new signals by email or as a webhook, or let Claude Code or ChatGPT act on them.
         </p>
         <p class="flex flex-wrap gap-x-8 gap-y-3">
           <a href="/features/signal-monitoring/" class="link-arrow">Read about monitoring&nbsp;<Icon name="arrow-right" size={16} /></a>

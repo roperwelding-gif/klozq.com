@@ -21,7 +21,7 @@ const tasks = [
 const prompt = `Look at my open deals. List the ones with no activity in the last 14 days or no next step. For each one, tell me what the last note says and suggest one next step. Don't change anything in the CRM.`;
 ---
 
-<PostLayout slug="mcp-for-sales-teams" wordCount={1087}>
+<PostLayout slug="mcp-for-sales-teams" wordCount={1103}>
   <p>
     MCP stands for Model Context Protocol. It's an open standard for connecting AI assistants to other software. Its
     <a href="https://modelcontextprotocol.io/docs/getting-started/intro">own documentation</a> compares it to a USB-C port:
@@ -71,7 +71,8 @@ const prompt = `Look at my open deals. List the ones with no activity in the las
       <strong>It doesn't give you permission.</strong> If you may not email someone, you may not do it through an assistant.
     </li>
     <li>
-      <strong>It doesn't run by itself.</strong> In a normal chat, something happens when you ask. For a daily job, you need
+      <strong>It rarely runs by itself.</strong> In a normal chat, something happens when you ask. Claude Code and ChatGPT can
+      also start when a server <a href="/features/signal-alerts/#agents">reports something new</a>. For a daily job, you need
       software that starts it.
     </li>
   </ul>
@@ -141,7 +142,7 @@ const prompt = `Look at my open deals. List the ones with no activity in the las
       key you choose the scopes. A key for reading only can't open web pages or change anything.
     </li>
     <li>
-      <strong>Access.</strong> In Claude you sign in with your {N} account, and other clients send an API key. A connection ends
+      <strong>Access.</strong> In Claude and ChatGPT you sign in with your {N} account, and other clients send an API key. A connection ends
       after 90 days without use, and a key after 180 days unless you choose otherwise. Both stop within about 30 seconds when
       you switch them off.
     </li>
