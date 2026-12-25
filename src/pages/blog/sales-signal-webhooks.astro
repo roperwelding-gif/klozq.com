@@ -128,7 +128,7 @@ const tools = [
 ];
 ---
 
-<PostLayout slug="sales-signal-webhooks" wordCount={1530}>
+<PostLayout slug="sales-signal-webhooks" wordCount={1513}>
   <p>
     A webhook is an address on your side that {N} calls when it finds something. When a monitor saves a signal, such as a
     funding round or a new price, {N} sends it there as JSON. Your code takes it from there, or a workflow in Zapier, Make
@@ -149,10 +149,7 @@ const tools = [
   </p>
 
   <h2 id="set-up">Set up a webhook</h2>
-  <p>
-    Our app does this without code. Open Alerts there to add a webhook, copy its secret and send a test. Over the API, it
-    takes three steps:
-  </p>
+  <p>You add a webhook over the API, in three steps:</p>
   <ol>
     <li>
       <strong>Make a key.</strong> <a href={SIGN_IN}>Sign in to the app</a>, open <strong>API keys</strong> and choose

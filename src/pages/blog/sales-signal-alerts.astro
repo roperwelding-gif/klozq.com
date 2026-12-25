@@ -15,7 +15,6 @@ import PostCTA from '~/components/blog/PostCTA.astro';
 import Prompt from '~/components/blog/Prompt.astro';
 import { ACCESS, SITE } from '~/data/site';
 import { monitorStatus } from '~/data/status';
-import { SIGN_IN } from '~/lib/app';
 
 const N = SITE.name;
 const note = monitorStatus();
@@ -52,7 +51,7 @@ Pricing page changed: Quillroute pricing`;
 const actPrompt = `Show me the new signals in ${N}, strongest first. Open the source of each one. Check in my CRM who owns the company and whether there's an open deal. Then draft a message for the two best ones. Don't send anything.`;
 ---
 
-<PostLayout slug="sales-signal-alerts" wordCount={1058}>
+<PostLayout slug="sales-signal-alerts" wordCount={1046}>
   <p>
     {N} emails you when something changes at a company you watch. That can be a funding round, a new job ad or a different
     price.
@@ -68,17 +67,10 @@ const actPrompt = `Show me the new signals in ${N}, strongest first. Open the so
     agent this prompt:
   </p>
   <Prompt text={watchPrompt} label="1. Watch a few companies" />
-  <p>Then turn on the email in one of two ways:</p>
-  <ul>
-    <li>
-      <strong>In the app.</strong> <a href={SIGN_IN}>Sign in to the app</a>, open <strong>Alerts</strong> and choose instant
-      or daily.
-    </li>
-    <li>
-      <strong>Through your agent.</strong> Say what you want in your own words. Your agent has a tool for it,
-      <code>save_alerts</code>.
-    </li>
-  </ul>
+  <p>
+    Then say in your own words which emails you want. Your agent has a tool for it, <code>save_alerts</code>. Your own
+    software can change the same settings <a href="/api/monitoring/#alerts">over the API</a>.
+  </p>
   <Prompt text={alertPrompt} label="2. Turn on the email" />
   <p>
     The email only goes to the address you sign in with. So a web page that misleads your agent can't send your signals to
@@ -112,8 +104,8 @@ const actPrompt = `Show me the new signals in ${N}, strongest first. Open the so
 
   <PostCTA title="Turn on your first alert">
     <p>
-      Sign in, open Alerts and choose instant or daily. Alerts cost no credits, and a new account starts with 1,000 free
-      credits for the rest.
+      Sign in, connect your agent and ask it for the daily email. Alerts cost no credits, and a new account starts with
+      1,000 free credits for the rest.
     </p>
   </PostCTA>
 
