@@ -7,10 +7,10 @@
 // Shape follows llmstxt.org, v2.1 of November 2026: H1, blockquote summary,
 // narrative without headings, then H2 sections that are link lists only. The
 // last section holds the files for crawlers and scanners. It was
-// `## Optional` while that name told tools what to leave out. v2.1 dropped
-// that meaning and asks for headings that say what a section holds. Every
-// page points here with <link rel="describedby"> (src/components/SEO.astro),
-// as v2 recommends.
+// `## Optional` while that name told tools what to leave out. v2 took that
+// meaning away, and v2.1 dropped the name and asks for headings that say what
+// a section holds. Every page points here with <link rel="describedby">
+// (src/components/SEO.astro), as v2 recommends.
 import type { APIRoute } from 'astro';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';

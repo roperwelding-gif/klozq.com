@@ -14,7 +14,7 @@ export const blogSEO: SEOMap = {
     linkText: 'Blog',
     llms: 'the list of all the guides to AI agents for B2B sales, each with a short summary, its date and its reading time. They show how to find leads, add them to a CRM, spot buying signals and give agents safe web access',
     og: 'Guides to AI agents for B2B sales',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/blog/ideal-customer-profile-template/': {
     title: 'Ideal customer profile template for AI agents',

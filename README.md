@@ -106,7 +106,7 @@ Astro bakes `PUBLIC_*` values into the HTML at build time, so a change needs a r
 `isStrictBuild()` in `site.config.mjs` is true when `RENDER=true`, `CI=true` or `STRICT=1`. In a strict build:
 
 - `validateSEO()` (in `src/data/seo/index.ts`) throws instead of warning: missing entries, title and description lengths, duplicates, keyword rules.
-- `scripts/check-seo.mjs` treats its warnings as failures: en or em dashes in copy.
+- `scripts/check-seo.mjs` treats its warnings as failures: en or em dashes in copy, and a sitemap URL without a `lastmod`.
 
 A strict build passes today. If one fails on Render, the last good version of the site stays online and the build log names the page and the problem. Run `STRICT=1 npm run build` before you push to see it first.
 

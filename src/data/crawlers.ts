@@ -21,8 +21,8 @@
 //     Kimi-User fetch a page for one person, and their companies say that
 //     robots.txt may not apply then,
 //   - Slack says that Slackbot-LinkExpanding does not follow robots.txt,
-//   - for Discordbot, LinkedInBot, MicrosoftPreview and OAI-AdsBot we found
-//     no statement of the company on robots.txt.
+//   - for Discordbot, LinkedInBot and MicrosoftPreview we found no statement
+//     of the company on robots.txt.
 // A line for them costs nothing, and people and audit tools look for these
 // names.
 //
