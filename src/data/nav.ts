@@ -519,6 +519,14 @@ export const NAV: readonly NavItem[] = [
     icon: 'file',
   },
   {
+    path: '/blog/outbound-playbook/',
+    label: 'Outbound playbook',
+    group: 'Resources',
+    parent: '/blog/',
+    blurb: 'A weekly loop with a gift in every email',
+    icon: 'file',
+  },
+  {
     path: '/blog/sales-signal-webhooks/',
     label: 'Sales signal webhooks',
     group: 'Resources',

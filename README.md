@@ -4,7 +4,7 @@ The marketing site for **klozq**, GTM sales software for AI agents: an API and a
 
 The site is static (Astro): no server, and only small scripts of its own (menus, copy buttons, the question about cookies, the offer for new accounts, the button that pauses the band of tools, the demo on the home page, the motion of the landing page for ads). Google Analytics runs only for visitors who accept it. It deploys to Render as a static site from `render.yaml`.
 
-**Status:** all 71 pages are written (67 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. The site describes every tool, monitor and alert as finished. The owner chose that on 2026-12-24, while the last of them were being built. How a page says that a part is missing: [Keeping the status notes true](#keeping-the-status-notes-true).
+**Status:** all 72 pages are written (68 indexed pages, `/sign-in/`, `/create-account/`, `/find-leads/` and `/404`) and the strict build that Render runs passes. klozq itself is in open beta: anybody can make an account in the app and buy credits there. The site describes every tool, monitor and alert as finished. The owner chose that on 2026-12-24, while the last of them were being built. How a page says that a part is missing: [Keeping the status notes true](#keeping-the-status-notes-true).
 
 - **Deploying, domains, search engines:** [DEPLOY.md](DEPLOY.md), step by step, no web experience needed
 - **Building and editing pages:** [COMPONENTS.md](COMPONENTS.md)
