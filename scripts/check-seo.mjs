@@ -399,6 +399,20 @@ if (demoUrl?.startsWith('https:')) {
   if (!allowed.includes(origin)) fail(`index.html: the demo asks ${origin}, which connect-src in render.yaml does not allow`);
 }
 
+// --- the Link header of the home page ----------------------------------------------
+// render.yaml sends agents to the files made for them. A link to a file of this
+// site needs that file in the build. The OpenAPI file is on the product's API.
+const linkHeader = (await readFile(path.join(root, 'render.yaml'), 'utf8')).match(/- path: \/\s+name: Link\s+value: '([^'\n]+)'/)?.[1] ?? '';
+const headerLinks = [...linkHeader.matchAll(/<([^>]*)>((?:\s*;\s*[a-z]+="[^"]*")*)/g)].map(([, href, params]) => ({ href, rel: attr(params, /\brel="([^"]*)"/) }));
+for (const rel of ['api-catalog', 'service-desc', 'service-doc', 'describedby']) {
+  if (!headerLinks.some((l) => l.rel === rel)) fail(`render.yaml: the Link header of "/" has no rel="${rel}"`);
+}
+for (const { href } of headerLinks) {
+  if (href.startsWith('/') ? !(await resolveInternal(href)) : !href.startsWith('https://')) {
+    fail(`render.yaml: the Link header of "/" points at ${href}, which ${href.startsWith('/') ? 'was not built' : 'is not an https address'}`);
+  }
+}
+
 // --- CSS files -----------------------------------------------------------------
 for (const file of allFiles.filter((f) => f.endsWith('.css'))) {
   await checkCss(path.relative(dist, file).split(path.sep).join('/'), await readFile(file, 'utf8'));
