@@ -105,7 +105,7 @@ export const blogSEO: SEOMap = {
     linkText: 'Hiring signals for sales and how to read a job ad',
     llms: 'how to read job ads as sales signals: what each role can mean, one ad read line by line, where to look, six false signals, example messages and a weekly routine',
     og: 'Hiring signals for sales and how to read a job ad',
-    updated: '2026-12-23',
+    updated: '2026-12-24',
   },
   '/blog/sales-call-research-checklist/': {
     title: 'A 15-minute pre-call research checklist for sales',
@@ -144,7 +144,7 @@ export const blogSEO: SEOMap = {
     linkText: "What a verified work email tells you, and what it doesn't",
     llms: 'what email verification checks and cannot check, catch-all domains, how quickly addresses go stale, and what to do with each result before sending',
     og: "What a verified work email tells you, and what it doesn't",
-    updated: '2026-12-23',
+    updated: '2026-12-25',
   },
   '/blog/b2b-cold-email-rules/': {
     title: 'Is cold email legal? B2B rules for US, UK, DE, CA',
@@ -157,7 +157,7 @@ export const blogSEO: SEOMap = {
     linkText: 'Is cold email legal in the US, UK, Germany and Canada?',
     llms: 'a comparison of the rules for B2B cold email in the US (CAN-SPAM), the UK (PECR), Germany (UWG) and Canada (CASL), with links to public sources, a checklist and what to record in a CRM. Not legal advice',
     og: 'Is cold email legal in the US, UK, Germany and Canada?',
-    updated: '2026-12-23',
+    updated: '2026-12-25',
   },
   '/blog/is-web-scraping-legal-b2b-leads/': {
     title: 'Is web scraping legal for B2B leads? US and EU',
@@ -300,7 +300,7 @@ export const blogSEO: SEOMap = {
     linkText: 'How to build your own AI SDR, one job at a time',
     llms: 'the nine jobs of a sales development representative and which of them an agent can do, the five parts to connect, a set of instructions to copy, four stages from research to a schedule, and where a home-built AI SDR fails',
     og: 'How to build your own AI SDR, one job at a time',
-    updated: '2026-12-23',
+    updated: '2026-12-25',
   },
   '/blog/connect-claude-to-your-crm/': {
     title: 'How to connect Claude to your CRM, step by step',

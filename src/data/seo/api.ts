@@ -54,7 +54,7 @@ export const apiSEO: SEOMap = {
     llms: 'the REST endpoints that find companies (by description, lookalikes, on the map, by technology, by open jobs) and that search and research the web, with every field and an example each',
     og: 'Company search API',
     published: '2026-12-23',
-    updated: '2026-12-23',
+    updated: '2026-12-25',
   },
   '/api/scraping/': {
     title: 'Web crawler API endpoints for pages and whole sites',
