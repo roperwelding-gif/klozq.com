@@ -145,6 +145,12 @@ services:
         name: Link
         value: '<https://klozq.com/.well-known/api-catalog>; rel="api-catalog"'
 
+      # /auth.md is Markdown (src/lib/auth-md.ts). A static host picks the type
+      # from the ending of a file, and not every host knows .md.
+      - path: /auth.md
+        name: Content-Type
+        value: "text/markdown; charset=utf-8"
+
     # Unknown paths get dist/404.html, which carries noindex. Add a redirect here
     # whenever a published URL moves.
     routes:

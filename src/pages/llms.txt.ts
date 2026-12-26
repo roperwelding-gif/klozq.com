@@ -20,6 +20,7 @@ import { SITE, canonicalFor, seo } from '~/data/seo';
 import { LEGAL, whoRuns } from '~/data/site';
 import { API_CATALOG_PATH } from '~/lib/api-catalog';
 import { SIGN_IN } from '~/lib/app';
+import { AUTH_MD_PATH } from '~/lib/auth-md';
 import { SECURITY_TXT_PATH } from '~/lib/security-txt';
 
 const PAGE_EXT = /\.(astro|md|mdx)$/;
@@ -97,6 +98,7 @@ export const GET: APIRoute = () => {
     '',
     `- [Sitemap](${SITE.url}/sitemap.xml): every page with the date of its last change`,
     `- [robots.txt](${SITE.url}/robots.txt): the rules for crawlers, which let every crawler read every page`,
+    `- [auth.md](${SITE.url}${AUTH_MD_PATH}): how an AI agent gets access to ${SITE.name}, by signing in or with an API key`,
     `- [security.txt](${SITE.url}${SECURITY_TXT_PATH}): where to report a security issue`,
     `- [API catalog](${SITE.url}${API_CATALOG_PATH}): the REST API and the MCP server with their addresses, their OpenAPI files and the health check, as JSON (RFC 9727)`,
     '',
