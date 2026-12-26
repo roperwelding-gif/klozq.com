@@ -551,6 +551,44 @@ else {
   if (older !== securityTxt) fail('security.txt: /security.txt and /.well-known/security.txt must hold the same text');
 }
 
+// --- API catalog -------------------------------------------------------------------
+// RFC 9727: the APIs of the product, for software. src/lib/api-catalog.ts builds it.
+// The file has no extension, so its Content-Type has to come from render.yaml.
+const catalogPath = '/.well-known/api-catalog';
+const catalogText = await readFile(path.join(dist, '.well-known', 'api-catalog'), 'utf8').catch(() => null);
+if (catalogText === null) fail(`dist${catalogPath} is missing`);
+else {
+  let linkset = null;
+  try {
+    linkset = JSON.parse(catalogText).linkset;
+  } catch {
+    fail('api-catalog: not valid JSON');
+  }
+  if (!Array.isArray(linkset) || linkset.length === 0) fail('api-catalog: no "linkset" with at least one API');
+  else {
+    const isHttps = (url) => typeof url === 'string' && URL.canParse(url) && new URL(url).protocol === 'https:';
+    const anchors = linkset.map((entry) => entry.anchor);
+    if (new Set(anchors).size !== anchors.length) fail('api-catalog: an API is listed twice');
+    for (const { anchor, ...relations } of linkset) {
+      if (!isHttps(anchor)) fail(`api-catalog: the anchor "${anchor}" is not an https address`);
+      for (const needed of ['service-desc', 'service-doc', 'status']) {
+        if (!relations[needed]?.length) fail(`api-catalog: ${anchor} has no "${needed}" link`);
+      }
+      for (const { href } of Object.values(relations).flat()) {
+        if (!isHttps(href)) fail(`api-catalog: ${anchor} links to "${href}", which is not an https address`);
+        else if (href.startsWith(`${SITE_URL}/`) && !(await resolveInternal(href.slice(SITE_URL.length)))) fail(`api-catalog: links to ${href}, which was not built`);
+      }
+    }
+  }
+}
+const catalogRules = Object.fromEntries(
+  [...(await readFile(path.join(root, 'render.yaml'), 'utf8')).matchAll(/- path: (\S+)\s+name: (\S+)\s+value: '([^'\n]+)'/g)]
+    .filter((m) => m[1] === catalogPath)
+    .map((m) => [m[2], m[3]]),
+);
+if (!catalogRules['Content-Type']?.startsWith('application/linkset+json')) fail(`render.yaml: no Content-Type rule "application/linkset+json" for ${catalogPath}`);
+if (!/rel="api-catalog"/.test(catalogRules.Link ?? '')) fail(`render.yaml: no Link rule with rel="api-catalog" for ${catalogPath}`);
+
 // --- report --------------------------------------------------------------------------
 const list = (items) => items.map((m) => `  - ${m}`).join('\n');
 if (advisories.length) console.log(`\ncheck-seo: ${advisories.length} note(s), advisory only\n${list(advisories)}`);

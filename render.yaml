@@ -123,6 +123,17 @@ services:
         name: Cache-Control
         value: "public, max-age=31536000, immutable"
 
+      # The API catalog (src/lib/api-catalog.ts). Its name has no extension, so
+      # Render cannot tell what it is, and RFC 9727 asks for this type. The
+      # standard also asks for the Link header, on the answer to a HEAD request.
+      # The build checks both rules (scripts/check-seo.mjs).
+      - path: /.well-known/api-catalog
+        name: Content-Type
+        value: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
+      - path: /.well-known/api-catalog
+        name: Link
+        value: '<https://klozq.com/.well-known/api-catalog>; rel="api-catalog"'
+
     # Unknown paths get dist/404.html, which carries noindex. Add a redirect here
     # whenever a published URL moves.
     routes:
