@@ -25,6 +25,9 @@ export const CREATE_ACCOUNT = `${APP_URL}/create-account`;
  * The address that Claude, Claude Code and other MCP clients connect to. It is
  * the same for every customer, and the app shows it too, under Connect. Claude
  * needs nothing else, because people sign in when they connect. So the guides
- * print it. The address of the REST API is only in the app.
+ * print it. For the address of the REST API the pages send people to the app.
  */
 export const MCP_URL = 'https://api.klozq.com/mcp';
+
+/** The address of the REST API, without a path. Only the API catalog prints it (src/lib/api-catalog.ts). */
+export const API_URL = new URL(MCP_URL).origin;
