@@ -1,5 +1,7 @@
-// The offer for new accounts on the home page: the bar above the header
-// (OfferBar.astro) and the pop-up (OfferPopup.astro). Both load this file.
+// The offer for new accounts on the home page and on the landing page for ads: the
+// bar above the header (OfferBar.astro) and the pop-up (OfferPopup.astro). Both
+// load this file. The two pages share what it remembers: a bar closed on one is
+// closed on the other, and the pop-up comes on the first of them only.
 //
 // - The bar can be closed, and then stays closed for a month.
 // - The pop-up opens 3 seconds after the page, and once per visitor. It waits for

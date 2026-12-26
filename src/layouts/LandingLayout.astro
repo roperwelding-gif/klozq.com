@@ -5,6 +5,10 @@
 // The footer keeps the links an ad platform asks for (privacy, terms) and
 // "Cookie settings".
 //
+// The offer for new accounts is here as on the home page: the bar above the
+// header (OfferBar) and the pop-up after 3 seconds (OfferPopup). A visitor sees
+// the pop-up once, on whichever of the two pages comes first.
+//
 // The styles of the page are in src/styles/landing.css and what moves is
 // driven by src/scripts/landing.ts. Both load on this page only.
 //
@@ -12,6 +16,8 @@
 // is noindex (src/data/seo/company.ts) and stands in the "Utility" group of
 // src/data/nav.ts. COMPONENTS.md, "The landing page for ads", has the rules.
 import BaseLayout from './BaseLayout.astro';
+import OfferBar from '~/components/OfferBar.astro';
+import OfferPopup from '~/components/OfferPopup.astro';
 import LandingFooter from '~/components/landing/LandingFooter.astro';
 import LandingHeader from '~/components/landing/LandingHeader.astro';
 import StartDock from '~/components/landing/StartDock.astro';
@@ -26,8 +32,10 @@ const { links } = Astro.props;
 ---
 
 <BaseLayout breadcrumbs={false}>
+  <OfferBar slot="banner" />
   <LandingHeader slot="header" links={links} />
   <slot />
+  <OfferPopup />
   <LandingFooter slot="footer">
     <StartDock />
   </LandingFooter>

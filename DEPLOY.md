@@ -237,11 +237,12 @@ The numbers stop at the **Sign in** button: the app at `app.klozq.com` has no an
 
 ## 13. Send an ad to the landing page
 
-The site has one page that is made for ads: https://klozq.com/find-leads/. Give an ad that address as its destination. The page has no menu, and every button on it opens the app's page for a new account.
+The site has one page that is made for ads: https://klozq.com/find-leads/. Give an ad that address as its destination. The page has no menu, and every button on it opens the app's page for a new account. The offer of free credits is in a bar at the top and in a pop-up after 3 seconds, which each visitor sees once.
 
 - Search engines do not list the page and no other page links to it. That is on purpose, so do not submit it anywhere.
 - You can add the usual tracking words to the address, such as `?utm_source=google&utm_medium=cpc&utm_campaign=leads`. Google Analytics reads them for the visitors who press **Accept**.
 - To change its text, edit `src/pages/find-leads.astro` and push, as in step 9.
+- Google Ads allows a pop-up on the page an ad leads to, unless it gets in the way of what the visitor came for ([its rule](https://support.google.com/adspolicy/answer/16427615)). If Google ever rejects the ad for its "destination experience", take `<OfferPopup />` out of `src/layouts/LandingLayout.astro` first. The bar can stay.
 
 **Count the clicks on its buttons.** The page tells Tag Manager about every click on "Create your account", for visitors who pressed **Accept**. Tag Manager passes that on to Google Analytics after you add a tag for it, once. As in step 12, a name on Google's screens can differ a little:
 
@@ -250,7 +251,7 @@ The site has one page that is made for ads: https://klozq.com/find-leads/. Give 
 3. Under **Tags**, add a tag of the type **Google Analytics: GA4 Event**. If the list has no such name, take the Google Analytics tag that sends an event. Enter the measurement ID of step 12 and the event name `cta_click`. Add an event parameter with the name `cta_place` and the value `{{cta_place}}`. Give the tag the trigger of step 2.
 4. Click **Submit**, then **Publish**.
 
-Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. The home page counts clicks on the offer for new accounts in the same event, as `bar`, `popup` or `closing`, and those on "Make an account" in the demo as `demo`. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
+Google Analytics then has the event `cta_click`. Its `cta_place` says which button it was: `header`, `hero`, `steps`, `price`, `closing`, or `dock` for the bar at the bottom of a phone. Clicks on the offer for new accounts are in the same event, as `bar` or `popup`, on this page and on the home page. The home page also has `closing` for its closing band, and `demo` for "Make an account" in the demo. To use that in a report, add `cta_place` as a custom dimension for events, under **Admin > Data display > Custom definitions**.
 
 **What this cannot count.** The numbers cover the visitors who press **Accept**, and they stop at the button, as in step 12. Who finished an account is in the app, not in Google Analytics.
 

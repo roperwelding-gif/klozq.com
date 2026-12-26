@@ -22,7 +22,7 @@ import { SITE } from '~/data/site';
 - **Scraping and crawling are klozq features.** Never name Firecrawl, which loads the pages that need a browser: the website names none of the companies that klozq is built on. Do not claim that klozq built or runs the browsers either.
 - **"Live" means read at the moment the agent asks.** True for `fetch_page`, `scrape_page`, the pages of a crawl while it runs, `analyze_company`, the homepages that `find_companies` reads, and `run_monitor`. Not for `web_search` (a search index), `map_site` (a quick list), `list_signals` (the last check of a monitor, kept for 90 days), `read_snapshot` (a copy, up to 30 days old) and `find_emails` (a lookup): there, say how old it can be. Never promise "real time", "instant" or "always up to date", and give no speed in seconds. Live web intelligence is what the five jobs are built on, not a sixth job: five stays five.
 - **A hosted service.** Its makers build it and run it on AWS. Readers connect Claude, Claude Code and ChatGPT by signing in, and every other agent with an API key and the addresses from the app. Only those three can sign in, so never write that nobody needs a key. Never write an install, deploy or AWS step for them, and never say that data stays in their own account or that nobody else can reach it. Print the service's address only as `MCP_URL` (`src/lib/app.ts`), in `/get-started/`, the two Claude guides and the ChatGPT guide. Other examples read it from a variable (`$API_URL`, `$MCP_URL`). Never name AWS on the site, and give no region, uptime figure or SLA.
-- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). So has the offer for new accounts on the home page (`OfferBar`). In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
+- **An open beta.** Anybody can make an account in the app, without an invitation, and buys credits there. Take the state from `SITE.status` and `SITE.stage`, and the words about making an account from `ACCESS`, all in `src/data/site.ts`. The one call to action is "Sign in": `SignInButton`, which opens the app's sign-in page, where a new email address starts an account. The landing page for ads has a button of its own: see [The landing page for ads](#the-landing-page-for-ads). So has the offer for new accounts on the home page and on that landing page (`OfferBar`). In a sentence, link to the app's page for a new account (`CREATE_ACCOUNT` in `src/lib/app.ts`). Promise no date, and say nothing about customers, users or how many accounts there are. The app decides who gets in: README.md, "The app".
 - **Claims:** nothing is "free", except the credits that a new account starts with (README.md, "The offer for new accounts"). No customers, logos, testimonials, metrics, ratings, certifications or partnerships. **Prices:** only the packs of credits (20, 50, 100 and 150 dollars), what a dollar buys (1,000 credits) and what costs no credits. Never the price of a call: the app lists those, and they can change. Claude: "works with Claude", never endorsement. Only claims that the product's code supports. Its docs speak to the people who run klozq, so never copy a deploy step, a setting or an AWS cost from them.
 - **Wording:** see [Copy rules](#copy-rules).
 - **Tones** alternate down a page: a dark `PageHero`, then `light` and `muted` sections, an occasional `dark` band, and the `CTABand` (dark) last.
@@ -163,7 +163,7 @@ To change what such a page says, edit `src/data/api/<page>.ts`, not the page. To
 
 ### LandingLayout (`src/layouts/LandingLayout.astro`)
 
-The landing page for ads. It is `BaseLayout` without the breadcrumb strip, with `landing/LandingHeader` and `landing/LandingFooter` where `Nav` and `Footer` stand, and with the phone's button bar (`landing/StartDock`). It loads `src/styles/landing.css` and `src/scripts/landing.ts`, which no other page gets. Read [The landing page for ads](#the-landing-page-for-ads) before you use it.
+The landing page for ads. It is `BaseLayout` without the breadcrumb strip, with `landing/LandingHeader` and `landing/LandingFooter` where `Nav` and `Footer` stand, with the phone's button bar (`landing/StartDock`), and with the offer for new accounts (`OfferBar` and `OfferPopup`). The page adds none of these itself. It loads `src/styles/landing.css` and `src/scripts/landing.ts`, which no other page gets. Read [The landing page for ads](#the-landing-page-for-ads) before you use it.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -279,10 +279,10 @@ The closing dark band with the "Sign in" button, so that people can make an acco
 
 ### OfferBar and OfferPopup
 
-The offer for new accounts, on the home page only (README.md, "The offer for new accounts"). The number is `OFFER` in `src/data/site.ts`. Both load `src/scripts/offer.ts`, which opens the pop-up and keeps a closed bar closed.
+The offer for new accounts, on the home page and the landing page for ads only (README.md, "The offer for new accounts"). `LandingLayout` brings both along. The number is `OFFER` in `src/data/site.ts`. Both load `src/scripts/offer.ts`, which opens the pop-up and keeps a closed bar closed.
 
 - `OfferBar` takes no props. It goes in the slot `banner` of `BaseLayout`, above the header, and scrolls away with the page. Its light stays inside the bar. The thin edge under it ends above the menu, because the owner found more light too strong there.
-- `OfferPopup` is a `<dialog>` with a field for an email address. It takes no props, and opens 3 seconds after the page, once per visitor. Put it last on the page.
+- `OfferPopup` is a `<dialog>` with a field for an email address. It takes no props, and opens 3 seconds after the page, once per visitor for both pages together. Put it last on the page.
 
 ```astro
 <BaseLayout>
@@ -703,6 +703,7 @@ Each folder belongs to one group of pages. Use a component from another folder w
 
 - **One page.** It has no menu and no link to another page, so a visitor reads on or makes an account. The header links jump to sections of the page. Cards and answers carry no links. The footer has the contact address, `/privacy/`, `/terms/` and "Cookie settings", and nothing else.
 - **A button of its own.** `landing/StartButton` says "Create your account" and opens `CREATE_ACCOUNT`. Somebody who comes from an ad has no account yet, and "Sign in" would read as a button for customers. Use it on this page only, and give each one its `place`.
+- **It shows the offer for new accounts.** `LandingLayout` puts `OfferBar` above the header and `OfferPopup` after the last section, as on the home page. The header turns solid once it reaches the top, which is after the bar has scrolled away.
 - **It moves.** What moves is in the table below, with the rules that keep it safe.
 - **No hub and no related links.** The page checklist asks for them, and this page leaves them out.
 - **Not for search.** It is `noindex`, stands in the group `Utility` of `nav.ts` and has its SEO entry in `src/data/seo/company.ts`. It has no `primaryKeyword`, no line in `/llms.txt` and no JSON-LD of its own.

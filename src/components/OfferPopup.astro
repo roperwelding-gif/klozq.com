@@ -1,10 +1,12 @@
 ---
-// The offer for new accounts, in a pop-up on the home page. It asks for an email
-// address and takes it to the app's page for a new account, which fills it in.
+// The offer for new accounts, in a pop-up on the home page and on the landing page
+// for ads. It asks for an email address and takes it to the app's page for a new
+// account, which fills it in.
 // The address travels after a # in the link, so no server and no log sees it,
 // and the app takes it out of the address bar. This site keeps nothing of it.
 //
-// src/scripts/offer.ts opens it, 3 seconds after the page, once per visitor.
+// src/scripts/offer.ts opens it, 3 seconds after the page, once per visitor for
+// the two pages together.
 // Without JavaScript there is no pop-up.
 //
 // It is a <dialog>, so the browser keeps the focus inside, closes it on Escape

@@ -6,8 +6,8 @@
 // - A click on a call to action is reported to Tag Manager as "cta_click", with
 //   where the button stands. track() does nothing unless the visitor accepted
 //   cookies (src/scripts/consent.ts, and README.md, "Analytics").
-// - The header gets its line once the page has scrolled, and marks the part of
-//   the page that is on screen.
+// - The header gets its line once it stands at the top of a scrolled page, and
+//   marks the part of the page that is on screen.
 // - On a phone, the bar with the button comes up when the hero's button is gone.
 //
 // The rest is motion, and a visitor who asked their system for less of it gets
@@ -44,7 +44,8 @@ function watchHeader() {
   let queued = false;
   const update = () => {
     queued = false;
-    header.classList.toggle('is-stuck', window.scrollY > 8);
+    // The offer's bar stands above the header, so the header gets to the top later.
+    header.classList.toggle('is-stuck', window.scrollY > 8 && header.getBoundingClientRect().top <= 0);
   };
   window.addEventListener(
     'scroll',
