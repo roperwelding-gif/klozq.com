@@ -1,8 +1,13 @@
 ---
-// Asks before Google Analytics may run. BaseLayout renders it only when
-// PUBLIC_GTM_ID is set at build time (README, "Analytics"). Until the visitor
-// presses Accept, nothing is requested from Google and no cookie is set:
-// src/scripts/consent.ts.
+// Asks before Google Analytics and Microsoft Clarity may run. BaseLayout renders
+// it only when PUBLIC_GTM_ID is set at build time (README, "Analytics"). Until
+// the visitor presses Accept, nothing is requested from them and no cookie is
+// set: src/scripts/consent.ts.
+//
+// It names Microsoft and its ads because the terms of Clarity (4.4) say that the
+// yes has to cover what Microsoft does with the data. When the question asks for
+// more than before, raise QUESTION in consent.ts: a yes to the old one does not
+// cover the new one.
 //
 // The two buttons look the same on purpose: no has to be as easy as yes.
 // /privacy/#cookies tells visitors what happens after each answer. When this
@@ -21,10 +26,10 @@ import { GTM_ID } from '~/data/site';
   data-nosnippet
   hidden
 >
-  <p id="consent-title" class="consent-title">Can we count your visit?</p>
+  <p id="consent-title" class="consent-title">Can we count and record your visit?</p>
   <p class="consent-text">
-    Analytics show us which pages people read. They set cookies, so they stay off unless you accept. You can change your answer
-    at the bottom of any page. <a href="/privacy/#cookies">Read more about cookies</a>
+    Analytics show us which pages people read, and record clicks and scrolling. Microsoft makes the recordings and can use the
+    data for ads. Analytics set cookies, so they stay off unless you accept. You can change your answer at the bottom of any page. <a href="/privacy/#cookies">Read more about cookies</a>
   </p>
   <p id="consent-now" class="consent-text consent-now" data-consent-now hidden></p>
   <div class="consent-actions">
@@ -90,12 +95,13 @@ import { GTM_ID } from '~/data/site';
       overflow-y: auto;
     }
     /* What the keyboard reaches scrolls clear of the question (WCAG 2.4.11).
-       The footer gets the same room, so that the end of the page does too. */
+       The footer gets the same room, so that the end of the page does too. It
+       is what the question needs on the narrowest phone, asked a second time. */
     :global(html:has(.consent:not([hidden]))) {
-      scroll-padding-bottom: 17rem;
+      scroll-padding-bottom: 22rem;
     }
     :global(html:has(.consent:not([hidden])) .site-footer) {
-      padding-bottom: 17rem;
+      padding-bottom: 22rem;
     }
   }
   @media screen and (min-width: 48rem) and (min-height: 20em) {

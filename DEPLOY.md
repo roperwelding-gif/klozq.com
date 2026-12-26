@@ -215,29 +215,33 @@ Current numbers are on [render.com/pricing](https://render.com/pricing).
 
 ## 12. Count visitors
 
-The site has Google Tag Manager (`GTM-TX46QNJT`). It asks every visitor about cookies first, and loads it only after a yes, so the numbers cover the people who accept.
+The site has Google Tag Manager (`GTM-P28LGKFV`). It asks every visitor about cookies first, and loads it only after a yes, so the numbers cover the people who accept.
 
-Tag Manager counts nothing by itself. Connect Google Analytics to it once. Google changes these screens now and then, so a name can differ a little:
+Tag Manager counts nothing by itself. Two tags in it do the work: Google Analytics counts visits, and Microsoft Clarity records them. Both are there since December 2026, so you need these steps only for a new container. Google changes these screens now and then, so a name can differ a little:
 
 1. In [Google Analytics](https://analytics.google.com), create an account and a property for klozq. When it asks about data sharing, untick **Google products & services**.
 2. Add a **Web** data stream for `https://klozq.com` and copy its **Measurement ID**. It starts with `G-`. To find it later, open **Admin > Data collection and modification > Data streams** and click the stream.
-3. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-TX46QNJT` and add a tag. Choose **Google Analytics**, then **Google Analytics** again, and paste the measurement ID as the **Tag ID**. If you do not see that choice, take **Google Tag** and paste the same ID. Add one of the two, not both, or every visit can count twice.
+3. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-P28LGKFV` and add a tag. Choose **Google Analytics**, then **Google Analytics** again, and paste the measurement ID as the **Tag ID**. If you do not see that choice, take **Google Tag** and paste the same ID. Add one of the two, not both, or every visit can count twice.
 4. Give the tag the trigger **Initialization - All Pages**, and save it.
-5. Click **Submit**, then **Publish**. Nothing is live before that.
-6. Check it: open https://klozq.com in a private window without an ad blocker, press **Accept**, and look at **Realtime** in Google Analytics. You are the visitor. In the preview mode of Tag Manager, also press **Accept** first.
+5. For Microsoft Clarity, add a tag of the type **Microsoft Clarity - Official**. Enter the project ID, which is in the address of your project on [clarity.microsoft.com](https://clarity.microsoft.com) (`/projects/view/<project ID>/`). Give it the trigger **All Pages**, and save it.
+6. Click **Submit**, then **Publish**. Nothing is live before that.
+7. Check it: open https://klozq.com in a private window without an ad blocker, press **Accept**, and look at **Realtime** in Google Analytics and at **Recordings** in Clarity. A recording can take up to two hours before you can play it. You are the visitor. In the preview mode of Tag Manager, also press **Accept** first.
+
+**There is a second container**, `GTM-TX46QNJT`. Google Analytics made it by itself, and the site doesn't load it. A tag you add there does nothing.
 
 **The site seems to have no Tag Manager?** Tools that look for it, such as the browser extension Wappalyzer, see it only after you press **Accept**. **Test your website** in Tag Manager will probably say that it cannot find the tag, because it does not press **Accept**. That is expected. Do not paste Google's code into the site to fix it: that would load Google before the question.
 
 The numbers stop at the **Sign in** button: the app at `app.klozq.com` has no analytics, so new accounts are not in Google Analytics.
 
-**Keep the privacy policy true.** It says that the site counts visits, and that this is not for ads:
+**Keep the privacy policy true.** It says that the site counts and records visits, that we don't use that for ads, and what Microsoft may do with it:
 
 - In Google Analytics, leave Google signals, links to Google Ads and the collection of user-provided data off.
 - Under **Admin > Account details**, leave **Google products & services** off in the data sharing settings. With it on, Google may use the visits for its own purposes, such as improving its ads tools.
 - In Tag Manager, open **Admin**, then **Account Settings**. If Google asks you there to review its data processing terms, accept them. Do the same in Google Analytics, under **Admin > Account details**.
+- In Clarity, don't connect Microsoft Advertising.
 - The site blocks other tags, such as those of Meta or LinkedIn. [README.md](README.md), "Analytics", says what has to change before you add one.
 
-**If a visitor asks you to delete their visits** and sends you the value of their `_ga` cookie: in Google Analytics, open **Explore**, then **User explorer**. Find the visitor by the last two numbers of that value, with the dot between them (`1234567890.1766400000`), open it and choose **Delete user**.
+**If a visitor asks you to delete their visits** and sends you the value of their `_ga` cookie: in Google Analytics, open **Explore**, then **User explorer**. Find the visitor by the last two numbers of that value, with the dot between them (`1234567890.1766400000`), open it and choose **Delete user**. Clarity can't delete the recordings of one visitor, only a whole project, and the policy says so. They go by themselves after 30 days, and some after up to 9 months.
 
 ## 13. Send an ad to the landing page
 
@@ -250,7 +254,7 @@ The site has one page that is made for ads: https://klozq.com/find-leads/. Give 
 
 **Count the clicks on its buttons.** The page tells Tag Manager about every click on "Create your account", for visitors who pressed **Accept**. Tag Manager passes that on to Google Analytics after you add a tag for it, once. As in step 12, a name on Google's screens can differ a little:
 
-1. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-TX46QNJT`. Under **Variables**, add a user-defined variable of the type **Data Layer Variable**. Name it `cta_place`, and enter `cta_place` as the data layer variable name too.
+1. In [Tag Manager](https://tagmanager.google.com), open the container `GTM-P28LGKFV`. Under **Variables**, add a user-defined variable of the type **Data Layer Variable**. Name it `cta_place`, and enter `cta_place` as the data layer variable name too.
 2. Under **Triggers**, add a trigger of the type **Custom Event** with the event name `cta_click`.
 3. Under **Tags**, add a tag of the type **Google Analytics: GA4 Event**. If the list has no such name, take the Google Analytics tag that sends an event. Enter the measurement ID of step 12 and the event name `cta_click`. Add an event parameter with the name `cta_place` and the value `{{cta_place}}`. Give the tag the trigger of step 2.
 4. Click **Submit**, then **Publish**.
@@ -259,7 +263,7 @@ Google Analytics then has the event `cta_click`. Its `cta_place` says which butt
 
 **What this cannot count.** The numbers cover the visitors who press **Accept**, and they stop at the button, as in step 12. Who finished an account is in the app, not in Google Analytics.
 
-**Before you add the tag of an ad platform**, such as Google Ads, Meta or LinkedIn: the site blocks those tags, and the privacy policy says that visits are not counted for ads. [README.md](README.md), "Analytics", lists what has to change first. Without such a tag, an ad platform still counts the clicks on your ad. It cannot count the accounts they led to.
+**Before you add the tag of an ad platform**, such as Google Ads, Meta or LinkedIn: the site blocks those tags, and the privacy policy says that we don't use visits for ads. [README.md](README.md), "Analytics", lists what has to change first. Without such a tag, an ad platform still counts the clicks on your ad. It cannot count the accounts they led to.
 
 ## 14. The demo on the home page
 

@@ -1,26 +1,40 @@
-// Google Tag Manager, but only after a yes. The question is in
-// src/components/CookieConsent.astro, and /privacy/#cookies tells visitors how
-// this works, so the three change together.
+// Google Tag Manager, but only after a yes. Its container holds Google Analytics
+// and Microsoft Clarity. The question is in src/components/CookieConsent.astro,
+// and /privacy/#cookies tells visitors how this works, so the three change
+// together.
 //
-// Until the visitor presses Accept, nothing is requested from Google and no
-// cookie is set. The answer itself is kept in localStorage, not in a cookie.
-// After a later no, the browser refuses every request to Google on this page,
-// the cookies go, and the next page starts without Google. The page is not
-// loaded again, so the reader stays where they were.
+// Until the visitor presses Accept, nothing is requested from Google or
+// Microsoft and no cookie is set. The answer itself is kept in localStorage, not
+// in a cookie. After a later no, the browser refuses every request to them on
+// this page, the cookies go, and the next page starts without them. The page is
+// not loaded again, so the reader stays where they were.
 
 import { DEMO_ORIGIN } from '~/lib/demo';
 
 type Answer = 'yes' | 'no';
 
+/** Clarity's function. Until its script is there, commands wait in `q`. */
+interface Clarity {
+  (...command: unknown[]): void;
+  q?: unknown[];
+}
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    clarity?: Clarity;
   }
 }
 
 const STORAGE_KEY = 'klozq-analytics';
 /** Ask again after six months. */
 const VALID_MS = 182 * 24 * 60 * 60 * 1000;
+/**
+ * Goes up when the question asks for more than before. A yes to an older
+ * question does not cover what is new, so that visitor is asked again. A no
+ * stays a no. 2 added the recordings of Microsoft Clarity, in December 2026.
+ */
+const QUESTION = 2;
 
 const question = document.querySelector<HTMLElement>('[data-consent]');
 const openers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-consent-open]'));
@@ -39,7 +53,8 @@ function currentAnswer(): Answer | null {
     return given ?? 'no';
   }
   try {
-    const { answer, at } = JSON.parse(raw ?? '{}') as { answer?: unknown; at?: unknown };
+    const { answer, at, asked } = JSON.parse(raw ?? '{}') as { answer?: unknown; at?: unknown; asked?: unknown };
+    if (answer === 'yes' && asked !== QUESTION) return null;
     const age = typeof at === 'number' ? Date.now() - at : -1;
     return (answer === 'yes' || answer === 'no') && age >= 0 && age < VALID_MS ? answer : null;
   } catch {
@@ -50,7 +65,7 @@ function currentAnswer(): Answer | null {
 function keepAnswer(answer: Answer) {
   given = answer;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answer, at: Date.now() }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answer, at: Date.now(), asked: QUESTION }));
   } catch {
     // Nothing to do: the answer then holds for this page only.
   }
@@ -62,6 +77,19 @@ function gtag(..._command: unknown[]) {
   window.dataLayer.push(arguments);
 }
 
+/**
+ * Clarity has to hear from us that ads are not allowed. Outside Europe it starts
+ * as if they were, and it looks at Google's consent mode only when that changes.
+ * The queue is the one of Microsoft's own install code, so this works before
+ * and after Clarity's script is there.
+ */
+function tellClarity(analytics: 'granted' | 'denied') {
+  window.clarity ??= function () {
+    (window.clarity!.q ??= []).push(arguments);
+  };
+  window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: analytics });
+}
+
 const NOTHING_ALLOWED = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
 
 /** A page where Google is blocked stays that way until the next page. */
@@ -70,9 +98,10 @@ let google: 'absent' | 'loading' | 'running' | 'blocked' = 'absent';
 function loadTagManager(id: string) {
   if (google !== 'absent') return;
   google = 'loading';
-  // The visitor said yes to statistics and to nothing else.
+  // The visitor said yes to counting and recording, and to nothing else.
   gtag('consent', 'default', NOTHING_ALLOWED);
   gtag('consent', 'update', { analytics_storage: 'granted' });
+  tellClarity('granted');
   // The start signal in Google's install code since autumn 2026. It takes the
   // place of the older { event: 'gtm.js' }, so never send both.
   gtag('js', new Date());
@@ -86,23 +115,26 @@ function loadTagManager(id: string) {
 }
 
 /**
- * A script that has run cannot be unloaded, and Google Analytics sends a last
- * message when a page closes. So let the browser refuse all of it, with a second
- * Content-Security-Policy on top of the one in render.yaml. It names what the
- * site itself needs, which is its own address and, for the demo on the home
- * page, that of the product's API. When the site starts to use another service
- * there, add it here too.
+ * A script that has run cannot be unloaded. Google Analytics sends a last
+ * message when a page closes, and Clarity goes on without cookies after a no. So
+ * let the browser refuse all of it, with a second Content-Security-Policy on top
+ * of the one in render.yaml. It names what the site itself needs, which is its
+ * own address and, for the demo on the home page, that of the product's API.
+ * When the site starts to use another service there, add it here too.
  */
 function blockTagManager() {
   if (google !== 'loading' && google !== 'running') return;
   // A script that is still on its way runs when it arrives. Leave it only the no.
+  // Clarity's queue is gone once its script runs, so then this does nothing.
   if (google === 'loading') window.dataLayer = [];
+  if (window.clarity?.q) window.clarity.q = [];
   google = 'blocked';
   const policy = document.createElement('meta');
   policy.httpEquiv = 'Content-Security-Policy';
   policy.content = `script-src 'self'; connect-src ${`'self' ${DEMO_ORIGIN}`.trim()}; img-src 'self' data:; frame-src 'none'`;
   document.head.append(policy);
   gtag('consent', 'update', NOTHING_ALLOWED);
+  tellClarity('denied');
 }
 
 /**
@@ -117,16 +149,26 @@ export function track(event: string, details: Record<string, string> = {}) {
   window.dataLayer?.push({ ...details, event });
 }
 
-/** Google Analytics sets _ga and _ga_<id> on the widest domain it can. */
+/**
+ * Google Analytics sets _ga and _ga_<id>, and Clarity _clck and _clsk, on the
+ * widest domain they can. Clarity also keeps a number for the tab in
+ * sessionStorage. Its cookie CLID is at Microsoft's own address, where nothing
+ * of ours can reach it: the privacy policy says so.
+ */
 function removeAnalyticsCookies() {
   const names = document.cookie
     .split('; ')
     .map((pair) => pair.split('=')[0] ?? '')
-    .filter((name) => name === '_ga' || name.startsWith('_ga_'));
+    .filter((name) => ['_ga', '_clck', '_clsk'].includes(name) || name.startsWith('_ga_'));
   const parts = location.hostname.split('.');
   const domains = parts.map((_, i) => `; domain=.${parts.slice(i).join('.')}`);
   for (const name of names) {
     for (const domain of ['', ...domains]) document.cookie = `${name}=; path=/; max-age=0${domain}`;
+  }
+  try {
+    sessionStorage.removeItem('_cltk');
+  } catch {
+    // The browser blocks storage, so nothing is there.
   }
 }
 
