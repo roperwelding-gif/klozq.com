@@ -399,6 +399,20 @@ if (demoUrl?.startsWith('https:')) {
   if (!allowed.includes(origin)) fail(`index.html: the demo asks ${origin}, which connect-src in render.yaml does not allow`);
 }
 
+// --- the Link header of the home page ----------------------------------------------
+// render.yaml sends agents to the files made for them. A link to a file of this
+// site needs that file in the build. The OpenAPI file is on the product's API.
+const linkHeader = (await readFile(path.join(root, 'render.yaml'), 'utf8')).match(/- path: \/\s+name: Link\s+value: '([^'\n]+)'/)?.[1] ?? '';
+const headerLinks = [...linkHeader.matchAll(/<([^>]*)>((?:\s*;\s*[a-z]+="[^"]*")*)/g)].map(([, href, params]) => ({ href, rel: attr(params, /\brel="([^"]*)"/) }));
+for (const rel of ['api-catalog', 'service-desc', 'service-doc', 'describedby']) {
+  if (!headerLinks.some((l) => l.rel === rel)) fail(`render.yaml: the Link header of "/" has no rel="${rel}"`);
+}
+for (const { href } of headerLinks) {
+  if (href.startsWith('/') ? !(await resolveInternal(href)) : !href.startsWith('https://')) {
+    fail(`render.yaml: the Link header of "/" points at ${href}, which ${href.startsWith('/') ? 'was not built' : 'is not an https address'}`);
+  }
+}
+
 // --- CSS files -----------------------------------------------------------------
 for (const file of allFiles.filter((f) => f.endsWith('.css'))) {
   await checkCss(path.relative(dist, file).split(path.sep).join('/'), await readFile(file, 'utf8'));
@@ -550,6 +564,44 @@ else {
   const older = await readFile(path.join(dist, 'security.txt'), 'utf8').catch(() => null);
   if (older !== securityTxt) fail('security.txt: /security.txt and /.well-known/security.txt must hold the same text');
 }
+
+// --- API catalog -------------------------------------------------------------------
+// RFC 9727: the APIs of the product, for software. src/lib/api-catalog.ts builds it.
+// The file has no extension, so its Content-Type has to come from render.yaml.
+const catalogPath = '/.well-known/api-catalog';
+const catalogText = await readFile(path.join(dist, '.well-known', 'api-catalog'), 'utf8').catch(() => null);
+if (catalogText === null) fail(`dist${catalogPath} is missing`);
+else {
+  let linkset = null;
+  try {
+    linkset = JSON.parse(catalogText).linkset;
+  } catch {
+    fail('api-catalog: not valid JSON');
+  }
+  if (!Array.isArray(linkset) || linkset.length === 0) fail('api-catalog: no "linkset" with at least one API');
+  else {
+    const isHttps = (url) => typeof url === 'string' && URL.canParse(url) && new URL(url).protocol === 'https:';
+    const anchors = linkset.map((entry) => entry.anchor);
+    if (new Set(anchors).size !== anchors.length) fail('api-catalog: an API is listed twice');
+    for (const { anchor, ...relations } of linkset) {
+      if (!isHttps(anchor)) fail(`api-catalog: the anchor "${anchor}" is not an https address`);
+      for (const needed of ['service-desc', 'service-doc', 'status']) {
+        if (!relations[needed]?.length) fail(`api-catalog: ${anchor} has no "${needed}" link`);
+      }
+      for (const { href } of Object.values(relations).flat()) {
+        if (!isHttps(href)) fail(`api-catalog: ${anchor} links to "${href}", which is not an https address`);
+        else if (href.startsWith(`${SITE_URL}/`) && !(await resolveInternal(href.slice(SITE_URL.length)))) fail(`api-catalog: links to ${href}, which was not built`);
+      }
+    }
+  }
+}
+const catalogRules = Object.fromEntries(
+  [...(await readFile(path.join(root, 'render.yaml'), 'utf8')).matchAll(/- path: (\S+)\s+name: (\S+)\s+value: '([^'\n]+)'/g)]
+    .filter((m) => m[1] === catalogPath)
+    .map((m) => [m[2], m[3]]),
+);
+if (!catalogRules['Content-Type']?.startsWith('application/linkset+json')) fail(`render.yaml: no Content-Type rule "application/linkset+json" for ${catalogPath}`);
+if (!/rel="api-catalog"/.test(catalogRules.Link ?? '')) fail(`render.yaml: no Link rule with rel="api-catalog" for ${catalogPath}`);
 
 // --- auth.md -----------------------------------------------------------------------
 // How an AI agent gets access (src/lib/auth-md.ts). Scanners look for the file at

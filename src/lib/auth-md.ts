@@ -10,11 +10,13 @@
 //
 // Keep it true to the product's code (the GTM-API repository): docs/DESIGN.md
 // §4.1 (keys), §4.2 (scopes), §4.4 (who can sign in) and §3.4 (errors), and the
-// words of the app's screens "API keys" and "Connect". The address of the REST
-// API is only in the app (src/lib/app.ts), so this file doesn't print it.
+// words of the app's screens "API keys" and "Connect". This file doesn't print
+// the address of the REST API. It says where to find it: in the app, and for
+// software in the API catalog (src/lib/api-catalog.ts).
 // scripts/check-seo.mjs checks the file after every build.
 import { canonicalFor } from '~/data/seo';
 import { ENV_PREFIX, LEGAL, SITE } from '~/data/site';
+import { API_CATALOG_PATH } from '~/lib/api-catalog';
 import { APP_HOST, APP_URL, CREATE_ACCOUNT, MCP_URL } from '~/lib/app';
 
 export const AUTH_MD_PATH = '/auth.md';
@@ -81,7 +83,7 @@ Guides: [Claude Code](${canonicalFor('/integrations/claude-code/')}), [claude.ai
 
 Give each agent its own key. If you are an agent, don't ask for the key in a chat, and never print it or write it to a log.
 
-The address for MCP is \`${MCP_URL}\`. The address for REST is in the app, under **Connect**.
+The address for MCP is \`${MCP_URL}\`. The address for REST is in the app, under **Connect**, and in the API catalog: ${SITE.url}${API_CATALOG_PATH}
 
 Guides: [REST](${canonicalFor('/integrations/rest-api/')}), [Claude API](${canonicalFor('/integrations/claude-api/')}), [API reference](${canonicalFor('/api/')})
 
