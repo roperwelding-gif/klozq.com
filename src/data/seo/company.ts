@@ -17,7 +17,7 @@ export const companySEO: SEOMap = {
     linkText: 'FAQ',
     llms: `19 questions with short answers. They cover what ${N} does, which CRMs and agents it works with, how you hear about changes, what is stored and who can see it, who runs ${N}, how to make an account, what you need to start, what credits cost and what the beta means`,
     og: 'Your CRM, your data, setup and price',
-    updated: '2026-12-24',
+    updated: '2026-12-25',
   },
   '/about/': {
     title: `About ${N}, GTM sales software built for AI agents`,
