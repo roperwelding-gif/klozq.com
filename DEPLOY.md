@@ -59,7 +59,7 @@ If you prefer buttons, [GitHub Desktop](https://desktop.github.com) does the sam
 2. Choose **New > Blueprint**.
 3. Connect your repository. The first time, Render asks you to install its GitHub App. Give the app access to this repository.
 4. Leave the Blueprint path at `render.yaml`. If Render asks for a name, any name will do.
-5. Look over the plan: one static site named `klozq`, 5 environment variables, 10 header rules and 12 redirects. There is nothing to fill in here.
+5. Look over the plan: one static site named `klozq`, 5 environment variables, 11 header rules and 12 redirects. There is nothing to fill in here.
 6. Click **Deploy Blueprint**, open the `klozq` site and follow the log. A good build ends with a line like this:
 
    ```
@@ -125,6 +125,7 @@ curl -sI $SITE/beta/ | grep -i '^location'
 curl -sI $SITE/.well-known/security.txt | head -1
 curl -s $SITE/robots.txt | grep -ci '^disallow'
 curl -sI $SITE/.well-known/api-catalog | grep -i '^content-type'
+curl -sI $SITE/ | grep -i '^link:' | grep -o 'rel="[^"]*"'
 ```
 
 | Command | What you want to see | If not |
@@ -140,6 +141,7 @@ curl -sI $SITE/.well-known/api-catalog | grep -i '^content-type'
 | 12 | `HTTP/2 200` | The host does not serve the folder `.well-known`. Scanners still find the same text at `/security.txt`. Link to that address in `src/pages/security.astro` and `src/pages/llms.txt.ts`, where they now use `SECURITY_TXT_PATH` |
 | 13 | `0` | A `robots.txt` that keeps crawlers out is online. If it is the old one, the change is not on `main` yet or its build failed. A failed build leaves the last good version online, so look at the deploy log in Render. If something added lines to the new one, see step 8 |
 | 14 | `content-type: application/linkset+json`, with a `profile` behind it | Another type: the header rules in `render.yaml` did not reach Render. Look under **Settings > Headers** |
+| 15 | Four lines: `api-catalog`, `service-desc`, `service-doc` and `describedby` | The `Link` rule for the path `/` in `render.yaml` did not reach Render: look under **Headers** |
 
 ## 7. The old waitlist
 

@@ -108,6 +108,17 @@ services:
         name: Permissions-Policy
         value: "camera=(), microphone=(), geolocation=(), browsing-topics=()"
 
+      # Where an agent that asks for the home page finds the files made for
+      # machines, without reading the HTML (RFC 8288; RFC 9727, section 3): the
+      # list of APIs, the OpenAPI file, the API reference and llms.txt.
+      # One rule with four links, not four rules: Render does not document what
+      # two rules with the same name on one path do. Keep the path at "/", so
+      # that it does not meet a Link rule of another path. check-seo stops the
+      # build when a link leads to a file that the site does not have.
+      - path: /
+        name: Link
+        value: '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", <https://api.klozq.com/v1/openapi.json>; rel="service-desc"; type="application/json", </api/>; rel="service-doc"; type="text/html", </llms.txt>; rel="describedby"; type="text/plain"'
+
       # Caching, for files whose names carry a content hash. They never change
       # under their URL, so browsers may keep them for a year:
       #   /_astro/*  CSS, JS and the self-hosted fonts (Vite hashes all three)
