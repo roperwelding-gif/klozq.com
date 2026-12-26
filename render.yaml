@@ -44,11 +44,14 @@ services:
         value: "https://klozq.com"
 
       # Google Tag Manager container. The site loads it only after a visitor
-      # accepts cookies (src/scripts/consent.ts). Public by design. Read
-      # README.md, "Analytics", before adding a tag that is not Google
-      # Analytics, and before switching this off with "".
+      # accepts cookies (src/scripts/consent.ts). Public by design. It holds
+      # Google Analytics and Microsoft Clarity. Read README.md, "Analytics",
+      # before adding another tag, and before switching this off with "".
+      # Google Analytics also made a container of its own, GTM-TX46QNJT, with
+      # nothing but Google Analytics in it. Never load both: every visit would
+      # count twice.
       - key: PUBLIC_GTM_ID
-        value: "GTM-TX46QNJT"
+        value: "GTM-P28LGKFV"
 
       # The app, where people make an account, sign in, make their API keys, buy
       # credits and see their usage. Every "Sign in" button leads there, and
@@ -77,8 +80,14 @@ services:
       # Security headers on every response.
       #
       # The CSP allows only this origin, plus the product's API for the demo on
-      # the home page (connect-src), and Google Tag Manager and Google
-      # Analytics, which the site loads only after a visitor accepts cookies.
+      # the home page (connect-src), and Google Tag Manager, Google Analytics
+      # and Microsoft Clarity, which the site loads only after a visitor accepts
+      # cookies. Clarity spreads its scripts and uploads over many hosts under
+      # clarity.ms, so script-src and connect-src allow all of them. img-src
+      # allows none, on purpose: the picture Clarity asks for,
+      # c.clarity.ms/c.gif, sets Microsoft's advertising cookie (MUID), and the
+      # privacy policy says that the site blocks that. Clarity works without it.
+      # The browser's console shows it as refused, which is expected.
       # tagmanager.google.com, the two gstatic.com hosts and the Google Fonts
       # hosts are for the preview mode of Tag Manager. Every other tag is
       # blocked here: README.md, "Analytics", says what else has to change
@@ -91,7 +100,7 @@ services:
       # that the build puts in the HTML.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.klozq.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://tagmanager.google.com https://*.clarity.ms; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://ssl.gstatic.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.klozq.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://*.clarity.ms; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
       - path: /*
         name: Strict-Transport-Security
         value: "max-age=31536000"

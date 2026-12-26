@@ -9,7 +9,8 @@
 //   copy at the form service (DEPLOY.md, step 7).
 // - The host.
 // - Cookies and analytics: src/scripts/consent.ts, src/components/CookieConsent.astro,
-//   the tags and the settings of the analytics service (README, "Analytics").
+//   the tags in the container and the settings of the two analytics services
+//   (README, "Analytics").
 // - What the browser keeps about the offer on the home page and on the landing page
 //   for ads, and what happens to an address that somebody types there:
 //   src/scripts/offer.ts.
@@ -28,6 +29,9 @@
 //   is switched on, and so are the lines about it on /security/.
 // - No company that works for us is named on the website, here included. The
 //   page says what each one does and gets, and that we name them on request.
+//   Microsoft is the one exception. The terms of Microsoft Clarity (4.4) ask a
+//   site to say that Microsoft gets personal data, also for Microsoft
+//   Advertising, and to link its privacy statement.
 // - The section "service": the same as /security/#data and
 //   /security/#companies.
 // - Signal alerts (docs/DESIGN.md §8.7 of the product's code). "account" says
@@ -87,7 +91,7 @@ const contents = [
 <BaseLayout jsonLd={webPage({ route, name: seo.pageTitle, description: seo.description, dateModified: seo.updated })}>
   <PageHero
     title={`${N} privacy policy`}
-    lead={`This policy covers the website and your ${N} account. You can read every page of the website without saying who you are. We keep your email address when you make an account. If you accept cookies on the website, we also record which pages you read.`}
+    lead={`This policy covers the website and your ${N} account. You can read every page of the website without saying who you are. We keep your email address when you make an account. If you accept cookies on the website, we also record which pages you read and how you use them.`}
   >
     <p slot="meta" class="text-[0.875rem] text-muted">Last updated <time datetime={updated}>{updatedText}</time></p>
   </PageHero>
@@ -173,12 +177,15 @@ const contents = [
           {LEGAL.legalBasis && <p>{LEGAL.legalBasis}</p>}
 
           <h2 id="who">Who else handles your data</h2>
-          <p>Two companies work for this website:</p>
+          <p>Three companies get data from this website:</p>
           <ul>
             <li>
               <strong>A hosting company</strong> hosts the site. It gets your IP address, the page address and your browser type, to send you the page and protect the site from abuse. It decides how long it keeps them and gives us no visitor logs.
             </li>
             <li><strong>An analytics service</strong> counts visits, but only if you accept cookies.</li>
+            <li>
+              <strong>Microsoft</strong> records how you use the website, with Microsoft Clarity, but only if you accept cookies. It also uses what it gets for its own purposes. <a href="#cookies">Cookies and analytics</a> says more.
+            </li>
           </ul>
           <p>Three more work for your account:</p>
           <ul>
@@ -203,30 +210,39 @@ const contents = [
             The website loads no analytics and sets no cookies until you press "Accept". If you press "No thanks", everything works the same.
           </p>
           <p>
-            If you accept, your browser loads the scripts of an analytics service. They count visits and show us which pages people read and how they found us, so we can improve the site. We use them only with your consent, and not for ads.
+            If you accept, your browser loads the scripts of two analytics services. The first counts visits and shows us which pages people read and how they found us. The second is Microsoft Clarity. It records how you use a page, so we can play your visit back and see what doesn't work. We use them only with your consent and to improve the site, and not for ads. Microsoft can use what it gets for ads of its own. The list below says more.
           </p>
           <ul>
             <li>
-              <strong>What the analytics service gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are.
+              <strong>What the first service gets.</strong> The pages you open, the page you came from and what you do, such as scrolling or clicking a link to another site. It also gets your browser, device, language and IP address, which shows roughly where you are.
             </li>
             <li>
-              <strong>The cookies.</strong> Their names start with <code>_ga</code>. They hold a random number that shows which visits come from the same browser, and they keep track of your current visit. They last up to two years after your last visit.
+              <strong>What Microsoft gets.</strong> The same, and also how you move, click, tap and scroll, and what the page looks like while you do. What you type is hidden before it leaves your browser. It also gets a scrambled form of the number in the first service's cookie, so the two can be matched.
             </li>
             <li>
-              <strong>How long.</strong> The analytics service keeps the details of your visits for up to 14 months after the last one. Totals, such as visits per page, stay longer.
+              <strong>What Microsoft does with it.</strong> It makes the recordings for us. It also collects personal data about your visit for itself, and its terms allow it to use that for its own purposes, including Microsoft Advertising. We tell Clarity not to share your visit for ads, but those terms still apply. The <a href="https://privacy.microsoft.com/en-us/privacystatement">Microsoft Privacy Statement</a> says how Microsoft uses your data.
             </li>
             <li>
-              <strong>Where.</strong> The analytics service may process the data in other countries, such as the United States.
+              <strong>The cookies.</strong> The names of the first service's cookies start with <code>_ga</code>. They last up to two years after your last visit. Microsoft Clarity's are <code>_clck</code>, which lasts up to a year, and <code>_clsk</code>, which lasts a day. They hold a random number that shows which visits come from the same browser, and they keep track of your current visit.
+            </li>
+            <li>
+              <strong>Cookies at Microsoft's own address.</strong> Microsoft can set one called <code>CLID</code>, for a year. It tells Microsoft when it first saw your browser on a website with Clarity. We block the request that would set Microsoft's advertising cookie. If your browser already has cookies from Microsoft, it may send them along.
+            </li>
+            <li>
+              <strong>How long.</strong> The first service keeps the details of your visits for up to 14 months after the last one. Totals, such as visits per page, stay longer. Microsoft Clarity keeps a recording for 30 days, and some recordings for up to 9 months. Its maps of where people click stay for up to 9 months.
+            </li>
+            <li>
+              <strong>Where.</strong> Both may process the data in other countries, such as the United States.
             </li>
           </ul>
           <p>
-            You can change your answer at any time with "Cookie settings" at the bottom of every page. If you choose "No thanks", we delete the cookies and stop counting. Visits already counted stay for the times above. To have those deleted too, read <a href="#rights">Your choices and rights</a> before you turn cookies off.
+            You can change your answer at any time with "Cookie settings" at the bottom of every page. If you choose "No thanks", we delete the cookies and stop counting and recording. We can't delete the one at Microsoft's own address, but you can, in your browser. Visits already counted or recorded stay for the times above. To have the counted ones deleted too, read <a href="#rights">Your choices and rights</a> before you turn cookies off.
           </p>
           <p>
-            Your answer stays in your browser and doesn't come to us. We ask again after six months. The website loads nothing else from other companies, such as fonts or images.
+            Your answer stays in your browser, and only the two services hear about a yes. We ask again after six months, or sooner when the question changes. The website loads nothing else from other companies, such as fonts or images.
           </p>
           <p>
-            The home page and the page that our ads lead to have an offer for new accounts. When you close the bar above the menu, your browser remembers that for a month. It also remembers that it showed you the offer in a pop-up, until you clear the data of this website, so you see that once. Neither comes to us. If you type your email address there, your browser takes it to the app, which fills it in for you. This website doesn't keep it, and we don't get it until you ask the app for a code.
+            The home page and the page that our ads lead to have an offer for new accounts. When you close the bar above the menu, your browser remembers that for a month. It also remembers that it showed you the offer in a pop-up, until you clear the data of this website, so you see that once. Neither comes to us. If you type your email address there, your browser takes it to the app, which fills it in for you. This website doesn't keep it, and we don't get it until you ask the app for a code. If you accepted cookies, a recording can show that you closed the offer, but not what you typed.
           </p>
           <p>
             The app at {APP_HOST} doesn't ask, because it sets one cookie that it needs. That cookie keeps you signed in for 14 days. After that, or when you sign out, it stays for up to 180 days and gives no access. It only shows the app that this browser signed in before. While you wait for a code, the app also keeps your email address in your browser. The app has no analytics and loads nothing from other companies. To buy credits you go to a page of the payment company, which sets its own cookies.
@@ -250,7 +266,10 @@ const contents = [
             <li>stop using it while we look into a concern of yours</li>
           </ul>
           <p>
-            The visits we count don't carry your name or email address. To have yours deleted, send us the value of the <code>_ga</code> cookie in your browser before you turn cookies off. On a computer, you'll find it in your browser's developer tools, under Cookies. With that value we can find your visits in the analytics service and delete the details. Totals stay.
+            The visits we count don't carry your name or email address. To have yours deleted, send us the value of the <code>_ga</code> cookie in your browser before you turn cookies off. On a computer, you'll find it in your browser's developer tools, under Cookies. With that value we can find your visits in the service that counts them and delete the details. Totals stay.
+          </p>
+          <p>
+            We can't delete the recordings of one visitor, because Microsoft Clarity has no way to do that. They go by themselves after the times under <a href="#cookies">Cookies and analytics</a>. To ask about what Microsoft keeps for itself, use its privacy statement, which is linked there.
           </p>
           <p>
             Depending on where you live, the law may give you these rights and others, such as the right to complain to your data protection authority.

@@ -279,7 +279,7 @@ When one of these exists, change the places that say it does not: the section "W
 
 ## Security headers
 
-`render.yaml` sets a strict Content-Security-Policy (only this origin, plus the product's API for the demo and Google's addresses for Tag Manager and Analytics), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The API catalog gets a `Content-Type` and a `Link` header of its own. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
+`render.yaml` sets a strict Content-Security-Policy (only this origin, plus the product's API for the demo and the addresses of Google Tag Manager, Google Analytics and Microsoft Clarity), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY` and a `Permissions-Policy`. The API catalog gets a `Content-Type` and a `Link` header of its own. The site is built for that policy: no inline scripts (JSON-LD data blocks are not executed) and no third-party resources in the pages themselves. `vite.build.assetsInlineLimit` in `astro.config.mjs` puts small page stylesheets in the HTML, which the policy allows (`style-src 'unsafe-inline'`), and never scripts, fonts or images. `check-seo` fails the build if any of that regresses.
 
 Render reads `render.yaml` only for services created from it as a Blueprint. If the service is created by hand, copy the headers into the dashboard (Settings, Headers) as well.
 
@@ -298,27 +298,37 @@ It is one rule in `render.yaml`, for the path `/` only. `check-seo` fails the bu
 
 ## Analytics
 
-Google Tag Manager, container `GTM-TX46QNJT`, and only after the visitor says yes. `PUBLIC_GTM_ID` in `render.yaml` switches it on. DEPLOY.md, step 12, says how the owner sets up Google Analytics in it.
+Google Tag Manager, container `GTM-P28LGKFV`, and only after the visitor says yes. It holds Google Analytics, which counts visits, and Microsoft Clarity, which records them. `PUBLIC_GTM_ID` in `render.yaml` switches it on. DEPLOY.md, step 12, says how the owner sets them up.
+
+Google Analytics also made a container by itself, `GTM-TX46QNJT`, with only Google Analytics in it. The site used that one until 26 December 2026, which is why tags in the other one did nothing. Never load both: every visit would count twice.
 
 How it works:
 
-- `src/components/CookieConsent.astro` asks. `src/scripts/consent.ts` acts on the answer. Until "Accept", the page requests nothing from Google and sets no cookies.
+- `src/components/CookieConsent.astro` asks. `src/scripts/consent.ts` acts on the answer. Until "Accept", the page requests nothing from Google or Microsoft and sets no cookies.
 - After a yes, the script sets Google's consent mode (statistics allowed; ad storage, ad user data and ad personalization denied), gives the start signal of Google's own install code (`gtag('js', new Date())`), and loads the container.
+- Clarity gets a signal of its own: `clarity('consentv2', …)`, with analytics allowed and ads denied. It needs that. Outside Europe it starts as if ads were allowed, and it looks at Google's consent mode only when that changes.
 - The answer is in `localStorage` (`klozq-analytics`), for six months. "Cookie settings" in the footer (`data-consent-open`) asks again.
-- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google from then on. The `_ga` cookies are deleted, and the next page starts without Google. The page is not loaded again. That second policy allows only the site's own address for scripts, and that and the product's API for connections (the demo): if the site ever uses another service in `render.yaml`, add it there as well.
+- The answer carries the number of the question, `QUESTION` in `consent.ts`. Raise it when the question asks for more than before. A yes to an older question is then asked again, and a no stays a no.
+- A script that has run cannot be unloaded. So after a no that follows a yes, `consent.ts` adds a second Content-Security-Policy to the page, and the browser refuses everything to Google and Microsoft from then on. The `_ga`, `_clck` and `_clsk` cookies are deleted, and the next page starts without either. The page is not loaded again. That second policy allows only the site's own address for scripts, and that and the product's API for connections (the demo): if the site ever uses another service in `render.yaml`, add it there as well.
 - A browser that blocks storage counts as a no. Without JavaScript nothing is asked and nothing loads.
 - The two buttons look the same on purpose: refusing has to be as easy as accepting.
 - The landing page for ads reports a click on one of its "Create your account" buttons: the event `cta_click`, with `cta_place` (`header`, `hero`, `steps`, `price`, `closing` or `dock`). `track()` in `consent.ts` does that, called from `src/scripts/landing.ts`, and only after a yes. The offer reports its clicks the same way on both pages, with `bar` or `popup`, and with `closing` for the home page's closing band (`src/scripts/offer.ts`). So does the demo, with `demo`. Google Analytics gets the event once a tag in the container sends it: DEPLOY.md, step 13.
 
-`/privacy/#cookies` describes all of this and what Google gets, so it changes in the same commit. It is true as long as Tag Manager holds nothing but Google Analytics, and in Google Analytics:
+`/privacy/#cookies` describes all of this and what Google and Microsoft get, so it changes in the same commit. It names Microsoft and links its privacy statement, because the [terms of Clarity](https://clarity.microsoft.com/terms) (4.4) ask for that. They also let Microsoft use the data for its own ads, so the page says so. It is true as long as Tag Manager holds nothing but Google Analytics and Microsoft Clarity, and in Google Analytics:
 
 - Google signals, links to Google Ads and the collection of user-provided data stay off
 - in the account's data sharing settings, "Google products & services" stays off
 - data retention is 2 or 14 months, the two settings a standard property has
 
-Another tag (Google Ads, Meta, LinkedIn) needs four changes in one go: the question, the consent settings in `consent.ts`, the privacy policy, and its addresses in the Content-Security-Policy in `render.yaml`, which blocks it until then. A conversion tag for the landing page for ads is such a tag. Custom HTML tags and custom JavaScript variables stay blocked: they would need `'unsafe-inline'` or `'unsafe-eval'`.
+And in Microsoft Clarity:
 
-To switch analytics off, set `PUBLIC_GTM_ID` to `""` and take the parts about Google out of the privacy policy, its SEO entry (`src/data/seo/company.ts`) and the Content-Security-Policy.
+- it is not connected to Microsoft Advertising
+- the site keeps blocking `c.clarity.ms` for images (`img-src` in `render.yaml`), the request that sets Microsoft's advertising cookie
+- fields stay masked, which Clarity does in every masking mode
+
+Another tag (Google Ads, Meta, LinkedIn) needs four changes in one go: the question, with a new `QUESTION` number, the consent settings and the cookies to delete in `consent.ts`, the privacy policy, and its addresses in the Content-Security-Policy in `render.yaml`, which blocks it until then. A conversion tag for the landing page for ads is such a tag. The container also holds a LinkedIn tag without a trigger, so it never runs. Give it one only together with those changes. Custom HTML tags and custom JavaScript variables stay blocked: they would need `'unsafe-inline'` or `'unsafe-eval'`.
+
+To switch off only Clarity, pause its tag in Tag Manager, and take Microsoft out of the question, the privacy policy and the Content-Security-Policy. To switch all analytics off, set `PUBLIC_GTM_ID` to `""` and take the parts about Google and Microsoft out of the privacy policy, its SEO entry (`src/data/seo/company.ts`) and the Content-Security-Policy.
 
 ## Accessibility and performance notes
 
