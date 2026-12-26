@@ -759,6 +759,7 @@ Keep these when you change the page:
 | `src/lib/demo-words.ts` | What the card of the demo says, from an answer: `factsOf()` (four facts), `hasScore()`, `partsOf()` (the bar), `whyOf()` (the text under it), `pagesOf()`, `pageCount()`, `dayOf()` |
 | `src/lib/founder-picture.ts` | `FOUNDER_PICTURE` (the founder's picture, `src/assets/founder.jpg`, as an imported image, or `null` without that file), `FOUNDER_PICTURE_KIND` (what the picture is, for the start of its alt text), `pictureSize(picture)` (the size of the original, read without making Astro publish the original) |
 | `src/lib/security-txt.ts` | `securityTxt()` (the text of `/.well-known/security.txt` and `/security.txt`), `SECURITY_TXT_PATH` (link to this one) |
+| `src/lib/auth-md.ts` | `authMd()` (the text of `/auth.md`, how an AI agent gets access), `AUTH_MD_PATH` |
 | `src/lib/og.ts` | Share cards: `ogCardFor(route)` (`path`, `alt`, size), `slugFor`, `OG_WIDTH`, `OG_HEIGHT`. Cards render automatically for every SEO route. The home page's card also shows the hero's drawing, and the card of the landing page for ads the stack of `OfferPopup` (both in `src/lib/layer-stack.ts`) |
 | `src/lib/text.ts` | `rich(text)` (escape, backticks to `<code>`), `prose(text)` (the same, plus `[label](/path/)` and `[label](#anchor)` links to pages of this site), `escapeHtml`, `slugify` |
 | `src/lib/types.ts` | `TerminalLine`, `FeatureItem`, `Step`, `FAQItem` |

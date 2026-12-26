@@ -410,7 +410,7 @@ if (!manifest.legal) {
 }
 
 // --- template leftovers --------------------------------------------------------
-const TEXT_EXT = /\.(html|xml|txt|js|mjs|css|json|webmanifest|svg|map)$/i;
+const TEXT_EXT = /\.(html|xml|txt|md|js|mjs|css|json|webmanifest|svg|map)$/i;
 for (const file of allFiles.filter((f) => TEXT_EXT.test(f))) {
   const content = BYLINES.reduce((text, name) => text.replaceAll(name, ''), (await readFile(file, 'utf8')).toLowerCase());
   for (const word of BANNED) {
@@ -549,6 +549,26 @@ else {
   }
   const older = await readFile(path.join(dist, 'security.txt'), 'utf8').catch(() => null);
   if (older !== securityTxt) fail('security.txt: /security.txt and /.well-known/security.txt must hold the same text');
+}
+
+// --- auth.md -----------------------------------------------------------------------
+// How an AI agent gets access (src/lib/auth-md.ts). Scanners look for the file at
+// the root, as Markdown, with "auth.md" in its H1.
+const authMd = await readFile(path.join(dist, 'auth.md'), 'utf8').catch(() => null);
+if (authMd === null) fail('dist/auth.md is missing');
+else {
+  const h1s = authMd.match(/^# .+$/gm) ?? [];
+  if (h1s.length !== 1 || !authMd.startsWith(h1s[0]) || !/\bauth\.md\b/.test(h1s[0])) fail('auth.md: must start with its only H1, and that has to hold "auth.md"');
+  for (const part of ['Audience', 'Supported methods', 'Registration', 'Using the credential']) {
+    if (!authMd.includes('\n## ' + part + '\n')) fail('auth.md: no section "## ' + part + '"');
+  }
+  if (/undefined|\[object /.test(authMd)) fail('auth.md: holds a value that was not filled in');
+  if (/[\u2013\u2014]/.test(authMd)) warn('auth.md: holds an en or em dash');
+  for (const [url] of authMd.matchAll(/https?:\/\/[^\s)`]+/g)) {
+    if (url.startsWith(SITE_URL + '/') && !(await resolveInternal(url.slice(SITE_URL.length)))) fail('auth.md: links to ' + url + ', which was not built');
+  }
+  const blueprint = await readFile(path.join(root, 'render.yaml'), 'utf8');
+  if (!/- path: \/auth\.md\s+name: Content-Type\s+value: "text\/markdown; charset=utf-8"/.test(blueprint)) fail('auth.md: render.yaml has no header that serves it as text/markdown');
 }
 
 // --- report --------------------------------------------------------------------------
